@@ -1,0 +1,13 @@
+{
+  "status": "blocked_by_user_deferred_sdk",
+  "sdkPresentAtConventionalPaths": false,
+  "adbInPath": false,
+  "projectMinSdk": 26,
+  "projectCompileSdk": 36,
+  "projectTargetSdk": 36,
+  "gradleWrapper": "8.14.3",
+  "java21LocalAvailable": true,
+  "apkBuilt": false,
+  "userDecision": "D06; do not install SDK this round",
+  "scope": "preflight only; no Gradle task was run that could auto-download SDK or wrapper"
+}

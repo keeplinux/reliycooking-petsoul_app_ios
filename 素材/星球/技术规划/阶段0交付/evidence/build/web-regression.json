@@ -1,0 +1,21 @@
+{
+  "id": "web-regression",
+  "startedAtUTC": "2026-11-25T07:58:54.123166+00:00",
+  "durationSeconds": 2.756,
+  "command": [
+    "env",
+    "PLAYWRIGHT_JSON_OUTPUT_FILE=素材/星球/技术规划/阶段0交付/evidence/qa/results.json",
+    "npx",
+    "playwright",
+    "test",
+    "--reporter=list,json",
+    "--max-failures=3",
+    "--output=素材/星球/技术规划/阶段0交付/evidence/qa/artifacts"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 1,
+  "timedOut": false,
+  "status": "failed",
+  "log": "evidence/build/web-regression.log",
+  "logSha256": "0567fcaae811e6ec22cd7dd7e5ca6af680f4b154b63825a18695c656b7134234"
+}

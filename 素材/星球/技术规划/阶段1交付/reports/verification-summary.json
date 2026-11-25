@@ -1,0 +1,19 @@
+{
+  "version": "s1-ios-20261125-v1",
+  "recordedAtUTC": "2026-11-25T09:27:10.694329+00:00",
+  "webKitEnvironment": "desktop Playwright WebKit; not Capacitor or iPhone",
+  "newTestsPassed": 6,
+  "existingTestsPassed": 13,
+  "lintPassed": true,
+  "iosSimulatorBuildPassed": true,
+  "iosInstalled": true,
+  "iosUiPassed": false,
+  "iosUiReason": "DTServiceHub lockdown connection failure; target test did not execute; bounded run timed out",
+  "iosResourceParity": {
+    "passed": true,
+    "files": 33
+  },
+  "phoneTests": "deferred_by_user",
+  "artReview": "pending",
+  "androidAndHarmony": "paused; not built or synced in phase1"
+}

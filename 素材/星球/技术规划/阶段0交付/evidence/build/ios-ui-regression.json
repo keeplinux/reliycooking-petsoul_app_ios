@@ -1,0 +1,26 @@
+{
+  "id": "ios-ui-regression",
+  "startedAtUTC": "2026-11-25T08:06:18.549908+00:00",
+  "durationSeconds": 367.026,
+  "command": [
+    "xcodebuild",
+    "-project",
+    "tests/ios/ParityTests.xcodeproj",
+    "-scheme",
+    "ParityUITests",
+    "-destination",
+    "platform=iOS Simulator,name=iPhone 17 Pro",
+    "-derivedDataPath",
+    ".build/ios-tests",
+    "-resultBundlePath",
+    ".build/phase0-ios-ui.xcresult",
+    "CODE_SIGNING_ALLOWED=NO",
+    "test"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 65,
+  "timedOut": false,
+  "status": "failed",
+  "log": "evidence/build/ios-ui-regression.log",
+  "logSha256": "3a8b37df762215ed76c6d76f2e154ef1609ad96f56adc03d73892c2c4c204474"
+}

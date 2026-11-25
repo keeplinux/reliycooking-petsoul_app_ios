@@ -1,0 +1,7 @@
+{
+  "command": "xcrun simctl install booted <current App.app>",
+  "exitCode": 0,
+  "scope": "simulator iPhone17Pro iOS26.5",
+  "actualDevice": "not_phone",
+  "result": ""
+}

@@ -1,0 +1,715 @@
+{
+  "schemaVersion": "1.0.0",
+  "createdAtUTC": "2026-11-25T08:29:38.063600+00:00",
+  "status": "baseline_ready_platform_acceptance_incomplete",
+  "categories": 34,
+  "variants": 66,
+  "groups": [
+    {
+      "id": "P0-01",
+      "name": "范围与验收",
+      "status": "已确认范围；工程数值初值",
+      "entryPaths": [
+        "spec/scope-acceptance.md"
+      ]
+    },
+    {
+      "id": "P0-02",
+      "name": "三端设备表",
+      "status": "型号与延后安排已确认；实际系统待读",
+      "entryPaths": [
+        "platform/device-matrix.csv"
+      ]
+    },
+    {
+      "id": "P0-03",
+      "name": "构建与环境",
+      "status": "Web/iOS模拟器/NEXT编译已通过；Android/NEXT运行待条件",
+      "entryPaths": [
+        "platform/environment-readiness.md"
+      ]
+    },
+    {
+      "id": "P0-04",
+      "name": "资料版本与白模审计",
+      "status": "文件/哈希/CPU加载与数值审计已完成；视觉/生产优化另验收",
+      "entryPaths": [
+        "baseline/manifest.json",
+        "baseline/whitebox-audit.json",
+        "baseline/reference-findings.md"
+      ]
+    },
+    {
+      "id": "P0-05",
+      "name": "资产台账",
+      "status": "34类66款逐图映射，尚未建模",
+      "entryPaths": [
+        "assets/asset-inventory.csv"
+      ]
+    },
+    {
+      "id": "P0-06",
+      "name": "制作交付规范",
+      "status": "工程基线已建立，阶段1校准",
+      "entryPaths": [
+        "spec/asset-conventions.md"
+      ]
+    },
+    {
+      "id": "P0-07",
+      "name": "坐标相机",
+      "status": "核对源预览与数值，6+38机位已配置",
+      "entryPaths": [
+        "spec/coordinates.md",
+        "spec/cameras.json"
+      ]
+    },
+    {
+      "id": "P0-08",
+      "name": "运行数据合同",
+      "status": "正常样例+12负例验证通过；实物几何后续验证",
+      "entryPaths": [
+        "spec/runtime-contract.schema.json",
+        "spec/sample-scene.json",
+        "spec/runtime-contract.md"
+      ]
+    },
+    {
+      "id": "P0-09",
+      "name": "画质性能预算",
+      "status": "三平台九档初始预算，手机性能未测",
+      "entryPaths": [
+        "performance/budgets.csv"
+      ]
+    },
+    {
+      "id": "P0-10",
+      "name": "采样与基线",
+      "status": "规程和30秒桌面补充实测齐备；手机按用户安排延后",
+      "entryPaths": [
+        "performance/benchmark-protocol.md",
+        "performance/current-home-baseline.csv",
+        "performance/desktop-home-supplement.csv"
+      ]
+    },
+    {
+      "id": "P0-11",
+      "name": "兼容矩阵",
+      "status": "桌面基础能力通过；原生大部分能力待验收",
+      "entryPaths": [
+        "platform/compatibility-matrix.csv",
+        "platform/capability-runbook.md"
+      ]
+    },
+    {
+      "id": "P0-12",
+      "name": "业务回归",
+      "status": "34Web用例通过；原生UI runner连接失败，硬件/云边界另列",
+      "entryPaths": [
+        "qa/regression-matrix.csv",
+        "qa/regression-scope.md"
+      ]
+    },
+    {
+      "id": "P0-13",
+      "name": "风险与决策",
+      "status": "用户6项决定与环境/制作风险已登记",
+      "entryPaths": [
+        "governance/risks-decisions.csv",
+        "governance/user-decisions.json",
+        "governance/decision-register.md"
+      ]
+    },
+    {
+      "id": "P0-14",
+      "name": "评审移交",
+      "status": "本报告与哈希索引齐备；无全部三端通过结论",
+      "entryPaths": [
+        "PHASE0_REVIEW.md",
+        "deliverables-manifest.json"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "PHASE0_REVIEW.md",
+      "bytes": 7061,
+      "sha256": "c544741e96c62522cbc5bb060f89fd30f0fef03029c75aa98d0c3ffbb40f5597"
+    },
+    {
+      "path": "README.md",
+      "bytes": 847,
+      "sha256": "1fefc096936f8fb5db1a97c3d5214b499636107f2296a6a54994f77b49e46cf7"
+    },
+    {
+      "path": "assets/asset-id-index.json",
+      "bytes": 6553,
+      "sha256": "13f4a190abdd0fd229e27dea1049b9cf5fa24ffd80a985301a76f81fa9f81be3"
+    },
+    {
+      "path": "assets/asset-inventory.csv",
+      "bytes": 39084,
+      "sha256": "bc46b5fed509904bd0d0b38c485d22006cdcae0582a4964600f128ddeb3e52cc"
+    },
+    {
+      "path": "baseline/approved-index-before-quantity-correction.json",
+      "bytes": 13848,
+      "sha256": "f12dc2918d1b1e63d4b0e0f85da6cb09b999741ffea15e8da33798f2a892ab97"
+    },
+    {
+      "path": "baseline/catalog-before-quantity-correction.json",
+      "bytes": 97449,
+      "sha256": "214b2a54fb554b370e942a0ae397b2c6b1e9b9b0134054624f2007c1f6232e93"
+    },
+    {
+      "path": "baseline/dependency-lock.json",
+      "bytes": 490,
+      "sha256": "679bebfa847bc5347f67de3d5301dcdb5048a4ca3dd55c053b4baa12529db419"
+    },
+    {
+      "path": "baseline/manifest.json",
+      "bytes": 22243,
+      "sha256": "2e98ffa4cb7779c2005f8929bbcbbaede33ee4bb30261d6be6ea687cdf3cd307"
+    },
+    {
+      "path": "baseline/mesh-audit.json",
+      "bytes": 724711,
+      "sha256": "53163f3aa3d11a737b5763ac446d3e918d179b8e8630155519734c3cee810bee"
+    },
+    {
+      "path": "baseline/reference-findings.md",
+      "bytes": 2751,
+      "sha256": "84ab4b747ac3e2cc1abc1cba6e914623ef8c0c03ce129abf07125ad67582c8cd"
+    },
+    {
+      "path": "baseline/whitebox-audit.json",
+      "bytes": 4690,
+      "sha256": "84d4e0f1a41cbf681a72371c42c536b321aaa36f81af775ac4ed03cd923084da"
+    },
+    {
+      "path": "evidence/build/android-preflight.json",
+      "bytes": 418,
+      "sha256": "8ed18fb3923ca6995f47a3d5ce6fdb16034fa3fdf9fbc6be446713eaccf30725"
+    },
+    {
+      "path": "evidence/build/capacitor-sync.json",
+      "bytes": 412,
+      "sha256": "57c4d51f9bd0857e21d5abf62930e092facc15d0162058884110285f1e54f62c"
+    },
+    {
+      "path": "evidence/build/capacitor-sync.log",
+      "bytes": 1060,
+      "sha256": "22bb91cc07b8e079a67cc9f1f07214635f32be11332f0a48476ad398ae660895"
+    },
+    {
+      "path": "evidence/build/desktop-host.json",
+      "bytes": 161,
+      "sha256": "1bff567c1a88246a6231668fb850c40effe190a7759f60ca71df9aca56b1dd2e"
+    },
+    {
+      "path": "evidence/build/device-discovery.json",
+      "bytes": 205,
+      "sha256": "33618b8f31a83c9a417c6d6c966344204e50e5278d40a8b05b3b6c5572614a38"
+    },
+    {
+      "path": "evidence/build/harmony-build-current.json",
+      "bytes": 454,
+      "sha256": "1aed13bf59021199bb0df9bb269df35228ec6b7cb18fe5010522e3ef03560d97"
+    },
+    {
+      "path": "evidence/build/harmony-build-current.log",
+      "bytes": 5885,
+      "sha256": "f86de8e018c6efb7a5f73430785388989b2f5fd7f1cde8e69158990cd483559f"
+    },
+    {
+      "path": "evidence/build/harmony-build.json",
+      "bytes": 438,
+      "sha256": "161cd5c74ce25f5b48a4bdc3099d3073486c85ded216d60933d228811cf51a59"
+    },
+    {
+      "path": "evidence/build/harmony-build.log",
+      "bytes": 2148,
+      "sha256": "f3282fcad6a88878b30d0fbccf55def37145bb189684393b1b68fa19ec907f60"
+    },
+    {
+      "path": "evidence/build/harmony-emulator-list.log",
+      "bytes": 1496,
+      "sha256": "a6668094adfdc8229efe963378cdd2a2a67e8f0cfe4eb7efc032d43818504a5c"
+    },
+    {
+      "path": "evidence/build/harmony-image-list.log",
+      "bytes": 3034,
+      "sha256": "117d16ffae5802d786ce933965675e0da3e0cfef8ec705c6d93907d447e4cfa9"
+    },
+    {
+      "path": "evidence/build/harmony-package.json",
+      "bytes": 539,
+      "sha256": "33a4acecb12a22d96bf5ad4d0fbddb765b82f38ca07e3217bbc0b8ba8425627a"
+    },
+    {
+      "path": "evidence/build/harmony-package.log",
+      "bytes": 257,
+      "sha256": "eebe804ebc7ee44f20ec998dca579deaca63d788ed7c62820c6a6fd9fd75acc6"
+    },
+    {
+      "path": "evidence/build/harmony-runtime-block.json",
+      "bytes": 346,
+      "sha256": "1b7a3d2a402bef798ce2c1da09447d59d1c3c654e763c4339ded14c3fd7f00db"
+    },
+    {
+      "path": "evidence/build/harmony-sync.json",
+      "bytes": 418,
+      "sha256": "a066f5a1c97c367d835af8ed9b9921e9fff539a05afe7eba50049e97c74267be"
+    },
+    {
+      "path": "evidence/build/harmony-sync.log",
+      "bytes": 45,
+      "sha256": "51f76727022e221ea61b7fc3688099aed0651ea23bf6864de441117f05a1b9d9"
+    },
+    {
+      "path": "evidence/build/ios-app-launch.json",
+      "bytes": 461,
+      "sha256": "4f8f8b7db2bb2051d71255a684a4b699c6b5c1744d412e7d5f14cfb3cb75ddb9"
+    },
+    {
+      "path": "evidence/build/ios-app-launch.log",
+      "bytes": 28,
+      "sha256": "18d1dd82bca0d42c2bd994881d8bf40239feb9cf80bb15aedf0cae32613ad9c9"
+    },
+    {
+      "path": "evidence/build/ios-destinations.log",
+      "bytes": 2377,
+      "sha256": "1f53c16115501165dc99050abc35db7a35cacf3d132d273f92c5113f400d2dd3"
+    },
+    {
+      "path": "evidence/build/ios-simulator-build.json",
+      "bytes": 634,
+      "sha256": "ef980d897ff9ee6ffd678c063837a097e39861f09701f64198773baa8941b6c0"
+    },
+    {
+      "path": "evidence/build/ios-simulator-build.log",
+      "bytes": 819745,
+      "sha256": "ca285e5b5dd634666497c5a45a635b6065f4bbb2de042b0d54d5606afa6f26f3"
+    },
+    {
+      "path": "evidence/build/ios-simulator-install.json",
+      "bytes": 173,
+      "sha256": "a43c97e139461ba31285c6c2c17a80d9cc5d2c05401705bd5e4737c6217e5922"
+    },
+    {
+      "path": "evidence/build/ios-ui-regression.json",
+      "bytes": 718,
+      "sha256": "f09cebe50aa9a8eb379275557fa0c4650e6bda5b2757566fa4c92169864f4b2b"
+    },
+    {
+      "path": "evidence/build/ios-ui-regression.log",
+      "bytes": 71526,
+      "sha256": "3a8b37df762215ed76c6d76f2e154ef1609ad96f56adc03d73892c2c4c204474"
+    },
+    {
+      "path": "evidence/build/jdk21-install.json",
+      "bytes": 687,
+      "sha256": "455c527b5940faf4d015a67349cc33c32aa2eb924828a4816f28192b9c1b9204"
+    },
+    {
+      "path": "evidence/build/playwright-browsers.json",
+      "bytes": 463,
+      "sha256": "e3b461b01e4b552ca94113c3b41bbe2ddeccd697d4bdc55a6f6f88b8884152fb"
+    },
+    {
+      "path": "evidence/build/playwright-browsers.log",
+      "bytes": 4597,
+      "sha256": "e812982c10cf6918f65b2c2672abdd9a96ab7dbaad7043f64494cd756306402c"
+    },
+    {
+      "path": "evidence/build/protocol-check.json",
+      "bytes": 429,
+      "sha256": "703e25ebdec1751da54b9a5bc7c4d1f9e33df74a62de91a909a9e3a1452dfd8a"
+    },
+    {
+      "path": "evidence/build/protocol-check.log",
+      "bytes": 144,
+      "sha256": "192f6b13cd9e34203507cd96c36306a568a743f05a2a2083c27574d40a984657"
+    },
+    {
+      "path": "evidence/build/resource-parity.json",
+      "bytes": 423,
+      "sha256": "e76221c585c5b7067a2864eacf218ef55728abe903e0b906f20740639985551f"
+    },
+    {
+      "path": "evidence/build/resource-parity.log",
+      "bytes": 336,
+      "sha256": "58b42ce24339b010d95e89f4cdcdba175c948db5109945f0d315e78262f8d05a"
+    },
+    {
+      "path": "evidence/build/source-change-audit.json",
+      "bytes": 968,
+      "sha256": "f219111abc5f4ea78b006c68b82a2427c7b88bf2fd91995910036c06d996a0dc"
+    },
+    {
+      "path": "evidence/build/test-cleanup.json",
+      "bytes": 218,
+      "sha256": "7dd2f6ba80795051cf639650c2ae11b341e71f9786c4a6ebd82af16ebf7e8140"
+    },
+    {
+      "path": "evidence/build/web-build-retry.json",
+      "bytes": 460,
+      "sha256": "f1e66c5463ed86206827cea06af9357d18d130b5394e93ccb3c698650970e2f2"
+    },
+    {
+      "path": "evidence/build/web-build-retry.log",
+      "bytes": 32182,
+      "sha256": "33eb11bef7b3c7fbe7907581a416efd9adc0a5922e7367c149683d4926db2bd3"
+    },
+    {
+      "path": "evidence/build/web-build-scoped.json",
+      "bytes": 417,
+      "sha256": "5dbdd806f0adcd440f11fb9ecffe507decda425e4fea286e50dcd2ad2c9cdf68"
+    },
+    {
+      "path": "evidence/build/web-build-scoped.log",
+      "bytes": 906,
+      "sha256": "665c98dc5906ab0dd0981f7f13ea47156ec93c88d9dc069fc2f7529acd5a115f"
+    },
+    {
+      "path": "evidence/build/web-build-single-thread.json",
+      "bytes": 472,
+      "sha256": "dff4e79da9f4ddc19f50425d791d291cabe3ff8954664dcdf5d66ac7abd3996e"
+    },
+    {
+      "path": "evidence/build/web-build-single-thread.log",
+      "bytes": 133,
+      "sha256": "61aef5cfc9b982e2fb597baa8465534ea971c3bb559aaa54f3a20064bb4422d3"
+    },
+    {
+      "path": "evidence/build/web-build.json",
+      "bytes": 406,
+      "sha256": "b173e960a832960c231c36d730dbd41aa062107551afddf5e89b3a7f012ac070"
+    },
+    {
+      "path": "evidence/build/web-build.log",
+      "bytes": 133,
+      "sha256": "61aef5cfc9b982e2fb597baa8465534ea971c3bb559aaa54f3a20064bb4422d3"
+    },
+    {
+      "path": "evidence/build/web-lint.json",
+      "bytes": 400,
+      "sha256": "6041ebeb35352d1ea4ae5db87a523a8a36f884433bbf188181713a25dc04cf54"
+    },
+    {
+      "path": "evidence/build/web-lint.log",
+      "bytes": 41,
+      "sha256": "0f81349c14e1ea21d8facac4820df851a76ce232b7403f9df0479a1529a3d5b9"
+    },
+    {
+      "path": "evidence/build/web-regression-current.json",
+      "bytes": 695,
+      "sha256": "52078dcfd9752eee98730ac792f95282e6c04eae64e50f0c96cebfb1285044bd"
+    },
+    {
+      "path": "evidence/build/web-regression-current.log",
+      "bytes": 5836,
+      "sha256": "86c24e6fd772980f1e73f3321d912bd098f272b07dc16295ab7de5e128c781d9"
+    },
+    {
+      "path": "evidence/build/web-regression.json",
+      "bytes": 662,
+      "sha256": "b973e740461dd5da009ff589d2df69b47371c5c960444726b6ae700bf34873fa"
+    },
+    {
+      "path": "evidence/build/web-regression.log",
+      "bytes": 9627,
+      "sha256": "0567fcaae811e6ec22cd7dd7e5ca6af680f4b154b63825a18695c656b7134234"
+    },
+    {
+      "path": "evidence/capabilities/desktop-browser-probe.json",
+      "bytes": 693,
+      "sha256": "ce6a2705d3421da61f06638927736500ed561b283faadf866cbbf9739a3912da"
+    },
+    {
+      "path": "evidence/capabilities/desktop-home-baseline.json",
+      "bytes": 1080,
+      "sha256": "c48f442aaec4855ea35b87771e8b2f6db66a347d6775fd4ac8a66bdb8a098508"
+    },
+    {
+      "path": "evidence/capabilities/runtime-contract-validation.json",
+      "bytes": 2441,
+      "sha256": "9ee7e58eb156fea8bb425349e81620bedff23a559482cbe9e6c2a8ccad515ace"
+    },
+    {
+      "path": "evidence/capabilities/whitebox-three-loader.json",
+      "bytes": 606,
+      "sha256": "a1083969ae17b84ca659e4c2547360c15642025722847f6fe7f4ba9f831a2c7b"
+    },
+    {
+      "path": "evidence/qa/artifacts/.last-run.json",
+      "bytes": 1468,
+      "sha256": "f86d02658ed16b218419131373f6c70e19e0847a4882edce649e74c076d7d059"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化-android-chromium/error-context.md",
+      "bytes": 1333,
+      "sha256": "2e8929c326fe79f25d08e93faabb89e64d202cf7bfb8d49c8b9609c14a9921ae"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化-android-chromium/trace.zip",
+      "bytes": 2039,
+      "sha256": "b163f5792bca1cb1e6717d011db87f0bc614ffd83ec0d6ea7ac585d98883cdef"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/error-context.md",
+      "bytes": 1327,
+      "sha256": "ca0a4283ed543e984e116d10af93e00efb8c4a6b7295ded101b36c02cc8924c7"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/trace.zip",
+      "bytes": 2032,
+      "sha256": "8e263aeeff17d35bfb12f2867275a879f6432f3cce270866740e6c4df377f118"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-非二维码图片不能生成随机设备，界面保持原样-android-chromium/error-context.md",
+      "bytes": 1306,
+      "sha256": "70655bd94918a4761f1c10506253d02942d8692ece083cc1fbb0e612dec62e34"
+    },
+    {
+      "path": "evidence/qa/artifacts/experience-非二维码图片不能生成随机设备，界面保持原样-android-chromium/trace.zip",
+      "bytes": 2013,
+      "sha256": "82a3fedda80079a70d518aa94601977de57f51cddf3df180c5a413325f100475"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/device-test.png",
+      "bytes": 6868,
+      "sha256": "1af80d9d0de6414da39caae8e64e1fef9309268cd74bd01d54fcb6b9760e137a"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-ios-webkit/device-test.png",
+      "bytes": 6868,
+      "sha256": "1af80d9d0de6414da39caae8e64e1fef9309268cd74bd01d54fcb6b9760e137a"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-android-chromium/01-home.png",
+      "bytes": 53982,
+      "sha256": "e72b309b38e8d1c518708692aa55afc9328732dc26e40a1730480090adf4312f"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-android-chromium/02-settings.png",
+      "bytes": 32271,
+      "sha256": "f1659a3ec9553ed6fe3b9b22f10ff1c9cad59a7af73aa83a08ebf4ea4f5e08b0"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-android-chromium/03-mall.png",
+      "bytes": 27005,
+      "sha256": "b5b730c72aa736c8de7cf7665809c55d944d11fbc1494fd2231b993d5c252ea7"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-ios-webkit/01-home.png",
+      "bytes": 102398,
+      "sha256": "4a019ab558d7c58e95c39102e59dbe610c544d8e30dd0a83f738793433725d18"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-ios-webkit/02-settings.png",
+      "bytes": 41677,
+      "sha256": "f46789fb319e46691c35817f253a17aeca3c6acf905a4c7e041364703ca88813"
+    },
+    {
+      "path": "evidence/qa/current-artifacts/parity-共享页面导航、商城、模拟配网与登录持久化-ios-webkit/03-mall.png",
+      "bytes": 36622,
+      "sha256": "4ba772e8f1858bad3661d5805a07ecd660d7ecd55cddb93384efc50e3eec330d"
+    },
+    {
+      "path": "evidence/qa/ios-ui-summary.json",
+      "bytes": 1270,
+      "sha256": "5780c42df51b603986c9390cd2ac9475a3dc66929189c747743d6bd006342348"
+    },
+    {
+      "path": "evidence/qa/native-observation-limits.json",
+      "bytes": 345,
+      "sha256": "9891b7d74c5093d04c4ab2fa72333bdff1ce2c3971dbbe0baec8ab30d41a347b"
+    },
+    {
+      "path": "evidence/qa/results-current.json",
+      "bytes": 42656,
+      "sha256": "04910cf547c712711afe0ef17de571402e8f0941532f81534aa52edb972ef091"
+    },
+    {
+      "path": "evidence/qa/results.json",
+      "bytes": 42679,
+      "sha256": "5905e3709894c3acb5aeb87341b6ec3d25594ec5596bde208142451adbd0fdf1"
+    },
+    {
+      "path": "evidence/visual/asset-audit-1.png",
+      "bytes": 1751685,
+      "sha256": "52f3c513ef5d1a67caed0a91796e04bfaa171d5991f113e38812a284dc793f91"
+    },
+    {
+      "path": "evidence/visual/asset-audit-2.png",
+      "bytes": 1549309,
+      "sha256": "1d7094883bd9f5615962d9d4d478eb0c68b34f16dd30f6e5c56c7074ea656ab7"
+    },
+    {
+      "path": "evidence/visual/asset-audit-3.png",
+      "bytes": 1325709,
+      "sha256": "39344734c5432cac574db8f5928a3fb4674b0826d06c7bcedc8b8ca7e0f33e01"
+    },
+    {
+      "path": "governance/decision-register.md",
+      "bytes": 1318,
+      "sha256": "986d6db0c407f723efdee2823f52ceddb0f22bfc282bdb691d5e5027363eb9b5"
+    },
+    {
+      "path": "governance/risks-decisions.csv",
+      "bytes": 4330,
+      "sha256": "7c7461bf65a4f265011508b888f63969b97e2fc67ce09e8c3fec7ca3a6cc5f28"
+    },
+    {
+      "path": "governance/user-decisions.json",
+      "bytes": 1004,
+      "sha256": "b47032d1d0574e0b5afe76515a5641216ad32a2947ef5800197f71cebb728345"
+    },
+    {
+      "path": "performance/benchmark-protocol.md",
+      "bytes": 2595,
+      "sha256": "9143c2d05e47ccbfd0388e56fdcff30be4995d0bd4c5855bdbac44f4371182e3"
+    },
+    {
+      "path": "performance/budgets.csv",
+      "bytes": 3790,
+      "sha256": "a9e887f1fb7e05975e9f7e0cc083bfbbcff21274f1bb825597b46a76cb0943cf"
+    },
+    {
+      "path": "performance/current-home-baseline.csv",
+      "bytes": 812,
+      "sha256": "91faf4387e27d871b3b22b3bdeb83bcff363f164c381c2d0838af3a20c259255"
+    },
+    {
+      "path": "performance/desktop-home-supplement.csv",
+      "bytes": 566,
+      "sha256": "5f69f5bddeeaf0b49efe20441a6fe12e2de116784132d8f14e1bd1c1863bcab9"
+    },
+    {
+      "path": "platform/capability-runbook.md",
+      "bytes": 1164,
+      "sha256": "7b75340141bdb0bf6a6c68ba0ebc35ecee4349ec7eb829e2c39473467b5c243f"
+    },
+    {
+      "path": "platform/compatibility-matrix.csv",
+      "bytes": 11427,
+      "sha256": "2af6d848b9efe5b0db409ca8ab24d263549549845fb76ca90e42ef9c2b4738a4"
+    },
+    {
+      "path": "platform/device-matrix.csv",
+      "bytes": 1582,
+      "sha256": "5a17ed2a1be5cad9f3a0600468cf369e10bb9beccfd5dd9872a38532604c09f4"
+    },
+    {
+      "path": "platform/environment-readiness.md",
+      "bytes": 4388,
+      "sha256": "dd44e6d79142a8427430cffc44043b4947a803b66dbb7c7ce1ac37bc7ef3e5f0"
+    },
+    {
+      "path": "platform/licenses/HarmonyOS_SDK_Agreement.txt",
+      "bytes": 17450,
+      "sha256": "8896d5474b8ab857cb62d635167cbecd94d5c5b85758887b98f8bae1c3e28c9e"
+    },
+    {
+      "path": "platform/licenses/HarmonyOS_Software_Service_Agreement.txt",
+      "bytes": 85442,
+      "sha256": "24ee2a62413a84577631c35f5898b95245679e8e4e841b1cf31ed501adc4426b"
+    },
+    {
+      "path": "qa/regression-matrix.csv",
+      "bytes": 15241,
+      "sha256": "68b604a0b9e13ea9180f98d1d1d9079765b4830b88f05cdc91b254ce2527e863"
+    },
+    {
+      "path": "qa/regression-scope.md",
+      "bytes": 980,
+      "sha256": "98390c4cd30594fb6e4305cb7f95bb84c1d3b322d7652f4df806411b8a274998"
+    },
+    {
+      "path": "spec/asset-conventions.md",
+      "bytes": 3953,
+      "sha256": "4627cfeacbff08c3579419fc5a963d554194ed67236176056cfd7d00a86353cb"
+    },
+    {
+      "path": "spec/cameras.json",
+      "bytes": 12867,
+      "sha256": "6aac14858a5060cedf48c2baedb2d0b4b0e58aab183ef8116605c4f56a46b5e6"
+    },
+    {
+      "path": "spec/coordinates.md",
+      "bytes": 1956,
+      "sha256": "32d181ba92a9a170e881dcd0bfefd796e7125b237f06a7bf2c26c6aabe54c1c5"
+    },
+    {
+      "path": "spec/runtime-contract.md",
+      "bytes": 1861,
+      "sha256": "4be248f84b65b2622bb72e0669943fc1428a32851cda3d1079e9a6bfe7b33f64"
+    },
+    {
+      "path": "spec/runtime-contract.schema.json",
+      "bytes": 20120,
+      "sha256": "56bb65f535a06acb81e02d54843bb980cd88fb347670072a6c43b6b84b88b9f2"
+    },
+    {
+      "path": "spec/sample-scene.json",
+      "bytes": 10561,
+      "sha256": "665fa7a9d50a7f28a3f90df0885285f41f34f11f3961f851d5b48be0ddef83b8"
+    },
+    {
+      "path": "spec/scope-acceptance.md",
+      "bytes": 3205,
+      "sha256": "cc17436ab0f76dfb560311e5c02575d8eb3b1bbf915240950ad2aa90ad5ee767"
+    },
+    {
+      "path": "tools/audit_baseline.py",
+      "bytes": 12048,
+      "sha256": "4fb3e9502847e6090cdaefc7ea6a6d24b50700c7e859d6ce4ff08ec7f2b346b8"
+    },
+    {
+      "path": "tools/finalize_delivery.py",
+      "bytes": 22872,
+      "sha256": "b4f1e486af1955bc94c0e0fde2b53711bf644e97a86572180588e62df3230ffd"
+    },
+    {
+      "path": "tools/generate_contract.py",
+      "bytes": 13420,
+      "sha256": "42ec93a42930af673c117ca9e5ad22bb6afd7880c84a85246fda1ba64a312e51"
+    },
+    {
+      "path": "tools/generate_specs.py",
+      "bytes": 34292,
+      "sha256": "9b3d0d47525a06e7cb894201128947a0146b4870f75a9fb6fbe2567a3102b494"
+    },
+    {
+      "path": "tools/home-baseline.html",
+      "bytes": 4681,
+      "sha256": "32a050764d657e71bf857f1c44a650f5647253f45cfa4327807e173fbf00876a"
+    },
+    {
+      "path": "tools/load_whitebox.mjs",
+      "bytes": 1432,
+      "sha256": "7572780d53439cfb7db46bd4f64a3cce7e000e55b2524aca990b25d6958b949d"
+    },
+    {
+      "path": "tools/run_check.py",
+      "bytes": 2613,
+      "sha256": "2b78528a0e368a6dbd6c598bb201cc21141ce7d6c235864d61b8eb5255b8dba8"
+    },
+    {
+      "path": "tools/validate_contract.mjs",
+      "bytes": 5880,
+      "sha256": "82d2566e8c33e8af85490110f0ea6834acf4438ce55b5ff8530da1bdeb043f1b"
+    }
+  ],
+  "excluded": [
+    "deliverables-manifest.json itself",
+    "external .build/phase0-ios-ui.xcresult (failure bundle)"
+  ],
+  "note": "存在文件与实测通过是不同概念；逐组状态见PHASE0_REVIEW.md。"
+}

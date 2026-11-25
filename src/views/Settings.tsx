@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, ChevronRight, Info, LogOut, QrCode, Radar, Trash2, TriangleAlert, Wifi } from 'lucide-react'
+import { Bell, ChevronRight, Globe, Info, LogOut, QrCode, Radar, Trash2, TriangleAlert, Wifi } from 'lucide-react'
 import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { AvatarBadge } from '../components/AvatarBadge'
@@ -17,6 +17,7 @@ export function SettingsView() {
     <>
       <TopBar title="设置" onBack={() => navigate({ name: 'home' })} />
       <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 safe-bottom">
+        {(import.meta.env.DEV || import.meta.env.VITE_PLANET_PREVIEW === '1') && <section className="rounded-lg bg-[#eef1e6] p-2"><button type="button" onClick={() => navigate({ name: 'planetPreview' })} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left"><Globe size={19} className="text-[#73825d]" /><span className="flex-1"><span className="block text-sm font-medium">星球预览</span><span className="text-xs text-[#96917e]">看看草原、树林与流动的溪水</span></span><ChevronRight size={17} /></button></section>}
         <section className="rounded-lg p-0">
           <button
             type="button"

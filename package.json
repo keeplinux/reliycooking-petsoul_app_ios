@@ -8,14 +8,14 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "sync": "npm run build && npx cap sync && node scripts/sync-harmony.mjs",
+    "sync": "npm run sync:ios",
     "sync:ios": "npm run build && npx cap sync ios",
     "sync:android": "npm run build && npx cap sync android",
     "open:ios": "npx cap open ios",
     "open:android": "npx cap open android",
     "verify:parity": "node scripts/verify-parity.mjs",
     "build:ios": "npm run sync:ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath .build/ios CODE_SIGNING_ALLOWED=NO build",
-    "test:web": "playwright test",
+    "test:web": "playwright test --project=ios-webkit",
     "verify:baseline": "node scripts/verify-baseline.mjs",
     "test:ios": "sh scripts/test-ios.sh",
     "release:ios": "sh scripts/release-ios.sh",
@@ -23,7 +23,10 @@
     "verify:water-protocol": "node scripts/verify-water-protocol.mjs",
     "sync:harmony": "npm run build && node scripts/sync-harmony.mjs",
     "build:harmony": "npm run sync:harmony && node scripts/build-harmony.mjs",
-    "verify:harmony-package": "python3 scripts/verify-harmony-package.py"
+    "verify:harmony-package": "python3 scripts/verify-harmony-package.py",
+    "build:planet-preview": "node scripts/build-planet-preview.mjs",
+    "build:planet-preview:ios": "node scripts/build-planet-preview.mjs --ios",
+    "test:planet-preview": "playwright test tests/web/planet-preview.spec.ts --project=ios-webkit"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "8.3.0",

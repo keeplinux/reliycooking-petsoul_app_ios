@@ -1,0 +1,2 @@
+﻿scope,device,durationMs,frames,frameP50Ms,frameP95Ms,frameP99Ms,cpuSubmissionP95Ms,drawCallsMin,drawCallsMax,trianglesMin,trianglesMax,renderWidth,renderHeight,dpr,shadowsEnabled,phoneAcceptance,evidence,limitations
+desktop_vite_current_home_diagnostic,MacBookAir M2 8GB / in-app Chromium158,30004.39999999851,1801,16.699999999254942,17.699999999254942,18,0.3999999985098839,4,11,3152,4680,2560,1440,2,False,False,evidence/capabilities/desktop-home-baseline.json,30秒空闲采样；当前旧程序化场景；非手机/非未来毛绒性能，非GPU/RSS测量

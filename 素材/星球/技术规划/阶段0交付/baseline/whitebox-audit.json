@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceSha256": "9729a78407c972e68663f6ddba5e6939461e5c749e6409c8180aa2ce142b4cbc",
+  "format": {
+    "version": "2.0",
+    "generator": "THREE.GLTFExporter r186"
+  },
+  "fileBytes": 66740268,
+  "externalDependencies": [],
+  "nodeCount": 7019,
+  "reachableNodeCount": 7019,
+  "meshDefinitions": 3252,
+  "meshNodeInstances": 4190,
+  "primitiveDefinitions": 3252,
+  "trianglesMeshDefinitions": 1108441,
+  "trianglesExpandedInstances": 2369113,
+  "lineSegmentsExpandedInstances": 59400,
+  "verticesMeshDefinitions": 2368849,
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.82,
+          0.82,
+          0.82,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "name": "Whitebox — neutral geometry reference"
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.82,
+          0.82,
+          0.82,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "name": "Whitebox — neutral geometry reference"
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7230551289161951,
+          0.7230551289161951,
+          0.7011018919268015,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true
+    }
+  ],
+  "textures": 0,
+  "animations": 0,
+  "skins": 0,
+  "bboxMin": [
+    -3.0,
+    -3.1606974601745605,
+    -3.357512950897217
+  ],
+  "bboxMax": [
+    3.0,
+    3.1609013080596924,
+    3.474079132080078
+  ],
+  "bboxCenter": [
+    0.0,
+    0.00010192394256591797,
+    0.058283090591430664
+  ],
+  "radialExtentFromOrigin": [
+    2.9999998343459424,
+    3.5681652024600585
+  ],
+  "baseSphere": {
+    "meshIndex": 0,
+    "radiusMin": 2.999999761581421,
+    "radiusMax": 3.051947832107544,
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "inferredFrom": "first spherical mesh and whitebox preview origin"
+  },
+  "nearZeroAreaTrianglesMeshDefinitions": 608,
+  "nonfinitePositionComponents": 0,
+  "primitivesWithoutNormal": 1,
+  "primitivesWithoutUV": 8,
+  "mirroredMeshNodes": 0,
+  "nonuniformScaledMeshNodes": 942,
+  "uniqueGeometryMaterialFingerprints": 2802,
+  "duplicatedGeometryMaterialDefinitions": 450,
+  "treeCandidateRadialCheck": {
+    "method": "12-child tree group and trunk offset [0,0.13,0]; structural heuristic, not semantic IDs",
+    "count": 66,
+    "maxErrorDegrees": 1.2074182697257333e-06,
+    "samples": [
+      {
+        "node": 3,
+        "root": [
+          -2.045499643000185,
+          1.7805039249282006,
+          1.3850178283078747
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 16,
+        "root": [
+          -1.6751850667191275,
+          1.667218975531673,
+          1.9249142791374525
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 29,
+        "root": [
+          -1.2761334841008896,
+          2.0741407607685516,
+          1.8300636864672852
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 42,
+        "root": [
+          -1.8779841835339859,
+          1.462737678258199,
+          1.8969486254335994
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 55,
+        "root": [
+          -1.8439205897466322,
+          1.8140312866276989,
+          1.607689274963382
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 68,
+        "root": [
+          -1.3660104379628075,
+          1.8943022278774286,
+          1.959533032844807
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 81,
+        "root": [
+          -1.2744165037403328,
+          2.268645512835692,
+          1.5773186068368144
+        ],
+        "radialUpErrorDegrees": 0.0
+      },
+      {
+        "node": 94,
+        "root": [
+          -1.600725862042576,
+          1.9582507301110965,
+          1.6900170990821315
+        ],
+        "radialUpErrorDegrees": 0.0
+      }
+    ]
+  },
+  "semanticRegions": {
+    "status": "not_tagged",
+    "note": "generic mesh names; no stable forest/desert/volcano/pole IDs in source"
+  },
+  "runtimeDrawCalls": null,
+  "runtimeDrawCallsStatus": "not_measured; mesh count is not draw calls",
+  "limitations": [
+    "未运行完整 glTF Validator",
+    "未自动证明全局无穿插/无 UV 拉伸",
+    "树木结构识别不替代逐区域视觉验收",
+    "基础球体半径不等于包围盒半径；地形与树冠自然凸起另计",
+    "源预览灯光跟随相机；生产场景须按固定世界主光重新验收"
+  ]
+}

@@ -1,0 +1,398 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project tests/ios/ParityTests.xcodeproj -scheme ParityUITests -destination "platform=iOS Simulator,name=iPhone 17 Pro" -derivedDataPath .build/ios-tests -resultBundlePath .build/phase0-ios-ui.xcresult CODE_SIGNING_ALLOWED=NO test
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/phase0-ios-ui.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'ParityUITests' in project 'ParityTests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: d47542db7234697b713c71b6f6fd8f0a
+Build description path: /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/XCBuildData/d47542db7234697b713c71b6f6fd8f0a.xcbuilddata
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityTests-bea72e758c2b56efb28eb6a5d08c7d82-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityTests-bea72e758c2b56efb28eb6a5d08c7d82-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+    builtin-create-build-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-project-headers.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/empty-ParityUITests.plist (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/empty-ParityUITests.plist
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyMetadataFileList (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyStaticMetadataFileList (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-own-target-headers.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-generated-files.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-target-headers.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-non-framework-target-headers.hmap (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_const_extract_protocols.json (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftConstValuesFileList (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.LinkFileList (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.LinkFileList
+
+WriteAuxiliaryFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-OutputFileMap.json (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    write-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-OutputFileMap.json
+
+MkDir /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /bin/mkdir -p /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest
+
+ProcessInfoPlistFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Info.plist /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/empty-ParityUITests.plist (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-infoPlistUtility /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/empty-ParityUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Info.plist
+
+SwiftDriver ParityUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ParityUITests -Onone @/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -sdk-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-generated-files.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-own-target-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-project-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-Swift.h -working-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_stddef-1CFK7YJX77BYQ3RER0BD2J1X1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/ptrauth-3Q1D5F9SR9P50UAAOB4FN1347.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_AvailabilityInternal-7XATT297MHAATWDO9N2ZT58GD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/DeveloperToolsSupport-1XJK8ZM7Z8E7VSY5IM9THON6F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_stdarg-397XEY69CQSGJX5UDTJUI7XWI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_float-47NKE99IL1ZCAAWZFXW8I7QWL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/SwiftShims-7FHP508VOPB613CWX6YJH5XVS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_SwiftConcurrencyShims-C0C5O2RDVJW3U2T3G8J2B2LWZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/ptrcheck-74AYV9HJCJH1GKE3WVAUG1HR0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_stdbool-9A9GNC05BZIFJ9I8WDKUQZXI7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_DarwinFoundation1-7TWRJM3RXMX03M47T23IZZRTL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_DarwinFoundation2-CXD4AQHT72ID1BQONSY1CJ0MB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_limits-5EQYHZV6O76Q5CX74893AGCKY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_stdint-BB55ZEO3SVFTQT6FUV2MULNNC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/sys_types-BW0K22BT8NP6MQ0VCCYE51P5L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_tgmath-62JYV3YV400ICOOXI5RZUYCW6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_stdatomic-BR2KOQHZJ7SEC8SM4KKRTE6E8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_intrinsics-4CHM29F591HMZXOOZ3GT13KFK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_DarwinFoundation3-E9E8CAS00NS3PY7NIC2I9DARN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/_Builtin_inttypes-A73CKVGRP0ZZE5DYIKOK5DBJS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Darwin-9KJSA82US5TXNPHDAYMD95BER.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/simd-BFZD3QQRUOP1EWE2G607UFU9B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/MachO-4734YU8MX52GHBIUVSPCP8H84.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/ObjectiveC-3G451H5IX01KPYIQZO80J2F8O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/os_object-95NNEWTJEFI92CWBDBUCESXIX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Spatial-CZ0BHD43KNHEOWJ9ZKR1036BG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/os_workgroup-4QWOMTY7ULPYON90RZZ43AEPK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Dispatch-CPLH7F6ZHKXYA6SQ9HTWLRB3J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreFoundation-CDHU5OUI1YZQLVFOFNKLS51QW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/XPC-D67KZ5VWSWEGNBPZQATGAKAO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/os-81WH3C64OKHZP973CY7DD5EAA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CFNetwork-EAEQFE0VTWFBZWFAER0RS7BMH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreGraphics-B4KCSDCXY4OKIMI9URO5H77EC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Security-A7EGEYDZNGJZ5BJ34148WP4W0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Foundation-Q2II5X5SSKXDTXJV0HMXWWJ0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/ImageIO-9056LS70NI1AXJ02ZHRB6ACUP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreText-ESD4UBQEGU5D9CLCIR42WGXUU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/UIUtilities-8Z8SNCPKG78T0IIWZDKLCDLS9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Accessibility-8BHOZSNFQHPALTSO9E8A0QWWW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Symbols-3ED2PA5EKN0G0KR94V9100SHE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/OpenGLES-AUSHTR861QK96CXZ8QMI664FX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/OSLog-19PQ43A1X7M2SJEMSRUCR8GI0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreTransferable-3O7A1DGC9EHADFXQV3MD8OWQZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/DataDetection-E5PLJ6MAPMVDTRO37OT4SOVS5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/UserNotifications-CGUPTI7MHR7S2APYDX13DYQOS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/FileProvider-APC3B95ZDFV7PNONQK9LK29U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/UniformTypeIdentifiers-9S4O5V130GWAPBVRDS3BWW109.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/IOSurface-EWPHBOFL7NEWQUK84UO3FYWGQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Metal-5S14MP1BP8270EU5Q7KBAJKCA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreVideo-CM8ML6QJXO66KXNKU62EVOG9M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/CoreImage-78PW4TSIVRWLTCAW2QB6QUDO2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/QuartzCore-6U5712AZKLLI21FUN8KG7MSE6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/SwiftUICore-6REG82GA82FWSZP31I8R64NIG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/UIKit-CY5AUNP3KUZ02UQVJA16XSXAX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-62F69D306C0I8981RGX3HOE0V.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-2JW7CW6XKUHT7.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-5QUI1C8DSZMWDTQCGGX8E7W7C.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-ZR6RTC5IS8TU.swiftmodule
+
+SwiftCompile normal arm64 Compiling\ ParityUITests.swift /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/UITests/ParityUITests.swift (in target 'ParityUITests' from project 'ParityTests')
+
+SwiftCompile normal arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/UITests/ParityUITests.swift (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ParityUITests (in target 'ParityUITests' from project 'ParityTests')
+
+SwiftCompile normal arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/UITests/ParityUITests.swift (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ParityUITests (in target 'ParityUITests' from project 'ParityTests')
+
+SwiftDriver\ Compilation\ Requirements ParityUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ParityUITests -Onone @/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -sdk-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-generated-files.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-own-target-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-project-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-Swift.h -working-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources/ParityUITests-Swift.h /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-Swift.h (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-Swift.h -o /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources/ParityUITests-Swift.h
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.abi.json (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.abi.json /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftdoc (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftdoc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftsourceinfo (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftsourceinfo /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ParityUITests.swift (in target 'ParityUITests' from project 'ParityTests')
+
+SwiftDriver\ Compilation ParityUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ParityUITests -Onone @/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -sdk-module-cache-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-generated-files.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-own-target-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests-project-headers.hmap -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources/arm64 -Xcc -I/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-Swift.h -working-directory /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/ParityUITests normal (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.swiftmodule @/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/ParityUITests
+
+CopySwiftLibs /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/ParityUITests --scan-folder /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Frameworks --scan-folder /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/PlugIns --scan-folder /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/SystemExtensions --scan-folder /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ParityUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.pawlink.petwater.paritytests --output /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/ParityUITests --dependency-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests_dependency_info.dat --stringsdata-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftFileList --metadata-file-list /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyMetadataFileList --static-metadata-file-list /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/Objects-normal/arm64/ParityUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-25 16:06:34.216 appintentsmetadataprocessor[4410:487265] Starting appintentsmetadataprocessor export
+2026-11-25 16:06:34.226 appintentsmetadataprocessor[4410:487265] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Info.plist --temp-dir-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ssu --bundle-id com.pawlink.petwater.paritytests --product-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest --extracted-metadata-path /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Metadata.appintents --metadata-file-list /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Intermediates.noindex/ParityTests.build/Debug-iphonesimulator/ParityUITests.build/ParityUITests.DependencyMetadataFileList --source-file /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Info.plist --archive-ssu-assets
+2026-11-25 16:06:34.271 appintentsnltrainingprocessor[4411:487270] Parsing options for appintentsnltrainingprocessor
+2026-11-25 16:06:34.272 appintentsnltrainingprocessor[4411:487270] Starting AppIntents SSU YAML Generation
+2026-11-25 16:06:34.273 appintentsnltrainingprocessor[4411:487270] No AppShortcuts found - Skipping.
+
+CopyAndPreserveArchs /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/ParityUITests-Runner (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/ParityUITests-Runner -extract arm64
+
+MkDir /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /bin/mkdir -p /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PkgInfo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app
+
+CopyPlistFile /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Info.plist /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME ParityUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.pawlink.petwater.paritytests.xctrunner --macro-expansion TESTPRODUCTNAME ParityUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.pawlink.petwater.paritytests --copy-value UIDeviceFamily /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest/Info.plist --outdir /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app -- /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+Copy /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    builtin-RegisterExecutionPolicyException /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest
+
+Touch /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest (in target 'ParityUITests' from project 'ParityTests')
+    cd /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios
+    /usr/bin/touch -c /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/ios-tests/Build/Products/Debug-iphonesimulator/ParityUITests-Runner.app/PlugIns/ParityUITests.xctest
+
+2026-11-25 16:06:40.644 xcodebuild[4289:486464]  iOSSimulator: 📱<DVTiPhoneSimulator (0x76c95a0280), iPhone 17 Pro, unknown class, 26.5 (23F77), [DEVICE_ID_REDACTED]> unable to connect to "com.apple.instruments.deviceservice.lockdown" (Error Domain=DVTiPhoneSimulatorErrorDomain Code=-1 "DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED])" UserInfo={NSLocalizedDescription=DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED]), NSUnderlyingError=0x76c7d64480 {Error Domain=DTServiceHubClient Code=1 "'localDeviceConnectionWithError:' failed but didn't provide an error." UserInfo={NSLocalizedDescription='localDeviceConnectionWithError:' failed but didn't provide an error.}}})
+2026-11-25 16:06:40.695 xcodebuild[4289:486460]  iOSSimulator: 📱<DVTiPhoneSimulator (0x76c95a0280), iPhone 17 Pro, unknown class, 26.5 (23F77), [DEVICE_ID_REDACTED]> unable to connect to "com.apple.instruments.deviceservice.lockdown" (Error Domain=DVTiPhoneSimulatorErrorDomain Code=-1 "DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED])" UserInfo={NSLocalizedDescription=DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED]), NSUnderlyingError=0x76c7d640f0 {Error Domain=DTServiceHubClient Code=1 "'localDeviceConnectionWithError:' failed but didn't provide an error." UserInfo={NSLocalizedDescription='localDeviceConnectionWithError:' failed but didn't provide an error.}}})
+2026-11-25 16:06:40.824 xcodebuild[4289:486463]  iOSSimulator: 📱<DVTiPhoneSimulator (0x76c95a0280), iPhone 17 Pro, unknown class, 26.5 (23F77), [DEVICE_ID_REDACTED]> unable to connect to "com.apple.instruments.deviceservice.lockdown" (Error Domain=DVTiPhoneSimulatorErrorDomain Code=-1 "DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED])" UserInfo={NSLocalizedDescription=DTServiceHubClient failed to bless service hub for simulator iPhone 17 Pro ([DEVICE_ID_REDACTED]), NSUnderlyingError=0x76c7d64090 {Error Domain=DTServiceHubClient Code=1 "'localDeviceConnectionWithError:' failed but didn't provide an error." UserInfo={NSLocalizedDescription='localDeviceConnectionWithError:' failed but didn't provide an error.}}})
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/phase0-ios-ui.xcresult
+
+2026-11-25 16:12:22.879 xcodebuild[4289:486344] [MT] IDETestOperationsObserverDebug: 348.334 elapsed -- Testing started completed.
+2026-11-25 16:12:22.879 xcodebuild[4289:486344] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-25 16:12:22.879 xcodebuild[4289:486344] [MT] IDETestOperationsObserverDebug: 348.335 sec, +348.335 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/fiyhong/Project/petsoul/petsoul_app_ios/.build/phase0-ios-ui.xcresult
+
+Testing failed:
+	ParityUITests-Runner (4431) encountered an error (The test runner hung before establishing connection.)
+
+** TEST FAILED **
+
+Testing started

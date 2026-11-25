@@ -1,0 +1,174 @@
+{
+  "status": "passed",
+  "verified": 42,
+  "results": [
+    {
+      "path": "素材/星球/正面.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/背面火山.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/左面.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/右面.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/北极.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/南极.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/世界地图.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/01-草原地块.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/02-草丘与缓坡.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/03-沙漠地块-v2.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/04-沙丘.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/05-海岸过渡带-v2.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/01-地形/06-小岛.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/07-圆冠阔叶树.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/08-棕榈树.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/09-低矮灌木.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/10-草丛.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/11-单株小花.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/02-植被/12-花草组合簇.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/03-山石/13-独立岩石.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/03-山石/14-岩石组合.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/03-山石/15-攀爬山体.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/04-水系/16-河道水面-v2.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/04-水系/17-河床与河岸.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/04-水系/18-入海口.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/04-水系/19-海洋球壳.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/05-火山/20-火山山体.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/05-火山/21-熔岩湖.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/05-火山/22-熔岩流-v2.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/05-火山/23-火山岩块.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/06-极地/24-北极冰盖.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/06-极地/25-南极冰盖.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/06-极地/26-浮冰.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/06-极地/27-冰川断面与冰脊.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/07-猫咪设施/28-木桥.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/07-猫咪设施/29-树洞猫窝.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/07-猫咪设施/30-木质猫爬架.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/08-猫咪/31-猫咪基础模型.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/09-云朵/32-团簇云.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/09-云朵/33-层叠云.png",
+      "unchanged": true
+    },
+    {
+      "path": "素材/星球/元素素材/图示审核/09-云朵/34-细长卷云.png",
+      "unchanged": true
+    },
+    {
+      "path": "output/planets/cat-planet-whitebox.glb",
+      "unchanged": true
+    }
+  ]
+}

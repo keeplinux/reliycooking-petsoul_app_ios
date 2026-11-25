@@ -1,0 +1,16 @@
+{
+  "id": "web-build-scoped",
+  "startedAtUTC": "2026-11-25T07:51:27.187365+00:00",
+  "durationSeconds": 5.471,
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/web-build-scoped.log",
+  "logSha256": "665c98dc5906ab0dd0981f7f13ea47156ec93c88d9dc069fc2f7529acd5a115f"
+}

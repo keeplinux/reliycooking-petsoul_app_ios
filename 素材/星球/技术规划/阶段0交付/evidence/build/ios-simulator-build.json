@@ -1,0 +1,26 @@
+{
+  "id": "ios-simulator-build",
+  "startedAtUTC": "2026-11-25T07:59:12.650762+00:00",
+  "durationSeconds": 32.859,
+  "command": [
+    "xcodebuild",
+    "-project",
+    "ios/App/App.xcodeproj",
+    "-scheme",
+    "App",
+    "-configuration",
+    "Debug",
+    "-sdk",
+    "iphonesimulator",
+    "-derivedDataPath",
+    ".build/ios",
+    "CODE_SIGNING_ALLOWED=NO",
+    "build"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/ios-simulator-build.log",
+  "logSha256": "ca285e5b5dd634666497c5a45a635b6065f4bbb2de042b0d54d5606afa6f26f3"
+}

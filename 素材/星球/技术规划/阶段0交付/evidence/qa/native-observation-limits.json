@@ -1,0 +1,10 @@
+{
+  "scope": "本轮原生界面观测限制",
+  "api": "cua.getApp(com.apple.iphonesimulator)",
+  "result": "failed",
+  "service": "ScreenCaptureKit",
+  "code": -3811,
+  "effect": "不能取得模拟器页面画面；未据simctl launch成功宣称页面已观察",
+  "privacySettingsChanged": false,
+  "deviceConnectionDeferredByUser": true
+}

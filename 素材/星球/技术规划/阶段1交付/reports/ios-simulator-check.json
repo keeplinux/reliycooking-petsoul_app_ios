@@ -1,0 +1,66 @@
+{
+  "device": "BD8BEFB4-D581-4CC4-8648-456CB75B2777",
+  "phoneConnected": false,
+  "steps": [
+    {
+      "command": [
+        "xcrun",
+        "simctl",
+        "bootstatus",
+        "BD8BEFB4-D581-4CC4-8648-456CB75B2777",
+        "-b"
+      ],
+      "exitCode": 0,
+      "seconds": 1.8,
+      "log": "ios-simulator-0.log"
+    },
+    {
+      "command": [
+        "xcrun",
+        "simctl",
+        "install",
+        "BD8BEFB4-D581-4CC4-8648-456CB75B2777",
+        ".build/planet-preview-ios/Build/Products/Debug-iphonesimulator/App.app"
+      ],
+      "exitCode": 0,
+      "seconds": 17.9,
+      "log": "ios-simulator-1.log"
+    },
+    {
+      "command": [
+        "xcodegen",
+        "generate",
+        "--spec",
+        "tests/ios/project.yml"
+      ],
+      "exitCode": 0,
+      "seconds": 1.4,
+      "log": "ios-simulator-2.log"
+    },
+    {
+      "command": [
+        "xcodebuild",
+        "-project",
+        "tests/ios/ParityTests.xcodeproj",
+        "-scheme",
+        "ParityUITests",
+        "-destination",
+        "platform=iOS Simulator,id=BD8BEFB4-D581-4CC4-8648-456CB75B2777",
+        "-parallel-testing-enabled",
+        "NO",
+        "-only-testing:ParityUITests/PlanetPreviewUITests",
+        "-derivedDataPath",
+        ".build/planet-preview-ios-tests",
+        "-resultBundlePath",
+        ".build/planet-preview-ios-tests-result.xcresult",
+        "CODE_SIGNING_ALLOWED=NO",
+        "test"
+      ],
+      "exitCode": "timeout",
+      "seconds": 180.1,
+      "log": "ios-simulator-3.log"
+    }
+  ],
+  "nativeUiPassed": false,
+  "restoredShutdown": true
+}

@@ -1,0 +1,24 @@
+{
+  "scope": "Node.js GLTFLoader CPU parse, no GPU rendering or phone performance",
+  "threeRevision": "186",
+  "source": "/Users/fiyhong/Project/petsoul/petsoul_app_ios/output/planets/cat-planet-whitebox.glb",
+  "durationMs": 425.96733399999994,
+  "meshes": 4189,
+  "lines": 1,
+  "objects": 7020,
+  "animations": 0,
+  "bboxMin": [
+    -3,
+    -3.1606974601745605,
+    -3.357512950897217
+  ],
+  "bboxMax": [
+    3,
+    3.1609013080596924,
+    3.474079132080078
+  ],
+  "status": "passed",
+  "limits": [
+    "Loading proves format/geometry traversal only; shader and GPU compatibility are not tested."
+  ]
+}

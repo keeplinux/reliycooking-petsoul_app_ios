@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "passed",
+  "positiveSample": "passed",
+  "negativeCases": [
+    {
+      "name": "duplicate entity",
+      "status": "rejected_as_expected",
+      "errors": [
+        "duplicate entity: ground_001"
+      ]
+    },
+    {
+      "name": "missing asset",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing entity asset unknown_asset"
+      ]
+    },
+    {
+      "name": "missing region",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing entity region unknown_region"
+      ]
+    },
+    {
+      "name": "missing material",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing material unknown_material"
+      ]
+    },
+    {
+      "name": "missing navigation endpoint",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing nav edge endpoint"
+      ]
+    },
+    {
+      "name": "missing facility anchor",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing nav anchor unknown_anchor"
+      ]
+    },
+    {
+      "name": "missing water port",
+      "status": "rejected_as_expected",
+      "errors": [
+        "missing module connection port"
+      ]
+    },
+    {
+      "name": "unexpected field",
+      "status": "rejected_as_expected",
+      "errors": [
+        ".entities[0]: should NOT have additional properties"
+      ]
+    },
+    {
+      "name": "invalid latitude",
+      "status": "rejected_as_expected",
+      "errors": [
+        ".entities[0].location.latitudeDeg: should be <= 90"
+      ]
+    },
+    {
+      "name": "zero scale",
+      "status": "rejected_as_expected",
+      "errors": [
+        ".entities[0].uniformScale: should be > 0"
+      ]
+    },
+    {
+      "name": "non-unit wind",
+      "status": "rejected_as_expected",
+      "errors": [
+        "non-unit wind direction"
+      ]
+    },
+    {
+      "name": "planned assets cannot be production",
+      "status": "rejected_as_expected",
+      "errors": [
+        "production resource unavailable: grassland_a",
+        "production resource unavailable: broadleaf_a",
+        "production resource unavailable: river_water_a",
+        "production resource unavailable: river_water_b",
+        "production resource unavailable: cat_a",
+        "production resource unavailable: bridge_a"
+      ]
+    }
+  ],
+  "limitations": [
+    "Not a physical seam, collision, animation, performance or runtime-host acceptance test."
+  ]
+}

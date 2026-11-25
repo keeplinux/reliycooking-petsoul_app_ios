@@ -1,0 +1,12 @@
+{
+  "source": "xcrun devicectl",
+  "devices": [
+    {
+      "platform": "iOS",
+      "model": "iPhone 13",
+      "system": "27.0.1",
+      "connection": "unavailable",
+      "paired": "paired"
+    }
+  ]
+}

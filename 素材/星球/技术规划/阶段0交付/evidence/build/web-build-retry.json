@@ -1,0 +1,17 @@
+{
+  "id": "web-build-retry",
+  "startedAtUTC": "2026-11-25T07:46:35.085912+00:00",
+  "durationSeconds": 160.608,
+  "command": [
+    "node",
+    "node_modules/vite/bin/vite.js",
+    "build",
+    "--debug"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 124,
+  "timedOut": true,
+  "status": "failed",
+  "log": "evidence/build/web-build-retry.log",
+  "logSha256": "33eb11bef7b3c7fbe7907581a416efd9adc0a5922e7367c149683d4926db2bd3"
+}

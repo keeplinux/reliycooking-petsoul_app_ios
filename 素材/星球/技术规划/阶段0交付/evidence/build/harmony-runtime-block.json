@@ -1,0 +1,8 @@
+{
+  "latestTarget": "HarmonyOS7.0.0(26.0.0) Release 7.0.0.107",
+  "latestSdk": "26.0.0.105 Release",
+  "latestInstall": "declined at SDK agreement; answered n; no image installed",
+  "existingApi13Start": "declined at software-service agreement; answered n; emulator did not start",
+  "userDecision": "D05",
+  "runtimeAcceptance": "not_tested"
+}

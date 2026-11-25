@@ -1,0 +1,16 @@
+{
+  "id": "protocol-check",
+  "startedAtUTC": "2026-11-25T07:59:13.876901+00:00",
+  "durationSeconds": 0.213,
+  "command": [
+    "npm",
+    "run",
+    "verify:water-protocol"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/protocol-check.log",
+  "logSha256": "192f6b13cd9e34203507cd96c36306a568a743f05a2a2083c27574d40a984657"
+}

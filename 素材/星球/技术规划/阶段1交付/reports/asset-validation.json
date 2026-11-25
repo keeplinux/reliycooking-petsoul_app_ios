@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "version": "s1-ios-20261125-v1",
+  "modelCount": 9,
+  "expandedTriangles": 98092,
+  "maxRadialDeg": 0.0000012074182697257333,
+  "minWaterOutwardDot": 0.9980166971257317,
+  "seamPositionPU": 0,
+  "seamUV": 0,
+  "referenceUnchanged": true,
+  "files": [
+    {
+      "url": "felt-color.png",
+      "sha256": "13b791e5d3aac7cd2cf94e7cc08125c2f2c595722686822984ea734ec0df74e5",
+      "bytes": 146118
+    },
+    {
+      "url": "felt-normal.png",
+      "sha256": "9453b80bb50c11af5e825336ab0bffcb033291f1581f296c97a6e0ada87c8978",
+      "bytes": 626844
+    },
+    {
+      "url": "felt-roughness.png",
+      "sha256": "823c1222fdc054578c5d2124dc8c5c5ad2d9f27038ad8493747c88c70019bdc7",
+      "bytes": 102859
+    },
+    {
+      "url": "planet_proxy-e98986eb4e91.glb",
+      "sha256": "e98986eb4e9150ea78e11397d18d9e0fc190e2d53a36051a2835f7cef8459568",
+      "bytes": 351700
+    },
+    {
+      "url": "grassland_a-c8783c53eee1.glb",
+      "sha256": "c8783c53eee12000346f4f7684ea7282a2ff1b4bef63e6fbb29245126d15571b",
+      "bytes": 135032
+    },
+    {
+      "url": "broadleaf_a-3f0445b1f6e9.glb",
+      "sha256": "3f0445b1f6e943ec7ff641a6d714637e1e7434f145e274c96d12e2cb6e1764b0",
+      "bytes": 952396
+    },
+    {
+      "url": "grass_clump_a-0f542789b6b6.glb",
+      "sha256": "0f542789b6b6a880f8793423bbe8e37ed9c0e0a2d9ba9dd59178fbd156dfdb89",
+      "bytes": 6832
+    },
+    {
+      "url": "cat_a-ba9384b22140.glb",
+      "sha256": "ba9384b22140e8fc3a2c54e6cd14c4c71e52bfc59aed4dda482b75debe08d969",
+      "bytes": 591664
+    },
+    {
+      "url": "river_water_b_0-85a0822f7d3f.glb",
+      "sha256": "85a0822f7d3f87f2d956e055880ad6beec45ff226b63d74ebe29a81f3cc63994",
+      "bytes": 20308
+    },
+    {
+      "url": "river_bed_b_0-1c6ba657b7d7.glb",
+      "sha256": "1c6ba657b7d7ec37f3edc4218c0fc2209c19e5f36ccec180eb3880d6c6e9e4be",
+      "bytes": 23856
+    },
+    {
+      "url": "river_water_b_1-1adc2c2aed98.glb",
+      "sha256": "1adc2c2aed98e188a3357445c1bbad3df2a0114f4bdee620793c2eb8f4ed402c",
+      "bytes": 20324
+    },
+    {
+      "url": "river_bed_b_1-1dd8518ce6ae.glb",
+      "sha256": "1dd8518ce6aed24c8136a4ad97a07f50630273b9de67d196f7314e5ed47e261d",
+      "bytes": 23884
+    }
+  ]
+}

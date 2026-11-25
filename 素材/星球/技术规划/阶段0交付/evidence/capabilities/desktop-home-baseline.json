@@ -1,0 +1,41 @@
+{
+  "scope": "desktop_vite_current_home_diagnostic",
+  "notPhoneAcceptance": true,
+  "notCapacitorOrArkWeb": true,
+  "threeRevision": "186",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "durationMs": 30004.39999999851,
+  "frames": 1801,
+  "frameIntervalMs": {
+    "p50": 16.699999999254942,
+    "p95": 17.699999999254942,
+    "p99": 18
+  },
+  "cpuJsSubmissionMs": {
+    "p50": 0.19999999925494194,
+    "p95": 0.3999999985098839
+  },
+  "drawCalls": {
+    "minimum": 4,
+    "maximum": 11
+  },
+  "triangles": {
+    "minimum": 3152,
+    "maximum": 4680
+  },
+  "longFramesOver67Ms": 0,
+  "renderer": {
+    "width": 2560,
+    "height": 1440,
+    "pixelRatio": 2,
+    "geometries": 9,
+    "textures": 1,
+    "shadowMapEnabled": false
+  },
+  "limitations": [
+    "30秒补充预检，不是10分钟真机测试",
+    "不测GPU耗时、RSS或电耗",
+    "不含未来毛绒模型与风水系统",
+    "挂钩会有少量测量开销；当前首页阴影关闭，统计其主render通道"
+  ]
+}

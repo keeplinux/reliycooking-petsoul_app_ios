@@ -1,0 +1,509 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "phase0_sample",
+  "sampleOnly": true,
+  "units": "PU_seconds_degrees",
+  "planet": {
+    "centerPU": [
+      0,
+      0,
+      0
+    ],
+    "seaRadiusPU": 3,
+    "coordinateConvention": "right_handed_y_north_z_front"
+  },
+  "materials": [
+    {
+      "id": "mat_plush",
+      "shader": "plush_pbr",
+      "version": "1.0.0",
+      "parameters": {
+        "roughness": 0.85,
+        "windWeightMax": 0,
+        "flowSpeedPUPerSecond": 0,
+        "waveAmplitudePU": 0,
+        "foamEnabled": false,
+        "bubbleAmplitudePU": 0
+      }
+    },
+    {
+      "id": "mat_foliage",
+      "shader": "grass_wind",
+      "version": "1.0.0",
+      "parameters": {
+        "roughness": 0.85,
+        "windWeightMax": 0.5,
+        "flowSpeedPUPerSecond": 0,
+        "waveAmplitudePU": 0,
+        "foamEnabled": false,
+        "bubbleAmplitudePU": 0
+      }
+    },
+    {
+      "id": "mat_water",
+      "shader": "water_flow",
+      "version": "1.0.0",
+      "parameters": {
+        "roughness": 0.85,
+        "windWeightMax": 0,
+        "flowSpeedPUPerSecond": 0.08,
+        "waveAmplitudePU": 0.012,
+        "foamEnabled": true,
+        "bubbleAmplitudePU": 0
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "grassland_a",
+      "variantId": "grassland_a",
+      "categoryId": "01",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/grassland_a/grassland_a.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_plush"
+      ],
+      "anchors": [],
+      "ports": []
+    },
+    {
+      "id": "broadleaf_a",
+      "variantId": "broadleaf_a",
+      "categoryId": "07",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/broadleaf_a/broadleaf_a.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_foliage"
+      ],
+      "anchors": [],
+      "ports": []
+    },
+    {
+      "id": "river_water_a",
+      "variantId": "river_water_a",
+      "categoryId": "16",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/river_water_a/river_water_a.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_water"
+      ],
+      "anchors": [],
+      "ports": [
+        {
+          "id": "inlet",
+          "kind": "water",
+          "positionPU": [
+            0,
+            0,
+            -0.2
+          ],
+          "outward": [
+            0,
+            0,
+            -1
+          ],
+          "widthPU": 0.12,
+          "heightPU": 0
+        },
+        {
+          "id": "outlet",
+          "kind": "water",
+          "positionPU": [
+            0,
+            0,
+            0.2
+          ],
+          "outward": [
+            0,
+            0,
+            1
+          ],
+          "widthPU": 0.12,
+          "heightPU": 0
+        }
+      ]
+    },
+    {
+      "id": "river_water_b",
+      "variantId": "river_water_b",
+      "categoryId": "16",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/river_water_b/river_water_b.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_water"
+      ],
+      "anchors": [],
+      "ports": [
+        {
+          "id": "inlet",
+          "kind": "water",
+          "positionPU": [
+            0,
+            0,
+            -0.2
+          ],
+          "outward": [
+            0,
+            0,
+            -1
+          ],
+          "widthPU": 0.12,
+          "heightPU": 0
+        },
+        {
+          "id": "outlet",
+          "kind": "water",
+          "positionPU": [
+            0.15,
+            0,
+            0.15
+          ],
+          "outward": [
+            1,
+            0,
+            0
+          ],
+          "widthPU": 0.12,
+          "heightPU": 0
+        }
+      ]
+    },
+    {
+      "id": "cat_a",
+      "variantId": "cat_a",
+      "categoryId": "31",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/cat_a/cat_a.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_plush"
+      ],
+      "anchors": [],
+      "ports": []
+    },
+    {
+      "id": "bridge_a",
+      "variantId": "bridge_a",
+      "categoryId": "28",
+      "version": "1.0.0",
+      "availability": "planned",
+      "uri": "export/bridge_a/bridge_a.glb",
+      "lods": [],
+      "materialIds": [
+        "mat_plush"
+      ],
+      "anchors": [
+        {
+          "id": "entry_left",
+          "kind": "bridge_end",
+          "space": "entity_local",
+          "positionPU": [
+            -0.2,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "entry_right",
+          "kind": "bridge_end",
+          "space": "entity_local",
+          "positionPU": [
+            0.2,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "ports": []
+    }
+  ],
+  "regions": [
+    {
+      "id": "region_sample_grass",
+      "biome": "grassland",
+      "walkable": true,
+      "boundary": [
+        {
+          "latitudeDeg": 0,
+          "longitudeDeg": -10,
+          "heightPU": 0
+        },
+        {
+          "latitudeDeg": 0,
+          "longitudeDeg": 10,
+          "heightPU": 0
+        },
+        {
+          "latitudeDeg": 25,
+          "longitudeDeg": 10,
+          "heightPU": 0
+        },
+        {
+          "latitudeDeg": 25,
+          "longitudeDeg": -10,
+          "heightPU": 0
+        }
+      ],
+      "boundaryInterpretation": "short_arc_spherical_polygon"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ground_001",
+      "assetId": "grassland_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 10,
+        "longitudeDeg": 0,
+        "heightPU": 0
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "none",
+        "collider": "none"
+      },
+      "support": {
+        "mode": "terrain"
+      }
+    },
+    {
+      "id": "tree_001",
+      "assetId": "broadleaf_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 14,
+        "longitudeDeg": -3,
+        "heightPU": 0
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "none",
+        "collider": "none"
+      },
+      "support": {
+        "mode": "terrain"
+      },
+      "instancingGroup": "trees_sample"
+    },
+    {
+      "id": "tree_002",
+      "assetId": "broadleaf_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 14,
+        "longitudeDeg": 3,
+        "heightPU": 0
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "none",
+        "collider": "none"
+      },
+      "support": {
+        "mode": "terrain"
+      },
+      "instancingGroup": "trees_sample"
+    },
+    {
+      "id": "water_001",
+      "assetId": "river_water_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 8,
+        "longitudeDeg": 0,
+        "heightPU": 0.01
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "water",
+        "collider": "none"
+      },
+      "support": {
+        "mode": "water"
+      }
+    },
+    {
+      "id": "water_002",
+      "assetId": "river_water_b",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 15.64,
+        "longitudeDeg": 0,
+        "heightPU": 0.01
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "water",
+        "collider": "none"
+      },
+      "support": {
+        "mode": "water"
+      }
+    },
+    {
+      "id": "cat_001",
+      "assetId": "cat_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 10,
+        "longitudeDeg": 2,
+        "heightPU": 0
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "cat",
+        "collider": "capsule"
+      },
+      "support": {
+        "mode": "terrain"
+      },
+      "business": {
+        "petId": "fixture_pet_001"
+      },
+      "behavior": {
+        "initialState": "idle",
+        "navProfileId": "cat_ground"
+      }
+    },
+    {
+      "id": "bridge_001",
+      "assetId": "bridge_a",
+      "regionId": "region_sample_grass",
+      "location": {
+        "latitudeDeg": 11.8,
+        "longitudeDeg": 0,
+        "heightPU": 0.03
+      },
+      "orientation": "radial_up",
+      "yawDeg": 0,
+      "uniformScale": 1,
+      "interaction": {
+        "kind": "facility",
+        "collider": "box"
+      },
+      "support": {
+        "mode": "terrain"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "fromEntity": "water_001",
+      "fromPort": "outlet",
+      "toEntity": "water_002",
+      "toPort": "inlet",
+      "tolerancePU": 0.005
+    }
+  ],
+  "navigation": {
+    "profiles": [
+      {
+        "id": "cat_ground",
+        "allowedBiomes": [
+          "grassland",
+          "desert",
+          "forest"
+        ],
+        "maxSlopeDeg": 35,
+        "radiusPU": 0.04
+      }
+    ],
+    "nodes": [
+      {
+        "id": "nav_left",
+        "regionId": "region_sample_grass",
+        "location": {
+          "latitudeDeg": 11.8,
+          "longitudeDeg": -3,
+          "heightPU": 0
+        },
+        "entityId": "bridge_001",
+        "anchorId": "entry_left"
+      },
+      {
+        "id": "nav_right",
+        "regionId": "region_sample_grass",
+        "location": {
+          "latitudeDeg": 11.8,
+          "longitudeDeg": 3,
+          "heightPU": 0
+        },
+        "entityId": "bridge_001",
+        "anchorId": "entry_right"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nav_left",
+        "to": "nav_right",
+        "bidirectional": true,
+        "kind": "bridge",
+        "enabled": true
+      }
+    ]
+  },
+  "environment": {
+    "clock": {
+      "fixedStepSeconds": 0.05,
+      "randomSeed": 20261125,
+      "pauseWhenHidden": true,
+      "resumePolicy": "clamp_no_catchup"
+    },
+    "wind": {
+      "space": "planet",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "speedPUPerSecond": 0.1,
+      "gustPeriodSeconds": 8
+    },
+    "reducedMotion": false
+  },
+  "queryContract": {
+    "space": "planet",
+    "miss": "null",
+    "fields": [
+      "regionId",
+      "entityId",
+      "positionPU",
+      "heightPU",
+      "surfaceNormal",
+      "radialUp",
+      "walkable",
+      "supportType"
+    ]
+  }
+}

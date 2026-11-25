@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Keep build-time class scanning inside application sources, excluding large
+ * reference models, generated previews, reports and native build artifacts. */
+@import "tailwindcss" source(".");
+@source "../index.html";
 
 /*
  * 核心字体：汇文明朝体（Huiwen Mincho）

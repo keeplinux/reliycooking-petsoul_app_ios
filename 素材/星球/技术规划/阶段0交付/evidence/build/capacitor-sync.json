@@ -1,0 +1,16 @@
+{
+  "id": "capacitor-sync",
+  "startedAtUTC": "2026-11-25T07:58:08.033070+00:00",
+  "durationSeconds": 1.356,
+  "command": [
+    "npx",
+    "cap",
+    "sync"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/capacitor-sync.log",
+  "logSha256": "22bb91cc07b8e079a67cc9f1f07214635f32be11332f0a48476ad398ae660895"
+}

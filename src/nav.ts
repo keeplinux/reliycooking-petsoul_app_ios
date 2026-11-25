@@ -7,6 +7,7 @@ export type View =
   | { name: 'hotspot' }
   | { name: 'provision'; payload: QrPayload; source: ProvisionSource }
   | { name: 'settings' }
+  | { name: 'planetPreview' }
   | { name: 'avatarPicker' }
   | { name: 'device'; deviceId: string }
   | { name: 'petCapture'; petId?: string }

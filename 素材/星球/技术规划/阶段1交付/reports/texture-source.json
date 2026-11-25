@@ -1,0 +1,25 @@
+{
+  "seed": 20261125,
+  "size": [
+    512,
+    512
+  ],
+  "source": "periodic synthetic fiber height field; no edits to approved reference PNGs",
+  "maps": [
+    {
+      "file": "felt-roughness.png",
+      "sha256": "823c1222fdc054578c5d2124dc8c5c5ad2d9f27038ad8493747c88c70019bdc7",
+      "bytes": 102859
+    },
+    {
+      "file": "felt-normal.png",
+      "sha256": "9453b80bb50c11af5e825336ab0bffcb033291f1581f296c97a6e0ada87c8978",
+      "bytes": 626844
+    },
+    {
+      "file": "felt-color.png",
+      "sha256": "13b791e5d3aac7cd2cf94e7cc08125c2f2c595722686822984ea734ec0df74e5",
+      "bytes": 146118
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "21.0.13+100000002.0.LTS",
+  "source": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz",
+  "sha256": "48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14",
+  "javaHome": "/Users/fiyhong/.local/share/petsoul-toolchains/jdk-21.0.13.1+2/Contents/Home",
+  "globalJavaHomeChanged": false,
+  "binaryVerification": {
+    "exitCode": 0,
+    "versionOutput": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)\n"
+  }
+}

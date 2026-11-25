@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-25",
+  "decisions": [
+    {
+      "id": "D01",
+      "topic": "devices",
+      "value": "iPhone13、小米14；当前不连接，设计较完整后实测；系统版本待连接核验"
+    },
+    {
+      "id": "D02",
+      "topic": "scope",
+      "value": "整球+局部斜俯视近景"
+    },
+    {
+      "id": "D03",
+      "topic": "variants",
+      "value": "06小岛和21熔岩湖各A/B/C三款全部制作；总数66"
+    },
+    {
+      "id": "D04",
+      "topic": "NEXT",
+      "value": "当前模拟器路线，实机延后；最新稳定目标为HarmonyOS7 / SDK26.0.0"
+    },
+    {
+      "id": "D05",
+      "topic": "latest-next-license",
+      "value": "用户暂不同意本次SDK/软件服务协议；退出安装，不下载或安装最新镜像"
+    },
+    {
+      "id": "D06",
+      "topic": "android-sdk",
+      "value": "用户暂不安装Android SDK，记录缺项；不接受SDK许可、不下载/安装Android SDK，真机构建待后续条件就绪"
+    },
+    {
+      "id": "D07",
+      "topic": "active-platform",
+      "value": "用户明确当前只开发iOS；Android/鸿蒙停止开发仅保留待办；阶段0收尾后进入阶段1。iPhone13真机按前述安排后续连接。"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[WebServer] (node:49438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:49460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [ios-webkit] › tests/web/device-protocol.spec.ts:7:1 › 二维码必须包含真实设备身份及32字节密钥，拒绝缺失与旧随机格式 (10ms)
+  ✓   2 [ios-webkit] › tests/web/device-protocol.spec.ts:11:1 › App加密可由独立设备端AES-GCM实现解密，密码不以明文传输 (29ms)
+  ✓   3 [ios-webkit] › tests/web/device-protocol.spec.ts:20:1 › 独立设备端回执可被App解密，错密钥、篡改、旧会话和方向颠倒均失败 (16ms)
+  ✓   4 [ios-webkit] › tests/web/device-protocol.spec.ts:32:1 › 20字节BLE分片支持中文，乱序及超长报文被拒绝 (15ms)
+  ✓   5 [ios-webkit] › tests/web/device-protocol.spec.ts:41:1 › 完整蓝牙传输在设备身份匹配且加密联网回执有效后才返回成功 (388ms)
+  ✓   6 [ios-webkit] › tests/web/experience.spec.ts:21:1 › 保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化 (12.9s)
+  ✓   7 [ios-webkit] › tests/web/experience.spec.ts:40:1 › 相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定 (6.2s)
+  ✓   8 [ios-webkit] › tests/web/experience.spec.ts:50:1 › 非二维码图片不能生成随机设备，界面保持原样 (4.2s)
+  ✓   9 [ios-webkit] › tests/web/input-layout.spec.ts:4:3 › 宠物名字输入和键盘高度变化后布局保持在 320px 屏幕内 (3.6s)
+  ✓  10 [ios-webkit] › tests/web/input-layout.spec.ts:4:3 › 宠物名字输入和键盘高度变化后布局保持在 375px 屏幕内 (3.6s)
+  ✓  11 [ios-webkit] › tests/web/input-layout.spec.ts:4:3 › 宠物名字输入和键盘高度变化后布局保持在 390px 屏幕内 (5.8s)
+  ✓  12 [ios-webkit] › tests/web/input-layout.spec.ts:4:3 › 宠物名字输入和键盘高度变化后布局保持在 430px 屏幕内 (6.5s)
+  ✓  13 [ios-webkit] › tests/web/parity.spec.ts:3:1 › 共享页面导航、商城、模拟配网与登录持久化 (16.6s)
+
+  13 passed (1.2m)

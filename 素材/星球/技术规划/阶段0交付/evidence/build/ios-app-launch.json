@@ -1,0 +1,18 @@
+{
+  "id": "ios-app-launch",
+  "startedAtUTC": "2026-11-25T08:20:33.084888+00:00",
+  "durationSeconds": 2.017,
+  "command": [
+    "xcrun",
+    "simctl",
+    "launch",
+    "booted",
+    "com.pawlink.petwater"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/ios-app-launch.log",
+  "logSha256": "18d1dd82bca0d42c2bd994881d8bf40239feb9cf80bb15aedf0cae32613ad9c9"
+}

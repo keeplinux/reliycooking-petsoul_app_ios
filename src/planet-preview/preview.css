@@ -1,0 +1,42 @@
+.planet-lab{position:relative;flex:1;min-height:0;overflow:hidden;background:#ece6d9;color:#4f493b;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+.planet-lab button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.planet-lab button:disabled{opacity:.5;cursor:default}
+.planet-lab button:focus-visible{outline:2px solid #6c8658;outline-offset:3px}
+.planet-lab__canvas{position:absolute;inset:0}
+.planet-lab__header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 10px;pointer-events:none}
+.planet-lab__header>*{pointer-events:auto}
+.planet-lab__round{display:grid;place-items:center;flex-shrink:0;width:39px;height:39px;border:1px solid #ffffff9c;border-radius:50%;background:#ffffff9c;box-shadow:0 3px 18px #655a3a08;color:#625c4c;backdrop-filter:blur(16px)}
+.planet-lab__heading{text-align:center}
+.planet-lab__eyebrow{font-size:8px;letter-spacing:2.1px;color:#8a8c70;font-weight:600}
+.planet-lab__heading h1{font-size:22px;font-weight:600;letter-spacing:2px;margin:3px 0 0}
+.planet-lab__heading p{margin:5px 0 0;font-size:10px;color:#96917f;letter-spacing:.8px}
+.planet-lab__view{position:absolute;top:calc(env(safe-area-inset-top,0px) + 113px);left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:25px;background:#fff9;backdrop-filter:blur(18px);border:1px solid #fff9;gap:3px}
+.planet-lab__view button{padding:7px 22px;border:0;border-radius:20px;background:transparent;color:#8b8776;font-size:11px}
+.planet-lab__view button[aria-pressed=true]{background:#71835b;color:#fff;box-shadow:0 3px 10px #69764e25}
+.planet-lab__panel{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:16px;right:16px;padding:17px 18px 12px;border-radius:23px;background:linear-gradient(135deg,#fffcf3ee,#fffdf1d9);backdrop-filter:blur(20px);border:1px solid #ffffffe0;box-shadow:0 10px 40px #685b3c0a}
+.planet-lab__panel-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planet-lab__panel h2{font-size:13px;font-weight:500;margin:6px 0 0;letter-spacing:.3px}
+.planet-lab__panel-top .planet-lab__round{width:32px;height:32px;background:#eaeedd80;border-color:#dfe5d0}
+.planet-lab__message{font-size:10px;line-height:1.6;min-height:16px;color:#928975;margin:10px 0 13px}
+.planet-lab__environment{display:flex;gap:6px;flex-wrap:wrap}
+.planet-lab__environment button{display:flex;align-items:center;gap:5px;border-radius:12px;padding:8px 9px;font-size:10px;border:1px solid #e5e4d4;background:#faf8ee;color:#9a9484}
+.planet-lab__environment button[aria-pressed=true]{color:#64764c;background:#e9efdd;border-color:#dde6cc}
+.planet-lab__environment button:last-child{color:#9b805a;background:#f6ecd8;border-color:#eee0c5;margin-left:auto}
+.planet-lab__angles{display:flex;align-items:center;gap:7px;padding-top:13px;margin-top:13px;border-top:1px solid #e9e4d5;color:#a39b8a;font-size:9px}
+.planet-lab__angles span{margin-right:auto}
+.planet-lab__angles button{border:1px solid #e9e5d8;background:#fffdf5;padding:4px 12px;color:#827c69;border-radius:9px;font-size:10px}
+.planet-lab__footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#b0a997;font-size:9px}
+.planet-lab__footer button{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:#a49b87;font-size:9px}
+.planet-lab__metrics{margin-top:11px;border-top:1px solid #e6e3d5;padding-top:8px}
+.planet-lab__metrics dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.planet-lab__metrics dt{color:#9b947e;font-size:8px}.planet-lab__metrics dd{font-variant-numeric:tabular-nums;margin:2px 0 0;color:#77725e;font-size:10px}
+.planet-lab__metrics small{display:block;color:#b0a68c;font-size:8px;margin-top:7px}.planet-lab__options{display:flex;gap:6px;margin-top:7px}
+.planet-lab__options button{border:1px solid #e1dfcd;padding:3px 8px;border-radius:6px;background:#faf9f0;font-size:9px;color:#8c856f}.planet-lab__options button[aria-pressed=true]{background:#e4ebd7}
+.planet-lab__loading{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:240px;display:flex;align-items:center;flex-direction:column;gap:13px;padding:25px 18px;border:1px solid #fff9;border-radius:24px;background:#fff9;backdrop-filter:blur(16px);text-align:center}
+.planet-lab__loading strong{font-size:14px;font-weight:500}.planet-lab__loading small{font-size:10px;color:#9b917d;line-height:1.7;word-break:break-word}
+.planet-lab__loading button{border:1px solid #d6dec8;background:#edf1e5;color:#687850;font-size:11px;padding:7px 15px;border-radius:10px}
+.planet-lab__spinner{width:24px;height:24px;border:2px solid #dddcc9;border-top-color:#809266;border-radius:50%;animation:planet-spin 1.2s linear infinite}
+@keyframes planet-spin{to{transform:rotate(360deg)}}
+@media(min-width:700px){.planet-lab__panel{left:50%;right:auto;width:430px;transform:translateX(-50%)}.planet-lab__header{padding-left:35px;padding-right:35px}.planet-lab__heading h1{font-size:25px}}
+@media(max-height:680px){.planet-lab__header{padding-top:calc(env(safe-area-inset-top,0px) + 9px)}.planet-lab__view{top:calc(env(safe-area-inset-top,0px) + 97px)}.planet-lab__panel{padding-top:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.planet-lab__message{margin:6px 0 8px}.planet-lab__angles{margin-top:8px;padding-top:8px}.planet-lab__footer{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.planet-lab__spinner{animation:none}}

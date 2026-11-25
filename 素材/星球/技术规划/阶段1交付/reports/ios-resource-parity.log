@@ -1,0 +1,5 @@
+
+> pet-smart-app@1.3.18 verify:parity
+> node scripts/verify-parity.mjs
+
+PASS ios/App/App/public: 33 web files match dist byte-for-byte (SHA-256)

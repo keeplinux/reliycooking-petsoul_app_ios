@@ -1,0 +1,16 @@
+{
+  "id": "web-build",
+  "startedAtUTC": "2026-11-25T07:28:08.272476+00:00",
+  "durationSeconds": 600.081,
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 124,
+  "timedOut": true,
+  "status": "failed",
+  "log": "evidence/build/web-build.log",
+  "logSha256": "61aef5cfc9b982e2fb597baa8465534ea971c3bb559aaa54f3a20064bb4422d3"
+}

@@ -1,0 +1,6 @@
+﻿platform,device,scope,systemActual,fps,frameP95Ms,rssMiB,drawCalls,triangles,status,evidence,note
+iOS,iPhone13,实机,待读取,,,,,,deferred_by_user,governance/user-decisions.json,当前不连接，性能未测
+Android,小米14,实机,待读取,,,,,,deferred_by_user,governance/user-decisions.json,SDK和设备均延后，不能由机型推定实际系统
+NEXT,无实体机,实机,未知,,,,,,deferred_by_user,governance/user-decisions.json,用户当前采用模拟器路线
+iOS,iPhone17 Pro Simulator,功能预检,iOS26.5,,,,,,not_performance_acceptance,evidence/build/ios-simulator-build.json,构建成功不代表手机性能；运行证据另附
+NEXT,HarmonyOS7 Emulator目标,模拟器,未运行,,,,,,blocked_license,governance/user-decisions.json,用户暂不同意协议，最新镜像未安装

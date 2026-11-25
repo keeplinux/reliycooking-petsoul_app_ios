@@ -1,0 +1,8 @@
+{
+  "testSimulator": "iPhone17 Pro",
+  "originalState": "Shutdown",
+  "finalState": "Shutdown",
+  "diagnosticBrowserTab": "closed",
+  "diagnosticPort4175": "server stopped",
+  "preexistingPort8877": "left unchanged"
+}

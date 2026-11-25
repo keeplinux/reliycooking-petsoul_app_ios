@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AppContext } from './appContext'
 import type { AppApi } from './appContext'
@@ -17,6 +17,9 @@ import { PurchaseView } from './views/Purchase'
 import { ScanView } from './views/Scan'
 import { SettingsView } from './views/Settings'
 import { Splash } from './views/Splash'
+
+const PlanetPreview = lazy(() => import('./views/PlanetPreview'))
+const previewEnabled = import.meta.env.DEV || import.meta.env.VITE_PLANET_PREVIEW === '1'
 
 // 初始状态：星球上预置一台未绑定饮水舱（与一只待录入的猫），
 // 首次扫描饮水机二维码即默认绑定这台设备，数据在绑定后按已录入宠物生成
@@ -49,6 +52,8 @@ function renderView(view: View): ReactNode {
       return <ScanView initialPayload={view.payload} source={view.source} />
     case 'settings':
       return <SettingsView />
+    case 'planetPreview':
+      return <Suspense fallback={<div className="grid flex-1 place-items-center text-sm text-[#8b8068]">正在打开星球…</div>}><PlanetPreview /></Suspense>
     case 'avatarPicker':
       return <AvatarPickerView />
     case 'device':
@@ -64,7 +69,9 @@ function renderView(view: View): ReactNode {
 
 function App() {
   const [account, setAccount] = useState<Account | null>(() => readStoredAccount())
-  const [view, setView] = useState<View>(() => (readStoredAccount() ? { name: 'home' } : { name: 'splash' }))
+  const [view, setView] = useState<View>(() => previewEnabled && new URLSearchParams(location.search).get('preview') === 'planet'
+    ? { name: 'planetPreview' }
+    : (readStoredAccount() ? { name: 'home' } : { name: 'splash' }))
   const [devices, setDevices] = useState<Device[]>(() => {
     const id = readStoredAccount()?.id
     if (id) migrateLegacyWorkspace(id)

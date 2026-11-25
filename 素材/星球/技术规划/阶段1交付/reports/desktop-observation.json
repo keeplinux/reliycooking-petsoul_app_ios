@@ -1,0 +1,35 @@
+{
+  "environment": "Codex IAB desktop Chromium, 393x852, not an iPhone benchmark",
+  "kind": "single_observation_not_benchmark",
+  "metrics": {
+    "state": "ready",
+    "version": "s1-ios-20261125-v1",
+    "fps": 29,
+    "frameP95Ms": 49.9,
+    "calls": 41,
+    "triangles": 176312,
+    "geometries": 22,
+    "textures": 6,
+    "loadedBytes": 3001817,
+    "simulationTime": 46.63,
+    "rootQuaternion": [
+      0.07936299875706547,
+      0.21601020568082277,
+      -0.09746801963646881,
+      0.9682670554233266
+    ],
+    "radialErrorDeg": 0.0000017075472925031877,
+    "riverSeamErrorPU": 0,
+    "clickCount": 0,
+    "dragCount": 0,
+    "pointerCount": 0,
+    "contextRestoreCount": 0,
+    "reducedMotion": false,
+    "paused": false,
+    "hidden": false,
+    "catScreen": [
+      143.1393424796872,
+      389.69991704884535
+    ]
+  }
+}

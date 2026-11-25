@@ -1,0 +1,345 @@
+{
+  "schemaVersion": "1.0.0",
+  "categories": 34,
+  "variants": 66,
+  "assets": [
+    {
+      "id": "grassland_a",
+      "name": "草原地块",
+      "categoryId": "01"
+    },
+    {
+      "id": "grass_slope_a",
+      "name": "低草丘",
+      "categoryId": "02"
+    },
+    {
+      "id": "grass_slope_b",
+      "name": "长缓坡",
+      "categoryId": "02"
+    },
+    {
+      "id": "desert_a",
+      "name": "颗粒沙漠地块",
+      "categoryId": "03"
+    },
+    {
+      "id": "sand_dune_a",
+      "name": "低弯月沙丘",
+      "categoryId": "04"
+    },
+    {
+      "id": "sand_dune_b",
+      "name": "长沙丘脊",
+      "categoryId": "04"
+    },
+    {
+      "id": "shore_a",
+      "name": "草地岸线",
+      "categoryId": "05"
+    },
+    {
+      "id": "shore_b",
+      "name": "沙滩岸线",
+      "categoryId": "05"
+    },
+    {
+      "id": "shore_c",
+      "name": "岩石岸线",
+      "categoryId": "05"
+    },
+    {
+      "id": "island_a",
+      "name": "A款小岛",
+      "categoryId": "06"
+    },
+    {
+      "id": "island_b",
+      "name": "B款小岛",
+      "categoryId": "06"
+    },
+    {
+      "id": "island_c",
+      "name": "C款小岛",
+      "categoryId": "06"
+    },
+    {
+      "id": "broadleaf_a",
+      "name": "高大分枝树",
+      "categoryId": "07"
+    },
+    {
+      "id": "broadleaf_b",
+      "name": "中型圆冠树",
+      "categoryId": "07"
+    },
+    {
+      "id": "broadleaf_c",
+      "name": "矮宽冠树",
+      "categoryId": "07"
+    },
+    {
+      "id": "palm_a",
+      "name": "直干棕榈",
+      "categoryId": "08"
+    },
+    {
+      "id": "palm_b",
+      "name": "弯干棕榈",
+      "categoryId": "08"
+    },
+    {
+      "id": "shrub_a",
+      "name": "紧凑灌木",
+      "categoryId": "09"
+    },
+    {
+      "id": "shrub_b",
+      "name": "横向灌木",
+      "categoryId": "09"
+    },
+    {
+      "id": "grass_clump_a",
+      "name": "短绒草丛",
+      "categoryId": "10"
+    },
+    {
+      "id": "grass_clump_b",
+      "name": "长叶草丛",
+      "categoryId": "10"
+    },
+    {
+      "id": "grass_clump_c",
+      "name": "放射草丛",
+      "categoryId": "10"
+    },
+    {
+      "id": "flower_a",
+      "name": "白花",
+      "categoryId": "11"
+    },
+    {
+      "id": "flower_b",
+      "name": "粉花",
+      "categoryId": "11"
+    },
+    {
+      "id": "flower_cluster_a",
+      "name": "白花草簇",
+      "categoryId": "12"
+    },
+    {
+      "id": "flower_cluster_b",
+      "name": "粉花草簇",
+      "categoryId": "12"
+    },
+    {
+      "id": "flower_cluster_c",
+      "name": "黄花草簇",
+      "categoryId": "12"
+    },
+    {
+      "id": "rock_a",
+      "name": "圆石",
+      "categoryId": "13"
+    },
+    {
+      "id": "rock_b",
+      "name": "扁平石",
+      "categoryId": "13"
+    },
+    {
+      "id": "rock_c",
+      "name": "立石",
+      "categoryId": "13"
+    },
+    {
+      "id": "rock_cluster_a",
+      "name": "三石组合",
+      "categoryId": "14"
+    },
+    {
+      "id": "rock_cluster_b",
+      "name": "河岸长石组",
+      "categoryId": "14"
+    },
+    {
+      "id": "climb_mountain_a",
+      "name": "单峰攀爬山",
+      "categoryId": "15"
+    },
+    {
+      "id": "climb_mountain_b",
+      "name": "双峰攀爬山",
+      "categoryId": "15"
+    },
+    {
+      "id": "river_water_a",
+      "name": "直河水面",
+      "categoryId": "16"
+    },
+    {
+      "id": "river_water_b",
+      "name": "弯河水面",
+      "categoryId": "16"
+    },
+    {
+      "id": "river_water_c",
+      "name": "S形河水面",
+      "categoryId": "16"
+    },
+    {
+      "id": "river_bed_a",
+      "name": "直河床岸",
+      "categoryId": "17"
+    },
+    {
+      "id": "river_bed_b",
+      "name": "弯河床岸",
+      "categoryId": "17"
+    },
+    {
+      "id": "river_bed_c",
+      "name": "S形河床岸",
+      "categoryId": "17"
+    },
+    {
+      "id": "estuary_a",
+      "name": "入海口",
+      "categoryId": "18"
+    },
+    {
+      "id": "ocean_shell_a",
+      "name": "海洋球壳",
+      "categoryId": "19"
+    },
+    {
+      "id": "volcano_a",
+      "name": "小型火山山体",
+      "categoryId": "20"
+    },
+    {
+      "id": "lava_lake_a",
+      "name": "A款熔岩湖",
+      "categoryId": "21"
+    },
+    {
+      "id": "lava_lake_b",
+      "name": "B款熔岩湖",
+      "categoryId": "21"
+    },
+    {
+      "id": "lava_lake_c",
+      "name": "C款熔岩湖",
+      "categoryId": "21"
+    },
+    {
+      "id": "lava_flow_a",
+      "name": "短熔岩流",
+      "categoryId": "22"
+    },
+    {
+      "id": "lava_flow_b",
+      "name": "长熔岩流",
+      "categoryId": "22"
+    },
+    {
+      "id": "lava_flow_c",
+      "name": "Y形熔岩流",
+      "categoryId": "22"
+    },
+    {
+      "id": "volcanic_rock_a",
+      "name": "A款火山岩",
+      "categoryId": "23"
+    },
+    {
+      "id": "volcanic_rock_b",
+      "name": "B款火山岩",
+      "categoryId": "23"
+    },
+    {
+      "id": "volcanic_rock_c",
+      "name": "C款火山岩",
+      "categoryId": "23"
+    },
+    {
+      "id": "north_cap_a",
+      "name": "北极冰盖",
+      "categoryId": "24"
+    },
+    {
+      "id": "south_cap_a",
+      "name": "南极冰盖",
+      "categoryId": "25"
+    },
+    {
+      "id": "ice_floe_a",
+      "name": "大浮冰",
+      "categoryId": "26"
+    },
+    {
+      "id": "ice_floe_b",
+      "name": "中浮冰",
+      "categoryId": "26"
+    },
+    {
+      "id": "ice_floe_c",
+      "name": "小浮冰",
+      "categoryId": "26"
+    },
+    {
+      "id": "glacier_detail_a",
+      "name": "冰川断面",
+      "categoryId": "27"
+    },
+    {
+      "id": "glacier_detail_b",
+      "name": "冰脊",
+      "categoryId": "27"
+    },
+    {
+      "id": "bridge_a",
+      "name": "木桥",
+      "categoryId": "28"
+    },
+    {
+      "id": "cat_den_a",
+      "name": "树洞猫窝",
+      "categoryId": "29"
+    },
+    {
+      "id": "cat_perch_a",
+      "name": "木质猫爬架",
+      "categoryId": "30"
+    },
+    {
+      "id": "cat_a",
+      "name": "猫咪基础模型",
+      "categoryId": "31"
+    },
+    {
+      "id": "cloud_cumulus_a",
+      "name": "团簇云",
+      "categoryId": "32"
+    },
+    {
+      "id": "cloud_layered_a",
+      "name": "层叠云",
+      "categoryId": "33"
+    },
+    {
+      "id": "cloud_wispy_a",
+      "name": "细长卷云",
+      "categoryId": "34"
+    }
+  ],
+  "skins": {
+    "cat_a": [
+      "orange_white",
+      "gray_white",
+      "calico"
+    ]
+  },
+  "note": "皮肤、LOD和动画不计入66个造型变体。所有运行模型路径为计划路径，尚未交付。"
+}

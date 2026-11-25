@@ -1,0 +1,15 @@
+{
+  "version": "1.1.0",
+  "active": [
+    "iOS"
+  ],
+  "backlog": [
+    "Android",
+    "HarmonyOS NEXT"
+  ],
+  "stage0Status": "complete_ios_development_baseline",
+  "stage1Status": "in_progress",
+  "deviceAcceptance": "iPhone13 deferred by user; not a performance pass",
+  "iosUiAutomation": "runner connection issue carried into phase1 validation",
+  "source": "user D07 2026-11-25"
+}

@@ -1,0 +1,42 @@
+﻿caseId,platformScope,title,source,result,durationMs,precondition,expected,evidence,futureGate,limitation
+WEB-01,桌面Chromium,二维码必须包含真实设备身份及32字节密钥，拒绝缺失与旧随机格式,tests/web/device-protocol.spec.ts:7,passed,4,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-02,桌面Chromium,App加密可由独立设备端AES-GCM实现解密，密码不以明文传输,tests/web/device-protocol.spec.ts:11,passed,4,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-03,桌面Chromium,独立设备端回执可被App解密，错密钥、篡改、旧会话和方向颠倒均失败,tests/web/device-protocol.spec.ts:20,passed,3,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-04,桌面Chromium,20字节BLE分片支持中文，乱序及超长报文被拒绝,tests/web/device-protocol.spec.ts:32,passed,3,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-05,桌面Chromium,完整蓝牙传输在设备身份匹配且加密联网回执有效后才返回成功,tests/web/device-protocol.spec.ts:41,passed,54,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-06,桌面WebKit,二维码必须包含真实设备身份及32字节密钥，拒绝缺失与旧随机格式,tests/web/device-protocol.spec.ts:7,passed,4,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-07,桌面WebKit,App加密可由独立设备端AES-GCM实现解密，密码不以明文传输,tests/web/device-protocol.spec.ts:11,passed,5,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-08,桌面WebKit,独立设备端回执可被App解密，错密钥、篡改、旧会话和方向颠倒均失败,tests/web/device-protocol.spec.ts:20,passed,3,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-09,桌面WebKit,20字节BLE分片支持中文，乱序及超长报文被拒绝,tests/web/device-protocol.spec.ts:32,passed,3,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-10,桌面WebKit,完整蓝牙传输在设备身份匹配且加密联网回执有效后才返回成功,tests/web/device-protocol.spec.ts:41,passed,40,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-11,桌面Chromium,保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化,tests/web/experience.spec.ts:21,passed,4794,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-12,桌面Chromium,相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定,tests/web/experience.spec.ts:40,passed,1289,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-13,桌面Chromium,非二维码图片不能生成随机设备，界面保持原样,tests/web/experience.spec.ts:50,passed,691,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-14,桌面WebKit,保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化,tests/web/experience.spec.ts:21,passed,4680,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-15,桌面WebKit,相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定,tests/web/experience.spec.ts:40,passed,1470,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-16,桌面WebKit,非二维码图片不能生成随机设备，界面保持原样,tests/web/experience.spec.ts:50,passed,875,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-17,桌面Chromium,鸿蒙桥保持二进制视图边界和通知字节，设备断开后停止回调,tests/web/harmony-bridge.spec.ts:17,passed,2,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-18,桌面Chromium,权限拒绝、无效JSON、超时、原生拒绝和销毁均拒绝请求,tests/web/harmony-bridge.spec.ts:37,passed,8,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-19,桌面Chromium,鸿蒙启动时注入扫码能力，不进入Capacitor浏览器失败分支,tests/web/harmony-bridge.spec.ts:50,passed,1463,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-20,桌面WebKit,鸿蒙桥保持二进制视图边界和通知字节，设备断开后停止回调,tests/web/harmony-bridge.spec.ts:17,passed,2,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-21,桌面WebKit,权限拒绝、无效JSON、超时、原生拒绝和销毁均拒绝请求,tests/web/harmony-bridge.spec.ts:37,passed,8,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-22,桌面WebKit,鸿蒙启动时注入扫码能力，不进入Capacitor浏览器失败分支,tests/web/harmony-bridge.spec.ts:50,passed,1434,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-23,桌面Chromium,鸿蒙安全源与CSP承载生产资源，支持WebCrypto、IndexedDB和原有页面,tests/web/harmony-origin.spec.ts:9,passed,1693,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-24,桌面WebKit,鸿蒙安全源与CSP承载生产资源，支持WebCrypto、IndexedDB和原有页面,tests/web/harmony-origin.spec.ts:9,passed,1861,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-25,桌面Chromium,宠物名字输入和键盘高度变化后布局保持在 320px 屏幕内,tests/web/input-layout.spec.ts:4,passed,856,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-26,桌面Chromium,宠物名字输入和键盘高度变化后布局保持在 375px 屏幕内,tests/web/input-layout.spec.ts:4,passed,881,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-27,桌面Chromium,宠物名字输入和键盘高度变化后布局保持在 390px 屏幕内,tests/web/input-layout.spec.ts:4,passed,811,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-28,桌面Chromium,宠物名字输入和键盘高度变化后布局保持在 430px 屏幕内,tests/web/input-layout.spec.ts:4,passed,840,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-29,桌面WebKit,宠物名字输入和键盘高度变化后布局保持在 320px 屏幕内,tests/web/input-layout.spec.ts:4,passed,1397,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-30,桌面WebKit,宠物名字输入和键盘高度变化后布局保持在 375px 屏幕内,tests/web/input-layout.spec.ts:4,passed,1247,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-31,桌面WebKit,宠物名字输入和键盘高度变化后布局保持在 390px 屏幕内,tests/web/input-layout.spec.ts:4,passed,793,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-32,桌面WebKit,宠物名字输入和键盘高度变化后布局保持在 430px 屏幕内,tests/web/input-layout.spec.ts:4,passed,788,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-33,桌面Chromium,共享页面导航、商城、模拟配网与登录持久化,tests/web/parity.spec.ts:3,passed,3197,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+WEB-34,桌面WebKit,共享页面导航、商城、模拟配网与登录持久化,tests/web/parity.spec.ts:3,passed,2577,项目测试账号/fixture与测试拦截器,现有测试断言成立,evidence/qa/results-current.json,阶段1和阶段6对应平台复验,配置名不是实机；协议/桥测试含模拟数据，不等于原生硬件或云服务验收
+IOS-NAV,iOS26.5模拟器,首页/设置/商城/扫码/登录重启,现有业务/平台验证边界,not_executed_runner_connection_failed,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,evidence/qa/ios-ui-summary.json,正式平台验收之前,测试runner连接失败，不是页面断言通过或失败
+IOS-INPUT,iOS26.5模拟器,猫咪点击与名字键盘布局,现有业务/平台验证边界,not_executed_runner_connection_failed,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,evidence/qa/ios-ui-summary.json,正式平台验收之前,测试runner未建立连接，未执行目标用例
+PHONE-IOS,iPhone13,指定iPhone13完整业务与持续性能,现有业务/平台验证边界,deferred_by_user,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,governance/user-decisions.json,正式平台验收之前,用户要求设计较完整后连接
+PHONE-AND,小米14,指定小米14完整业务与持续性能,现有业务/平台验证边界,deferred_by_user,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,governance/user-decisions.json,正式平台验收之前,SDK本轮不安装，手机不连接
+NEXT-RUNTIME,HarmonyOS7目标模拟器,最新版ArkWeb完整业务与能力,现有业务/平台验证边界,blocked_license,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,governance/user-decisions.json,正式平台验收之前,未接受协议，未安装镜像或运行
+HW,真实手机与硬件,真实水机扫码/BLE/配网与回执,现有业务/平台验证边界,not_tested_hardware,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,qa/regression-scope.md,正式平台验收之前,协议样例通过不等于端到端硬件通过
+CLOUD,实际服务,云登录/支付/推送/传感器后端,现有业务/平台验证边界,existing_boundary,,对应宿主、设备、权限或服务就绪,按总规划回归，无新增缺陷,qa/regression-scope.md,正式平台验收之前,保留仓库原有未实现/未联调边界，不新增伪造通过

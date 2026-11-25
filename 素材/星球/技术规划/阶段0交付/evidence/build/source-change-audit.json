@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/index.css",
+    "gitHeadSha256": "b3e57c621ed983010bdc61a950cbb88d83da834500f473a0f2409d2ac5373ee3",
+    "currentSha256": "7273f8cca07171eeecf82ab5d26c991e25deebba1b04ee789c749cf3282aeed9",
+    "changed": true
+  },
+  {
+    "path": "src/components/HomeScene.tsx",
+    "gitHeadSha256": "9b63729a4c6a35047e908af758e8764b32907d868b4b1f3553c92337e952bb07",
+    "currentSha256": "9b63729a4c6a35047e908af758e8764b32907d868b4b1f3553c92337e952bb07",
+    "changed": false
+  },
+  {
+    "path": "src/views/Home.tsx",
+    "gitHeadSha256": "f1d50bdfdc1870fb10a2f428d302c699d97776ccd68a22f153c1326f1c460283",
+    "currentSha256": "f1d50bdfdc1870fb10a2f428d302c699d97776ccd68a22f153c1326f1c460283",
+    "changed": false
+  },
+  {
+    "path": "src/App.tsx",
+    "gitHeadSha256": "497712e41ea7bc74eeda80e122d886a7eb820b69f6fd079b617ed159961cf517",
+    "currentSha256": "497712e41ea7bc74eeda80e122d886a7eb820b69f6fd079b617ed159961cf517",
+    "changed": false
+  }
+]

@@ -1,0 +1,95 @@
+[WebServer] (node:94702) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 34 tests using 1 worker
+
+(node:94703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [android-chromium] › tests/web/device-protocol.spec.ts:7:1 › 二维码必须包含真实设备身份及32字节密钥，拒绝缺失与旧随机格式 (10ms)
+  ✓   2 [android-chromium] › tests/web/device-protocol.spec.ts:11:1 › App加密可由独立设备端AES-GCM实现解密，密码不以明文传输 (2ms)
+  ✓   3 [android-chromium] › tests/web/device-protocol.spec.ts:20:1 › 独立设备端回执可被App解密，错密钥、篡改、旧会话和方向颠倒均失败 (8ms)
+  ✓   4 [android-chromium] › tests/web/device-protocol.spec.ts:32:1 › 20字节BLE分片支持中文，乱序及超长报文被拒绝 (3ms)
+  ✓   5 [android-chromium] › tests/web/device-protocol.spec.ts:41:1 › 完整蓝牙传输在设备身份匹配且加密联网回执有效后才返回成功 (42ms)
+  ✘   6 [android-chromium] › tests/web/experience.spec.ts:21:1 › 保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化 (0ms)
+(node:94704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   7 [android-chromium] › tests/web/experience.spec.ts:40:1 › 相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定 (1ms)
+(node:94705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 [android-chromium] › tests/web/experience.spec.ts:50:1 › 非二维码图片不能生成随机设备，界面保持原样 (1ms)
+Testing stopped early after 3 maximum allowed failures.
+
+
+  1) [android-chromium] › tests/web/experience.spec.ts:21:1 › 保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化 ───────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/fiyhong/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化-android-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化-android-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化-android-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [android-chromium] › tests/web/experience.spec.ts:40:1 › 相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定 ─────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/fiyhong/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定-android-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [android-chromium] › tests/web/experience.spec.ts:50:1 › 非二维码图片不能生成随机设备，界面保持原样 ────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/fiyhong/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-非二维码图片不能生成随机设备，界面保持原样-android-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-非二维码图片不能生成随机设备，界面保持原样-android-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace 素材/星球/技术规划/阶段0交付/evidence/qa/artifacts/experience-非二维码图片不能生成随机设备，界面保持原样-android-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [android-chromium] › tests/web/experience.spec.ts:21:1 › 保持简约首页；退出重登保留资料，不同账号隔离；通知偏好持久化 ────────
+    [android-chromium] › tests/web/experience.spec.ts:40:1 › 相册真实解码设备二维码；浏览器无蓝牙时明确失败，不假绑定 ──────────
+    [android-chromium] › tests/web/experience.spec.ts:50:1 › 非二维码图片不能生成随机设备，界面保持原样 ─────────────────
+  26 did not run
+  5 passed (2.0s)
+  1 error was not a part of any test, see above for details

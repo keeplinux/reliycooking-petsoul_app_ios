@@ -1,0 +1,303 @@
+{
+  "version": "s1-ios-20261125-v1",
+  "createdAtUTC": "2026-11-25T09:28:20.142073+00:00",
+  "status": "phase1_in_progress_first_candidate_ready_for_review",
+  "activePlatforms": [
+    "iOS"
+  ],
+  "backlogPlatforms": [
+    "Android",
+    "HarmonyOS NEXT"
+  ],
+  "modelCount": 9,
+  "productionLibraryTarget": {
+    "categories": 34,
+    "variants": 66
+  },
+  "nativeUiPassed": false,
+  "iPhone13PerformancePassed": false,
+  "artApproval": "pending",
+  "files": [
+    {
+      "path": "package.json",
+      "bytes": 2535,
+      "sha256": "ee25df0a5d0e1bec1bd40cbe5360b69cc497508ded1cd3a20de7aef388cdc708"
+    },
+    {
+      "path": "public/planet-preview/broadleaf_a-3f0445b1f6e9.glb",
+      "bytes": 952396,
+      "sha256": "3f0445b1f6e943ec7ff641a6d714637e1e7434f145e274c96d12e2cb6e1764b0"
+    },
+    {
+      "path": "public/planet-preview/cat_a-ba9384b22140.glb",
+      "bytes": 591664,
+      "sha256": "ba9384b22140e8fc3a2c54e6cd14c4c71e52bfc59aed4dda482b75debe08d969"
+    },
+    {
+      "path": "public/planet-preview/felt-color.png",
+      "bytes": 146118,
+      "sha256": "13b791e5d3aac7cd2cf94e7cc08125c2f2c595722686822984ea734ec0df74e5"
+    },
+    {
+      "path": "public/planet-preview/felt-normal.png",
+      "bytes": 626844,
+      "sha256": "9453b80bb50c11af5e825336ab0bffcb033291f1581f296c97a6e0ada87c8978"
+    },
+    {
+      "path": "public/planet-preview/felt-roughness.png",
+      "bytes": 102859,
+      "sha256": "823c1222fdc054578c5d2124dc8c5c5ad2d9f27038ad8493747c88c70019bdc7"
+    },
+    {
+      "path": "public/planet-preview/grass_clump_a-0f542789b6b6.glb",
+      "bytes": 6832,
+      "sha256": "0f542789b6b6a880f8793423bbe8e37ed9c0e0a2d9ba9dd59178fbd156dfdb89"
+    },
+    {
+      "path": "public/planet-preview/grassland_a-c8783c53eee1.glb",
+      "bytes": 135032,
+      "sha256": "c8783c53eee12000346f4f7684ea7282a2ff1b4bef63e6fbb29245126d15571b"
+    },
+    {
+      "path": "public/planet-preview/manifest.json",
+      "bytes": 109317,
+      "sha256": "8f6ee83ec0bb34bb273f7dbab97d350bbc3be778cb1250ddc346c7aa726abf9b"
+    },
+    {
+      "path": "public/planet-preview/planet_proxy-e98986eb4e91.glb",
+      "bytes": 351700,
+      "sha256": "e98986eb4e9150ea78e11397d18d9e0fc190e2d53a36051a2835f7cef8459568"
+    },
+    {
+      "path": "public/planet-preview/river_bed_b_0-1c6ba657b7d7.glb",
+      "bytes": 23856,
+      "sha256": "1c6ba657b7d7ec37f3edc4218c0fc2209c19e5f36ccec180eb3880d6c6e9e4be"
+    },
+    {
+      "path": "public/planet-preview/river_bed_b_1-1dd8518ce6ae.glb",
+      "bytes": 23884,
+      "sha256": "1dd8518ce6aed24c8136a4ad97a07f50630273b9de67d196f7314e5ed47e261d"
+    },
+    {
+      "path": "public/planet-preview/river_water_b_0-85a0822f7d3f.glb",
+      "bytes": 20308,
+      "sha256": "85a0822f7d3f87f2d956e055880ad6beec45ff226b63d74ebe29a81f3cc63994"
+    },
+    {
+      "path": "public/planet-preview/river_water_b_1-1adc2c2aed98.glb",
+      "bytes": 20324,
+      "sha256": "1adc2c2aed98e188a3357445c1bbad3df2a0114f4bdee620793c2eb8f4ed402c"
+    },
+    {
+      "path": "scripts/build-planet-preview.mjs",
+      "bytes": 735,
+      "sha256": "2268b21e8edb4f86c51e57990bdf33672908e4e40f5c1fd91c390e86796f39ae"
+    },
+    {
+      "path": "scripts/verify-parity.mjs",
+      "bytes": 1472,
+      "sha256": "23f41447cda4af77f6af668cd696c508e807bd01027ddd82374ebf8a1e309300"
+    },
+    {
+      "path": "src/App.tsx",
+      "bytes": 8935,
+      "sha256": "35be3de64ab151c74ba3226262fcadbaa98b9f13c628a8c3009f5fa1bc829baf"
+    },
+    {
+      "path": "src/index.css",
+      "bytes": 3644,
+      "sha256": "7273f8cca07171eeecf82ab5d26c991e25deebba1b04ee789c749cf3282aeed9"
+    },
+    {
+      "path": "src/nav.ts",
+      "bytes": 3740,
+      "sha256": "13d6b6b9e4596987248cb0dd86b04a168e44a274630c6a73b1cc8079e3359e9d"
+    },
+    {
+      "path": "src/planet-preview/controller.ts",
+      "bytes": 20655,
+      "sha256": "fceabcc5823165a7ba648795c22b83d38211053add43486b8f5d8d8d8a52a527"
+    },
+    {
+      "path": "src/planet-preview/materials.ts",
+      "bytes": 5836,
+      "sha256": "8d26401caaca3492cb911749c5d1f8c0e57a10c1161ef57b90b76cff7989af70"
+    },
+    {
+      "path": "src/planet-preview/preview.css",
+      "bytes": 5524,
+      "sha256": "656e0ec523cd8b050d9dcea1d7d95a00770f44f18c0ed7e87c9203d6b2a9daaa"
+    },
+    {
+      "path": "src/planet-preview/types.ts",
+      "bytes": 1507,
+      "sha256": "d7da7bd268b40a811eec3bdbb47fb7677c591033a2b59c3a4fe49dd324ab2bf4"
+    },
+    {
+      "path": "src/views/PlanetPreview.tsx",
+      "bytes": 7588,
+      "sha256": "b8db058c72bd810246e2a0e2887adca7d91548949a531fc8437c09e58bcab0cd"
+    },
+    {
+      "path": "src/views/Settings.tsx",
+      "bytes": 9483,
+      "sha256": "0fa224cee3e22f9b4b7ec8e1d05745748473403eed74ca229a97110ae0f67947"
+    },
+    {
+      "path": "tests/ios/UITests/PlanetPreviewUITests.swift",
+      "bytes": 1463,
+      "sha256": "703ed1847cdd31e4e23b1363912b611d4ae4a1ab2294e443f3434edec34ad9db"
+    },
+    {
+      "path": "tests/web/planet-preview.spec.ts",
+      "bytes": 6440,
+      "sha256": "fc5be5b2285fec7aeb5913620704c1ed2a0543dd8558fce4191b9218ea47aa9b"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/PHASE1_REVIEW.md",
+      "bytes": 6994,
+      "sha256": "db72de05cac5c6dcf48e1a0102ea6822b95b074aca6635fc23ce8edb358f38ed"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/RUNBOOK.md",
+      "bytes": 3933,
+      "sha256": "d4d2c5ed70a5d7d39def44d8d3742ce5b833e156387bb0dd58793ef8e7caba77"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/approved-reference-integrity.json",
+      "bytes": 4951,
+      "sha256": "e5911adad6c3e55142987c51be970ae911eaa0ac7df05f6f52173036861253b0"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/asset-validation.json",
+      "bytes": 2216,
+      "sha256": "81a04cb2326f81eca27b506bec1ef764e112e60c3f4c1f691646e6945eb07f41"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/desktop-observation.json",
+      "bytes": 840,
+      "sha256": "4b784fe5bd94b479dfe4d6d317de23187083a5178ee35b0f5ad420b969cc8e95"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-build.log",
+      "bytes": 871114,
+      "sha256": "f0f6f55d484796ddec48a101ac1fefdadcd39da04970a0ac78d4ee39d1b918b9"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-resource-parity.log",
+      "bytes": 145,
+      "sha256": "386ec4bb220f7ae35b6d3e9ffe0327d2b2849b9f8432e8bec0a56aa7eafeb876"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-simulator-0.log",
+      "bytes": 120,
+      "sha256": "2cfb29cb87b251eb96fe597072c166e1f2154004c37bcd1a072c870326c989ff"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-simulator-1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-simulator-2.log",
+      "bytes": 184,
+      "sha256": "a5d29529a77797dd06f833e7029f0d5217ca864c0cba2cd1a6085bb4c51cfcbb"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-simulator-3.log",
+      "bytes": 75434,
+      "sha256": "f1bad6304bb613e06afc0e8fcb42fd2abb73ed96725070b8715b330d1d7add87"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/ios-simulator-check.json",
+      "bytes": 1579,
+      "sha256": "ea472268ca8c769de01d648bd8b1299c4741d3d56893b8731ecc8130922ea316"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/lint.log",
+      "bytes": 41,
+      "sha256": "0f81349c14e1ea21d8facac4820df851a76ce232b7403f9df0479a1529a3d5b9"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/model-build.json",
+      "bytes": 107806,
+      "sha256": "a2b273f26d7691ade09c1905586629bbbd1db8732c86f0c6a2a6460b91cf2d3a"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/preview-webkit.log",
+      "bytes": 1296,
+      "sha256": "35f31e02bd2ee112865c5bffb6ea27d676d0410fbed0b236a03c2832f693e153"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/regression-webkit.log",
+      "bytes": 2374,
+      "sha256": "093120c3e0fc2ad0b78a42885b76265352ab990f243bcae7856b48175ad3ad0d"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/reproducibility.json",
+      "bytes": 151,
+      "sha256": "e2d5310b3fe25238aab6b81925fd9a0444307a393378b3698e3b3dcfd1429f82"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/texture-source.json",
+      "bytes": 621,
+      "sha256": "b1ff2b9d3875b83fa2c72a47fc996e02d23ce1feb0368869812ce6c648d3e893"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/reports/verification-summary.json",
+      "bytes": 632,
+      "sha256": "ab7a714a511b7fbc6ec45fa66945c711df4cd0b5740097b25e92e73c9779fdd2"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/screenshots/01-overview.jpg",
+      "bytes": 27089,
+      "sha256": "c535d29671efb53e1417096b90dbff866bbbda85f319de53d1a1101eb6e03836"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/screenshots/02-close.jpg",
+      "bytes": 40055,
+      "sha256": "60dec4a633a38a869ad99b3f70cfaaa3b7109fddb52ad7cf2228fb47b1ce58ef"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/screenshots/03-side.jpg",
+      "bytes": 24982,
+      "sha256": "ada4189b9ee825107e460bc932bd259172be8a96cd614a6772c9ce4690794dee"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/screenshots/04-edge.jpg",
+      "bytes": 24639,
+      "sha256": "43bb590589af69a81b9bb9292ce99cdd6b0386a39cb124259cce4c9311fa3cec"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/source/generate-models.mjs",
+      "bytes": 17465,
+      "sha256": "301b9c294a91a773104f0d76e3cc43beae3b54576968f0fe7362a400856b3bab"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/source/generate-textures.py",
+      "bytes": 2264,
+      "sha256": "6d9d877922477916868f02f9f24e970174074fa66c6e19cd4c0183147cf9f893"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/tools/check-ios-simulator.py",
+      "bytes": 2439,
+      "sha256": "1b7ba6f391c3df46dcf654022a1929c10b33d8d661068677f56dbc1d5df40817"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/tools/finalize-delivery.py",
+      "bytes": 2425,
+      "sha256": "8c3064e97b5123594d3d0d61e43279ad9c4a1de539fa4a077f40942c11e1ab06"
+    },
+    {
+      "path": "素材/星球/技术规划/阶段1交付/tools/validate-assets.mjs",
+      "bytes": 4048,
+      "sha256": "36fa67cbc9f52874b11aaa156209518e67412aa9674e71a7cac843f040dc8a91"
+    }
+  ],
+  "excluded": [
+    "manifest itself",
+    "generated .build and native public copies",
+    "node_modules",
+    "external xcresult failure bundle"
+  ]
+}

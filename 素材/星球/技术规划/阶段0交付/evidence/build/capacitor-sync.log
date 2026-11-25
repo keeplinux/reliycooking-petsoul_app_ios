@@ -1,0 +1,25 @@
+✔ Copying web assets from dist to android/app/src/main/assets/public in 14.77ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 305.50μs
+✔ copy android in 24.03ms
+✔ Updating Android plugins in 1.52ms
+[info] Found 4 Capacitor plugins for android:
+       @capacitor-community/bluetooth-le@8.3.0
+       @capacitor/barcode-scanner@3.1.3
+       @capacitor/camera@8.2.5
+       @capacitor/keyboard@8.0.6
+✔ update android in 21.75ms
+✔ Copying web assets from dist to ios/App/App/public in 5.12ms
+✔ Creating capacitor.config.json in ios/App/App in 505.67μs
+✔ copy ios in 28.16ms
+✔ Updating iOS plugins in 1.39ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 4 Capacitor plugins for ios:
+       @capacitor-community/bluetooth-le@8.3.0
+       @capacitor/barcode-scanner@3.1.3
+       @capacitor/camera@8.2.5
+       @capacitor/keyboard@8.0.6
+✔ update ios in 9.48ms
+✔ copy web in 3.82ms
+✔ update web in 3.57ms
+[info] Sync finished in 0.12s

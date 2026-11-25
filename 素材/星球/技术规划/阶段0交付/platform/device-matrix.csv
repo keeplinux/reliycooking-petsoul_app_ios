@@ -1,0 +1,6 @@
+﻿platform,role,device,osActual,osEvidence,minimumSupportDeclared,availability,acceptance,owner,nextAction
+iOS,用户指定实机/本期性能参考,iPhone 13,待连接读取,历史配对记录27.0.1，非本轮当前核验,SPM iOS16；发布支持范围尚待运行验证,用户安排设计较完整后连接,本轮真机延后,用户提供设备；实施方测试,后续连接并读取型号/系统/内核，不按机型猜系统
+Android,用户指定实机/本期性能参考,小米14,待连接读取,用户确认型号，未读取系统,minSdk26，compile/target36；不等于性能覆盖承诺,当前不连接Mac,SDK与实机验收延后,用户提供设备；实施方测试,SDK安装需用户后续许可；连接后读取Android/HyperOS/WebView
+NEXT,当前指定路线,无实体机,未测,用户确认暂无，暂不真机,当前工程API12；拟最新稳定SDK26.0.0，现有代码目标未擅自升级,最新镜像安装协议暂未获同意,本轮目标为模拟器预检，尚未运行,用户决定协议；实施方执行,后续接受相关协议后安装HarmonyOS7稳定镜像；非当前用户必做项
+iOS,本机预检模拟器,iPhone17 Pro Simulator,iOS26.5,本轮xcodebuild destinations,模拟器不证明iPhone13性能,可启动,构建/功能预检,实施方,安装本轮构建，运行导航用例
+NEXT,历史镜像预检候选,Pura X View API13 Emulator,镜像HarmonyOS5.0.1(13)，系统包5.0.0.112,本轮镜像清单,非用户要求的最新版本,启动同样要求协议，已退出,本轮未运行,实施方,不绕过用户拒绝；保留构建证据

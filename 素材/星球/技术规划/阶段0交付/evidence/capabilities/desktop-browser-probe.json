@@ -1,0 +1,21 @@
+{
+  "scope": "desktop_http_probe_only",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "secureContext": true,
+  "webgl2": true,
+  "wasm": true,
+  "worker": true,
+  "maxTextureSize": 16384,
+  "compressedTextureExtensions": [
+    "WEBGL_compressed_texture_astc",
+    "WEBGL_compressed_texture_etc",
+    "WEBGL_compressed_texture_etc1",
+    "WEBGL_compressed_texture_pvrtc",
+    "WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb"
+  ],
+  "ktx2ActualTranscode": "not_tested",
+  "glbActualGpuLoad": "not_tested",
+  "touchMultifinger": "not_tested",
+  "nativeLifecycle": "not_tested"
+}

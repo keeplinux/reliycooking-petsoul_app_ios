@@ -1,0 +1,844 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_:-]*$"
+    },
+    "sampleOnly": {
+      "type": "boolean"
+    },
+    "units": {
+      "const": "PU_seconds_degrees"
+    },
+    "planet": {
+      "type": "object",
+      "properties": {
+        "centerPU": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "seaRadiusPU": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "coordinateConvention": {
+          "const": "right_handed_y_north_z_front"
+        }
+      },
+      "required": [
+        "centerPU",
+        "seaRadiusPU",
+        "coordinateConvention"
+      ],
+      "additionalProperties": false
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/material"
+      },
+      "minItems": 1
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/asset"
+      },
+      "minItems": 1
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/region"
+      },
+      "minItems": 1
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/entity"
+      },
+      "minItems": 1
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fromEntity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "fromPort": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "toEntity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "toPort": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "tolerancePU": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "fromEntity",
+          "fromPort",
+          "toEntity",
+          "toPort",
+          "tolerancePU"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "navigation": {
+      "type": "object",
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "allowedBiomes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "maxSlopeDeg": {
+                "type": "number",
+                "minimum": 0
+              },
+              "radiusPU": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "allowedBiomes",
+              "maxSlopeDeg",
+              "radiusPU"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "regionId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "latitudeDeg": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitudeDeg": {
+                    "type": "number",
+                    "minimum": -180,
+                    "exclusiveMaximum": 180
+                  },
+                  "heightPU": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "latitudeDeg",
+                  "longitudeDeg",
+                  "heightPU"
+                ],
+                "additionalProperties": false
+              },
+              "entityId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "anchorId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              }
+            },
+            "required": [
+              "id",
+              "regionId",
+              "location"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "bidirectional": {
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "walk",
+                  "bridge",
+                  "authored_climb"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "bidirectional",
+              "kind",
+              "enabled"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "profiles",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "clock": {
+          "type": "object",
+          "properties": {
+            "fixedStepSeconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "randomSeed": {
+              "type": "integer"
+            },
+            "pauseWhenHidden": {
+              "const": true
+            },
+            "resumePolicy": {
+              "const": "clamp_no_catchup"
+            }
+          },
+          "required": [
+            "fixedStepSeconds",
+            "randomSeed",
+            "pauseWhenHidden",
+            "resumePolicy"
+          ],
+          "additionalProperties": false
+        },
+        "wind": {
+          "type": "object",
+          "properties": {
+            "space": {
+              "const": "planet"
+            },
+            "direction": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "speedPUPerSecond": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gustPeriodSeconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "space",
+            "direction",
+            "speedPUPerSecond",
+            "gustPeriodSeconds"
+          ],
+          "additionalProperties": false
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clock",
+        "wind",
+        "reducedMotion"
+      ],
+      "additionalProperties": false
+    },
+    "queryContract": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "const": "planet"
+        },
+        "miss": {
+          "const": "null"
+        },
+        "fields": {
+          "const": [
+            "regionId",
+            "entityId",
+            "positionPU",
+            "heightPU",
+            "surfaceNormal",
+            "radialUp",
+            "walkable",
+            "supportType"
+          ]
+        }
+      },
+      "required": [
+        "space",
+        "miss",
+        "fields"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "sampleOnly",
+    "units",
+    "planet",
+    "materials",
+    "assets",
+    "regions",
+    "entities",
+    "connections",
+    "navigation",
+    "environment",
+    "queryContract"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petsoul.local/schema/planet-runtime-1.0.0.json",
+  "title": "PetSoul planet runtime contract",
+  "definitions": {
+    "asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "variantId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "categoryId": {
+          "type": "string",
+          "pattern": "^[0-9]{2}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "availability": {
+          "enum": [
+            "planned",
+            "available"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "lods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minimumScreenHeightPx": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "level",
+              "uri",
+              "minimumScreenHeightPx"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "materialIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "minItems": 1
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "root",
+                  "entry",
+                  "rest",
+                  "stand",
+                  "river_in",
+                  "river_out",
+                  "bridge_end",
+                  "climb"
+                ]
+              },
+              "space": {
+                "const": "entity_local"
+              },
+              "positionPU": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "forward": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "space",
+              "positionPU",
+              "forward"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_:-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "water",
+                  "bank",
+                  "walk"
+                ]
+              },
+              "positionPU": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "outward": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "widthPU": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "heightPU": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "positionPU",
+              "outward",
+              "widthPU",
+              "heightPU"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "variantId",
+        "categoryId",
+        "version",
+        "availability",
+        "uri",
+        "lods",
+        "materialIds",
+        "anchors",
+        "ports"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "assetId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "regionId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitudeDeg": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitudeDeg": {
+              "type": "number",
+              "minimum": -180,
+              "exclusiveMaximum": 180
+            },
+            "heightPU": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "latitudeDeg",
+            "longitudeDeg",
+            "heightPU"
+          ],
+          "additionalProperties": false
+        },
+        "orientation": {
+          "const": "radial_up"
+        },
+        "yawDeg": {
+          "type": "number"
+        },
+        "uniformScale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "instancingGroup": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "interaction": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "region",
+                "cat",
+                "facility",
+                "device",
+                "water"
+              ]
+            },
+            "collider": {
+              "enum": [
+                "none",
+                "sphere",
+                "box",
+                "capsule",
+                "proxy_mesh"
+              ]
+            },
+            "proxyUri": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "collider"
+          ],
+          "additionalProperties": false
+        },
+        "support": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "terrain",
+                "water",
+                "bridge",
+                "floating",
+                "fixed"
+              ]
+            },
+            "anchorId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_:-]*$"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "business": {
+          "type": "object",
+          "properties": {
+            "petId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "deviceId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "behavior": {
+          "type": "object",
+          "properties": {
+            "initialState": {
+              "enum": [
+                "idle",
+                "walk",
+                "sleep",
+                "static"
+              ]
+            },
+            "navProfileId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_:-]*$"
+            }
+          },
+          "required": [
+            "initialState"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "assetId",
+        "regionId",
+        "location",
+        "orientation",
+        "yawDeg",
+        "uniformScale",
+        "interaction",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "biome": {
+          "enum": [
+            "grassland",
+            "forest",
+            "desert",
+            "water",
+            "volcano",
+            "ice"
+          ]
+        },
+        "walkable": {
+          "type": "boolean"
+        },
+        "boundary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "latitudeDeg": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitudeDeg": {
+                "type": "number",
+                "minimum": -180,
+                "exclusiveMaximum": 180
+              },
+              "heightPU": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitudeDeg",
+              "longitudeDeg",
+              "heightPU"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3
+        },
+        "boundaryInterpretation": {
+          "const": "short_arc_spherical_polygon"
+        }
+      },
+      "required": [
+        "id",
+        "biome",
+        "walkable",
+        "boundary",
+        "boundaryInterpretation"
+      ],
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "shader": {
+          "enum": [
+            "plush_pbr",
+            "grass_wind",
+            "water_flow",
+            "lava_cells",
+            "cloud_plush"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "windWeightMax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "flowSpeedPUPerSecond": {
+              "type": "number",
+              "minimum": 0
+            },
+            "waveAmplitudePU": {
+              "type": "number",
+              "minimum": 0
+            },
+            "foamEnabled": {
+              "type": "boolean"
+            },
+            "bubbleAmplitudePU": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "roughness",
+            "windWeightMax",
+            "flowSpeedPUPerSecond",
+            "waveAmplitudePU",
+            "foamEnabled",
+            "bubbleAmplitudePU"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "shader",
+        "version",
+        "parameters"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,47 @@
+﻿platform,device,scope,checkId,check,status,measuredValue,evidence,fallback,limitations
+iOS,iPhone13,实机,webgl2,WebGL2创建/渲染,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,glb,GLB加载,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,ktx2,KTX2转码+实际GPU格式,deferred_by_user,,governance/user-decisions.json,压缩纹理失败可用有限PNG；须重算显存/包体,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,wasm,WASM解码依赖,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,worker,Worker创建/资源URL,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,local_resources,宿主本地URL/MIME/CSP,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,pointer,触控/多指/pointercancel,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,visibility,后台暂停/恢复,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,context_restore,上下文丢失/恢复,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone13,实机,frame_memory,帧时间/资源/内存采样,deferred_by_user,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,webgl2,WebGL2创建/渲染,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,glb,GLB加载,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,ktx2,KTX2转码+实际GPU格式,blocked_sdk_and_deferred_device,,governance/user-decisions.json,压缩纹理失败可用有限PNG；须重算显存/包体,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,wasm,WASM解码依赖,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,worker,Worker创建/资源URL,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,local_resources,宿主本地URL/MIME/CSP,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,pointer,触控/多指/pointercancel,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,visibility,后台暂停/恢复,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,context_restore,上下文丢失/恢复,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+Android,小米14,实机,frame_memory,帧时间/资源/内存采样,blocked_sdk_and_deferred_device,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,webgl2,WebGL2创建/渲染,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,glb,GLB加载,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,ktx2,KTX2转码+实际GPU格式,blocked_license,,governance/user-decisions.json,压缩纹理失败可用有限PNG；须重算显存/包体,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,wasm,WASM解码依赖,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,worker,Worker创建/资源URL,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,local_resources,宿主本地URL/MIME/CSP,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,pointer,触控/多指/pointercancel,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,visibility,后台暂停/恢复,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,context_restore,上下文丢失/恢复,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+NEXT,HarmonyOS7模拟器,模拟器,frame_memory,帧时间/资源/内存采样,blocked_license,,governance/user-decisions.json,按问题登记，不以桌面浏览器结果替代宿主,构建成功不等于此能力已运行；后续补证据
+iOS,iPhone17Pro模拟器,模拟器,webgl2,WebGL2创建/渲染,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,glb,GLB加载,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,ktx2,KTX2转码+实际GPU格式,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,压缩纹理失败可用有限PNG；须重算显存/包体,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,wasm,WASM解码依赖,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,worker,Worker创建/资源URL,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,local_resources,宿主本地URL/MIME/CSP,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,pointer,触控/多指/pointercancel,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,visibility,后台暂停/恢复,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,context_restore,上下文丢失/恢复,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+iOS,iPhone17Pro模拟器,模拟器,frame_memory,帧时间/资源/内存采样,not_measured_runner_connection_failed,,evidence/qa/ios-ui-summary.json,按问题登记，不以桌面浏览器结果替代宿主,构建、安装和进程启动通过；UI自动化未连接，未据此证明各项运行能力
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,webgl2,webgl2,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,wasm,wasm,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,worker,worker,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,webgl2,webgl2,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,wasm,wasm,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过
+桌面,MacBookAir M2 / in-app Chromium158,HTTP浏览器补充预检,worker,worker,passed,True,evidence/capabilities/desktop-browser-probe.json,按具体宿主另测,不替代WKWebView/Android WebView/ArkWeb；压缩扩展出现不等于KTX2实际转码通过

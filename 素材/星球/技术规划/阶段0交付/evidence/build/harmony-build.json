@@ -1,0 +1,16 @@
+{
+  "id": "harmony-build",
+  "startedAtUTC": "2026-11-25T07:50:56.079091+00:00",
+  "durationSeconds": 4.921,
+  "command": [
+    "node",
+    "scripts/build-harmony.mjs",
+    "--release"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 0,
+  "timedOut": false,
+  "status": "passed",
+  "log": "evidence/build/harmony-build.log",
+  "logSha256": "f3282fcad6a88878b30d0fbccf55def37145bb189684393b1b68fa19ec907f60"
+}

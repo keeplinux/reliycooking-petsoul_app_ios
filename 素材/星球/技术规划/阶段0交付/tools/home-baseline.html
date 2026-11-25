@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阶段0 · 当前首页桌面预检</title></head>
+<body><div id="root"></div><aside style="position:fixed;right:8px;bottom:8px;z-index:99999;max-width:330px;max-height:45vh;overflow:auto;background:#fffffff5;color:#243024;border:1px solid #b9c9aa;border-radius:10px;padding:10px;font:11px system-ui;pointer-events:auto">
+<strong>阶段0：桌面预检，不代表手机性能</strong><div><button id="sample-start">开始30秒首页采样</button><button id="probe-start">检查浏览器基础能力</button></div><pre id="sample-result" style="white-space:pre-wrap">请先登录进入首页，再开始采样。</pre><pre id="probe-result" style="white-space:pre-wrap"></pre></aside>
+<script type="module">
+import * as THREE from 'three';
+const result = document.querySelector('#sample-result');
+let recording = null;
+const originalBefore = THREE.Scene.prototype.onBeforeRender;
+const originalAfter = THREE.Scene.prototype.onAfterRender;
+const sceneStarts = new WeakMap();
+THREE.Scene.prototype.onBeforeRender=function(...args){sceneStarts.set(this,performance.now());return originalBefore?.apply(this,args);};
+const percentile = (array, p) => { const sorted=[...array].sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor(p*(sorted.length-1)))]; };
+THREE.Scene.prototype.onAfterRender=function(renderer,scene,camera,...args){
+  originalAfter?.call(this,renderer,scene,camera,...args);
+  const start=sceneStarts.get(scene)??performance.now();const end=performance.now();
+  if(recording && scene.background?.isColor && scene.background.getHex()===0x000000){
+    const s=recording;if(s.last!=null)s.intervals.push(start-s.last);s.last=start;s.cpuSubmission.push(end-start);
+    s.draws.push(renderer.info.render.calls);s.triangles.push(renderer.info.render.triangles);
+    s.renderer={width:renderer.domElement.width,height:renderer.domElement.height,pixelRatio:renderer.getPixelRatio(),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadowMapEnabled:renderer.shadowMap.enabled};
+    if(end-s.start>=30000){
+      const value={scope:'desktop_vite_current_home_diagnostic',notPhoneAcceptance:true,notCapacitorOrArkWeb:true,threeRevision:THREE.REVISION,
+        userAgent:navigator.userAgent,durationMs:end-s.start,frames:s.cpuSubmission.length,
+        frameIntervalMs:{p50:percentile(s.intervals,.5),p95:percentile(s.intervals,.95),p99:percentile(s.intervals,.99)},
+        cpuJsSubmissionMs:{p50:percentile(s.cpuSubmission,.5),p95:percentile(s.cpuSubmission,.95)},
+        drawCalls:{minimum:Math.min(...s.draws),maximum:Math.max(...s.draws)},triangles:{minimum:Math.min(...s.triangles),maximum:Math.max(...s.triangles)},
+        longFramesOver67Ms:s.intervals.filter(v=>v>67).length,renderer:s.renderer,
+        limitations:['30秒补充预检，不是10分钟真机测试','不测GPU耗时、RSS或电耗','不含未来毛绒模型与风水系统','挂钩会有少量测量开销；当前首页阴影关闭，统计其主render通道']};
+      result.textContent=JSON.stringify(value,null,2);recording=null;
+    }
+  }
+
+};
+document.querySelector('#sample-start').onclick=()=>{recording={start:performance.now(),last:null,intervals:[],cpuSubmission:[],draws:[],triangles:[]};result.textContent='采样中：请保持当前页前台30秒。';};
+document.querySelector('#probe-start').onclick=async()=>{
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2');let worker=false,wasm=false;
+ try{await WebAssembly.instantiate(new Uint8Array([0,97,115,109,1,0,0,0]));wasm=true;}catch{}
+ try{worker=await new Promise((resolve)=>{const url=URL.createObjectURL(new Blob(['onmessage=e=>postMessage(e.data)'],{type:'application/javascript'}));const w=new Worker(url);const timer=setTimeout(()=>{w.terminate();URL.revokeObjectURL(url);resolve(false);},3000);w.onmessage=e=>{clearTimeout(timer);w.terminate();URL.revokeObjectURL(url);resolve(e.data===42);};w.postMessage(42);});}catch{}
+ const r={scope:'desktop_http_probe_only',userAgent:navigator.userAgent,secureContext:isSecureContext,webgl2:!!gl,wasm,worker,
+  maxTextureSize:gl?.getParameter(gl.MAX_TEXTURE_SIZE),compressedTextureExtensions:gl?.getSupportedExtensions().filter(x=>/compressed_texture/.test(x)),
+  ktx2ActualTranscode:'not_tested',glbActualGpuLoad:'not_tested',touchMultifinger:'not_tested',nativeLifecycle:'not_tested'};
+ gl?.getExtension('WEBGL_lose_context')?.loseContext();document.querySelector('#probe-result').textContent=JSON.stringify(r,null,2);
+};
+await import('/src/main.tsx');
+</script></body></html>

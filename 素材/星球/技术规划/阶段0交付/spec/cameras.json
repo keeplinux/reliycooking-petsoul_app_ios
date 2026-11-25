@@ -1,0 +1,803 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "whitebox-preview.html six-view definitions; fixed production lighting override",
+  "planet": {
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "seaRadiusPU": 3,
+    "importMatrixColumnMajor": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "standard": [
+    {
+      "id": "front",
+      "projection": "orthographic",
+      "position": [
+        0,
+        0,
+        16
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "right",
+      "projection": "orthographic",
+      "position": [
+        16,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "back",
+      "projection": "orthographic",
+      "position": [
+        0,
+        0,
+        -16
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "left",
+      "projection": "orthographic",
+      "position": [
+        -16,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "north",
+      "projection": "orthographic",
+      "position": [
+        0,
+        16,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "south",
+      "projection": "orthographic",
+      "position": [
+        0,
+        -16,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "verticalSpanPU": 9.4,
+      "aspect": 1,
+      "nearPU": 0.1,
+      "farPU": 80,
+      "planetQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "intermediate": [
+    {
+      "id": "lat-60_lon0",
+      "latitudeDeg": -60,
+      "longitudeDeg": 0,
+      "position": [
+        0.0,
+        -13.856406460551018,
+        8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon30",
+      "latitudeDeg": -60,
+      "longitudeDeg": 30,
+      "position": [
+        4.0,
+        -13.856406460551018,
+        6.928203230275511
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon60",
+      "latitudeDeg": -60,
+      "longitudeDeg": 60,
+      "position": [
+        6.9282032302755105,
+        -13.856406460551018,
+        4.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon90",
+      "latitudeDeg": -60,
+      "longitudeDeg": 90,
+      "position": [
+        8.000000000000002,
+        -13.856406460551018,
+        4.898587196589414e-16
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon120",
+      "latitudeDeg": -60,
+      "longitudeDeg": 120,
+      "position": [
+        6.928203230275511,
+        -13.856406460551018,
+        -3.9999999999999996
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon150",
+      "latitudeDeg": -60,
+      "longitudeDeg": 150,
+      "position": [
+        4.0,
+        -13.856406460551018,
+        -6.928203230275511
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon180",
+      "latitudeDeg": -60,
+      "longitudeDeg": -180,
+      "position": [
+        9.797174393178828e-16,
+        -13.856406460551018,
+        -8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon210",
+      "latitudeDeg": -60,
+      "longitudeDeg": -150,
+      "position": [
+        -4.000000000000002,
+        -13.856406460551018,
+        -6.9282032302755105
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon240",
+      "latitudeDeg": -60,
+      "longitudeDeg": -120,
+      "position": [
+        -6.928203230275509,
+        -13.856406460551018,
+        -4.000000000000004
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon270",
+      "latitudeDeg": -60,
+      "longitudeDeg": -90,
+      "position": [
+        -8.000000000000002,
+        -13.856406460551018,
+        -1.4695761589768241e-15
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon300",
+      "latitudeDeg": -60,
+      "longitudeDeg": -60,
+      "position": [
+        -6.9282032302755105,
+        -13.856406460551018,
+        4.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat-60_lon330",
+      "latitudeDeg": -60,
+      "longitudeDeg": -30,
+      "position": [
+        -4.000000000000004,
+        -13.856406460551018,
+        6.928203230275509
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon0",
+      "latitudeDeg": 0,
+      "longitudeDeg": 0,
+      "position": [
+        0.0,
+        0.0,
+        16.0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon30",
+      "latitudeDeg": 0,
+      "longitudeDeg": 30,
+      "position": [
+        7.999999999999999,
+        0.0,
+        13.85640646055102
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon60",
+      "latitudeDeg": 0,
+      "longitudeDeg": 60,
+      "position": [
+        13.856406460551018,
+        0.0,
+        8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon90",
+      "latitudeDeg": 0,
+      "longitudeDeg": 90,
+      "position": [
+        16.0,
+        0.0,
+        9.797174393178826e-16
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon120",
+      "latitudeDeg": 0,
+      "longitudeDeg": 120,
+      "position": [
+        13.85640646055102,
+        0.0,
+        -7.999999999999997
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon150",
+      "latitudeDeg": 0,
+      "longitudeDeg": 150,
+      "position": [
+        7.999999999999999,
+        0.0,
+        -13.85640646055102
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon180",
+      "latitudeDeg": 0,
+      "longitudeDeg": -180,
+      "position": [
+        1.959434878635765e-15,
+        0.0,
+        -16.0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon210",
+      "latitudeDeg": 0,
+      "longitudeDeg": -150,
+      "position": [
+        -8.000000000000002,
+        0.0,
+        -13.856406460551018
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon240",
+      "latitudeDeg": 0,
+      "longitudeDeg": -120,
+      "position": [
+        -13.856406460551014,
+        0.0,
+        -8.000000000000007
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon270",
+      "latitudeDeg": 0,
+      "longitudeDeg": -90,
+      "position": [
+        -16.0,
+        0.0,
+        -2.9391523179536475e-15
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon300",
+      "latitudeDeg": 0,
+      "longitudeDeg": -60,
+      "position": [
+        -13.856406460551018,
+        0.0,
+        8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat0_lon330",
+      "latitudeDeg": 0,
+      "longitudeDeg": -30,
+      "position": [
+        -8.000000000000007,
+        0.0,
+        13.856406460551014
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon0",
+      "latitudeDeg": 60,
+      "longitudeDeg": 0,
+      "position": [
+        0.0,
+        13.856406460551018,
+        8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon30",
+      "latitudeDeg": 60,
+      "longitudeDeg": 30,
+      "position": [
+        4.0,
+        13.856406460551018,
+        6.928203230275511
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon60",
+      "latitudeDeg": 60,
+      "longitudeDeg": 60,
+      "position": [
+        6.9282032302755105,
+        13.856406460551018,
+        4.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon90",
+      "latitudeDeg": 60,
+      "longitudeDeg": 90,
+      "position": [
+        8.000000000000002,
+        13.856406460551018,
+        4.898587196589414e-16
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon120",
+      "latitudeDeg": 60,
+      "longitudeDeg": 120,
+      "position": [
+        6.928203230275511,
+        13.856406460551018,
+        -3.9999999999999996
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon150",
+      "latitudeDeg": 60,
+      "longitudeDeg": 150,
+      "position": [
+        4.0,
+        13.856406460551018,
+        -6.928203230275511
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon180",
+      "latitudeDeg": 60,
+      "longitudeDeg": -180,
+      "position": [
+        9.797174393178828e-16,
+        13.856406460551018,
+        -8.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon210",
+      "latitudeDeg": 60,
+      "longitudeDeg": -150,
+      "position": [
+        -4.000000000000002,
+        13.856406460551018,
+        -6.9282032302755105
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon240",
+      "latitudeDeg": 60,
+      "longitudeDeg": -120,
+      "position": [
+        -6.928203230275509,
+        13.856406460551018,
+        -4.000000000000004
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon270",
+      "latitudeDeg": 60,
+      "longitudeDeg": -90,
+      "position": [
+        -8.000000000000002,
+        13.856406460551018,
+        -1.4695761589768241e-15
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon300",
+      "latitudeDeg": 60,
+      "longitudeDeg": -60,
+      "position": [
+        -6.9282032302755105,
+        13.856406460551018,
+        4.000000000000002
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "lat60_lon330",
+      "latitudeDeg": 60,
+      "longitudeDeg": -30,
+      "position": [
+        -4.000000000000004,
+        13.856406460551018,
+        6.928203230275509
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "pole_north",
+      "position": [
+        0,
+        16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "pole_south",
+      "position": [
+        0,
+        -16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "runtimeCandidate": {
+    "projection": "perspective",
+    "fovDeg": 42,
+    "aspect": "actual viewport",
+    "nearPU": 0.03,
+    "farPU": 120,
+    "defaultCamera": [
+      0,
+      6,
+      7
+    ],
+    "minimumGroundClearanceR": 0.15
+  },
+  "light": {
+    "space": "world",
+    "directionalPosition": [
+      8,
+      10,
+      12
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "cameraFollowing": false
+  },
+  "status": "坐标已核对源预览及数值审计；生产模型六视图运行截图待阶段1",
+  "coverageNote": "38个覆盖采样含6个标准方向；去重后38个机位，不是44个独立方向。"
+}

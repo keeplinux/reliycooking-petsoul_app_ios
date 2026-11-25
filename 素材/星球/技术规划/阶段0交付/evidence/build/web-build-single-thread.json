@@ -1,0 +1,18 @@
+{
+  "id": "web-build-single-thread",
+  "startedAtUTC": "2026-11-25T07:49:44.645469+00:00",
+  "durationSeconds": 130.773,
+  "command": [
+    "env",
+    "RAYON_NUM_THREADS=1",
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/fiyhong/Project/petsoul/petsoul_app_ios",
+  "exitCode": 124,
+  "timedOut": true,
+  "status": "failed",
+  "log": "evidence/build/web-build-single-thread.log",
+  "logSha256": "61aef5cfc9b982e2fb597baa8465534ea971c3bb559aaa54f3a20064bb4422d3"
+}

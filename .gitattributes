@@ -1,0 +1,9 @@
+# Preserve model/artifact bytes and avoid textual diffs for binary assets.
+*.glb binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+
+# Verification logs are raw evidence; keep their original whitespace and bytes.
+*.log -text whitespace=-blank-at-eol,-blank-at-eof
