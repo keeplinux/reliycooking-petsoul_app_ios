@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { activityProgress, createActivityCat } from './catActivity'
 import { createFeltMaterials } from './materials'
 import type { FeltTextures, MotionUniforms } from './materials'
-import type { ModelSpec, Placement, PreviewManifest, PreviewMetrics, PreviewOptions } from './types'
+import type { CatActivity, CatActivityStatus, ModelSpec, Placement, PreviewManifest, PreviewMetrics, PreviewOptions } from './types'
+
+import { worldLabels, worldRotation, type Direction, type ForestRegion, type Pole } from './world'
 
 const BASE = import.meta.env.BASE_URL + 'planet-preview/'
 const UP = new T.Vector3(0, 1, 0)
@@ -12,11 +15,20 @@ const defaults: PreviewOptions = { wind: true, water: true, paused: false, reduc
 export interface PreviewController {
   setOptions(options: PreviewOptions): void
   setView(view: 'overview' | 'close' | 'center' | 'side' | 'edge' | 'reset'): void
+  face(direction: Direction): void
+  focusFacility(id: string): void
+  focusCatWalk(): void
+  toggleCatActivity(): void
+  focusPolar(pole: Pole): void
+  focusVolcano(): void
+  focusDesert(): void
+  focusWaterway(site: 'north' | 'south' | 'mouth'): void
+  focusForest(region: ForestRegion): void
   greet(): void
   dispose(): void
 }
 
-export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: PreviewMetrics) => void, onMessage: (message: string) => void): PreviewController {
+export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: PreviewMetrics) => void, onMessage: (message: string) => void, world = false): PreviewController {
   let options = { ...defaults }, disposed = false, simulationTime = 0, lastTime = 0, lastRender = 0, lastMetrics = 0
   let windFrozen = 0, waterFrozen = 0, raf = 0, state: PreviewMetrics['state'] = 'loading', error: string | undefined
   let manifest: PreviewManifest | undefined, assetsReady = false, contextLost = false, loadedBytes = 0, clickCount = 0, dragCount = 0, contextRestoreCount = 0
@@ -45,7 +57,8 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   scene.add(sun)
   const camera = new T.PerspectiveCamera(42, 1, .03, 100)
   const cameraDirection = new T.Vector3(0, 3.7, 8.2).normalize()
-  let distance = 10.4, distanceTarget = distance
+  let distance = 10.4, distanceTarget = distance, minimumDistance = 4.25
+  const cameraAim = new T.Vector3(), aimTarget = new T.Vector3()
   const planet = new T.Group()
   planet.name = 'planet_preview_root'
   scene.add(planet)
@@ -59,7 +72,15 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
   const images: ImageBitmap[] = [], instancedMeshes: T.InstancedMesh[] = []
+  type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; meshes: T.InstancedMesh[][] }
+  const lodBatches = new Map<string, LodBatch>()
+  const localEye = new T.Vector3()
+  const clouds: { mesh: T.InstancedMesh; lod: number; phase: number }[] = []
   let cat: T.Object3D | undefined, head: T.Object3D | undefined, tail: T.Object3D | undefined, greetUntil = 0
+  let activityCat: ReturnType<typeof createActivityCat> | undefined
+  let activity: CatActivity | undefined
+  let activityStatus: CatActivityStatus | undefined
+  let activityStart = 0, activityIndex = 0, returning = false, followCat = false
   const frameIntervals: number[] = []
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: { x: number; y: number; id: number; cancelled: boolean; dragged: boolean; downKind: string | null } | null = null
@@ -91,6 +112,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       simulationTime: Math.round(simulationTime * 1000) / 1000, rootQuaternion: planet.quaternion.toArray(), radialErrorDeg: radialError,
       riverSeamErrorPU: manifest?.river.seamMaxPositionErrorPU ?? 0, clickCount, dragCount, pointerCount: pointers.size,
       contextRestoreCount, reducedMotion: options.reducedMotion, paused: options.paused, hidden: document.hidden, error,
+      activity: activityStatus,
       catScreen: catPoint ? [rect.left + (catPoint.x + 1) * rect.width / 2, rect.top + (1 - catPoint.y) * rect.height / 2] : null })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
@@ -130,12 +152,15 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     root.traverse(object => {
       if (!(object instanceof T.Mesh)) return
       geometries.add(object.geometry)
+      if (world) object.userData.pickKind = spec.role === 'cat' ? '活动小猫' : worldLabels[object.name] ?? '地表'
       const original = Array.isArray(object.material) ? object.material : [object.material]
       const name = original[0].name
+      if (world && (name === 'creek_flow' || name === 'estuary_flow')) object.userData.pickKind = 'water'
+      if (world && name === 'riverbank_plush') object.userData.pickKind = '爪爪溪河岸'
       original.forEach(m => sourceMaterials.add(m))
       object.material = materialLibrary!.get(name)
       object.customDepthMaterial = materialLibrary!.depth(name)
-      object.castShadow = spec.role !== 'water' && name !== 'foliage_fuzz'
+      object.castShadow = !(world && ['continents', 'meadow'].includes(object.name)) && spec.role !== 'water' && name !== 'foliage_fuzz'
       object.receiveShadow = name !== 'foliage_fuzz'
     })
   }
@@ -145,6 +170,29 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       if (!(object instanceof T.Mesh)) return
       const batch = new T.InstancedMesh(object.geometry, object.material, spec.instances!.length)
       batch.name = spec.id + ':' + object.name
+      if (world && spec.role !== 'cloud' && spec.lod !== undefined) {
+        const family = spec.id.replace(/_lod[12]$/, '')
+        let batchLod = lodBatches.get(family)
+        if (!batchLod) {
+          const sites = spec.instances!
+          const height = spec.height ?? (family === 'broadleaf_a' ? .47 : family === 'broadleaf_b' ? .39 : .315)
+          const coarsest = spec.role === 'tree' || spec.role === 'vegetation' ? 2 : 1
+          batchLod = {level:coarsest, coarsest, height:height*Math.max(...sites.map(site=>site.scale)),
+            centers:sites.map(site=>new T.Vector3().fromArray(site.position)), meshes:[[], [], []]}
+          lodBatches.set(family, batchLod)
+        }
+        batch.userData.pickKind = worldLabels[spec.instances![0].region!]
+        batchLod.meshes[spec.lod].push(batch)
+        batch.visible = spec.lod === batchLod.level
+      }
+      if (spec.role === 'cloud') {
+        const family = spec.id.replace(/_lod1$/, '')
+        const labels: Record<string,string> = { cloud_cumulus_a: '团簇云', cloud_layered_a: '层叠云', cloud_wispy_a: '细长卷云' }
+        batch.userData.pickKind = labels[family]
+        batch.userData.entityIds = spec.instances!.map(site => site.id)
+        clouds.push({mesh:batch, lod:spec.lod ?? 0, phase:spec.instances![0].position[0]})
+        batch.visible = spec.lod === 1
+      }
       batch.customDepthMaterial = object.customDepthMaterial
       batch.castShadow = object.castShadow
       batch.receiveShadow = object.receiveShadow
@@ -161,15 +209,17 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     })
   }
   void (async () => {
-    const response = await fetch(BASE + 'manifest.json', { signal: abort.signal, cache: 'no-cache' })
+    const response = await fetch(BASE + (world ? 'world.json' : 'manifest.json'), { signal: abort.signal, cache: 'no-cache' })
     if (!response.ok) throw new Error('星球素材清单读取失败')
     manifest = await response.json() as PreviewManifest
     regionNormal.fromArray(manifest.region.normal)
     baseRotation = new T.Quaternion().setFromUnitVectors(regionNormal, cameraDirection)
+    if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
     const [color, normal, roughness] = await Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture))
     materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion)
-    const loaded = await Promise.all(manifest.models.map(async spec => {
+    const specs = manifest.demoCat ? [...manifest.models, manifest.demoCat] : manifest.models
+    const loaded = await Promise.all(specs.map(async spec => {
       const buffer = await loadBytes(spec.url, spec.sha256)
       const gltf = await new GLTFLoader().parseAsync(buffer, BASE)
       if (disposed) { gltf.scene.traverse(o => { if (o instanceof T.Mesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()) } }); return null }
@@ -180,6 +230,12 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       if (!entry) continue
       const { spec, root } = entry
       prepare(root, spec)
+      if (spec === manifest.demoCat) {
+        root.visible = false
+        activityCat = createActivityCat(root)
+        planet.add(root)
+        continue
+      }
       if (spec.instances) buildInstances(root, spec)
       else {
         if (spec.placement) applyPlacement(root, spec.placement)
@@ -195,12 +251,189 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     assetsReady = true
     state = contextLost ? 'context-lost' : 'ready'
     renderer.compile(scene, camera)
-    onMessage('小猫正在河边休息，试着点点它。')
+    const focus = world ? new URLSearchParams(location.search).get('focus') : null
+    if (focus === 'creek-walk') focusCatWalk()
+    else if (focus === 'volcano') focusVolcano()
+    else if (focus === 'north-ice' || focus === 'south-ice') focusPolar(focus === 'north-ice' ? 'north' : 'south')
+    else if (focus && manifest.facilities?.some(site => site.id === focus)) focusFacility(focus)
+    else onMessage(world ? '拖动转球，轻点地貌查看名称。' : '小猫正在河边休息，试着点点它。')
     emit()
   })().catch(cause => {
     if (disposed || abort.signal.aborted) return
     state = 'error'; error = cause instanceof Error ? cause.message : '载入失败'; emit()
   })
+
+  function clearActivity() {
+    activity = undefined
+    activityStatus = undefined
+    returning = false
+    followCat = false
+    if (activityCat) activityCat.root.visible = false
+  }
+
+  function setActivityPhase(phase: CatActivityStatus['phase']) {
+    if (!activityStatus) return
+    activityStatus = { ...activityStatus, phase }
+    emit()
+  }
+
+  function activeTrack() {
+    return returning ? activity?.returnSteps : activity?.steps
+  }
+
+  function poseActivity(fraction: number) {
+    const track = activeTrack()
+    if (!activity || !track || !activityCat) return
+    const initialHeading = returning ? activity.steps.at(-1)?.facing : undefined
+    activityCat.pose(track, activity.scale, activityIndex, fraction, initialHeading)
+    if (activity.kind === 'walk' && followCat) frameWalk(activityCat.root.position)
+  }
+
+  function describeActivityStep() {
+    const step = activeTrack()?.[activityIndex]
+    if (step?.kind === 'enter') onMessage('小猫低头钻进树洞。')
+    if (step?.kind === 'settle') onMessage('小猫在软垫上收起爪子。')
+    if (step?.kind === 'jump') onMessage('小猫轻跳到上一层。')
+    if (step?.kind === 'balance') onMessage('小猫站稳了。')
+    if (step?.kind === 'wake') onMessage('小猫起身准备出窝。')
+    if (step?.kind === 'exit') onMessage('小猫钻出了树洞。')
+    if (step?.kind === 'drop') onMessage('小猫轻跳到下一层。')
+    if (step?.kind === 'walk' && returning) onMessage('小猫走回空地。')
+    if (step?.kind === 'bridge') onMessage(step.crossing === 'north' ? '小猫正在过北桥。' : '小猫正在过南桥。')
+    if (activity?.kind === 'walk' && step?.kind === 'walk') onMessage('小猫沿着河岸散步。')
+  }
+
+  function finishActivity() {
+    if (!activity || !activityStatus) return
+    if (activity.kind === 'walk') {
+      setActivityPhase('done')
+      onMessage('小猫过完两座桥，回到了西岸。')
+      return
+    }
+    if (returning) {
+      setActivityPhase('done')
+      onMessage('小猫回到了空地。')
+      return
+    }
+    setActivityPhase(activity.returnSteps?.length ? 'arrived' : 'done')
+    onMessage(activityStatus.kind === 'rest' ? '小猫已经在软垫上趴好。' : '小猫到达了最上层。')
+  }
+
+  function toggleCatActivity() {
+    if (state !== 'ready' || !activity || !activityCat || !activityStatus) return
+    if (activityStatus.phase === 'playing') {
+      if (returning) {
+        returning = false
+        activityIndex = activity.steps.length - 1
+        poseActivity(1)
+        finishActivity()
+      } else {
+        activityCat.root.visible = false
+        setActivityPhase('ready')
+        onMessage('可以重新播放小猫的动作。')
+      }
+      return
+    }
+    if (activityStatus.phase === 'step') {
+      const track = activeTrack()
+      if (!track) return
+      activityIndex += 1
+      poseActivity(track[activityIndex].kind === 'bridge' ? .5 : 1)
+      if (activityIndex === track.length - 1) finishActivity()
+      else {
+        describeActivityStep()
+        emit()
+      }
+      return
+    }
+
+    returning = activityStatus.phase === 'arrived'
+    followCat = activity.kind === 'walk'
+    activityIndex = 0
+    activityStart = simulationTime
+    poseActivity(0)
+    setActivityPhase(options.reducedMotion || options.paused ? 'step' : 'playing')
+    if (followCat) describeActivityStep()
+    else if (returning) onMessage(activityStatus.kind === 'rest' ? '小猫起身准备出窝。' : '小猫转身准备下去。')
+    else onMessage(activityStatus.kind === 'rest' ? '小猫从空地走向树洞。' : '小猫准备跳上平台。')
+  }
+
+  function clearAim() {
+    aimTarget.set(0, 0, 0)
+    minimumDistance = 4.25
+  }
+
+  const walkOrigin = new T.Vector3(), walkView = new T.Vector3()
+  const walkRotation = new T.Quaternion(), walkBasis = new T.Matrix4()
+  const cameraFacing = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(cameraDirection, walkOrigin, UP))
+  function frameWalk(position: T.Vector3) {
+    walkView.copy(position).normalize().addScaledVector(UP, .135)
+    walkRotation.setFromRotationMatrix(walkBasis.lookAt(walkView, walkOrigin, UP)).invert().premultiply(cameraFacing)
+    targetRotation = walkRotation
+    aimTarget.copy(position).setLength(position.length() + .035).applyQuaternion(walkRotation)
+  }
+
+  function focusCatWalk() {
+    const track = manifest?.catActivities?.find(track => track.kind === 'walk')
+    if (!track || !activityCat) return
+    clearActivity()
+    activity = track
+    activityStatus = { facilityId: track.facilityId, kind: 'walk', phase: 'ready' }
+    minimumDistance = 4.32
+    distanceTarget = 4.50
+    frameWalk(new T.Vector3().fromArray(track.steps[0].points[0]))
+    onMessage('沿溪散步 · 经北桥和南桥回到西岸。')
+    emit()
+  }
+
+  function focusFacility(id: string) {
+    const site = manifest?.facilities?.find(site => site.id === id)
+    if (!site) return
+    clearActivity()
+    activity = manifest?.catActivities?.find(track => track.facilityId === id)
+    if (activity && activityCat) {
+      activityStatus = { facilityId: id, kind: site.region === 'dens' ? 'rest' : 'climb', phase: 'ready' }
+    }
+    const center = new T.Vector3().fromArray(site.position)
+    const orientation = new T.Quaternion().fromArray(site.quaternion)
+    const outward = UP.clone().applyQuaternion(orientation)
+    const forward = Z.clone().applyQuaternion(orientation)
+    const side = new T.Vector3().crossVectors(outward, forward)
+    const bearing = outward.clone().addScaledVector(forward, site.region === 'dens' ? .34 : .26).addScaledVector(side, .07)
+    const origin = new T.Vector3()
+    const from = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(bearing, origin, outward))
+    const to = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(cameraDirection, origin, UP))
+    const framing = to.multiply(from.invert())
+    targetRotation = framing
+    aimTarget.copy(center).addScaledVector(outward, site.height * site.scale * .49).applyQuaternion(framing)
+    minimumDistance = 3.92
+    distanceTarget = minimumDistance
+    onMessage(worldLabels[site.region] + (activityStatus ? ' · 可播放小猫动作。' : ' · 轻点可查看设施名称。'))
+    emit()
+  }
+
+  function focusPolar(pole: Pole) {
+    clearActivity()
+    minimumDistance = 4.25
+    const framing = worldRotation(pole, cameraDirection)
+    framing.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -.49))
+    targetRotation = framing
+    aimTarget.set(0, pole === 'north' ? 2.48 : -2.48, 0).applyQuaternion(framing)
+    distanceTarget = 7.95
+    onMessage(worldLabels[pole + '-ice'] + ' · 轻点可查看浮冰与冰脊。')
+  }
+
+  function focusVolcano() {
+    clearActivity()
+    minimumDistance = 4.25
+    const framing = worldRotation('back', cameraDirection)
+    const right = new T.Vector3(1,0,0)
+    framing.premultiply(new T.Quaternion().setFromAxisAngle(right,-.24))
+    targetRotation = framing
+    aimTarget.set(0,0,-3.18).applyQuaternion(framing)
+    distanceTarget = 4.70
+    onMessage('熔心火山 · 熔岩从火山口沿三条岩沟流下。')
+  }
 
   function pick(x: number, y: number) {
     const rect = renderer.domElement.getBoundingClientRect()
@@ -208,7 +441,13 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     raycaster.setFromCamera(pointer, camera)
     planet.updateMatrixWorld(true)
     const hits = raycaster.intersectObjects(planet.children, true)
-    const hit = hits.find(h => h.object !== ring)
+    const hit = hits.find(h => {
+      if (h.object === ring) return false
+      for (let object: T.Object3D | null = h.object; object && object !== planet; object = object.parent) {
+        if (!object.visible) return false
+      }
+      return true
+    })
     if (!hit) return null
     let object: T.Object3D | null = hit.object
     while (object && object !== planet) {
@@ -242,13 +481,15 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.size > 1) {
       const [a, b] = [...pointers.values()]
-      distanceTarget = T.MathUtils.clamp(pinchCameraDistance * pinchDistance / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), 4.25, 16)
+      distanceTarget = T.MathUtils.clamp(pinchCameraDistance * pinchDistance / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), minimumDistance, 16)
       return
     }
     if (!gesture || gesture.cancelled) return
     if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) {
       if (!gesture.dragged) { gesture.dragged = true; dragCount++ }
       targetRotation = null
+      followCat = false
+      clearAim()
       const factor = Math.PI * .70 / Math.max(200, mount.clientHeight)
       const right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
       const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
@@ -273,6 +514,10 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
           ring.quaternion.setFromUnitVectors(Z, n)
           ring.visible = true
           onMessage('溪水泛起一圈小小的涟漪。')
+        } else if (world) {
+          const point = planet.worldToLocal(hit.point.clone())
+          const surface = point.length() < 3.012 ? '海洋' : point.z < 0 ? '火山大陆' : '猫咪大陆'
+          onMessage(hit.kind === '地表' ? surface : hit.kind)
         } else onMessage('草原和树林沿球面生长，拖动看看不同角度。')
       }
     }
@@ -282,7 +527,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   }
   function wheel(event: WheelEvent) {
     event.preventDefault()
-    distanceTarget = T.MathUtils.clamp(distanceTarget * Math.exp(event.deltaY * .0013), 4.25, 16)
+    distanceTarget = T.MathUtils.clamp(distanceTarget * Math.exp(event.deltaY * .0013), minimumDistance, 16)
   }
   const lost = (event: Event) => { event.preventDefault(); contextLost = true; state = 'context-lost'; emit() }
   const restored = () => { contextLost = false; contextRestoreCount++; state = error ? 'error' : assetsReady ? 'ready' : 'loading'; lastTime = 0; emit() }
@@ -312,7 +557,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
     lastTime = now; lastRender = now
-    if (!options.paused && !options.reducedMotion) simulationTime += dt
+    if (!contextLost && !options.paused && !options.reducedMotion) simulationTime += dt
     motion.time.value = simulationTime
     motion.windTime.value = options.wind ? simulationTime : windFrozen
     motion.waterTime.value = options.water ? simulationTime : waterFrozen
@@ -324,13 +569,47 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     motion.windWorld.value.set(1, 0, .25).normalize().applyQuaternion(planet.quaternion)
     distance = T.MathUtils.lerp(distance, distanceTarget, options.reducedMotion ? 1 : 1 - Math.exp(-dt * 7))
     camera.position.copy(cameraDirection).multiplyScalar(distance)
-    camera.lookAt(0, 0, 0)
+    cameraAim.lerp(aimTarget, options.reducedMotion ? 1 : 1 - Math.exp(-dt * 7))
+    camera.lookAt(cameraAim)
+    const track = activeTrack()
+    if (track && activityStatus?.phase === 'playing') {
+      const progress = activityProgress(track, simulationTime - activityStart)
+      if (activityIndex !== progress.index) {
+        activityIndex = progress.index
+        describeActivityStep()
+      }
+      poseActivity(progress.fraction)
+      if (progress.done) finishActivity()
+    }
     if (head) head.rotation.x = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.5) * .035 + (simulationTime < greetUntil ? Math.sin(simulationTime * 7) * .12 : 0)
     if (tail) tail.rotation.z = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.7) * .12
     if (ring.visible) {
       const t = (simulationTime - rippleAt) / 1.4
       ring.scale.setScalar(.5 + t * 1.6); ringMaterial.opacity = Math.max(0, (1 - t) * .65)
       if (t > 1) ring.visible = false
+    }
+    if (lodBatches.size) {
+      localEye.copy(camera.position)
+      planet.worldToLocal(localEye)
+      const focalPixels = mount.clientHeight * camera.projectionMatrix.elements[5] / 2
+      for (const batchLod of lodBatches.values()) {
+        let nearest = Infinity
+        for (const center of batchLod.centers) nearest = Math.min(nearest, center.distanceToSquared(localEye))
+        const pixels = focalPixels * batchLod.height / Math.max(.1, Math.sqrt(nearest)-batchLod.height)
+        const near = batchLod.level === 0 ? 153 : 180
+        const middle = batchLod.level < 2 ? 51 : 60
+        const level = options.lowQuality ? batchLod.coarsest : pixels >= near ? 0 : pixels >= middle ? 1 : batchLod.coarsest
+        if (batchLod.level !== level) {
+          batchLod.meshes[batchLod.level].forEach(mesh => { mesh.visible = false })
+          batchLod.meshes[level].forEach(mesh => { mesh.visible = true })
+          batchLod.level = level
+        }
+      }
+    }
+    for (const {mesh, lod, phase} of clouds) {
+      mesh.visible = lod === (options.lowQuality || distance > 6.6 ? 1 : 0)
+      mesh.rotation.y = .015 * (Math.sin(simulationTime * .085 + phase) - Math.sin(phase))
+      mesh.rotation.z = .004 * Math.sin(simulationTime * .11)
     }
     renderer.info.reset()
     renderer.render(scene, camera)
@@ -356,9 +635,17 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
         sun.shadow.mapSize.set(next.lowQuality ? 512 : 1024, next.lowQuality ? 512 : 1024)
         sun.shadow.map?.dispose(); sun.shadow.map = null
       }
+      const track = activeTrack()
+      if (next.reducedMotion && !options.reducedMotion && activityStatus?.phase === 'playing' && track) {
+        poseActivity(track[activityIndex].kind === 'bridge' ? .5 : 1)
+        if (activityIndex === track.length - 1) finishActivity()
+        else setActivityPhase('step')
+      }
       options = { ...next }; resize(); emit()
     },
     setView(view) {
+      clearActivity()
+      clearAim()
       const angle = view === 'side' ? 45 : view === 'edge' ? 77 : 0
       if (view !== 'overview') {
         const target = cameraDirection.clone().applyAxisAngle(new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), T.MathUtils.degToRad(angle))
@@ -366,6 +653,46 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       }
       distanceTarget = view === 'close' ? 5.8 : view === 'overview' || view === 'reset' || view === 'side' || view === 'edge' ? 10.4 : distanceTarget
       if (view === 'reset') targetRotation = baseRotation.clone()
+    },
+    focusVolcano,
+    focusFacility,
+    focusCatWalk,
+    toggleCatActivity,
+    focusPolar,
+    focusDesert() {
+      clearActivity()
+      clearAim()
+      if (!manifest?.desertFocus) return
+      targetRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3().fromArray(manifest.desertFocus).normalize(),cameraDirection)
+      distanceTarget = 5.9
+      onMessage('暖爪沙漠 · 草原交界')
+    },
+    focusWaterway(site) {
+      clearActivity()
+      clearAim()
+      const position = manifest?.waterway?.focus[site]
+      if (!position) return
+      targetRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3().fromArray(position).normalize(), cameraDirection)
+      distanceTarget = site === 'mouth' ? 4.85 : 4.65
+      onMessage(site === 'mouth' ? '溪流在这里汇入浅海。' : '轻点桥下的溪水可泛起涟漪。')
+    },
+    focusForest(region) {
+      clearActivity()
+      clearAim()
+      const sites = manifest?.models.find(spec => spec.role === 'tree' && spec.lod === 0 &&
+        spec.instances?.[0].region === region)?.instances
+      if (!sites?.length) return
+      const normal = sites.reduce((sum, site) => sum.add(new T.Vector3().fromArray(site.position)), new T.Vector3()).normalize()
+      targetRotation = new T.Quaternion().setFromUnitVectors(normal, cameraDirection)
+      distanceTarget = 5.8
+      onMessage(worldLabels[region] + ' · 拖动可查看林缘和溪流。')
+    },
+    face(direction) {
+      clearActivity()
+      clearAim()
+      onMessage('拖动转球，轻点地貌查看名称。')
+      targetRotation = worldRotation(direction, cameraDirection)
+      distanceTarget = 10.4
     },
     greet,
     dispose() {
@@ -377,7 +704,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       document.removeEventListener('visibilitychange', visibility)
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
       textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()
-      sun.shadow.map?.dispose(); renderer.dispose(); canvas.remove()
+      sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
     },
   }
 }

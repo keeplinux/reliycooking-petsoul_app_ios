@@ -1,0 +1,119 @@
+{
+  "scene": "world-f6d17937",
+  "asset": "cat_a",
+  "tracks": [
+    {
+      "facilityId": "den-north",
+      "durationSeconds": 4.008050684192379,
+      "steps": [
+        "walk",
+        "enter",
+        "settle"
+      ]
+    },
+    {
+      "facilityId": "perch-north",
+      "durationSeconds": 5.751430496721541,
+      "steps": [
+        "walk",
+        "jump",
+        "balance",
+        "jump",
+        "balance",
+        "jump",
+        "balance"
+      ]
+    },
+    {
+      "facilityId": "ridge-high",
+      "durationSeconds": 5.744605206082476,
+      "steps": [
+        "walk",
+        "jump",
+        "balance",
+        "jump",
+        "balance",
+        "jump",
+        "balance"
+      ]
+    },
+    {
+      "facilityId": "ridge-north",
+      "durationSeconds": 5.621528173578456,
+      "steps": [
+        "walk",
+        "jump",
+        "balance",
+        "jump",
+        "balance",
+        "jump",
+        "balance"
+      ]
+    }
+  ],
+  "review": {
+    "geometry": {
+      "den-north": {
+        "groundSamples": 27,
+        "maxGroundClearancePU": 0.004568621279929052,
+        "jumps": 0,
+        "anchorErrorsPU": []
+      },
+      "perch-north": {
+        "groundSamples": 27,
+        "maxGroundClearancePU": 0.0048677405843997705,
+        "jumps": 3,
+        "anchorErrorsPU": [
+          6.294249077498648e-10,
+          6.084441988019052e-09,
+          8.602142229641174e-09
+        ]
+      },
+      "ridge-high": {
+        "groundSamples": 27,
+        "maxGroundClearancePU": 0.0048360185173436585,
+        "jumps": 3,
+        "anchorErrorsPU": [
+          1.935032278216342e-08,
+          3.231006142578874e-08,
+          1.4110802975586533e-07
+        ]
+      },
+      "ridge-north": {
+        "groundSamples": 27,
+        "maxGroundClearancePU": 0.00458823864932663,
+        "jumps": 3,
+        "anchorErrorsPU": [
+          1.675109020937704e-08,
+          3.794031538939535e-08,
+          2.5522055913107522e-08
+        ]
+      }
+    },
+    "webkitTestsPassed": 7,
+    "playback": [
+      "play",
+      "stop",
+      "replay",
+      "reduced-motion",
+      "switch-facility"
+    ],
+    "viewportWidths": [
+      320,
+      393,
+      430
+    ]
+  },
+  "files": [
+    {
+      "path": "preview/batch-08.jpg",
+      "bytes": 184122,
+      "sha256": "bb8828f71342734116128026162c31594d685f03c0c52287e043d05ce2179f71"
+    },
+    {
+      "path": "preview/batch-08.gif",
+      "bytes": 1272358,
+      "sha256": "29217a5712a1795e223dc6934cd5808263061148b6a120db0d69e58dec99deef"
+    }
+  ]
+}

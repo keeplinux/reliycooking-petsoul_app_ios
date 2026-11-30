@@ -1,0 +1,521 @@
+{
+  "scene": "world-230d8251",
+  "assets": [
+    {
+      "id": "volcano_a",
+      "triangles": [
+        3132,
+        1649
+      ]
+    },
+    {
+      "id": "lava_lake_a",
+      "triangles": [
+        1730,
+        610
+      ]
+    },
+    {
+      "id": "lava_lake_b",
+      "triangles": [
+        1728,
+        610
+      ]
+    },
+    {
+      "id": "lava_lake_c",
+      "triangles": [
+        1730,
+        610
+      ]
+    },
+    {
+      "id": "lava_flow_a",
+      "triangles": [
+        864,
+        669
+      ]
+    },
+    {
+      "id": "lava_flow_b",
+      "triangles": [
+        864,
+        669
+      ]
+    },
+    {
+      "id": "lava_flow_c",
+      "triangles": [
+        1728,
+        670
+      ]
+    },
+    {
+      "id": "volcanic_rock_a",
+      "triangles": [
+        880,
+        300
+      ]
+    },
+    {
+      "id": "volcanic_rock_b",
+      "triangles": [
+        1100,
+        300
+      ]
+    },
+    {
+      "id": "volcanic_rock_c",
+      "triangles": [
+        1100,
+        300
+      ]
+    }
+  ],
+  "instances": {
+    "volcano_a": 1,
+    "lava_lake_a": 1,
+    "lava_flow_a": 1,
+    "lava_flow_b": 1,
+    "lava_flow_c": 1,
+    "volcanic_rock_a": 3,
+    "volcanic_rock_b": 2,
+    "volcanic_rock_c": 2
+  },
+  "files": [
+    {
+      "path": "export/lava_flow/lava_flow_a.glb",
+      "bytes": 33832,
+      "sha256": "88c5ac775e3fe6e5fccacb1ca1116e0020ed4d52949671e5d57a14a7d7b7ec05"
+    },
+    {
+      "path": "export/lava_flow/lava_flow_a_lod1.glb",
+      "bytes": 27560,
+      "sha256": "dec2d17ba8580c4ab17f4d75dbd6edff27722c54a488d54c953350ac6648937b"
+    },
+    {
+      "path": "export/lava_flow/lava_flow_b.glb",
+      "bytes": 34448,
+      "sha256": "763d0ccc1268b45740a031f173d8fcd1d14351dcab599ddbae140dba1b2195d5"
+    },
+    {
+      "path": "export/lava_flow/lava_flow_b_lod1.glb",
+      "bytes": 28308,
+      "sha256": "58803c240b70d14c3912232ab0b115bceb31c2de16750bcc54c05be8a423a8fc"
+    },
+    {
+      "path": "export/lava_flow/lava_flow_c.glb",
+      "bytes": 64852,
+      "sha256": "50cfe9d7d86f9ba0f831819f153d7049988da6fcf6d45e6141e82396286cddeb"
+    },
+    {
+      "path": "export/lava_flow/lava_flow_c_lod1.glb",
+      "bytes": 29892,
+      "sha256": "0b3747c094c951195e3956149b6aa75f792861363caa702e832d8c8945fa3862"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_a.glb",
+      "bytes": 73088,
+      "sha256": "e6a6c65e57337d824ebadc37d19b983af31f13061786bac44cb4ae8d761d9dae"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_a_lod1.glb",
+      "bytes": 34372,
+      "sha256": "0d88172e14b7c8d3e28955ae0e3733c99b9d994064ac6f6f07b1401b7e254730"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_b.glb",
+      "bytes": 74796,
+      "sha256": "c9b7b38aaedff91d592d692c6bb1d2fdefd8136c3dbe5b1d149108e6cb47b85a"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_b_lod1.glb",
+      "bytes": 35296,
+      "sha256": "b025ac80b613c6e9ae6456025a061cc8326b196f5f39d0f2a8b5413d206a0b39"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_c.glb",
+      "bytes": 70712,
+      "sha256": "553881790372ac043f097aee9d66f913a0ade86b4099071d44260c4c251b4c96"
+    },
+    {
+      "path": "export/lava_lake/lava_lake_c_lod1.glb",
+      "bytes": 32260,
+      "sha256": "41d43463c267e9f865247d782e2d7820914e5d82864cb46cd7a14e3bc6e998fa"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_a.glb",
+      "bytes": 33528,
+      "sha256": "d67c596e2de0b586d4fc9beb2d5da076ee48cea195253cb85eaf7a97e28d5839"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_a_lod1.glb",
+      "bytes": 14164,
+      "sha256": "7c7706095bd19b5a03c31f267b291087958b4078d68552aac16cfaba2158db1a"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_b.glb",
+      "bytes": 43252,
+      "sha256": "e6c48e517258bb44beef33462ae7f9dc3236b52078a652f215da6179e0d480c6"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_b_lod1.glb",
+      "bytes": 15968,
+      "sha256": "85375b974166972bd690a1581aebb9fb9b01ad99861a9acc39bcee5fe099dd19"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_c.glb",
+      "bytes": 43560,
+      "sha256": "9ac23edc9438fb623030ddb10e036c0dd8c3742f1cd2d0814529e91dfb894adc"
+    },
+    {
+      "path": "export/volcanic_rock/volcanic_rock_c_lod1.glb",
+      "bytes": 15744,
+      "sha256": "31cc0803f5185a11f18e1ef14c9e721b3399137bb03e2f9450ca2bb738e74de0"
+    },
+    {
+      "path": "export/volcano/volcano_a.glb",
+      "bytes": 115924,
+      "sha256": "01677156f0da3e5fea97b646bb2cdf1ffed1ae7fba3258abbef297ae17f986b2"
+    },
+    {
+      "path": "export/volcano/volcano_a_lod1.glb",
+      "bytes": 67336,
+      "sha256": "ab898ecb026371cdecfb07553aea3c4ad5f454f0795f4d378aaa702c947294a4"
+    },
+    {
+      "path": "preview/batch-05.jpg",
+      "bytes": 120736,
+      "sha256": "200e49318f9ba3503c9bd210eab331ba5e8b6112253349144ce73abc18a68da6"
+    },
+    {
+      "path": "preview/lava_flow_a-back.jpg",
+      "bytes": 4677,
+      "sha256": "a36f90fd98a3cbb5f959bb4fc6848c30507d6334d3ac71b1483120e8bdcdfaae"
+    },
+    {
+      "path": "preview/lava_flow_a-front.jpg",
+      "bytes": 4624,
+      "sha256": "8970544a0e62c467c16237a4d77a2cf25d38864340e371d1bcc1ee1814978466"
+    },
+    {
+      "path": "preview/lava_flow_a-oblique.jpg",
+      "bytes": 4610,
+      "sha256": "3b3c2ba61dca25324c31f9890352af79cd0f979831910381d3f457dde545cb72"
+    },
+    {
+      "path": "preview/lava_flow_a-side.jpg",
+      "bytes": 4456,
+      "sha256": "956a26a016598afe86839dc5d33d4f2bae6ac8210249826aa251c7d033cc798c"
+    },
+    {
+      "path": "preview/lava_flow_a-top.jpg",
+      "bytes": 4495,
+      "sha256": "9622741924ab671bc216a7af91487b2ae5f9d32a147d18a744fbc7aca8c7066c"
+    },
+    {
+      "path": "preview/lava_flow_b-back.jpg",
+      "bytes": 4137,
+      "sha256": "dfb10129ddece026a218bfffcfa1eabd5ea759c13e80ec3af86841ce5530de0c"
+    },
+    {
+      "path": "preview/lava_flow_b-front.jpg",
+      "bytes": 4026,
+      "sha256": "443ce2b7df4b7e87e5c38e606b49b28398f75f8592a5d2ff6b199c145e8a4764"
+    },
+    {
+      "path": "preview/lava_flow_b-oblique.jpg",
+      "bytes": 4171,
+      "sha256": "aa2430d9e24b63aa9f4cc0a6c21d862c45921aee2a281eefb155255240387d8d"
+    },
+    {
+      "path": "preview/lava_flow_b-side.jpg",
+      "bytes": 4776,
+      "sha256": "267a739fdf9399fcefae7d7de67d4c05ef83f12e118db4c3c11d4044af50a112"
+    },
+    {
+      "path": "preview/lava_flow_b-top.jpg",
+      "bytes": 5054,
+      "sha256": "a9f2a8de4fe0b96944481bf7c7cf4f9dbb31d799336aa4aebebc6ad7ca7ac742"
+    },
+    {
+      "path": "preview/lava_flow_c-back.jpg",
+      "bytes": 4603,
+      "sha256": "19893ab39fa6f83c66f1d54e0ae35156a536ccd6ce036541e0e97f160a6191bd"
+    },
+    {
+      "path": "preview/lava_flow_c-front.jpg",
+      "bytes": 4423,
+      "sha256": "8ca3f79079bfde29e9da9989d61ec97f9a3471d20842f4695ac657537bb3927c"
+    },
+    {
+      "path": "preview/lava_flow_c-oblique.jpg",
+      "bytes": 4818,
+      "sha256": "e1419f83735f5514f6ce6daed0b21b41f17147c554db91d912559b470c7f624d"
+    },
+    {
+      "path": "preview/lava_flow_c-side.jpg",
+      "bytes": 4603,
+      "sha256": "3ffc9013985071a99e7482fab14a03a59fdc5a35b2ca3780e507f0283a1d276d"
+    },
+    {
+      "path": "preview/lava_flow_c-top.jpg",
+      "bytes": 4601,
+      "sha256": "591de8ed480814066979d0a2d3ffff211f9116b496052c40872c9260450176ac"
+    },
+    {
+      "path": "preview/lava_lake_a-back.jpg",
+      "bytes": 3782,
+      "sha256": "2cfa7b6521c3cd82ec9f2f1d52a0bd0a82a8e442d4f0485fe7e70c77b6b585ce"
+    },
+    {
+      "path": "preview/lava_lake_a-front.jpg",
+      "bytes": 3722,
+      "sha256": "81dbf66f6ab93b63cff5dba248d20d4abc32f9e0fcd9968e5743bbc4572749dc"
+    },
+    {
+      "path": "preview/lava_lake_a-oblique.jpg",
+      "bytes": 4894,
+      "sha256": "d09a180c90f9e9194e23da8650dc0d6e4b3e82a7a7fd16795133e48bd98db9c1"
+    },
+    {
+      "path": "preview/lava_lake_a-side.jpg",
+      "bytes": 3800,
+      "sha256": "af553575991992138148af5e11b5042d90f1ac967f128bf947481b1800dd7ae9"
+    },
+    {
+      "path": "preview/lava_lake_a-top.jpg",
+      "bytes": 7656,
+      "sha256": "bd86674a8c6fec6c6a39b205b983e886deee104514214779d73984d2e66ba34d"
+    },
+    {
+      "path": "preview/lava_lake_b-back.jpg",
+      "bytes": 3614,
+      "sha256": "854d4e92dfbb0495632214c05eb080f1536d13eea8fa3b3317940c96f8df0cfc"
+    },
+    {
+      "path": "preview/lava_lake_b-front.jpg",
+      "bytes": 3578,
+      "sha256": "9f9e868df10bc23953f41b20d29d4485a9dc7bac3c552f282bb5ee6dee436f45"
+    },
+    {
+      "path": "preview/lava_lake_b-oblique.jpg",
+      "bytes": 4939,
+      "sha256": "dc8458823e87a60fbf055fb3265495b136c9667164776cf8c4a6716a33c6a8d8"
+    },
+    {
+      "path": "preview/lava_lake_b-side.jpg",
+      "bytes": 3846,
+      "sha256": "c3b626ce9f29e05d2e262ebdea79d84ff61a71c5ee05f45a86f59bd353b304e0"
+    },
+    {
+      "path": "preview/lava_lake_b-top.jpg",
+      "bytes": 7935,
+      "sha256": "fe936b546f598b040e494ec95b09f984b98e1fb37c2380e0f7f91bf4f6fc438a"
+    },
+    {
+      "path": "preview/lava_lake_c-back.jpg",
+      "bytes": 3825,
+      "sha256": "2dd9c5ec5d19aa09a1e4bc71266b5674e09d183fecd503a9590456b427c96c2d"
+    },
+    {
+      "path": "preview/lava_lake_c-front.jpg",
+      "bytes": 3754,
+      "sha256": "6110f658f6beafc081617a53a5bf1bf1aadbf495c0ddd17fe68e313900a401a6"
+    },
+    {
+      "path": "preview/lava_lake_c-oblique.jpg",
+      "bytes": 4891,
+      "sha256": "0b0db83ffd16773e9ae7fbb0d5e25be53b2e32d9f38b40162c4d1aeee63e9563"
+    },
+    {
+      "path": "preview/lava_lake_c-side.jpg",
+      "bytes": 3666,
+      "sha256": "e07dfe29ea2bdb4fe7937fae3ebc142ae515fa4f69ed81290e2b1a92d186de9d"
+    },
+    {
+      "path": "preview/lava_lake_c-top.jpg",
+      "bytes": 7548,
+      "sha256": "0aca1d0ec22de97e0a14f57a4d4011ef2bf87a0e60ba4edfe429a2c2ca83abe2"
+    },
+    {
+      "path": "preview/volcanic_rock_a-back.jpg",
+      "bytes": 4627,
+      "sha256": "44b750fdc4bfb4d25c9d3af9fc00d84dee51bdee841025f1ae85aacbbecbde96"
+    },
+    {
+      "path": "preview/volcanic_rock_a-front.jpg",
+      "bytes": 4456,
+      "sha256": "50fbf5457234daf9c82db3daac1541a99ee53ea29673bfeb10f1d40ce1dc43ed"
+    },
+    {
+      "path": "preview/volcanic_rock_a-oblique.jpg",
+      "bytes": 4727,
+      "sha256": "49e66a2cf3290ae7350552cfe07215571d3e6d329821f384954cc111ec4645ec"
+    },
+    {
+      "path": "preview/volcanic_rock_a-side.jpg",
+      "bytes": 4293,
+      "sha256": "8741c26561a4e199b8f2ad75a981a7e02f31112ee6f56c16b1e6cee57be2903b"
+    },
+    {
+      "path": "preview/volcanic_rock_a-top.jpg",
+      "bytes": 4813,
+      "sha256": "6d0dbe43f27765dac9e2f65a3b38df84e860224947b801bd5ff026bb837e53fc"
+    },
+    {
+      "path": "preview/volcanic_rock_b-back.jpg",
+      "bytes": 4485,
+      "sha256": "7b3e4cd5f670d1e30b20e7985520a1dcaf09fc1479a9b4101bb294c07543fd04"
+    },
+    {
+      "path": "preview/volcanic_rock_b-front.jpg",
+      "bytes": 4661,
+      "sha256": "101815911474a016fea86aad756d60abdf1c37ecbb5c0cf8bf08cd9afbbe054e"
+    },
+    {
+      "path": "preview/volcanic_rock_b-oblique.jpg",
+      "bytes": 4768,
+      "sha256": "245df16793be3f1a9dba3893d635a340d72427dc5fe67dab554e7b9202f708cc"
+    },
+    {
+      "path": "preview/volcanic_rock_b-side.jpg",
+      "bytes": 3964,
+      "sha256": "1b70426e64c8aa09137fecc03e9fdde0f0147570aced289e35e53ea9ee225adf"
+    },
+    {
+      "path": "preview/volcanic_rock_b-top.jpg",
+      "bytes": 5086,
+      "sha256": "0c43367c39ef8c17652ce0702decab8438e30a7ce004fb8b1a8480fbd276c970"
+    },
+    {
+      "path": "preview/volcanic_rock_c-back.jpg",
+      "bytes": 5014,
+      "sha256": "0e52edb3e3f05ab1447ad0a370e57ead9f9b8af4a433fb49d0b5baad65f2534e"
+    },
+    {
+      "path": "preview/volcanic_rock_c-front.jpg",
+      "bytes": 5015,
+      "sha256": "759a6c40ddceda243b262e4b3898c5953e0c531f2974d24a3d2e991ffde4568a"
+    },
+    {
+      "path": "preview/volcanic_rock_c-oblique.jpg",
+      "bytes": 4974,
+      "sha256": "549eea801ecac69faa891c4f1479d798ac8e5e5dfbbebbe5cccfaee6a5d65c42"
+    },
+    {
+      "path": "preview/volcanic_rock_c-side.jpg",
+      "bytes": 4179,
+      "sha256": "a6a1b92892e64fd09cf1589898f12f393b8c8e136698b490010a2df30e5f8436"
+    },
+    {
+      "path": "preview/volcanic_rock_c-top.jpg",
+      "bytes": 4509,
+      "sha256": "a1d3cfaf4d303cb7eaf716aff5ba4fe80f8a8b5efc5b392e71ede21123b62f83"
+    },
+    {
+      "path": "preview/volcano_a-back.jpg",
+      "bytes": 3889,
+      "sha256": "413c99f3a9cfaa42ea90e559d62d017139a84dd695c5d23b12c2b4c6bc746086"
+    },
+    {
+      "path": "preview/volcano_a-front.jpg",
+      "bytes": 3815,
+      "sha256": "cdf17615a7656e5f78b633cb3b96aeba3733a0d86938bcc46a6571f2beb7aba6"
+    },
+    {
+      "path": "preview/volcano_a-oblique.jpg",
+      "bytes": 4451,
+      "sha256": "75c465d7b94372fb2625e0dcf9da4459f04f1014cb9d01a73b649dbe13f56e88"
+    },
+    {
+      "path": "preview/volcano_a-side.jpg",
+      "bytes": 3973,
+      "sha256": "cb69b803a8c9d45ab362f56ce5a25d8be7d4f5ac4aaa0d6f6dbdca99d159f16c"
+    },
+    {
+      "path": "preview/volcano_a-top.jpg",
+      "bytes": 5877,
+      "sha256": "3e1658a3154a9a06af05f78aa67e8d7e2055a00dbaa0c08362a0fd23bdb697aa"
+    },
+    {
+      "path": "source/lava_flow/lava_flow_a.blend",
+      "bytes": 98323,
+      "sha256": "9794715cc83bcc89e2225d3302419664fb5375d743076a75e899c627c4434411"
+    },
+    {
+      "path": "source/lava_flow/lava_flow_b.blend",
+      "bytes": 98498,
+      "sha256": "ed445d89ba18cd88b5093b43ac66a22bcad0845cf732cd915ff334e220c9945a"
+    },
+    {
+      "path": "source/lava_flow/lava_flow_c.blend",
+      "bytes": 104142,
+      "sha256": "4a52a849832fd95b0151544e6dc57d60e570319cb20375ac0934c52f6cbb74b2"
+    },
+    {
+      "path": "source/lava_lake/lava_lake_a.blend",
+      "bytes": 143428,
+      "sha256": "923279b9d922f077b3333a5a7cf4b95cb532e6445e475b18904cb8ec39997e51"
+    },
+    {
+      "path": "source/lava_lake/lava_lake_b.blend",
+      "bytes": 154277,
+      "sha256": "7901a349596b6cb9bb03126e747d7fb4671f88c5b4c7196b0be8231d2812418c"
+    },
+    {
+      "path": "source/lava_lake/lava_lake_c.blend",
+      "bytes": 139117,
+      "sha256": "e248d1bb5b4871b1bd0dabec38785d8bb1456d8431c3c59b4e16ec5b435e030b"
+    },
+    {
+      "path": "source/volcanic_rock/volcanic_rock_a.blend",
+      "bytes": 103139,
+      "sha256": "fb40c1149520129f6664ccfa0494fdc73f00d552b53513b651b4cf39a88691f3"
+    },
+    {
+      "path": "source/volcanic_rock/volcanic_rock_b.blend",
+      "bytes": 108451,
+      "sha256": "eaa8ca70021d6f78b30986ac2fe405dc95d6181980c6f5d20ada618ba3627f59"
+    },
+    {
+      "path": "source/volcanic_rock/volcanic_rock_c.blend",
+      "bytes": 108366,
+      "sha256": "7f8472a1a6b8196359c31a6b64e015ad74ab9d3d610badc1daa45377ff7ad9af"
+    },
+    {
+      "path": "source/volcano/volcano_a.blend",
+      "bytes": 149084,
+      "sha256": "26fce68587d12648b70db9126f40e9d596a765d6fcce286df743aff065738da0"
+    }
+  ],
+  "review": {
+    "focus": "volcano",
+    "referencePlates": [
+      "20",
+      "21",
+      "22-v2",
+      "23"
+    ],
+    "lakeOnPlanet": "lava_lake_a",
+    "widthCheck": {
+      "version": "world-230d8251",
+      "stations": 229,
+      "minRatio": 3.9999958878046047,
+      "maxRatio": 4.000001211024086,
+      "degrees": [
+        90.00004653629901,
+        89.99998648935555
+      ],
+      "invertedFaces": 0,
+      "treeRootConflicts": []
+    },
+    "webkitWidths": [
+      320,
+      393,
+      430
+    ],
+    "lakePick": true,
+    "reducedMotion": true
+  }
+}

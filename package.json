@@ -26,7 +26,8 @@
     "verify:harmony-package": "python3 scripts/verify-harmony-package.py",
     "build:planet-preview": "node scripts/build-planet-preview.mjs",
     "build:planet-preview:ios": "node scripts/build-planet-preview.mjs --ios",
-    "test:planet-preview": "playwright test tests/web/planet-preview.spec.ts --project=ios-webkit"
+    "test:planet-preview": "playwright test tests/web/planet-preview.spec.ts --project=ios-webkit",
+    "build:planet-layout": "node scripts/build-planet-layout.mjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "8.3.0",
@@ -58,6 +59,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "meshoptimizer": "1.1.1",
     "qrcode": "1.5.4",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",

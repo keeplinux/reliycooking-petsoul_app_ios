@@ -1,0 +1,210 @@
+{
+  "scene": "world-3eda7de3",
+  "trees": [
+    {
+      "id": "broadleaf_a",
+      "lod": 0,
+      "triangles": 2350,
+      "url": "broadleaf_a-61a335d3e2.glb",
+      "sha256": "61a335d3e2c8e4ad3affc59eaba94d05255f024c1e70b0ff63ad37a0ab45d825"
+    },
+    {
+      "id": "broadleaf_a_lod1",
+      "lod": 1,
+      "triangles": 824,
+      "url": "broadleaf_a_lod1-5461f9201a.glb",
+      "sha256": "5461f9201a67ebd71231dbcf5c1b39915b447b94fd894bd87f0413160930cb40"
+    },
+    {
+      "id": "broadleaf_a_lod2",
+      "lod": 2,
+      "triangles": 322,
+      "url": "broadleaf_a_lod2-dbbf8eedfd.glb",
+      "sha256": "dbbf8eedfda225f6af4b721226b1beec36c719539a9d9f12711cec26093fdd86"
+    },
+    {
+      "id": "broadleaf_b",
+      "lod": 0,
+      "triangles": 2350,
+      "url": "broadleaf_b-98edf0a9e3.glb",
+      "sha256": "98edf0a9e3f2c08bc022a567561e3e3f8a8a5c0a36432237d04fbae691d8ac48"
+    },
+    {
+      "id": "broadleaf_b_lod1",
+      "lod": 1,
+      "triangles": 829,
+      "url": "broadleaf_b_lod1-997b173dc5.glb",
+      "sha256": "997b173dc5b3ea2dcc9acd987c293663db0c3283c218a1ae5d049b2719312439"
+    },
+    {
+      "id": "broadleaf_b_lod2",
+      "lod": 2,
+      "triangles": 317,
+      "url": "broadleaf_b_lod2-597140b632.glb",
+      "sha256": "597140b632f786e7a115a44f9cc8eb1d2e706ce830d5ef8a006877e33c2c64d6"
+    },
+    {
+      "id": "broadleaf_c",
+      "lod": 0,
+      "triangles": 2350,
+      "url": "broadleaf_c-d1c0e2c3fe.glb",
+      "sha256": "d1c0e2c3fec3063137c14d3241442536b2cc578848ad74e6136d3578d1129b5e"
+    },
+    {
+      "id": "broadleaf_c_lod1",
+      "lod": 1,
+      "triangles": 830,
+      "url": "broadleaf_c_lod1-3c86404cb9.glb",
+      "sha256": "3c86404cb9cc514572cdbba0395d51b39a4988544ee2e7074907f753f070237b"
+    },
+    {
+      "id": "broadleaf_c_lod2",
+      "lod": 2,
+      "triangles": 317,
+      "url": "broadleaf_c_lod2-56bdc15b30.glb",
+      "sha256": "56bdc15b303994540a9056801ba76d725528c749268d9cfd961f13ec858263fe"
+    }
+  ],
+  "files": [
+    {
+      "path": "export/broadleaf/broadleaf_a.glb",
+      "bytes": 146980,
+      "sha256": "61a335d3e2c8e4ad3affc59eaba94d05255f024c1e70b0ff63ad37a0ab45d825"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_a_lod1.glb",
+      "bytes": 63280,
+      "sha256": "5461f9201a67ebd71231dbcf5c1b39915b447b94fd894bd87f0413160930cb40"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_a_lod2.glb",
+      "bytes": 32568,
+      "sha256": "dbbf8eedfda225f6af4b721226b1beec36c719539a9d9f12711cec26093fdd86"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_b.glb",
+      "bytes": 147288,
+      "sha256": "98edf0a9e3f2c08bc022a567561e3e3f8a8a5c0a36432237d04fbae691d8ac48"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_b_lod1.glb",
+      "bytes": 65028,
+      "sha256": "997b173dc5b3ea2dcc9acd987c293663db0c3283c218a1ae5d049b2719312439"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_b_lod2.glb",
+      "bytes": 32372,
+      "sha256": "597140b632f786e7a115a44f9cc8eb1d2e706ce830d5ef8a006877e33c2c64d6"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_c.glb",
+      "bytes": 134752,
+      "sha256": "d1c0e2c3fec3063137c14d3241442536b2cc578848ad74e6136d3578d1129b5e"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_c_lod1.glb",
+      "bytes": 61556,
+      "sha256": "3c86404cb9cc514572cdbba0395d51b39a4988544ee2e7074907f753f070237b"
+    },
+    {
+      "path": "export/broadleaf/broadleaf_c_lod2.glb",
+      "bytes": 30696,
+      "sha256": "56bdc15b303994540a9056801ba76d725528c749268d9cfd961f13ec858263fe"
+    },
+    {
+      "path": "preview/batch-02.jpg",
+      "bytes": 83787,
+      "sha256": "997b3114cf647ed7c244db8d7a7a70efdb670f7fa4f6bdaa948df57e5ecf0243"
+    },
+    {
+      "path": "preview/broadleaf_a-back.jpg",
+      "bytes": 6801,
+      "sha256": "5728f3b4fc7e4e41c3eda252a4b22f72902d16f4080fbd92223164227b3b146c"
+    },
+    {
+      "path": "preview/broadleaf_a-front.jpg",
+      "bytes": 7045,
+      "sha256": "e71f6c26d940b46d75fd40b4c4e74ab4c4ca8a5595a2302469338887c3e78378"
+    },
+    {
+      "path": "preview/broadleaf_a-oblique.jpg",
+      "bytes": 7132,
+      "sha256": "bf62f506dd63b7345dc88791d4bb4986f99cb0c90529c71ab0af5b5230dcee8c"
+    },
+    {
+      "path": "preview/broadleaf_a-side.jpg",
+      "bytes": 7080,
+      "sha256": "130af2c5d9ef078d89ee650faca57d64d7232970dacca7f456993d82bd5b9d94"
+    },
+    {
+      "path": "preview/broadleaf_a-top.jpg",
+      "bytes": 6133,
+      "sha256": "8131afa7d8560977dc2e9dc060e3572cb6d92d289c3437bb398476deb0767b32"
+    },
+    {
+      "path": "preview/broadleaf_b-back.jpg",
+      "bytes": 6366,
+      "sha256": "7c9f7aaa5f8a7840ba17faa709ffa2cc5a6080775e602132d2c0772de958afa4"
+    },
+    {
+      "path": "preview/broadleaf_b-front.jpg",
+      "bytes": 6519,
+      "sha256": "4be373a564ac4d6a0a928d26a20c8df333d5ece2c223072b77c3b9e2d852cc9f"
+    },
+    {
+      "path": "preview/broadleaf_b-oblique.jpg",
+      "bytes": 6290,
+      "sha256": "a1b4f14f4f91783c12946cf257415bc7de30c8ce407f4d7131b809b2f49076ad"
+    },
+    {
+      "path": "preview/broadleaf_b-side.jpg",
+      "bytes": 6241,
+      "sha256": "93cb9525a5cfba046be4c4d430e6a3e06e2607fffb61fc1b062d7ff7754db2e6"
+    },
+    {
+      "path": "preview/broadleaf_b-top.jpg",
+      "bytes": 5946,
+      "sha256": "35ff4cf8da32fb36785ef2dea87eb9a1eecc889ac8afb1a1ee2411438a45c59c"
+    },
+    {
+      "path": "preview/broadleaf_c-back.jpg",
+      "bytes": 6108,
+      "sha256": "7d3a11b677a0acd35c6d3d0bbc995860321445093d861da4cacbb52e82adf577"
+    },
+    {
+      "path": "preview/broadleaf_c-front.jpg",
+      "bytes": 6309,
+      "sha256": "3695888ba3907a6b9520e9fee252c555f5e1d2f63b6d778ea44297b5a9d8581f"
+    },
+    {
+      "path": "preview/broadleaf_c-oblique.jpg",
+      "bytes": 6159,
+      "sha256": "54e97c9dad6bbc5fac96866713fbb5513ab97b8ca72da4f4b4bb4ceb65009f3c"
+    },
+    {
+      "path": "preview/broadleaf_c-side.jpg",
+      "bytes": 6097,
+      "sha256": "e5441144f22c4ea6ef0bedb4a784ae44dbe6fe4aa0be88ce1dd1178df586aec1"
+    },
+    {
+      "path": "preview/broadleaf_c-top.jpg",
+      "bytes": 6765,
+      "sha256": "8becd7b4cfec94c4cb1ba35200e17d1218c1659ecf96127f374844877ec64239"
+    },
+    {
+      "path": "source/broadleaf/broadleaf_a.blend",
+      "bytes": 229280,
+      "sha256": "a9c5b51ce1605583c8672c82f366a846508ddbd6f20171e63eea20d5344e25a0"
+    },
+    {
+      "path": "source/broadleaf/broadleaf_b.blend",
+      "bytes": 233446,
+      "sha256": "ae626d41459a6913563c3f4a14611e907fd6d00017120a042e01a40bbf49b899"
+    },
+    {
+      "path": "source/broadleaf/broadleaf_c.blend",
+      "bytes": 229726,
+      "sha256": "647513e7353e9dd7e471c9bf31ccd0adaafa4c2ba0ab5026c70b42e714b4f84e"
+    }
+  ]
+}

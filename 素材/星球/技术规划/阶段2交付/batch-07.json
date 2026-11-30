@@ -1,0 +1,960 @@
+{
+  "scene": "world-28a666b9",
+  "models": [
+    {
+      "id": "climb_mountain_a",
+      "lod": 0,
+      "placement": null,
+      "url": "climb_mountain_a-8c6c0f121c.glb",
+      "sha256": "8c6c0f121c45b628be7a5d6bab5342d0eb0d8853841037ba25a07152760fe5b1",
+      "bytes": 177044,
+      "triangles": 4500,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.3,
+      "instances": [
+        {
+          "id": "ridge-high",
+          "region": "ridge",
+          "position": [
+            -1.4255057540443534,
+            1.4589334020437295,
+            2.253722465218992
+          ],
+          "quaternion": [
+            0.37558683558500056,
+            0.15302962190831274,
+            0.3448988879465141,
+            0.8464993921126597
+          ],
+          "scale": 1.22
+        },
+        {
+          "id": "ridge-low",
+          "region": "ridge",
+          "position": [
+            -1.4373283330254074,
+            0.762960774982484,
+            2.567082697575184
+          ],
+          "quaternion": [
+            0.41304981789341677,
+            0.2483806695802429,
+            0.45152850573308345,
+            0.7508787514822445
+          ],
+          "scale": 0.89
+        }
+      ]
+    },
+    {
+      "id": "climb_mountain_a_lod1",
+      "lod": 1,
+      "placement": null,
+      "url": "climb_mountain_a_lod1-1129534dc1.glb",
+      "sha256": "1129534dc1419eefb6c5479b1b8dafa7333506117bf054244fa58624a66f83c0",
+      "bytes": 80208,
+      "triangles": 1650,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.3,
+      "instances": [
+        {
+          "id": "ridge-high",
+          "region": "ridge",
+          "position": [
+            -1.4255057540443534,
+            1.4589334020437295,
+            2.253722465218992
+          ],
+          "quaternion": [
+            0.37558683558500056,
+            0.15302962190831274,
+            0.3448988879465141,
+            0.8464993921126597
+          ],
+          "scale": 1.22
+        },
+        {
+          "id": "ridge-low",
+          "region": "ridge",
+          "position": [
+            -1.4373283330254074,
+            0.762960774982484,
+            2.567082697575184
+          ],
+          "quaternion": [
+            0.41304981789341677,
+            0.2483806695802429,
+            0.45152850573308345,
+            0.7508787514822445
+          ],
+          "scale": 0.89
+        }
+      ]
+    },
+    {
+      "id": "climb_mountain_b",
+      "lod": 0,
+      "placement": null,
+      "url": "climb_mountain_b-413f966d7a.glb",
+      "sha256": "413f966d7a3786793c2b768fc9553384d71a9bfb56320046e24bdfbe47c60ea5",
+      "bytes": 190000,
+      "triangles": 4500,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.27,
+      "instances": [
+        {
+          "id": "ridge-north",
+          "region": "ridge",
+          "position": [
+            -1.1056171161437014,
+            1.9767666740880045,
+            2.0243772026995535
+          ],
+          "quaternion": [
+            0.34512407541974666,
+            0.0899577152653977,
+            0.23563854206218862,
+            0.9040306739954684
+          ],
+          "scale": 1
+        },
+        {
+          "id": "ridge-west",
+          "region": "ridge",
+          "position": [
+            -1.9131583201960372,
+            0.9110277715219225,
+            2.175260975935335
+          ],
+          "quaternion": [
+            0.32869110857139383,
+            0.20753567080797933,
+            0.4918964882433174,
+            0.779056445543121
+          ],
+          "scale": 0.86
+        }
+      ]
+    },
+    {
+      "id": "climb_mountain_b_lod1",
+      "lod": 1,
+      "placement": null,
+      "url": "climb_mountain_b_lod1-4ef6e20052.glb",
+      "sha256": "4ef6e20052e3db016ca7778932bc0800920bd7abdf91fa803219d65e51cc80d6",
+      "bytes": 91340,
+      "triangles": 1650,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.27,
+      "instances": [
+        {
+          "id": "ridge-north",
+          "region": "ridge",
+          "position": [
+            -1.1056171161437014,
+            1.9767666740880045,
+            2.0243772026995535
+          ],
+          "quaternion": [
+            0.34512407541974666,
+            0.0899577152653977,
+            0.23563854206218862,
+            0.9040306739954684
+          ],
+          "scale": 1
+        },
+        {
+          "id": "ridge-west",
+          "region": "ridge",
+          "position": [
+            -1.9131583201960372,
+            0.9110277715219225,
+            2.175260975935335
+          ],
+          "quaternion": [
+            0.32869110857139383,
+            0.20753567080797933,
+            0.4918964882433174,
+            0.779056445543121
+          ],
+          "scale": 0.86
+        }
+      ]
+    },
+    {
+      "id": "cat_den_a",
+      "lod": 0,
+      "placement": null,
+      "url": "cat_den_a-7841cf33d0.glb",
+      "sha256": "7841cf33d03ba7b4ba71b0c183d907a6506a0255affc5a9c9db19cecd6d91b7e",
+      "bytes": 224768,
+      "triangles": 4500,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.2,
+      "instances": [
+        {
+          "id": "den-north",
+          "region": "dens",
+          "position": [
+            -1.030708247052146,
+            1.678976316250368,
+            2.321443032199742
+          ],
+          "quaternion": [
+            0.4042700000701316,
+            0.1141887990118028,
+            0.24667368507539758,
+            0.8733148219942575
+          ],
+          "scale": 0.93
+        },
+        {
+          "id": "den-grove",
+          "region": "dens",
+          "position": [
+            -0.6395910698196641,
+            -0.6300769979565315,
+            2.903803299724193
+          ],
+          "quaternion": [
+            0.4447386352867176,
+            0.4266169242436855,
+            0.6370698509934164,
+            0.46297683655598987
+          ],
+          "scale": 1
+        },
+        {
+          "id": "den-south",
+          "region": "dens",
+          "position": [
+            -0.7191391054856257,
+            -1.9790310307386638,
+            2.192481068785358
+          ],
+          "quaternion": [
+            0.3411217768623867,
+            0.3189948323329019,
+            0.8421106471445605,
+            0.26968108621281073
+          ],
+          "scale": 0.94
+        }
+      ]
+    },
+    {
+      "id": "cat_den_a_lod1",
+      "lod": 1,
+      "placement": null,
+      "url": "cat_den_a_lod1-1e154e210c.glb",
+      "sha256": "1e154e210cc9016447b2dbf6fecb31bf706d755666b1e12265e325ea06949884",
+      "bytes": 93608,
+      "triangles": 1650,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.2,
+      "instances": [
+        {
+          "id": "den-north",
+          "region": "dens",
+          "position": [
+            -1.030708247052146,
+            1.678976316250368,
+            2.321443032199742
+          ],
+          "quaternion": [
+            0.4042700000701316,
+            0.1141887990118028,
+            0.24667368507539758,
+            0.8733148219942575
+          ],
+          "scale": 0.93
+        },
+        {
+          "id": "den-grove",
+          "region": "dens",
+          "position": [
+            -0.6395910698196641,
+            -0.6300769979565315,
+            2.903803299724193
+          ],
+          "quaternion": [
+            0.4447386352867176,
+            0.4266169242436855,
+            0.6370698509934164,
+            0.46297683655598987
+          ],
+          "scale": 1
+        },
+        {
+          "id": "den-south",
+          "region": "dens",
+          "position": [
+            -0.7191391054856257,
+            -1.9790310307386638,
+            2.192481068785358
+          ],
+          "quaternion": [
+            0.3411217768623867,
+            0.3189948323329019,
+            0.8421106471445605,
+            0.26968108621281073
+          ],
+          "scale": 0.94
+        }
+      ]
+    },
+    {
+      "id": "cat_perch_a",
+      "lod": 0,
+      "placement": null,
+      "url": "cat_perch_a-8428b04468.glb",
+      "sha256": "8428b04468277e496f82448239b7652ee3a6274c1502d909a6066b9cb85eac21",
+      "bytes": 147316,
+      "triangles": 4500,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.32,
+      "instances": [
+        {
+          "id": "perch-north",
+          "region": "perches",
+          "position": [
+            -0.3701174321609201,
+            1.5196333911116762,
+            2.610976021642804
+          ],
+          "quaternion": [
+            0.4894956353752103,
+            0.05875132628885709,
+            0.1036798538385496,
+            0.8638245148847863
+          ],
+          "scale": 0.88
+        }
+      ]
+    },
+    {
+      "id": "cat_perch_a_lod1",
+      "lod": 1,
+      "placement": null,
+      "url": "cat_perch_a_lod1-cb22ad2a21.glb",
+      "sha256": "cb22ad2a21fe8c6fda9aae18f6744734c49715a801bc667fe7e2a28e5cff9732",
+      "bytes": 67512,
+      "triangles": 1650,
+      "meshes": 1,
+      "role": "facility",
+      "height": 0.32,
+      "instances": [
+        {
+          "id": "perch-north",
+          "region": "perches",
+          "position": [
+            -0.3701174321609201,
+            1.5196333911116762,
+            2.610976021642804
+          ],
+          "quaternion": [
+            0.4894956353752103,
+            0.05875132628885709,
+            0.1036798538385496,
+            0.8638245148847863
+          ],
+          "scale": 0.88
+        }
+      ]
+    }
+  ],
+  "facilities": [
+    {
+      "id": "ridge-north",
+      "asset": "climb_mountain_b",
+      "region": "ridge",
+      "height": 0.27,
+      "position": [
+        -1.1056171161437014,
+        1.9767666740880045,
+        2.0243772026995535
+      ],
+      "quaternion": [
+        0.34512407541974666,
+        0.0899577152653977,
+        0.23563854206218862,
+        0.9040306739954684
+      ],
+      "scale": 1,
+      "anchors": {
+        "approach": [
+          -1.0503086116263523,
+          1.8778789064086452,
+          2.155029791630757
+        ],
+        "level-1": [
+          -1.181951187946851,
+          1.9411656526693815,
+          2.1600078657367234
+        ],
+        "level-2": [
+          -1.0715894671900064,
+          2.0716199726257467,
+          2.1814312407348555
+        ],
+        "level-3": [
+          -1.235021584830685,
+          2.0565376778236293,
+          2.2074402258551062
+        ]
+      },
+      "actions": [
+        [
+          "approach",
+          "level-1"
+        ],
+        [
+          "level-1",
+          "level-2"
+        ],
+        [
+          "level-2",
+          "level-3"
+        ]
+      ]
+    },
+    {
+      "id": "ridge-high",
+      "asset": "climb_mountain_a",
+      "region": "ridge",
+      "height": 0.3,
+      "position": [
+        -1.4255057540443534,
+        1.4589334020437295,
+        2.253722465218992
+      ],
+      "quaternion": [
+        0.37558683558500056,
+        0.15302962190831274,
+        0.3448988879465141,
+        0.8464993921126597
+      ],
+      "scale": 1.22,
+      "anchors": {
+        "approach": [
+          -1.3185515060252428,
+          1.3494711115669318,
+          2.3991865186802475
+        ],
+        "level-1": [
+          -1.346262270036931,
+          1.5174866519354782,
+          2.4206153936775694
+        ],
+        "level-2": [
+          -1.5360451170752423,
+          1.4428840319911969,
+          2.4591158568888365
+        ],
+        "level-3": [
+          -1.4981994025034848,
+          1.5979221156661534,
+          2.4978739644142336
+        ]
+      },
+      "actions": [
+        [
+          "approach",
+          "level-1"
+        ],
+        [
+          "level-1",
+          "level-2"
+        ],
+        [
+          "level-2",
+          "level-3"
+        ]
+      ]
+    },
+    {
+      "id": "ridge-west",
+      "asset": "climb_mountain_b",
+      "region": "ridge",
+      "height": 0.27,
+      "position": [
+        -1.9131583201960372,
+        0.9110277715219225,
+        2.175260975935335
+      ],
+      "quaternion": [
+        0.32869110857139383,
+        0.20753567080797933,
+        0.4918964882433174,
+        0.779056445543121
+      ],
+      "scale": 0.86,
+      "anchors": {
+        "approach": [
+          -1.8214027202778718,
+          0.8673346287037484,
+          2.284422532885813
+        ],
+        "level-1": [
+          -1.9417376716085217,
+          0.8446246274349111,
+          2.291992493222661
+        ],
+        "level-2": [
+          -1.9278934770335596,
+          0.9904366472474766,
+          2.3139358374242764
+        ],
+        "level-3": [
+          -2.0335601610781566,
+          0.8978749032591821,
+          2.3402073016557337
+        ]
+      },
+      "actions": [
+        [
+          "approach",
+          "level-1"
+        ],
+        [
+          "level-1",
+          "level-2"
+        ],
+        [
+          "level-2",
+          "level-3"
+        ]
+      ]
+    },
+    {
+      "id": "ridge-low",
+      "asset": "climb_mountain_a",
+      "region": "ridge",
+      "height": 0.3,
+      "position": [
+        -1.4373283330254074,
+        0.762960774982484,
+        2.567082697575184
+      ],
+      "quaternion": [
+        0.41304981789341677,
+        0.2483806695802429,
+        0.45152850573308345,
+        0.7508787514822445
+      ],
+      "scale": 0.89,
+      "anchors": {
+        "approach": [
+          -1.3252315926849818,
+          0.7034577276146494,
+          2.6546948812430196
+        ],
+        "level-1": [
+          -1.3771130371210256,
+          0.8116066026864137,
+          2.685392195022123
+        ],
+        "level-2": [
+          -1.4875004465603232,
+          0.7150295306606896,
+          2.7228903335921775
+        ],
+        "level-3": [
+          -1.4905621733498111,
+          0.8285000640702537,
+          2.7612140596220867
+        ]
+      },
+      "actions": [
+        [
+          "approach",
+          "level-1"
+        ],
+        [
+          "level-1",
+          "level-2"
+        ],
+        [
+          "level-2",
+          "level-3"
+        ]
+      ]
+    },
+    {
+      "id": "den-north",
+      "asset": "cat_den_a",
+      "region": "dens",
+      "height": 0.2,
+      "position": [
+        -1.030708247052146,
+        1.678976316250368,
+        2.321443032199742
+      ],
+      "quaternion": [
+        0.4042700000701316,
+        0.1141887990118028,
+        0.24667368507539758,
+        0.8733148219942575
+      ],
+      "scale": 0.93,
+      "anchors": {
+        "entrance": [
+          -0.9813032944489413,
+          1.5984979213568649,
+          2.427199282197747
+        ],
+        "rest": [
+          -1.0270468298071291,
+          1.6730120360033862,
+          2.3908098786387533
+        ]
+      },
+      "actions": [
+        [
+          "entrance",
+          "rest"
+        ]
+      ]
+    },
+    {
+      "id": "den-grove",
+      "asset": "cat_den_a",
+      "region": "dens",
+      "height": 0.2,
+      "position": [
+        -0.6395910698196641,
+        -0.6300769979565315,
+        2.903803299724193
+      ],
+      "quaternion": [
+        0.4447386352867176,
+        0.4266169242436855,
+        0.6370698509934164,
+        0.46297683655598987
+      ],
+      "scale": 1,
+      "anchors": {
+        "entrance": [
+          -0.49879543745839944,
+          -0.6145342264467367,
+          2.9601682902926827
+        ],
+        "rest": [
+          -0.5986024079490037,
+          -0.6337414864865324,
+          2.9664650992663875
+        ]
+      },
+      "actions": [
+        [
+          "entrance",
+          "rest"
+        ]
+      ]
+    },
+    {
+      "id": "den-south",
+      "asset": "cat_den_a",
+      "region": "dens",
+      "height": 0.2,
+      "position": [
+        -0.7191391054856257,
+        -1.9790310307386638,
+        2.192481068785358
+      ],
+      "quaternion": [
+        0.3411217768623867,
+        0.3189948323329019,
+        0.8421106471445605,
+        0.26968108621281073
+      ],
+      "scale": 0.94,
+      "anchors": {
+        "entrance": [
+          -0.6178396815709408,
+          -1.9417392374169757,
+          2.2867380582630914
+        ],
+        "rest": [
+          -0.6928063547445499,
+          -1.9929213490168238,
+          2.2563518547249393
+        ]
+      },
+      "actions": [
+        [
+          "entrance",
+          "rest"
+        ]
+      ]
+    },
+    {
+      "id": "perch-north",
+      "asset": "cat_perch_a",
+      "region": "perches",
+      "height": 0.32,
+      "position": [
+        -0.3701174321609201,
+        1.5196333911116762,
+        2.610976021642804
+      ],
+      "quaternion": [
+        0.4894956353752103,
+        0.05875132628885709,
+        0.1036798538385496,
+        0.8638245148847863
+      ],
+      "scale": 0.88,
+      "anchors": {
+        "level-1": [
+          -0.44695281118951885,
+          1.5227312060819376,
+          2.7336881012109604
+        ],
+        "level-2": [
+          -0.32533052873636653,
+          1.633245709815699,
+          2.7809816871964417
+        ],
+        "level-3": [
+          -0.4268763052899929,
+          1.7080499225981918,
+          2.822553266600074
+        ],
+        "approach": [
+          -0.33622488120918187,
+          1.380476875744353,
+          2.696985035421839
+        ]
+      },
+      "actions": [
+        [
+          "approach",
+          "level-1"
+        ],
+        [
+          "level-1",
+          "level-2"
+        ],
+        [
+          "level-2",
+          "level-3"
+        ]
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "config/cat-facility-anchors.json",
+      "bytes": 967,
+      "sha256": "270a55fe02b73272c0b78fce109a6c2543fa10fc428de6e788abc5a5e9b56825"
+    },
+    {
+      "path": "export/cat_den/cat_den_a.glb",
+      "bytes": 224768,
+      "sha256": "7841cf33d03ba7b4ba71b0c183d907a6506a0255affc5a9c9db19cecd6d91b7e"
+    },
+    {
+      "path": "export/cat_den/cat_den_a_lod1.glb",
+      "bytes": 93608,
+      "sha256": "1e154e210cc9016447b2dbf6fecb31bf706d755666b1e12265e325ea06949884"
+    },
+    {
+      "path": "export/cat_perch/cat_perch_a.glb",
+      "bytes": 147316,
+      "sha256": "8428b04468277e496f82448239b7652ee3a6274c1502d909a6066b9cb85eac21"
+    },
+    {
+      "path": "export/cat_perch/cat_perch_a_lod1.glb",
+      "bytes": 67512,
+      "sha256": "cb22ad2a21fe8c6fda9aae18f6744734c49715a801bc667fe7e2a28e5cff9732"
+    },
+    {
+      "path": "export/climb_mountain/climb_mountain_a.glb",
+      "bytes": 177044,
+      "sha256": "8c6c0f121c45b628be7a5d6bab5342d0eb0d8853841037ba25a07152760fe5b1"
+    },
+    {
+      "path": "export/climb_mountain/climb_mountain_a_lod1.glb",
+      "bytes": 80208,
+      "sha256": "1129534dc1419eefb6c5479b1b8dafa7333506117bf054244fa58624a66f83c0"
+    },
+    {
+      "path": "export/climb_mountain/climb_mountain_b.glb",
+      "bytes": 190000,
+      "sha256": "413f966d7a3786793c2b768fc9553384d71a9bfb56320046e24bdfbe47c60ea5"
+    },
+    {
+      "path": "export/climb_mountain/climb_mountain_b_lod1.glb",
+      "bytes": 91340,
+      "sha256": "4ef6e20052e3db016ca7778932bc0800920bd7abdf91fa803219d65e51cc80d6"
+    },
+    {
+      "path": "preview/batch-07.jpg",
+      "bytes": 182923,
+      "sha256": "89b1d228c090adab9fad44d841e58aa11d6d22904632b36b2148530fa08503ae"
+    },
+    {
+      "path": "preview/cat_den_a-back.jpg",
+      "bytes": 4868,
+      "sha256": "8b1e9017c974baa405dc493e3d5ca0af165cfc9403c25b7183b318e734f666cb"
+    },
+    {
+      "path": "preview/cat_den_a-front.jpg",
+      "bytes": 5918,
+      "sha256": "d03e975322f2858fdace6ac7827adcbfe796de1d64cb90435ff9b2db81a8ad92"
+    },
+    {
+      "path": "preview/cat_den_a-oblique.jpg",
+      "bytes": 6825,
+      "sha256": "552aee802a4a7c08dcff658ba53d3b51885031f3f2d8f096a0cee8d46a6f9bc4"
+    },
+    {
+      "path": "preview/cat_den_a-side.jpg",
+      "bytes": 4953,
+      "sha256": "74e62110ef4d141fd1f648d0fe339b65c1da640f93592de2a6244381c8e58c7a"
+    },
+    {
+      "path": "preview/cat_den_a-top.jpg",
+      "bytes": 7020,
+      "sha256": "72c37c7b003649a020491a40ad6fc69ba5ca55cd7d963381c9c9dbd89f5604a0"
+    },
+    {
+      "path": "preview/cat_perch_a-back.jpg",
+      "bytes": 5256,
+      "sha256": "1b0cc22ced0dbc6f1a67ecbf4dd0a2eb3c481c5767dd3d59ce86239aea02eddd"
+    },
+    {
+      "path": "preview/cat_perch_a-front.jpg",
+      "bytes": 5610,
+      "sha256": "6dc30ed7243603901b2e0daa4380600471ef4da5af8d41c042ad6adc21b2c308"
+    },
+    {
+      "path": "preview/cat_perch_a-oblique.jpg",
+      "bytes": 6974,
+      "sha256": "0d20cbfb4fd9056a461bebf381063413017f5f27ef7af8d4d3563d98f25f8dfc"
+    },
+    {
+      "path": "preview/cat_perch_a-side.jpg",
+      "bytes": 4873,
+      "sha256": "ad7a5e70f953ba78fbb7e7bcf1f6d2f467ab3df9e328f370d14aa1bcafdd7f23"
+    },
+    {
+      "path": "preview/cat_perch_a-top.jpg",
+      "bytes": 6143,
+      "sha256": "af7639d2487287a5e9f7728cebdfbc22c0d5e8674997c4a0a6f8e34bcfe8a42d"
+    },
+    {
+      "path": "preview/climb_mountain_a-back.jpg",
+      "bytes": 5031,
+      "sha256": "02733e115e106102d483b89f2bdeaa79ca602f724c80b0304ff7554d6e2fac6c"
+    },
+    {
+      "path": "preview/climb_mountain_a-front.jpg",
+      "bytes": 5463,
+      "sha256": "c5faf3026a286cfa6b96b5843eaf448da24a3c33f69b71b966ee26b8faba7dff"
+    },
+    {
+      "path": "preview/climb_mountain_a-oblique.jpg",
+      "bytes": 6169,
+      "sha256": "38a1cbec432815a18af59b709eb4eed5dfd2a4ad1d9361a2e5f93c19cf69433d"
+    },
+    {
+      "path": "preview/climb_mountain_a-side.jpg",
+      "bytes": 5521,
+      "sha256": "b2c34468b1217d436f12734d16c92dc40d050c9b7635e31820a6c02e198fb663"
+    },
+    {
+      "path": "preview/climb_mountain_a-top.jpg",
+      "bytes": 6781,
+      "sha256": "bf8a9839d0d94bcd5817e1cbe2b15a61106f9b01866fd8c60d8308d6ed17682f"
+    },
+    {
+      "path": "preview/climb_mountain_b-back.jpg",
+      "bytes": 5719,
+      "sha256": "b936049a3639b075b2a54254e2df5593172edb1af6f6ed826ac3f8f3c66e41a7"
+    },
+    {
+      "path": "preview/climb_mountain_b-front.jpg",
+      "bytes": 6150,
+      "sha256": "643ccb79b2ab9282e61732003ccfc81243fefa3d41a60c6a86b06115f42e40b4"
+    },
+    {
+      "path": "preview/climb_mountain_b-oblique.jpg",
+      "bytes": 6561,
+      "sha256": "10c46387d9f7199a99723573c650d0751ce32633ed41abef779a2218751e560e"
+    },
+    {
+      "path": "preview/climb_mountain_b-side.jpg",
+      "bytes": 5731,
+      "sha256": "169e646733153aeb412e9028bbbb821af486efd0b58675af3cf719b58ed20736"
+    },
+    {
+      "path": "preview/climb_mountain_b-top.jpg",
+      "bytes": 7431,
+      "sha256": "dbff28b858379662b0f8b69d0851720faf0204169510e664179e98f2ac155280"
+    },
+    {
+      "path": "source/cat_den/cat_den_a.blend",
+      "bytes": 191534,
+      "sha256": "00ebf588587d7bdcc6d058b3091bc9b653a58a59e6bdaa6f06538d71dd3b860f"
+    },
+    {
+      "path": "source/cat_perch/cat_perch_a.blend",
+      "bytes": 110160,
+      "sha256": "96ddd7602a42fcc8d90375fe99a936145de8740aae545cdc441ba5b392a9b335"
+    },
+    {
+      "path": "source/climb_mountain/climb_mountain_a.blend",
+      "bytes": 157567,
+      "sha256": "4df46848616a7700361ea44f5aa9f8c8336ed32b932dd384bcfdeb8d31d96008"
+    },
+    {
+      "path": "source/climb_mountain/climb_mountain_b.blend",
+      "bytes": 178931,
+      "sha256": "c7033b5465d13fc283430936b0414d76248fcf89213a3d6a07632566ca08c327"
+    }
+  ],
+  "review": {
+    "localContactErrorsPU": {
+      "climb_mountain_a": {
+        "level-1": 1.5860920327126493e-08,
+        "level-2": 2.6483656767606334e-08,
+        "level-3": 1.1566231947202077e-07
+      },
+      "climb_mountain_b": {
+        "level-1": 1.67510901399881e-08,
+        "level-2": 3.794031552817323e-08,
+        "level-3": 2.5522055885351946e-08
+      },
+      "cat_den_a": {
+        "rest": -0.0015607239037389309
+      },
+      "cat_perch_a": {
+        "level-1": -7.152557435219364e-10,
+        "level-2": 6.914138817037951e-09,
+        "level-3": 9.775161735614546e-09
+      }
+    },
+    "viewportWidths": [
+      320,
+      393,
+      430
+    ],
+    "pickableFacilityTypes": 3,
+    "sourceFormat": "Blender",
+    "previewLayout": "world",
+    "referencePlates": [
+      "15",
+      "29",
+      "30"
+    ]
+  }
+}

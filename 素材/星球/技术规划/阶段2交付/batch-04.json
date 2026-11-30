@@ -1,0 +1,510 @@
+{
+  "scene": "world-04cb90c9",
+  "region": "desert-edge",
+  "focus": [
+    1.1578551093305356,
+    -0.9445660102433316,
+    2.655427868981159
+  ],
+  "instances": {
+    "palm_a": 3,
+    "palm_b": 2,
+    "shrub_a": 10,
+    "shrub_b": 10,
+    "grass_clump_c": 14,
+    "grass_clump_b": 21,
+    "grass_clump_a": 14
+  },
+  "models": [
+    {
+      "id": "palm_a",
+      "url": "palm_a-924aa3cc8f.glb",
+      "sha256": "924aa3cc8fc804235f6f05448278afa370e7038ab139804d73699f450d0f77f2",
+      "lod": 0,
+      "triangles": 1750,
+      "bytes": 89204
+    },
+    {
+      "id": "palm_a_lod1",
+      "url": "palm_a_lod1-5d072a2478.glb",
+      "sha256": "5d072a24787a3e522fb469ced3d804f65dcc1b2a8d4905a6b23996ac5b01a07f",
+      "lod": 1,
+      "triangles": 770,
+      "bytes": 49172
+    },
+    {
+      "id": "palm_a_lod2",
+      "url": "palm_a_lod2-7e65d1ad52.glb",
+      "sha256": "7e65d1ad52d39e34b6bec63834c24bfd3dfe1bfaeadb31d4f38ea83f122aefd9",
+      "lod": 2,
+      "triangles": 350,
+      "bytes": 30100
+    },
+    {
+      "id": "palm_b",
+      "url": "palm_b-38796f3457.glb",
+      "sha256": "38796f34579f8fde15543a5d93dfd6ba4de59b2622105f15663ea6cf4f437a54",
+      "lod": 0,
+      "triangles": 1750,
+      "bytes": 89208
+    },
+    {
+      "id": "palm_b_lod1",
+      "url": "palm_b_lod1-a165b7a81c.glb",
+      "sha256": "a165b7a81c447aa1f19fe6c29dff143ad514d6f7d90d692ca6213225baffa613",
+      "lod": 1,
+      "triangles": 770,
+      "bytes": 48952
+    },
+    {
+      "id": "palm_b_lod2",
+      "url": "palm_b_lod2-ffe958b9f2.glb",
+      "sha256": "ffe958b9f2eb4f8a4123d6426856a28565803be752b4f1ecbd4fd3178a383ade",
+      "lod": 2,
+      "triangles": 350,
+      "bytes": 29928
+    },
+    {
+      "id": "shrub_a",
+      "url": "shrub_a-913d92afbc.glb",
+      "sha256": "913d92afbc38048ed0118afedcd0e5715208de4b49110b9053185880510edaac",
+      "lod": 0,
+      "triangles": 590,
+      "bytes": 40120
+    },
+    {
+      "id": "shrub_a_lod1",
+      "url": "shrub_a_lod1-9ae0cf66a5.glb",
+      "sha256": "9ae0cf66a51128a27759a29e4a8d7729af663615c7357be9471730795c90289a",
+      "lod": 1,
+      "triangles": 314,
+      "bytes": 26048
+    },
+    {
+      "id": "shrub_a_lod2",
+      "url": "shrub_a_lod2-d39b599334.glb",
+      "sha256": "d39b599334f3eebcb8c2529901785dfebda364eed04979116061305e907330e2",
+      "lod": 2,
+      "triangles": 150,
+      "bytes": 16480
+    },
+    {
+      "id": "shrub_b",
+      "url": "shrub_b-dbf6789cca.glb",
+      "sha256": "dbf6789cca69421cb6b5c01ff10aa7e1f3a14a3d6f03bcddfd65cbd97d31c5b8",
+      "lod": 0,
+      "triangles": 590,
+      "bytes": 40512
+    },
+    {
+      "id": "shrub_b_lod1",
+      "url": "shrub_b_lod1-8427d54a78.glb",
+      "sha256": "8427d54a78a59de0ff3de19caf8a485540a810f25d8d9f18479f782faad8552b",
+      "lod": 1,
+      "triangles": 314,
+      "bytes": 25964
+    },
+    {
+      "id": "shrub_b_lod2",
+      "url": "shrub_b_lod2-74c5d06911.glb",
+      "sha256": "74c5d06911568252e25998ee2171945471745dc32ad8303ce3b9ce89a896ac28",
+      "lod": 2,
+      "triangles": 150,
+      "bytes": 15384
+    },
+    {
+      "id": "grass_clump_c",
+      "url": "grass_clump_c-ed4a388e1a.glb",
+      "sha256": "ed4a388e1a5c281897dc92ac38dcf04faf37897916da329e2fa4d4125e48a60f",
+      "lod": 0,
+      "triangles": 560,
+      "bytes": 34180
+    },
+    {
+      "id": "grass_clump_c_lod1",
+      "url": "grass_clump_c_lod1-d1285d2d65.glb",
+      "sha256": "d1285d2d6568a8d712c1cefc00a353dcea537009bec288f7a27090d6e5d96d79",
+      "lod": 1,
+      "triangles": 280,
+      "bytes": 21720
+    },
+    {
+      "id": "grass_clump_c_lod2",
+      "url": "grass_clump_c_lod2-c8ad6d097a.glb",
+      "sha256": "c8ad6d097a81040328a333b8cdd740d13e2e14e88c2df65d8060c20a0d3fee4a",
+      "lod": 2,
+      "triangles": 134,
+      "bytes": 14104
+    },
+    {
+      "id": "grass_clump_b",
+      "url": "grass_clump_b-eab5b86bb5.glb",
+      "sha256": "eab5b86bb5658bd1a7cf664ed8a8266a1849eb27d30e94f86a363898ed4f1339",
+      "lod": 0,
+      "triangles": 560,
+      "bytes": 32640
+    },
+    {
+      "id": "grass_clump_b_lod1",
+      "url": "grass_clump_b_lod1-a55697cb45.glb",
+      "sha256": "a55697cb456d5453c5840e79c0cfd977ef583399072ae83ba1b093106132efed",
+      "lod": 1,
+      "triangles": 280,
+      "bytes": 20224
+    },
+    {
+      "id": "grass_clump_b_lod2",
+      "url": "grass_clump_b_lod2-69bc07832a.glb",
+      "sha256": "69bc07832a444f9ed68c1361d42f63e8502418624e97db8e15a8198718d73d0d",
+      "lod": 2,
+      "triangles": 131,
+      "bytes": 12684
+    },
+    {
+      "id": "grass_clump_a",
+      "url": "grass_clump_a-a6a705b8a5.glb",
+      "sha256": "a6a705b8a59636c4eb4af4fbd27c2186e8347ebb1ed42dc557342aeaf1892e2e",
+      "lod": 0,
+      "triangles": 560,
+      "bytes": 33572
+    },
+    {
+      "id": "grass_clump_a_lod1",
+      "url": "grass_clump_a_lod1-a1373e6db8.glb",
+      "sha256": "a1373e6db8b7006e2763082d785833dd8607a9a20b06d2cffc458c88d033e78a",
+      "lod": 1,
+      "triangles": 280,
+      "bytes": 21460
+    },
+    {
+      "id": "grass_clump_a_lod2",
+      "url": "grass_clump_a_lod2-96fed0c7fa.glb",
+      "sha256": "96fed0c7fa0c5d05eb18eb8df8d4f156ce176f4599880372d506f56667672885",
+      "lod": 2,
+      "triangles": 131,
+      "bytes": 13828
+    }
+  ],
+  "files": [
+    {
+      "path": "export/grass_clump/grass_clump_a.glb",
+      "bytes": 33572,
+      "sha256": "a6a705b8a59636c4eb4af4fbd27c2186e8347ebb1ed42dc557342aeaf1892e2e"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_a_lod1.glb",
+      "bytes": 21460,
+      "sha256": "a1373e6db8b7006e2763082d785833dd8607a9a20b06d2cffc458c88d033e78a"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_a_lod2.glb",
+      "bytes": 13828,
+      "sha256": "96fed0c7fa0c5d05eb18eb8df8d4f156ce176f4599880372d506f56667672885"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_b.glb",
+      "bytes": 32640,
+      "sha256": "eab5b86bb5658bd1a7cf664ed8a8266a1849eb27d30e94f86a363898ed4f1339"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_b_lod1.glb",
+      "bytes": 20224,
+      "sha256": "a55697cb456d5453c5840e79c0cfd977ef583399072ae83ba1b093106132efed"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_b_lod2.glb",
+      "bytes": 12684,
+      "sha256": "69bc07832a444f9ed68c1361d42f63e8502418624e97db8e15a8198718d73d0d"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_c.glb",
+      "bytes": 34180,
+      "sha256": "ed4a388e1a5c281897dc92ac38dcf04faf37897916da329e2fa4d4125e48a60f"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_c_lod1.glb",
+      "bytes": 21720,
+      "sha256": "d1285d2d6568a8d712c1cefc00a353dcea537009bec288f7a27090d6e5d96d79"
+    },
+    {
+      "path": "export/grass_clump/grass_clump_c_lod2.glb",
+      "bytes": 14104,
+      "sha256": "c8ad6d097a81040328a333b8cdd740d13e2e14e88c2df65d8060c20a0d3fee4a"
+    },
+    {
+      "path": "export/palm/palm_a.glb",
+      "bytes": 89204,
+      "sha256": "924aa3cc8fc804235f6f05448278afa370e7038ab139804d73699f450d0f77f2"
+    },
+    {
+      "path": "export/palm/palm_a_lod1.glb",
+      "bytes": 49172,
+      "sha256": "5d072a24787a3e522fb469ced3d804f65dcc1b2a8d4905a6b23996ac5b01a07f"
+    },
+    {
+      "path": "export/palm/palm_a_lod2.glb",
+      "bytes": 30100,
+      "sha256": "7e65d1ad52d39e34b6bec63834c24bfd3dfe1bfaeadb31d4f38ea83f122aefd9"
+    },
+    {
+      "path": "export/palm/palm_b.glb",
+      "bytes": 89208,
+      "sha256": "38796f34579f8fde15543a5d93dfd6ba4de59b2622105f15663ea6cf4f437a54"
+    },
+    {
+      "path": "export/palm/palm_b_lod1.glb",
+      "bytes": 48952,
+      "sha256": "a165b7a81c447aa1f19fe6c29dff143ad514d6f7d90d692ca6213225baffa613"
+    },
+    {
+      "path": "export/palm/palm_b_lod2.glb",
+      "bytes": 29928,
+      "sha256": "ffe958b9f2eb4f8a4123d6426856a28565803be752b4f1ecbd4fd3178a383ade"
+    },
+    {
+      "path": "export/shrub/shrub_a.glb",
+      "bytes": 40120,
+      "sha256": "913d92afbc38048ed0118afedcd0e5715208de4b49110b9053185880510edaac"
+    },
+    {
+      "path": "export/shrub/shrub_a_lod1.glb",
+      "bytes": 26048,
+      "sha256": "9ae0cf66a51128a27759a29e4a8d7729af663615c7357be9471730795c90289a"
+    },
+    {
+      "path": "export/shrub/shrub_a_lod2.glb",
+      "bytes": 16480,
+      "sha256": "d39b599334f3eebcb8c2529901785dfebda364eed04979116061305e907330e2"
+    },
+    {
+      "path": "export/shrub/shrub_b.glb",
+      "bytes": 40512,
+      "sha256": "dbf6789cca69421cb6b5c01ff10aa7e1f3a14a3d6f03bcddfd65cbd97d31c5b8"
+    },
+    {
+      "path": "export/shrub/shrub_b_lod1.glb",
+      "bytes": 25964,
+      "sha256": "8427d54a78a59de0ff3de19caf8a485540a810f25d8d9f18479f782faad8552b"
+    },
+    {
+      "path": "export/shrub/shrub_b_lod2.glb",
+      "bytes": 15384,
+      "sha256": "74c5d06911568252e25998ee2171945471745dc32ad8303ce3b9ce89a896ac28"
+    },
+    {
+      "path": "preview/batch-04.jpg",
+      "bytes": 185761,
+      "sha256": "b6f945f841c82268a05762a6ebd996eca8d82ae4dd096dc18a23b5074297d2ec"
+    },
+    {
+      "path": "preview/grass_clump_a-back.jpg",
+      "bytes": 5856,
+      "sha256": "0b1c62e0d08abd19be44d222eb1645db25fa874dd669c998fe121958c86235d5"
+    },
+    {
+      "path": "preview/grass_clump_a-front.jpg",
+      "bytes": 6143,
+      "sha256": "cfb90f7670b38530df4efd1b76692860957219ce488be4f7a12083f8780ad10c"
+    },
+    {
+      "path": "preview/grass_clump_a-oblique.jpg",
+      "bytes": 6459,
+      "sha256": "3565d970cb6a19643fad1136ab3ba5594e68f0cfe8cb8ac4c927ecc9b96a104a"
+    },
+    {
+      "path": "preview/grass_clump_a-side.jpg",
+      "bytes": 5888,
+      "sha256": "724ef71cfa0fc191b081c52095fecf944cd9174c584d9ab410fb012face3e422"
+    },
+    {
+      "path": "preview/grass_clump_a-top.jpg",
+      "bytes": 5399,
+      "sha256": "aa6c7b8fa7d9d6b8fbc46e55a470bff8429260ab0f1cd25468c55a35efedfc97"
+    },
+    {
+      "path": "preview/grass_clump_b-back.jpg",
+      "bytes": 5359,
+      "sha256": "e655dbabec2d898b439151b516fffe723ddca2d09563b4c1c452d234ce2eca37"
+    },
+    {
+      "path": "preview/grass_clump_b-front.jpg",
+      "bytes": 5680,
+      "sha256": "f95d25089b860650cd14eb6a512e6c01deea5a5abca4ee2ba61702964cb8a200"
+    },
+    {
+      "path": "preview/grass_clump_b-oblique.jpg",
+      "bytes": 5488,
+      "sha256": "1dc1ad279a529b932622997ea2707ed24f91c0455757f6030ba22f11ce67928b"
+    },
+    {
+      "path": "preview/grass_clump_b-side.jpg",
+      "bytes": 5256,
+      "sha256": "7a6b494ccb9ba7865c8667a356caa750db2229c6fb57c33d7e384136462f93ce"
+    },
+    {
+      "path": "preview/grass_clump_b-top.jpg",
+      "bytes": 5932,
+      "sha256": "55b38cec36800675f537decef888e14dc88dbce68d34b8e800c8da04b8e444ec"
+    },
+    {
+      "path": "preview/grass_clump_c-back.jpg",
+      "bytes": 4109,
+      "sha256": "b98919fa21b1c8c0907d425423ea51b71007f43b5e496936e4aa272112dac0cd"
+    },
+    {
+      "path": "preview/grass_clump_c-front.jpg",
+      "bytes": 4157,
+      "sha256": "9a5068834f6175603979aaa707572bd504acfa4172376acfb7a7e2e114583f88"
+    },
+    {
+      "path": "preview/grass_clump_c-oblique.jpg",
+      "bytes": 5055,
+      "sha256": "5da2cbfb0e24563bf6aef9a93500bfb73bde20751f34779ea16420d0f4c54ec4"
+    },
+    {
+      "path": "preview/grass_clump_c-side.jpg",
+      "bytes": 4082,
+      "sha256": "905e504e5d12bdc9cdc1519a28bef74ea4e80e85f7a0b7cbbcec3f9694710678"
+    },
+    {
+      "path": "preview/grass_clump_c-top.jpg",
+      "bytes": 6902,
+      "sha256": "24a43348c69174eeab83714a4be6f2c323a2c62efdb2368f5d8b1aa31815d824"
+    },
+    {
+      "path": "preview/palm_a-back.jpg",
+      "bytes": 5689,
+      "sha256": "971c6203a88f854629082c1d06dfa365d601272405920df9c526983611c56e45"
+    },
+    {
+      "path": "preview/palm_a-front.jpg",
+      "bytes": 5788,
+      "sha256": "7781a5ca12345420b5bbec10ecaf21412b8fdea5cea6fa2642940873d02e9276"
+    },
+    {
+      "path": "preview/palm_a-oblique.jpg",
+      "bytes": 5618,
+      "sha256": "00b4e3b730a060c26b870d520509bc635299b3b1fb43b740b04f3cd36073785d"
+    },
+    {
+      "path": "preview/palm_a-side.jpg",
+      "bytes": 5819,
+      "sha256": "ba62a1fd74b1ecdb3f7ec0e37705945638efed30c099a72868df781d531941e5"
+    },
+    {
+      "path": "preview/palm_a-top.jpg",
+      "bytes": 4793,
+      "sha256": "dd49e71d40070273606aecd9d6fcebd6f7447582fd4450c11d050f866e96e385"
+    },
+    {
+      "path": "preview/palm_b-back.jpg",
+      "bytes": 5711,
+      "sha256": "a74e18a971019accb75c3c2d437a8d19b49df6aaad283262572fb98e86323c3a"
+    },
+    {
+      "path": "preview/palm_b-front.jpg",
+      "bytes": 5766,
+      "sha256": "b669f38e1b3efd2c165f46073594c73da354eada560fd511ae1a470063c53d85"
+    },
+    {
+      "path": "preview/palm_b-oblique.jpg",
+      "bytes": 5858,
+      "sha256": "66be69eef3fb7c881ccee119bba3716c4a561b568f13436e6df4ce455e447c54"
+    },
+    {
+      "path": "preview/palm_b-side.jpg",
+      "bytes": 5749,
+      "sha256": "748d9d71e9eb98197977b318e41ced74f668cbf26832f97dc29ddf2787492cfb"
+    },
+    {
+      "path": "preview/palm_b-top.jpg",
+      "bytes": 4964,
+      "sha256": "42667ac8f4999f643ec1623dec74228ee99f2d35d19ac83b4e7fa41ec36af7d5"
+    },
+    {
+      "path": "preview/shrub_a-back.jpg",
+      "bytes": 4917,
+      "sha256": "2647b4391cb9c5100112fd71b46ba4f6d55542cb2c5aed15fcecc8090412e24d"
+    },
+    {
+      "path": "preview/shrub_a-front.jpg",
+      "bytes": 5077,
+      "sha256": "fc2fc74ecf1b86141c598f59594963217f23ae0b80bd5dae53f1d624b3165489"
+    },
+    {
+      "path": "preview/shrub_a-oblique.jpg",
+      "bytes": 5149,
+      "sha256": "5e9a2c00e95bf0bc6a7127edd5d0c2a6ab21d5f710860baee75fe0605c1c6f6a"
+    },
+    {
+      "path": "preview/shrub_a-side.jpg",
+      "bytes": 4935,
+      "sha256": "3d119350067327dba355d87f4c2838de8ef2980e06804e7b7a2c729f1a6d74dd"
+    },
+    {
+      "path": "preview/shrub_a-top.jpg",
+      "bytes": 5990,
+      "sha256": "43949265e4aa548b1ecca38d404834faebacd7525b4216ae69ad483c2136b5fb"
+    },
+    {
+      "path": "preview/shrub_b-back.jpg",
+      "bytes": 4951,
+      "sha256": "7e12da8c2b3f9d6c4332c0bfc487a6c96a6797c31e7b6e9ee8b215335648d1eb"
+    },
+    {
+      "path": "preview/shrub_b-front.jpg",
+      "bytes": 5035,
+      "sha256": "9fffc3c0c1c1f7f637b1acb1de5a8a31d011c66176f74c5c00e213fc4f0a5428"
+    },
+    {
+      "path": "preview/shrub_b-oblique.jpg",
+      "bytes": 5163,
+      "sha256": "398601cbe2e1695bbaf63a4da8d7dcc1d07acf34faef2a488ab501625241e2af"
+    },
+    {
+      "path": "preview/shrub_b-side.jpg",
+      "bytes": 4338,
+      "sha256": "8faac505f6398d4b692dd9feee7773beafcae914cbce5ab2064057c10dfe0690"
+    },
+    {
+      "path": "preview/shrub_b-top.jpg",
+      "bytes": 5973,
+      "sha256": "9c297072c940366fcbde9fcea5b368549b4fc0ad1101cd69bbecb561b9fd7666"
+    },
+    {
+      "path": "source/grass_clump/grass_clump_a.blend",
+      "bytes": 123216,
+      "sha256": "dae4bcdc39eb3660528e1beba9baa6cb71aa85259ea7246fb286e70d36932315"
+    },
+    {
+      "path": "source/grass_clump/grass_clump_b.blend",
+      "bytes": 122810,
+      "sha256": "2b88400b88be88c6554908641d74c9e217b23bbe493421790b8c2babdadfcc08"
+    },
+    {
+      "path": "source/grass_clump/grass_clump_c.blend",
+      "bytes": 123159,
+      "sha256": "41d433e11c7007b6377a091b4196458e363796b6596666fead0e1ee6a270b52e"
+    },
+    {
+      "path": "source/palm/palm_a.blend",
+      "bytes": 135570,
+      "sha256": "3a9657c1d5dbc61b159dfe220a0de035a84ffa7ca39c0976058c89895c34b5a2"
+    },
+    {
+      "path": "source/palm/palm_b.blend",
+      "bytes": 132947,
+      "sha256": "7c79e4a5843d3d097ff8b725b7fe9f14d7c099c78faaf87499894beb4ab2c9ac"
+    },
+    {
+      "path": "source/shrub/shrub_a.blend",
+      "bytes": 125096,
+      "sha256": "5e618c91d2f3c554e560074e14bcda695e6fc3767849e13e92e8f5ee032b2498"
+    },
+    {
+      "path": "source/shrub/shrub_b.blend",
+      "bytes": 123607,
+      "sha256": "8e6d69a6fe35b7d057c076d82faab6ef0f4c443e77e2d5b3b2ec1d1b3407561d"
+    }
+  ]
+}

@@ -1,0 +1,546 @@
+{
+  "scene": "world-04cb90c9",
+  "waterway": {
+    "widthScale": 4,
+    "reference": "world-4c113c06",
+    "joins": [
+      {
+        "section": "b",
+        "from": [
+          -0.8217356506810644,
+          1.4608633822912693,
+          2.5403366043393585
+        ],
+        "to": [
+          -0.626176003157208,
+          0.29409113735927567,
+          2.96433676624873
+        ],
+        "uv": [
+          0,
+          1.342976430294662
+        ]
+      },
+      {
+        "section": "a",
+        "from": [
+          -0.626176003157208,
+          0.29409113735927567,
+          2.96433676624873
+        ],
+        "to": [
+          -0.010951308322354312,
+          -0.7934142359951483,
+          2.9401439841824386
+        ],
+        "uv": [
+          1.342976430294662,
+          2.608299859416745
+        ]
+      },
+      {
+        "section": "c",
+        "from": [
+          -0.010951308322354312,
+          -0.7934142359951483,
+          2.9401439841824386
+        ],
+        "to": [
+          0.06243931610212963,
+          -1.9504200870299289,
+          2.340814072720889
+        ],
+        "uv": [
+          2.608299859416745,
+          3.95175407213562
+        ]
+      },
+      {
+        "section": "mouth",
+        "from": [
+          0.06243931610212963,
+          -1.9504200870299289,
+          2.340814072720889
+        ],
+        "to": [
+          0.06549557266535504,
+          -2.599783112890124,
+          1.4956063528570656
+        ],
+        "uv": [
+          3.95175407213562,
+          5.065807877287452
+        ]
+      }
+    ],
+    "focus": {
+      "north": [
+        -0.5731724934750584,
+        0.5472654111616497,
+        2.93838594335114
+      ],
+      "south": [
+        -0.10772934096240046,
+        -0.5788947200967409,
+        2.9837693123035347
+      ],
+      "mouth": [
+        0.21338238403465615,
+        -2.334634353075603,
+        1.9408036801551816
+      ]
+    }
+  },
+  "river": {
+    "seamMaxPositionErrorPU": 4.610847465212394e-08,
+    "seamMaxUVError": 0,
+    "sharedFlowUV": true,
+    "waveAmplitudePU": 0.00174,
+    "maxWaveExcursionPU": 0.0026099999999999995
+  },
+  "models": [
+    {
+      "id": "river_water_b",
+      "role": "water",
+      "url": "river_water_b-5f3750bb95.glb",
+      "sha256": "5f3750bb9512348f405f1242f3bb878a76918eca7776a0e94f1bb23cfdc6d1e2",
+      "triangles": 1632,
+      "meshes": 1,
+      "bytes": 50920,
+      "placement": {
+        "position": [
+          -0.5134021002435112,
+          0.9501649013086214,
+          2.8513404081621814
+        ],
+        "quaternion": [
+          -0.10962873954032204,
+          0.8097847934491832,
+          0.5763391845279506,
+          -0.007954378851981527
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "river_bed_b",
+      "role": "bank",
+      "url": "river_bed_b-75a8057c6b.glb",
+      "sha256": "75a8057c6bb71e44cb79d98f6c7feba85b177f3a7951d75bc60a5c138b3f2b31",
+      "triangles": 1700,
+      "meshes": 4,
+      "bytes": 73320,
+      "placement": {
+        "position": [
+          -0.5134021002435112,
+          0.9501649013086214,
+          2.8513404081621814
+        ],
+        "quaternion": [
+          -0.10962873954032204,
+          0.8097847934491832,
+          0.5763391845279506,
+          -0.007954378851981527
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "river_water_a",
+      "role": "water",
+      "url": "river_water_a-3a6eca28f7.glb",
+      "sha256": "3a6eca28f70641436a533f476cf8332cc5f48fb8639be0c0a6b041ff168d2712",
+      "triangles": 1536,
+      "meshes": 1,
+      "bytes": 48068,
+      "placement": {
+        "position": [
+          -0.35962245692763467,
+          -0.2688485330943085,
+          3.009331989856235
+        ],
+        "quaternion": [
+          -0.29636711584061876,
+          0.6460793131060052,
+          0.6755343114391944,
+          -0.1959628737622496
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "river_bed_a",
+      "role": "bank",
+      "url": "river_bed_a-2bdcb51285.glb",
+      "sha256": "2bdcb51285966c46a06118506dea4cb96316f9fb54e8dc78ee7b7e8a44a7d30e",
+      "triangles": 1680,
+      "meshes": 4,
+      "bytes": 74096,
+      "placement": {
+        "position": [
+          -0.35962245692763467,
+          -0.2688485330943085,
+          3.009331989856235
+        ],
+        "quaternion": [
+          -0.29636711584061876,
+          0.6460793131060052,
+          0.6755343114391944,
+          -0.1959628737622496
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "river_water_c",
+      "role": "water",
+      "url": "river_water_c-82ac78c7a5.glb",
+      "sha256": "82ac78c7a5b1834e2be0711c30e6b412f91dca129102fd8a11091ac081049e0a",
+      "triangles": 1632,
+      "meshes": 1,
+      "bytes": 50932,
+      "placement": {
+        "position": [
+          -0.10755868173894184,
+          -1.413720641930071,
+          2.694622741287431
+        ],
+        "quaternion": [
+          0.053695597090511554,
+          0.5148170452494928,
+          0.8539704708844548,
+          0.05305306429470111
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "river_bed_c",
+      "role": "bank",
+      "url": "river_bed_c-f6f4f4d2d5.glb",
+      "sha256": "f6f4f4d2d5662612bc8fcf756eef1e03580a567ff47dacf50d8068964fabb661",
+      "triangles": 1980,
+      "meshes": 4,
+      "bytes": 89832,
+      "placement": {
+        "position": [
+          -0.10755868173894184,
+          -1.413720641930071,
+          2.694622741287431
+        ],
+        "quaternion": [
+          0.053695597090511554,
+          0.5148170452494928,
+          0.8539704708844548,
+          0.05305306429470111
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "estuary_a",
+      "role": "water",
+      "url": "estuary_a-b0f9f45f09.glb",
+      "sha256": "b0f9f45f09726608a81f464c6e3e44c3cbb7c81a14ab96535890aa5a6770ca89",
+      "triangles": 1236,
+      "meshes": 5,
+      "bytes": 53692,
+      "placement": {
+        "position": [
+          0.21338238403465615,
+          -2.334634353075603,
+          1.9408036801551816
+        ],
+        "quaternion": [
+          0.014383214874717257,
+          0.3397392029451969,
+          0.9398617011388902,
+          -0.03209953028225572
+        ],
+        "scale": 1
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "config/creek-width-profile.json",
+      "bytes": 2546,
+      "sha256": "791c569c54833708b24f4c7db988fb55f05a8c1ca9849136698eba9943ef56e8"
+    },
+    {
+      "path": "export/estuary/estuary_a.glb",
+      "bytes": 53692,
+      "sha256": "b0f9f45f09726608a81f464c6e3e44c3cbb7c81a14ab96535890aa5a6770ca89"
+    },
+    {
+      "path": "export/river_bed/river_bed_a.glb",
+      "bytes": 74096,
+      "sha256": "2bdcb51285966c46a06118506dea4cb96316f9fb54e8dc78ee7b7e8a44a7d30e"
+    },
+    {
+      "path": "export/river_bed/river_bed_b.glb",
+      "bytes": 73320,
+      "sha256": "75a8057c6bb71e44cb79d98f6c7feba85b177f3a7951d75bc60a5c138b3f2b31"
+    },
+    {
+      "path": "export/river_bed/river_bed_c.glb",
+      "bytes": 89832,
+      "sha256": "f6f4f4d2d5662612bc8fcf756eef1e03580a567ff47dacf50d8068964fabb661"
+    },
+    {
+      "path": "export/river_water/river_water_a.glb",
+      "bytes": 48068,
+      "sha256": "3a6eca28f70641436a533f476cf8332cc5f48fb8639be0c0a6b041ff168d2712"
+    },
+    {
+      "path": "export/river_water/river_water_b.glb",
+      "bytes": 50920,
+      "sha256": "5f3750bb9512348f405f1242f3bb878a76918eca7776a0e94f1bb23cfdc6d1e2"
+    },
+    {
+      "path": "export/river_water/river_water_c.glb",
+      "bytes": 50932,
+      "sha256": "82ac78c7a5b1834e2be0711c30e6b412f91dca129102fd8a11091ac081049e0a"
+    },
+    {
+      "path": "preview/batch-03-redraw.jpg",
+      "bytes": 187818,
+      "sha256": "1609f607d82c62ca2209ad6c85c54ffd8528ee43c583787f72a9d171e072fd0a"
+    },
+    {
+      "path": "preview/batch-03.jpg",
+      "bytes": 78959,
+      "sha256": "ff4962bfaa422b92adddd6aec711aa3a7d4025958eafa742303b354d0d2e13e9"
+    },
+    {
+      "path": "preview/estuary_a-back.jpg",
+      "bytes": 2655,
+      "sha256": "46016a86ced84845eedf0e920411172c7f657278dec0ffa7f718598516cdd041"
+    },
+    {
+      "path": "preview/estuary_a-front.jpg",
+      "bytes": 2576,
+      "sha256": "f72e39fb4874f4e1b2dcfe7f791d62972f88aed02d5b02ba0bb05223d80b7cb4"
+    },
+    {
+      "path": "preview/estuary_a-oblique.jpg",
+      "bytes": 3438,
+      "sha256": "283b927d31142e398da595a93f5a6af9f4f1a9e6f2431ac392f55bc5ea75b6f9"
+    },
+    {
+      "path": "preview/estuary_a-side.jpg",
+      "bytes": 2629,
+      "sha256": "0a4f5ed5e96a7a5c8056136c5694f09f6d90178f4622bb4a2cc4dac53679ec7b"
+    },
+    {
+      "path": "preview/estuary_a-top.jpg",
+      "bytes": 4657,
+      "sha256": "9bd8a3bc193701a068b99c60eb85e17d75449e16a15269a77aa10db02941600d"
+    },
+    {
+      "path": "preview/river_bed_a-back.jpg",
+      "bytes": 2406,
+      "sha256": "3dd116be45cca22be17b9a92643d0cf5b75942eecc570f2d611a2975cde010fc"
+    },
+    {
+      "path": "preview/river_bed_a-front.jpg",
+      "bytes": 2446,
+      "sha256": "4c71cfc8895eeea7fb8d8caef8979498f80ca10570db670f6e05a22804db847e"
+    },
+    {
+      "path": "preview/river_bed_a-oblique.jpg",
+      "bytes": 3592,
+      "sha256": "7295620c00a0d8b3f45b3d5fc86492d0329f6f632dd69b9673a8678f732b1417"
+    },
+    {
+      "path": "preview/river_bed_a-side.jpg",
+      "bytes": 2958,
+      "sha256": "16825362c307f4ee835b108570684eef73d00e3d9ca5f1ee8c938c189b732ba2"
+    },
+    {
+      "path": "preview/river_bed_a-top.jpg",
+      "bytes": 4620,
+      "sha256": "bf8af1774550e4321ca0a5a0446a678fba9566561d021ff21f7bde971e8e3aef"
+    },
+    {
+      "path": "preview/river_bed_b-back.jpg",
+      "bytes": 2615,
+      "sha256": "30f6e2fae6f7348ccf1b1ea9587459f85a4272961db93764ad739f1f0696d976"
+    },
+    {
+      "path": "preview/river_bed_b-front.jpg",
+      "bytes": 2634,
+      "sha256": "9ee864dd660fcaeb58eb0a9202cde9981fd4bf9b3cb8029f846277fb3144afd5"
+    },
+    {
+      "path": "preview/river_bed_b-oblique.jpg",
+      "bytes": 3703,
+      "sha256": "4e4bf978202653dd0d802a71bd72a68998030b0aaaa51af45c8054520a7f984a"
+    },
+    {
+      "path": "preview/river_bed_b-side.jpg",
+      "bytes": 3186,
+      "sha256": "f3b890d59c0584fa97cc070ed1bb35ea5dbb7d97b0e6080e0cac6040a4335a8a"
+    },
+    {
+      "path": "preview/river_bed_b-top.jpg",
+      "bytes": 5079,
+      "sha256": "1be0c000841f1437f3579ac4aaa8bb9ffe03660560be91b9ac8baf72b426e549"
+    },
+    {
+      "path": "preview/river_bed_c-back.jpg",
+      "bytes": 2496,
+      "sha256": "c0bf0f17621405f05a277a653e4f3081a81d51a6af65825518dfc21b12badfce"
+    },
+    {
+      "path": "preview/river_bed_c-front.jpg",
+      "bytes": 2463,
+      "sha256": "dadb5fddd9ec4c77d4807e6727f093eb623cc67ded34a34d61f433ac721fb98a"
+    },
+    {
+      "path": "preview/river_bed_c-oblique.jpg",
+      "bytes": 3332,
+      "sha256": "0f6d8dcbb48269cbe3629e109b242c6350504137d798360cbf3673246982d3f7"
+    },
+    {
+      "path": "preview/river_bed_c-side.jpg",
+      "bytes": 3008,
+      "sha256": "06a2897843557ad2bb4b8f428f56efcebbd3e6b47b4a1de82831fc59f617cf61"
+    },
+    {
+      "path": "preview/river_bed_c-top.jpg",
+      "bytes": 4700,
+      "sha256": "851049e1ae36caf5ec1e49799ef730eb97294cf7000af466caab38ccd0f29849"
+    },
+    {
+      "path": "preview/river_water_a-back.jpg",
+      "bytes": 2284,
+      "sha256": "dd787ccf19f74505dc128c3b73c1cef44bed4ebecbf3e75c03d633a0ef3c736d"
+    },
+    {
+      "path": "preview/river_water_a-front.jpg",
+      "bytes": 2312,
+      "sha256": "7d3575d0e62491fc105fc435db5a43c87ea72d17037ea999dd06f0d6553c7837"
+    },
+    {
+      "path": "preview/river_water_a-oblique.jpg",
+      "bytes": 3598,
+      "sha256": "69f5821970f127b2200ad26eef589ec9e8620d28a26d3026e022f998b10a064e"
+    },
+    {
+      "path": "preview/river_water_a-side.jpg",
+      "bytes": 2427,
+      "sha256": "0e3569bdc9e90f26bf61e8c4670b5edc0b81fbd724d337faf0d92256588e88c6"
+    },
+    {
+      "path": "preview/river_water_a-top.jpg",
+      "bytes": 4404,
+      "sha256": "1666edfe82883634a33c0e397ae902e150447d29f5f9eeb22f8e4be30dc14fe9"
+    },
+    {
+      "path": "preview/river_water_b-back.jpg",
+      "bytes": 2453,
+      "sha256": "77f5082455dce9f78a1f622511de31c5ecf4dfdbfb76cb7bced7def1acbcce49"
+    },
+    {
+      "path": "preview/river_water_b-front.jpg",
+      "bytes": 2385,
+      "sha256": "e8a9f55ad11d40cdc2e16845ad36b74838589e31355af5a05d3d4587d6dd553d"
+    },
+    {
+      "path": "preview/river_water_b-oblique.jpg",
+      "bytes": 3530,
+      "sha256": "ed91f413a45d4963bd16ff9f0b03d8e061e1872b0b6604906f03cadc87df1dbc"
+    },
+    {
+      "path": "preview/river_water_b-side.jpg",
+      "bytes": 2894,
+      "sha256": "aecce179b8d2bc3f3fe75025639595ce7fe181dd04718b94c62750a034fd9221"
+    },
+    {
+      "path": "preview/river_water_b-top.jpg",
+      "bytes": 4865,
+      "sha256": "fe10d7098c2407d996e666d41414610338dc453c9a7677837e9151f2418dfdb4"
+    },
+    {
+      "path": "preview/river_water_c-back.jpg",
+      "bytes": 2354,
+      "sha256": "a9a8caef243cc895976c7451093fcde1ad7dd488ce542b5f12a4a4b111ec046d"
+    },
+    {
+      "path": "preview/river_water_c-front.jpg",
+      "bytes": 2246,
+      "sha256": "961917cac0abb3811d1f62bc310014c79704a3b316fbbf40fd7b74079ed56153"
+    },
+    {
+      "path": "preview/river_water_c-oblique.jpg",
+      "bytes": 3338,
+      "sha256": "334c868d3c5d3cb028abcfcc8a995ce87843620e63da14fb22ff5b58a041393e"
+    },
+    {
+      "path": "preview/river_water_c-side.jpg",
+      "bytes": 2376,
+      "sha256": "11f5b046d0367a48218674a40cb1ba347584944b387fb4c6066bae903d9ce9f9"
+    },
+    {
+      "path": "preview/river_water_c-top.jpg",
+      "bytes": 4638,
+      "sha256": "3dbfe9a3a0a778c15e75ae0b8ceddeb0dc5b98b0483de8cb940f3b7a162bee5f"
+    },
+    {
+      "path": "source/estuary/estuary_a.blend",
+      "bytes": 123516,
+      "sha256": "2fc34836ffb6e960541e0caa627195631d702e5df288f4aeb912e3a73e6f803a"
+    },
+    {
+      "path": "source/river_bed/river_bed_a.blend",
+      "bytes": 127323,
+      "sha256": "1d52d33105e15cf53f26c85740299c87f77575529834ffde510964777b89bc5b"
+    },
+    {
+      "path": "source/river_bed/river_bed_b.blend",
+      "bytes": 126953,
+      "sha256": "4b1aff4be75579bf7c5d85e49125fa37936d672f46ee6897831d3ea9cbd24d24"
+    },
+    {
+      "path": "source/river_bed/river_bed_c.blend",
+      "bytes": 135168,
+      "sha256": "5f244b15e37a13213cbef21be5610c75cdc451e53acbe67db9f056035e5931e9"
+    },
+    {
+      "path": "source/river_water/river_water_a.blend",
+      "bytes": 134651,
+      "sha256": "07e86c035198cf0ccb07cab7c3e90f160b61645dc0d900b2691ad35b1751f664"
+    },
+    {
+      "path": "source/river_water/river_water_b.blend",
+      "bytes": 137532,
+      "sha256": "a1f62a9906969aa6c23653e575db54c599085cf6e1013f1369db84db097c3645"
+    },
+    {
+      "path": "source/river_water/river_water_c.blend",
+      "bytes": 137877,
+      "sha256": "9cf29dad9bfd13526ad279e366845984510ef74106da3ac197916ab1577e316e"
+    }
+  ],
+  "widthAndBridgeReview": {
+    "version": "world-04cb90c9",
+    "stations": 229,
+    "minWidthRatio": 3.9999958878046047,
+    "maxWidthRatio": 4.000001211024086,
+    "invertedWaterFaces": 0,
+    "treeRootConflicts": [],
+    "bridges": [
+      {
+        "id": "creek-north-bridge",
+        "degrees": 90.00004653629901,
+        "landingInset": 0.036504713999136906
+      },
+      {
+        "id": "creek-south-bridge",
+        "degrees": 89.99998648935555,
+        "landingInset": 0.03730298564501153
+      }
+    ]
+  }
+}

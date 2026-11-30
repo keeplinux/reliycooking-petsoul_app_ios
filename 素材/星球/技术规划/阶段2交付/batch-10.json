@@ -1,0 +1,74 @@
+{
+  "scene": "world-8006d99b",
+  "route": "creek-walk",
+  "durationSeconds": 10.180156263977722,
+  "crossings": [
+    "north",
+    "south"
+  ],
+  "geometry": [
+    {
+      "kind": "walk",
+      "positionCount": 43,
+      "deckContactCount": 0,
+      "waterBelow": 0,
+      "minClearance": 0.0026716229232968125,
+      "maxClearance": 0.00321182955096333
+    },
+    {
+      "kind": "bridge",
+      "bridge": "north",
+      "positionCount": 163,
+      "deckContactCount": 82,
+      "waterBelow": 59,
+      "minClearance": 0.0011604273379726138,
+      "maxClearance": 0.022957515401978767
+    },
+    {
+      "kind": "walk",
+      "positionCount": 175,
+      "deckContactCount": 0,
+      "waterBelow": 0,
+      "minClearance": 0.0027525315466587763,
+      "maxClearance": 0.0037935048117043735
+    },
+    {
+      "kind": "bridge",
+      "bridge": "south",
+      "positionCount": 175,
+      "deckContactCount": 105,
+      "waterBelow": 80,
+      "minClearance": -0.0020539933868239935,
+      "maxClearance": 0.022349179686520504
+    },
+    {
+      "kind": "walk",
+      "positionCount": 43,
+      "deckContactCount": 0,
+      "waterBelow": 0,
+      "minClearance": 0.002907317565113754,
+      "maxClearance": 0.003956433132038306
+    }
+  ],
+  "review": {
+    "webkitTestsPassed": 8,
+    "reducedMotion": true,
+    "screenWidths": [
+      320,
+      393,
+      430
+    ]
+  },
+  "files": [
+    {
+      "path": "preview/batch-10.gif",
+      "bytes": 6497530,
+      "sha256": "17cd94d75347b9811f7b55bd880859282b151f9c83ba84d7b47cbdb81dd9afe5"
+    },
+    {
+      "path": "preview/batch-10.jpg",
+      "bytes": 174407,
+      "sha256": "b9e85c1ee2f554e4fb01c2dcfd9966bdbabc47b777df999ca17592613357b6cc"
+    }
+  ]
+}

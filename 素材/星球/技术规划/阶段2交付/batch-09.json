@@ -1,0 +1,104 @@
+{
+  "scene": "world-a0d03948",
+  "previous": "world-f6d17937",
+  "routes": {
+    "den-north": {
+      "previousApexOverLandingPU": [],
+      "correctedApexOverLandingPU": [],
+      "returnJumps": 0,
+      "continuous": true
+    },
+    "perch-north": {
+      "previousApexOverLandingPU": [
+        0.1681052237401603,
+        0.14520287086347955,
+        0.14808060938428633
+      ],
+      "correctedApexOverLandingPU": [
+        0.016980648468537904,
+        0.01698064846853784,
+        0.016980648468537828
+      ],
+      "returnJumps": 3,
+      "continuous": true
+    },
+    "ridge-high": {
+      "previousApexOverLandingPU": [
+        0.16388445648606098,
+        0.14571301541944054,
+        0.14810677064356634
+      ],
+      "correctedApexOverLandingPU": [
+        0.016980648468537536,
+        0.01698064846853749,
+        0.01698064846853768
+      ],
+      "returnJumps": 3,
+      "continuous": true
+    },
+    "ridge-north": {
+      "previousApexOverLandingPU": [
+        0.15269277940569254,
+        0.13084033951872454,
+        0.13607259137473715
+      ],
+      "correctedApexOverLandingPU": [
+        0.016980648468537727,
+        0.016980648468537696,
+        0.016980648468537685
+      ],
+      "returnJumps": 3,
+      "continuous": true
+    }
+  },
+  "ascentMeshChecks": {
+    "den-north": {
+      "groundSamples": 27,
+      "maxGroundClearancePU": 0.004568621279929052,
+      "jumps": 0,
+      "anchorErrorsPU": []
+    },
+    "perch-north": {
+      "groundSamples": 27,
+      "maxGroundClearancePU": 0.0048677405843997705,
+      "jumps": 3,
+      "anchorErrorsPU": [
+        6.294249077498648e-10,
+        6.084441988019052e-09,
+        8.602142229641174e-09
+      ]
+    },
+    "ridge-high": {
+      "groundSamples": 27,
+      "maxGroundClearancePU": 0.0048360185173436585,
+      "jumps": 3,
+      "anchorErrorsPU": [
+        1.935032278216342e-08,
+        3.231006142578874e-08,
+        1.4110802975586533e-07
+      ]
+    },
+    "ridge-north": {
+      "groundSamples": 27,
+      "maxGroundClearancePU": 0.00458823864932663,
+      "jumps": 3,
+      "anchorErrorsPU": [
+        1.675109020937704e-08,
+        3.794031538939535e-08,
+        2.5522055913107522e-08
+      ]
+    }
+  },
+  "review": {
+    "webkitTestsPassed": 7,
+    "media": "WebKit",
+    "systemReducedMotion": true
+  },
+  "files": [
+    {
+      "path": "preview/batch-09.gif",
+      "bytes": 1818730,
+      "sha256": "6b6f5cb7929cb1f7662f0247f6748b0f9f9c22fa62e7d7edf705134a2991956e"
+    }
+  ]
+}

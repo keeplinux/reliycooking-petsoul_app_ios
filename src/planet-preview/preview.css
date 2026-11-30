@@ -40,3 +40,18 @@
 @media(min-width:700px){.planet-lab__panel{left:50%;right:auto;width:430px;transform:translateX(-50%)}.planet-lab__header{padding-left:35px;padding-right:35px}.planet-lab__heading h1{font-size:25px}}
 @media(max-height:680px){.planet-lab__header{padding-top:calc(env(safe-area-inset-top,0px) + 9px)}.planet-lab__view{top:calc(env(safe-area-inset-top,0px) + 97px)}.planet-lab__panel{padding-top:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.planet-lab__message{margin:6px 0 8px}.planet-lab__angles{margin-top:8px;padding-top:8px}.planet-lab__footer{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.planet-lab__spinner{animation:none}}
+
+.planet-lab__view button{white-space:nowrap}
+.planet-lab__directions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.planet-lab__directions button{padding:8px 0}
+
+.planet-lab__desert{border:1px solid #d8caa9;color:#715d39;background:#f7edda;border-radius:9px;padding:5px 10px;font-size:11px}
+
+.planet-lab__landmarks{display:flex;gap:6px}
+
+.planet-lab__world-panel .planet-lab__angles{padding-top:8px;margin-top:8px}
+.planet-lab__world-panel .planet-lab__angles button{white-space:nowrap}
+@media(max-width:360px){.planet-lab__world-panel .planet-lab__angles button{padding-inline:7px}}
+
+.planet-lab__activity{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.planet-lab__activity button{flex:none}

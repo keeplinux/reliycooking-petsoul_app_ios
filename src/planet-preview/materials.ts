@@ -46,7 +46,7 @@ function vertexMotion(shader: T.WebGLProgramParametersWithUniforms) {
     } else {
       float wave = sin(uv.x * 14.0 - uWaterTime * 2.0) * 0.006
                  + sin(uv.x * 23.0 + uv.y * 3.6 - uWaterTime * 1.4) * 0.003;
-      transformed += normalize(normal) * wave;
+      transformed += normalize(normal) * wave * (uMotionKind > 2.5 ? 0.29 : 1.0);
     }
   `)
   if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
@@ -70,7 +70,7 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
     const grass = name === 'grass_plush'
     Object.assign(shader.uniforms, {
       uWindTime: motion.windTime, uWaterTime: motion.waterTime, uReduced: motion.reduced, uWindWorld: motion.windWorld,
-      uMotionKind: { value: name === 'water_flow' ? 2 : 1 },
+      uMotionKind: { value: name === 'water_flow' ? 2 : name.endsWith('_flow') ? 3 : 1 },
       uPlantHeight: { value: grass ? .075 : .52 }, uBendAmplitude: { value: grass ? .018 : .013 },
     })
     vertexMotion(shader)
@@ -78,22 +78,65 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
   const get = (name: string) => {
     const existing = cached.get(name)
     if (existing) return existing
-    const water = name === 'water_flow'
+    const water = ['water_flow','creek_flow','estuary_flow'].includes(name)
     const face = name === 'cat_face'
     const mat = new T.MeshPhysicalMaterial({
-      name, vertexColors: true, color: 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
+      name, transparent: name === 'estuary_flow', depthWrite: name !== 'estuary_flow', vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
       sheen: water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
       map: face || water ? null : textures.color,
       normalMap: face ? null : textures.normal, roughnessMap: water || face ? null : textures.roughness,
-      normalScale: new T.Vector2(water ? .14 : .7, water ? .14 : .7),
+      normalScale: new T.Vector2().setScalar(water ? .14 : name === 'cloud_felt' ? .18 : name === 'world_felt' ? .28 : name === 'basalt_felt' ? .36 : name === 'polar_felt' ? .34 : name === 'facility_wood' ? .42 : .7),
       side: name === 'grass_plush' ? T.DoubleSide : T.FrontSide,
     })
+    if (name.startsWith('molten_')) {
+      mat.map = null
+      mat.roughnessMap = null
+      mat.roughness = .67
+      mat.normalScale.setScalar(.22)
+      mat.onBeforeCompile = shader => {
+        shader.uniforms.uLavaTime = motion.time
+        shader.vertexShader = 'varying vec3 vLavaPoint;\n' + shader.vertexShader
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n vLavaPoint = position;')
+        shader.fragmentShader = 'uniform float uLavaTime;\nvarying vec3 vLavaPoint;\n' + shader.fragmentShader
+        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */`
+          #include <emissivemap_fragment>
+          vec2 p = vLavaPoint.xz * 39.0;
+          p += .19*vec2(sin(1.8*p.y + .37*uLavaTime),cos(1.35*p.x - .29*uLavaTime));
+          vec2 cell = floor(p), f = fract(p);
+          float nearest = 3.0, second = 3.0;
+          for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) {
+            vec2 o = vec2(float(x),float(y));
+            vec2 h = fract(sin(vec2(dot(cell+o,vec2(12.7,31.1)),dot(cell+o,vec2(26.9,18.3))))*4375.55);
+            vec2 d = o + .21 + .58*h - f;
+            float dist = dot(d,d);
+            second = min(second,max(nearest,dist));
+            nearest = min(nearest,dist);
+          }
+          float rim = 1.0-smoothstep(.01,.40,second-nearest);
+          float seam = .45*rim+.55*smoothstep(.035,.42,nearest);
+          float pulse = .93+.07*sin(uLavaTime*1.1 + p.x*.53 + p.y*.75);
+          diffuseColor.rgb *= mix(vec3(.48,.30,.25),vec3(1.0,.98,.77),seam);
+          totalEmissiveRadiance += pulse*mix(vec3(.32,.028,.006),vec3(1.42,.45,.027),seam);
+        `)
+      }
+      mat.customProgramCacheKey = () => 'planet-molten-v1'
+    }
     if (name.startsWith('foliage_') || name === 'grass_plush' || water) {
       mat.onBeforeCompile = shader => {
         attach(shader, name)
         shader.fragmentShader = 'uniform float uWaterTime;\nvarying vec2 vPreviewUv;\n' + shader.fragmentShader
         if (water) {
-          shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', /* glsl */`
+          shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', name !== 'water_flow' ? /* glsl */`
+            #include <color_fragment>
+            float lateral = vPreviewUv.y*2.0-1.0;
+            float along = vPreviewUv.x;
+            float phase = along*54.0-uWaterTime*1.9 + lateral*lateral*1.8 + 0.46*sin(along*11.0+lateral*3.0);
+            float glint = smoothstep(.82,.99,cos(phase)) * smoothstep(-.45,.68,sin(along*18.0+lateral*4.7));
+            float broken = smoothstep(-.18,.82,sin(along*37.0-uWaterTime*.55+2.0*lateral));
+            float foam = smoothstep(.77,.97,abs(lateral)+.055*sin(phase))*broken;
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.80,.94,.88),.12*glint+.59*foam);
+          ` : /* glsl */`
             #include <color_fragment>
             float edge = abs(vPreviewUv.y-.5)*2.0;
             float net = 1.0-smoothstep(.035,.16,abs(sin(vPreviewUv.x*49.0-uWaterTime*.65)*sin(vPreviewUv.y*31.0+sin(vPreviewUv.x*17.0))));

@@ -4,8 +4,8 @@ import type { PreviewMetrics } from '../../src/planet-preview/types'
 
 const url = 'http://127.0.0.1:4173/?preview=planet'
 const metrics = async (page: Page): Promise<PreviewMetrics> => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
-async function open(page: Page) {
-  await page.goto(url)
+async function open(page: Page, target = url) {
+  await page.goto(target)
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
   await expect.poll(async () => (await metrics(page)).triangles).toBeGreaterThan(1000)
 }
@@ -120,4 +120,54 @@ test('退出卸载画布，再次进入不会叠加上下文', async ({ page }) 
   await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
   await open(page)
   await expect(page.locator('canvas')).toHaveCount(1)
+})
+
+test('全星球猫咪可以逐步入窝、出窝、登架和返回空地', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, url + '&layout=world&focus=den-north')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const status = page.locator('.planet-lab__message')
+  await button('演示入窝').click()
+  await button('下一步').click()
+  await expect(status).toContainText('钻进树洞')
+  await button('下一步').click()
+  await expect(status).toContainText('软垫上趴好')
+  await button('演示出窝').click()
+  await button('下一步').click()
+  await expect(status).toContainText('钻出了树洞')
+  await button('下一步').click()
+  await expect(status).toContainText('回到了空地')
+  await expect(button('再演示一次')).toBeVisible()
+
+  await button('木质猫爬架').click()
+  await expect(button('再演示一次')).toHaveCount(0)
+  await button('演示攀爬').click()
+  for (let i = 0; i < 6; i++) await button('下一步').click()
+  await expect(status).toContainText('最上层')
+  await button('演示下去').click()
+  await button('下一步').click()
+  await expect(status).toContainText('轻跳到下一层')
+  for (let i = 0; i < 6; i++) await button('下一步').click()
+  await expect(status).toContainText('回到了空地')
+  await button('北极冰盖').click()
+  await expect.poll(async () => (await metrics(page)).activity).toBeUndefined()
+})
+
+test('沿溪散步依次经过两座桥，切换镜头会结束散步', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, url + '&layout=world&focus=creek-walk')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const status = page.locator('.planet-lab__message')
+  await button('开始散步').click()
+  for (const text of ['北桥', '沿着河岸', '南桥', '回到了西岸']) {
+    await button('下一步').click()
+    await expect(status).toContainText(text)
+  }
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect(button('沿溪散步')).toBeInViewport()
+  await expect(button('再演示一次')).toBeVisible()
+  await button('再演示一次').click()
+  await button('北极冰盖').click()
+  await expect(button('下一步')).toHaveCount(0)
 })
