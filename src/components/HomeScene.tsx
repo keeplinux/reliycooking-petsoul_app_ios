@@ -2,14 +2,14 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Device, DeviceKind, Pet } from '../nav'
+import { createWaterDeviceModel } from '../deviceModel'
+import { readSavedView, saveView } from '../planet-preview/homeView'
 
 const PLANET_RADIUS = 2.4
 const UP_VECTOR = new THREE.Vector3(0, 1, 0)
 
 /** 初始默认视角：45° 斜俯视，海平面构图（用户可用拖动/缩放覆盖并自动记忆） */
 const DEFAULT_CAMERA = { x: 0, y: 5.6, z: 5.6 }
-// v2：升级 key 使旧版残留的视角/星球姿态记忆失效，回到默认构图
-const VIEW_STORAGE_KEY = 'pet-smart-app:home-view-v2'
 /** 最远可缩小到星球约为默认视觉大小（距离 7.92）的 10% */
 const MAX_DISTANCE = 79.2
 const COMPOSE_FACTOR = 0.192
@@ -612,24 +612,11 @@ function createCat(color: string, index: number): CatRig {
 }
 
 function createDeviceModel(kind: DeviceKind): THREE.Group {
+  if (kind === 'water') return createWaterDeviceModel()
   const group = new THREE.Group()
   const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x171717 })
 
   switch (kind) {
-    case 'water': {
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.28, 0.12, 24),
-        new THREE.MeshStandardMaterial({ color: 0xe6f2f7 }),
-      )
-      base.position.y = 0.06
-      const tank = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.12, 0.15, 0.34, 20),
-        new THREE.MeshStandardMaterial({ color: 0x7cc4e8 }),
-      )
-      tank.position.y = 0.3
-      group.add(base, tank)
-      break
-    }
     case 'feeder': {
       const base = new THREE.Mesh(
         new THREE.BoxGeometry(0.5, 0.22, 0.36),
@@ -695,64 +682,6 @@ function createDeviceModel(kind: DeviceKind): THREE.Group {
   }
 
   return group
-}
-
-type SavedView = {
-  camera: { x: number; y: number; z: number }
-  planet: { x: number; y: number; z: number; w: number } | null
-}
-
-/** 读取用户上次固化的视角与星球姿态（localStorage）；无记录或数据损坏时返回 null */
-function readSavedView(): SavedView | null {
-  try {
-    const raw = window.localStorage.getItem(VIEW_STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Record<string, unknown>
-    // 兼容旧格式 {x,y,z}（仅相机位置，无星球姿态）
-    if (isVec3(parsed)) {
-      return { camera: { x: parsed.x, y: parsed.y, z: parsed.z }, planet: null }
-    }
-    const cam = parsed.camera as Record<string, unknown> | undefined
-    if (!cam || !isVec3(cam)) return null
-    const p = parsed.planet as Record<string, unknown> | undefined
-    const planet =
-      p &&
-      typeof p.x === 'number' &&
-      typeof p.y === 'number' &&
-      typeof p.z === 'number' &&
-      typeof p.w === 'number'
-        ? { x: p.x, y: p.y, z: p.z, w: p.w }
-        : null
-    return { camera: { x: cam.x, y: cam.y, z: cam.z }, planet }
-  } catch {
-    return null
-  }
-}
-
-function isVec3(value: Record<string, unknown>): value is { x: number; y: number; z: number } {
-  return (
-    typeof value.x === 'number' && typeof value.y === 'number' && typeof value.z === 'number'
-  )
-}
-
-/** 固化相机位置与星球旋转姿态；存储不可用时静默忽略 */
-function saveView(position: THREE.Vector3, planetRotation: THREE.Quaternion) {
-  try {
-    window.localStorage.setItem(
-      VIEW_STORAGE_KEY,
-      JSON.stringify({
-        camera: { x: position.x, y: position.y, z: position.z },
-        planet: {
-          x: planetRotation.x,
-          y: planetRotation.y,
-          z: planetRotation.z,
-          w: planetRotation.w,
-        },
-      }),
-    )
-  } catch {
-    // localStorage 不可用（如隐私模式）时忽略，不影响交互
-  }
 }
 
 function disposeObject(root: THREE.Object3D) {

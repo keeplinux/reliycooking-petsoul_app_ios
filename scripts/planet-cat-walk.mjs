@@ -10,7 +10,7 @@ function sampleLine(a, b, project) {
   return Array.from({length:count+1}, (_, i) => project(a.clone().lerp(b, i / count)))
 }
 
-function routeOnLand(start, end, ground, safe) {
+export function routeOnLand(start, end, ground, safe) {
   const line = (a, b) => sampleLine(a, b, ground)
   const visible = (a, b) => line(a, b).every(safe)
   if (visible(start, end)) return line(start, end)
@@ -57,7 +57,7 @@ function routeOnLand(start, end, ground, safe) {
       open.add(neighbor)
     }
   }
-  if (!destination.parent) throw Error('No dry walking path between bridge approaches')
+  if (!destination.parent) throw Error('No continuous dry path between the requested endpoints')
 
   const waypoints = []
   for (let node=destination;node;node=node.parent) waypoints.unshift(node.point)
@@ -74,6 +74,22 @@ function routeOnLand(start, end, ground, safe) {
     path.push(...(i===1 ? points : points.slice(1)))
   }
   return path
+}
+
+export function sampledWalk(kind,points,crossing,pace=.27) {
+  const length=points.slice(1).reduce((sum,p,i)=>sum+p.distanceTo(points[i]),0)
+  const count=Math.ceil(length/SAMPLE)
+  // Equal-distance sampling keeps the stride at one speed around bends and ramps.
+  const lengths = [0]
+  for (let j=1;j<points.length;j++) lengths.push(lengths[j-1]+points[j].distanceTo(points[j-1]))
+  let i=0
+  const samples=Array.from({length:count+1},(_,n)=>{
+    const distance=length*n/count
+    while(i<points.length-2 && lengths[i+1]<distance) i++
+    return points[i].clone().lerp(points[i+1],MathUtils.clamp((distance-lengths[i])/(lengths[i+1]-lengths[i]),0,1)).toArray()
+  })
+  const facing=points[1].clone().sub(points[0]).normalize().toArray()
+  return {kind,crossing,points:samples,facing,followPath:true,duration:length/pace}
 }
 
 export function buildCatWalk(bridge, crossingFrames, radiusAt, inWaterway, wetChannel, obstacles) {
@@ -143,20 +159,6 @@ export function buildCatWalk(bridge, crossingFrames, radiusAt, inWaterway, wetCh
     ['bridge',south,'south'],
     ['walk',extension(south.at(-1),'south bridge')],
   ]
-  const steps=paths.map(([kind,points,crossing])=>{
-    const length=points.slice(1).reduce((sum,p,i)=>sum+p.distanceTo(points[i]),0)
-    const count=Math.ceil(length/SAMPLE)
-    // Equal-distance sampling keeps the stride at one speed around bends and ramps.
-    const lengths = [0]
-    for (let j=1;j<points.length;j++) lengths.push(lengths[j-1]+points[j].distanceTo(points[j-1]))
-    let i=0
-    const samples=Array.from({length:count+1},(_,n)=>{
-      const distance=length*n/count
-      while(i<points.length-2 && lengths[i+1]<distance) i++
-      return points[i].clone().lerp(points[i+1],MathUtils.clamp((distance-lengths[i])/(lengths[i+1]-lengths[i]),0,1)).toArray()
-    })
-    const facing=points[1].clone().sub(points[0]).normalize().toArray()
-    return {kind,crossing,points:samples,facing,followPath:true,duration:length/.27}
-  })
+  const steps=paths.map(([kind,points,crossing])=>sampledWalk(kind,points,crossing))
   return {facilityId:'creek-walk',kind:'walk',scale:.46,steps}
 }

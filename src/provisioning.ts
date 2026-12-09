@@ -201,3 +201,28 @@ export function buildDevice(input: DeviceInput): Device {
     boundAt: Date.now(),
   }
 }
+
+export function mergeDevice(devices: Device[], input: DeviceInput): Device[] {
+  const index = devices.findIndex(device => device.sn === input.sn)
+  const current = devices[index]
+  if (current?.status === 'bound' && input.status === 'pending') return devices
+  if (current && current.status === input.status && current.wifiSsid === input.wifiSsid && current.source === input.source) return devices
+
+  const updated = buildDevice(input)
+  const next = [...devices]
+  if (input.status === 'bound' && current?.status !== 'bound') {
+    const slot = devices.findIndex(device => device.productId === input.productId && device.status === 'unbound')
+    if (slot !== -1) {
+      // Keep the ID attached to the planet's default spot, even if discovery added a pending record.
+      next[slot] = { ...updated, id: devices[slot].id }
+      if (index >= 0 && index !== slot) next.splice(index, 1)
+      return next
+    }
+  }
+  if (current) {
+    next[index] = { ...updated, id: current.id, boundAt: current.status === 'bound' ? current.boundAt : updated.boundAt }
+  } else {
+    next.splice(Math.min(1, next.length), 0, updated)
+  }
+  return next
+}

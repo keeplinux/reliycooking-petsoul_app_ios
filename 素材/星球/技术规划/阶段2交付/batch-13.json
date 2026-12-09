@@ -1,0 +1,93 @@
+{
+  "scene": "world-2891eb8a",
+  "geometry": {
+    "scene": "world-2891eb8a",
+    "wetVertices": 27775,
+    "dryVertices": 15469,
+    "maxSwellPU": 0.0044,
+    "maxSwellNearOutletPU": 0.0016719999790191652,
+    "baseTerrainPreserved": true,
+    "riverAndRoutesPreserved": true,
+    "shell": [
+      {
+        "surfaces": 2,
+        "triangles": 8960
+      },
+      {
+        "surfaces": 2,
+        "triangles": 3024
+      }
+    ]
+  },
+  "referencePlate": "19",
+  "actualFrameCapture": true,
+  "waterControls": [
+    "water freeze/resume",
+    "global pause/resume",
+    "reduced motion",
+    "low quality"
+  ],
+  "webkitTestsPassed": 11,
+  "files": [
+    {
+      "path": "preview/batch-13.jpg",
+      "bytes": 170504,
+      "sha256": "fa635049529a13d2de31ebf48a92aa135a3b7fe231c36d249e3069cd99bd2244"
+    },
+    {
+      "path": "preview/batch-13.gif",
+      "bytes": 3136504,
+      "sha256": "dddeb50d018f87b2b1f4225516f682a2902a2043a76732d97cf4540a0bdc7132"
+    },
+    {
+      "path": "source/ocean_shell/ocean_shell_a.blend",
+      "bytes": 287751,
+      "sha256": "141950c47d8b960aed383e88be94090a846eeeb6974b0ab249914daa8d865e75"
+    },
+    {
+      "path": "export/ocean_shell/ocean_shell_a.glb",
+      "bytes": 326416,
+      "sha256": "aeb13cfef52c620185c7bdea91fcea5a1150e4e5389da6066e5dde952a28429c"
+    },
+    {
+      "path": "export/ocean_shell/ocean_shell_a_lod1.glb",
+      "bytes": 116768,
+      "sha256": "d5af088e581f61d9d8d88da7ac677d7cfbf592ae3e9b1b436baac84270f59855"
+    },
+    {
+      "path": "preview/ocean_shell_a-back.jpg",
+      "bytes": 8735,
+      "sha256": "6a88eb89cacba54f356bff51fbb9dbf0d19e6d79b32d423408b61b1ef5b51e66"
+    },
+    {
+      "path": "preview/ocean_shell_a-bottom.jpg",
+      "bytes": 7494,
+      "sha256": "359b6b58851a0d5c755326bff694885c585ac2a23748b337342694f809544df4"
+    },
+    {
+      "path": "preview/ocean_shell_a-cutaway.jpg",
+      "bytes": 7210,
+      "sha256": "1a633450a464cf5bfe6a6c3d61f194ab9d210b2446b939f1e6f239dda263ac9e"
+    },
+    {
+      "path": "preview/ocean_shell_a-front.jpg",
+      "bytes": 8093,
+      "sha256": "d3de560d4a756acdeb1ae8b5a33687116e6a627d813857a1e09f0820bbbd6d5a"
+    },
+    {
+      "path": "preview/ocean_shell_a-oblique.jpg",
+      "bytes": 8541,
+      "sha256": "93ba94cf51206477aeac428f8c66cd9a3d43ddcce7affa28f4a8fae84b2d98a3"
+    },
+    {
+      "path": "preview/ocean_shell_a-side.jpg",
+      "bytes": 8031,
+      "sha256": "6a73157039579b6959be21ef6bc793cb25b17c0efd9395c22d25a03ef7075973"
+    },
+    {
+      "path": "preview/ocean_shell_a-top.jpg",
+      "bytes": 9277,
+      "sha256": "69cc89ce6cfb923ba9118657a8ba115b2c5b97ac11ec7d44d1b63d2f53296000"
+    }
+  ]
+}

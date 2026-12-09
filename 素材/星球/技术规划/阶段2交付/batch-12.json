@@ -1,0 +1,822 @@
+{
+  "scene": "world-8928fab0",
+  "referencePlates": [
+    "02",
+    "03-v2",
+    "04",
+    "11",
+    "12",
+    "13",
+    "14"
+  ],
+  "verify": {
+    "scene": "world-8928fab0",
+    "catScale": 0.5,
+    "bakedCats": 6,
+    "catVertexCount": 18852,
+    "maxRecoveredCatRootErrorPU": 3.8330950281919087e-07,
+    "placements": 50,
+    "assets": [
+      {
+        "asset": "grass_slope_a",
+        "triangles": [
+          1596,
+          750
+        ]
+      },
+      {
+        "asset": "grass_slope_b",
+        "triangles": [
+          1596,
+          750
+        ]
+      },
+      {
+        "asset": "desert_a",
+        "triangles": [
+          1596,
+          750
+        ]
+      },
+      {
+        "asset": "sand_dune_a",
+        "triangles": [
+          1596,
+          750
+        ]
+      },
+      {
+        "asset": "sand_dune_b",
+        "triangles": [
+          1596,
+          750
+        ]
+      },
+      {
+        "asset": "flower_a",
+        "triangles": [
+          1900,
+          690
+        ]
+      },
+      {
+        "asset": "flower_b",
+        "triangles": [
+          1900,
+          690
+        ]
+      },
+      {
+        "asset": "flower_cluster_a",
+        "triangles": [
+          1900,
+          690
+        ]
+      },
+      {
+        "asset": "flower_cluster_b",
+        "triangles": [
+          1900,
+          690
+        ]
+      },
+      {
+        "asset": "flower_cluster_c",
+        "triangles": [
+          1900,
+          690
+        ]
+      },
+      {
+        "asset": "rock_a",
+        "triangles": [
+          440,
+          220
+        ]
+      },
+      {
+        "asset": "rock_b",
+        "triangles": [
+          440,
+          220
+        ]
+      },
+      {
+        "asset": "rock_c",
+        "triangles": [
+          440,
+          220
+        ]
+      },
+      {
+        "asset": "rock_cluster_a",
+        "triangles": [
+          1320,
+          620
+        ]
+      },
+      {
+        "asset": "rock_cluster_b",
+        "triangles": [
+          1750,
+          620
+        ]
+      }
+    ]
+  },
+  "renderCases": [
+    "full",
+    "cat-bridge",
+    "meadow",
+    "dunes"
+  ],
+  "routeDefinitionPreserved": true,
+  "webkitTestsPassed": 10,
+  "files": [
+    {
+      "path": "preview/batch-12.jpg",
+      "bytes": 201033,
+      "sha256": "94be3c7eac316f0c74b9bde89853f7e2885ae9df3e7bb9c56f9014f9a4cb616d"
+    },
+    {
+      "path": "preview/batch-12-assets.jpg",
+      "bytes": 98188,
+      "sha256": "d0a90bf72aadee8a6c48fe911658032fba2dee4be9f1e0fa38d971738974370c"
+    },
+    {
+      "path": "preview/grass_slope_a-back.jpg",
+      "bytes": 5679,
+      "sha256": "4274801b1e6c8ad00819891c433787bbb343e464cedcdfbaf1e2d551c1de470d"
+    },
+    {
+      "path": "preview/grass_slope_a-bottom.jpg",
+      "bytes": 6449,
+      "sha256": "716815c75f0ee0294189cb617353c9984576b7d4d364b2fabb28c7b6f1a8896d"
+    },
+    {
+      "path": "preview/grass_slope_a-front.jpg",
+      "bytes": 5660,
+      "sha256": "24c74f9548c02809b9a23cd4889691a9f4da45fb785eaf4310b15fda94cbb3b9"
+    },
+    {
+      "path": "preview/grass_slope_a-oblique.jpg",
+      "bytes": 6642,
+      "sha256": "c1b4f67398408799f40d605560f373b6020202d2e77689202892c8a4f4a5b2e5"
+    },
+    {
+      "path": "preview/grass_slope_a-side.jpg",
+      "bytes": 5281,
+      "sha256": "1e4cac90f5943634990293fac109d4850c894f04713d957bd5c1d3ef5e616389"
+    },
+    {
+      "path": "preview/grass_slope_a-top.jpg",
+      "bytes": 7720,
+      "sha256": "fb079de75a8144f00cadee28b2a40bcd135d64c624860b00efda355720301df8"
+    },
+    {
+      "path": "source/grass_slope/grass_slope_a.blend",
+      "bytes": 121517,
+      "sha256": "20ce8254c57c370b02d9b4ba0b1093994a3138e1bd1f7fba283557d9eeab32f8"
+    },
+    {
+      "path": "export/grass_slope/grass_slope_a.glb",
+      "bytes": 52084,
+      "sha256": "e9c8221674d31e28216ff539cdec9ce14472eb000a6be0dc52559e14380b72ab"
+    },
+    {
+      "path": "export/grass_slope/grass_slope_a_lod1.glb",
+      "bytes": 27644,
+      "sha256": "9bbfffd1bd8093f756e381437ea81480ebf35713251e2dbc436508509e144c83"
+    },
+    {
+      "path": "preview/grass_slope_b-back.jpg",
+      "bytes": 5435,
+      "sha256": "10a44c1548e1022579348a0dd5aa5f8e3588bcdb483d7f2ec74390c78589cf65"
+    },
+    {
+      "path": "preview/grass_slope_b-bottom.jpg",
+      "bytes": 6226,
+      "sha256": "0af4a69ac5f2d3abf1ca1da513b1483880f6109d91e58e206681acf00ad3042a"
+    },
+    {
+      "path": "preview/grass_slope_b-front.jpg",
+      "bytes": 5438,
+      "sha256": "291aad31aff363eaa4b72d8a978eb7bcc82e53417f901d33372ccc25f4ae821a"
+    },
+    {
+      "path": "preview/grass_slope_b-oblique.jpg",
+      "bytes": 6183,
+      "sha256": "8cae9463302f24e76ae3abe6328385f7dbfa19b05e2d4af93437e9ea061e0c79"
+    },
+    {
+      "path": "preview/grass_slope_b-side.jpg",
+      "bytes": 4183,
+      "sha256": "2ff744f028ca4786d83733288511a1091c0c6c1f2114e19e6cc464247e768e6b"
+    },
+    {
+      "path": "preview/grass_slope_b-top.jpg",
+      "bytes": 7156,
+      "sha256": "06a433cdab05a91ffe9aed44b50b07c5511c41f61bcfb7a4aeb37ca91138b606"
+    },
+    {
+      "path": "source/grass_slope/grass_slope_b.blend",
+      "bytes": 122923,
+      "sha256": "af0656f03e1c90b34197fa6734286831205b1b26d4c30a52eb6cf3493bec9482"
+    },
+    {
+      "path": "export/grass_slope/grass_slope_b.glb",
+      "bytes": 52524,
+      "sha256": "841691a4a300b08300da4ad817f3134cb6d8bbedf21da910e481daaa90ef2dcd"
+    },
+    {
+      "path": "export/grass_slope/grass_slope_b_lod1.glb",
+      "bytes": 28216,
+      "sha256": "563135980080955bcd8ee8b8a6cf2e3b695b2aa607000f1c61c5ce02a58519f1"
+    },
+    {
+      "path": "preview/desert_a-back.jpg",
+      "bytes": 5505,
+      "sha256": "45bc5d7839719f6aa0415eda0de386804167d230a5cfcdef63ce1e83a8a562c7"
+    },
+    {
+      "path": "preview/desert_a-bottom.jpg",
+      "bytes": 6717,
+      "sha256": "b95994974fb9892b371890f75dd67338abd10b704036d6c6a249d48fd1ac325d"
+    },
+    {
+      "path": "preview/desert_a-front.jpg",
+      "bytes": 5590,
+      "sha256": "f951a9346790ba76440176d04624f16e3b2144711f3129570a369e3d80ac0031"
+    },
+    {
+      "path": "preview/desert_a-oblique.jpg",
+      "bytes": 6843,
+      "sha256": "4bf58b810685e083d3e2d9ae59eaa99661ba6aa2f2d63f2cbd30afad330c1cc5"
+    },
+    {
+      "path": "preview/desert_a-side.jpg",
+      "bytes": 5194,
+      "sha256": "fcc67633c20f124c807d8c69b9089e9fe5c4c3364d47131229b2a46981c90d17"
+    },
+    {
+      "path": "preview/desert_a-top.jpg",
+      "bytes": 8179,
+      "sha256": "352d9ff138187f47ecbbfc6c8590fbfb55bc38abf92d0d27aafd38d1fc6f6156"
+    },
+    {
+      "path": "source/desert/desert_a.blend",
+      "bytes": 123010,
+      "sha256": "a6c8a0992197a51f6b551d096f38ff2c68a43910ab5a83694bdf3d7d0117148d"
+    },
+    {
+      "path": "export/desert/desert_a.glb",
+      "bytes": 55736,
+      "sha256": "a3546ec2324a583a04ecfbc17a13979272d2cf1792fc2a762ed3580bf220895b"
+    },
+    {
+      "path": "export/desert/desert_a_lod1.glb",
+      "bytes": 30104,
+      "sha256": "ba47c5ab616d1911b213dfc62895b47f3a2cd9ef8edd02f66b3d366a1fc25993"
+    },
+    {
+      "path": "preview/sand_dune_a-back.jpg",
+      "bytes": 6386,
+      "sha256": "2e17ea68f97c1ea864beaa0d8199d56a5204d73873203cfb9c1e8b06fe2a8e8a"
+    },
+    {
+      "path": "preview/sand_dune_a-bottom.jpg",
+      "bytes": 6568,
+      "sha256": "077c373b2665bfd39856bea36b55f066ef5e5e0cc05fd7247a5f22323e0416ff"
+    },
+    {
+      "path": "preview/sand_dune_a-front.jpg",
+      "bytes": 6624,
+      "sha256": "4147162695fa88a9b245fdc2533f2b9277a31f66793eed8bf6c4cf4a289d4963"
+    },
+    {
+      "path": "preview/sand_dune_a-oblique.jpg",
+      "bytes": 7527,
+      "sha256": "f848726c63682b05316a5da39823ee0fc26a5d61cafe69da5a5921f8a10a9e82"
+    },
+    {
+      "path": "preview/sand_dune_a-side.jpg",
+      "bytes": 5112,
+      "sha256": "bc574d23193b9fb61dc272a06cef8695fa0cb331e06353e13b839c6f09d58bf8"
+    },
+    {
+      "path": "preview/sand_dune_a-top.jpg",
+      "bytes": 7954,
+      "sha256": "860f09f7672b6b3b70f21030572a823167bbeeea5f6474a85d562d8ac6782f22"
+    },
+    {
+      "path": "source/sand_dune/sand_dune_a.blend",
+      "bytes": 122962,
+      "sha256": "2e399d4e73c153d7141967451bf8521c48bd4f71562de0f8d0ef45723f8763f8"
+    },
+    {
+      "path": "export/sand_dune/sand_dune_a.glb",
+      "bytes": 59476,
+      "sha256": "059a87941ddaa460266fbfdd3f8f8c46441125b2ad7141343cb8bf7040f10b1e"
+    },
+    {
+      "path": "export/sand_dune/sand_dune_a_lod1.glb",
+      "bytes": 32480,
+      "sha256": "6015a2047b41c7ccf90bfded0053446a896407a8807fcd4986f1837823fcc9cf"
+    },
+    {
+      "path": "preview/sand_dune_b-back.jpg",
+      "bytes": 5949,
+      "sha256": "1fb2a76edbd7fa9ea5305ddebb01d756d74c2394bf62837d500f888a7eca0c0d"
+    },
+    {
+      "path": "preview/sand_dune_b-bottom.jpg",
+      "bytes": 6436,
+      "sha256": "4e84e61fc8e3851254bf0dc111ef8e1336e712a0105545c3482474a39aa98b95"
+    },
+    {
+      "path": "preview/sand_dune_b-front.jpg",
+      "bytes": 6154,
+      "sha256": "5f721ef1ba8fad9b4544affdb9a4966d2c8c3bfc48007e670b8b60bf4d4efc0a"
+    },
+    {
+      "path": "preview/sand_dune_b-oblique.jpg",
+      "bytes": 6797,
+      "sha256": "9b1cceb29d81406c43fe4a0aba1c2e8be78f2ebe976ec0cce7ac1b4dee494b08"
+    },
+    {
+      "path": "preview/sand_dune_b-side.jpg",
+      "bytes": 4697,
+      "sha256": "4c3e316d82d83198776ceadc38d455f948e1806613d886908ed78356f40e5251"
+    },
+    {
+      "path": "preview/sand_dune_b-top.jpg",
+      "bytes": 7658,
+      "sha256": "a87ba72e7e3c6e74a70a915c069097abdef676dc8e0067c2a0559ea4c0c5d50b"
+    },
+    {
+      "path": "source/sand_dune/sand_dune_b.blend",
+      "bytes": 122898,
+      "sha256": "f9c77508d09c49508ec6c6be135309b23fe67af5552ffd2304477123ead669d9"
+    },
+    {
+      "path": "export/sand_dune/sand_dune_b.glb",
+      "bytes": 57672,
+      "sha256": "cd73d61bec7204375a028afe92200efa643d36ea6c68bb8fa8566e67fe0cf5c6"
+    },
+    {
+      "path": "export/sand_dune/sand_dune_b_lod1.glb",
+      "bytes": 31292,
+      "sha256": "ab3745db9868f23937e9f4ed0f7240749a2b2a80bcbdb6b844a9fec9913d74e6"
+    },
+    {
+      "path": "preview/flower_a-back.jpg",
+      "bytes": 7564,
+      "sha256": "d2860ec91df2abb5864f0b7ce0dfae88d7f7a7e914032aeb1e15fcb711a2d8be"
+    },
+    {
+      "path": "preview/flower_a-bottom.jpg",
+      "bytes": 6633,
+      "sha256": "1b83a1c6cdd9a20d5bbeaf7a5b5ad62f830bce384ee87763bc4ae01ad6a8ff93"
+    },
+    {
+      "path": "preview/flower_a-front.jpg",
+      "bytes": 7606,
+      "sha256": "37fdeca2f8c3017fe3941bf78bf5342f3df653d218a26afa2454268679794330"
+    },
+    {
+      "path": "preview/flower_a-oblique.jpg",
+      "bytes": 7987,
+      "sha256": "fa49289b9c88b788e07eb63f7c6ed511563f29a616c7d3d91206d1190a1ea907"
+    },
+    {
+      "path": "preview/flower_a-side.jpg",
+      "bytes": 7482,
+      "sha256": "b3957866152348e2a0b322033dfadfbb809da079c2fa75c0364a5cf552e2899b"
+    },
+    {
+      "path": "preview/flower_a-top.jpg",
+      "bytes": 6861,
+      "sha256": "e70429ec3787a4c6da1acd8d4329fb898d696bddf5f5cdd2ddabdb490aa0b1d2"
+    },
+    {
+      "path": "source/flower/flower_a.blend",
+      "bytes": 115796,
+      "sha256": "ece9008e39d2a807886b54981be32b2ef5dd3e8d52346122e26bac4378cf0058"
+    },
+    {
+      "path": "export/flower/flower_a.glb",
+      "bytes": 79804,
+      "sha256": "739b4ea6b245ed2c94bc08908f3afeaf2a3103cbb83a61834071fa6f5217933c"
+    },
+    {
+      "path": "export/flower/flower_a_lod1.glb",
+      "bytes": 38176,
+      "sha256": "c55111c91e850b1bbb652c8f7725d942db14ee444d3570372e8fef266bdfbba3"
+    },
+    {
+      "path": "preview/flower_b-back.jpg",
+      "bytes": 7792,
+      "sha256": "e9aed668fa2338a6005c34252cb11a53a008f3e8fba17ad0e6abf6e3957003b3"
+    },
+    {
+      "path": "preview/flower_b-bottom.jpg",
+      "bytes": 6930,
+      "sha256": "5b8813ce14bf5022db47a4178b69fbe81d306df3516658d4c02eceb80d80ba10"
+    },
+    {
+      "path": "preview/flower_b-front.jpg",
+      "bytes": 7870,
+      "sha256": "23c1a1d31c625451b1f0236decdf58180e8a57e418eb4f6b477dbe8628fe61be"
+    },
+    {
+      "path": "preview/flower_b-oblique.jpg",
+      "bytes": 8367,
+      "sha256": "14dfbd09013383b0da1d2d0204bb68873cb8b38ec3e42f6d1cf1eb0af0754a15"
+    },
+    {
+      "path": "preview/flower_b-side.jpg",
+      "bytes": 7685,
+      "sha256": "3fb7c31c2fb9f946c9c6158cdb9df80e183340dc66baf350dc7da0440445572b"
+    },
+    {
+      "path": "preview/flower_b-top.jpg",
+      "bytes": 7418,
+      "sha256": "a4d54236f8d2c561da6a6ea169e88dde4e382762aac04db2e3fa1bcd910236e9"
+    },
+    {
+      "path": "source/flower/flower_b.blend",
+      "bytes": 115912,
+      "sha256": "a5aa5391274815b197240f683e1db4e44e29d1b418a1f8e4d047950ba24e7c59"
+    },
+    {
+      "path": "export/flower/flower_b.glb",
+      "bytes": 79804,
+      "sha256": "ff311c594aab877002e3ebfc3fd771119c1115c14bade1a7d3ba6d28bb2e65a0"
+    },
+    {
+      "path": "export/flower/flower_b_lod1.glb",
+      "bytes": 38176,
+      "sha256": "51009e761b31133f953e4052452a81c6c0965f54187ba823461add45044de172"
+    },
+    {
+      "path": "preview/flower_cluster_a-back.jpg",
+      "bytes": 10614,
+      "sha256": "3d63c7b84d9ed4f6acf0aaa2a6d6fe2991af57ebd7d74b6e15cce60214aaefb3"
+    },
+    {
+      "path": "preview/flower_cluster_a-bottom.jpg",
+      "bytes": 6743,
+      "sha256": "eef2d7b2844551249b3d615781e63c56d31119e4c1a25d3ffe787428da1e9f59"
+    },
+    {
+      "path": "preview/flower_cluster_a-front.jpg",
+      "bytes": 10006,
+      "sha256": "a394fe5a420223a45421c44f410328f72461ca73b971e87d5d009942c6af970b"
+    },
+    {
+      "path": "preview/flower_cluster_a-oblique.jpg",
+      "bytes": 10459,
+      "sha256": "333675aeb5a3c4690c7fb613bed4cfdb3e6996c3ac779b4bc92ddc041767cdbc"
+    },
+    {
+      "path": "preview/flower_cluster_a-side.jpg",
+      "bytes": 8751,
+      "sha256": "c07d59b3727cdaca5e8bd9552ef6a95fc73750f47479bcbc473c358181c101a0"
+    },
+    {
+      "path": "preview/flower_cluster_a-top.jpg",
+      "bytes": 12406,
+      "sha256": "7bd7f240690391739e7d9fe21abb1261b9c3bc632ca1ed2bd902ca8f6019de66"
+    },
+    {
+      "path": "source/flower_cluster/flower_cluster_a.blend",
+      "bytes": 168218,
+      "sha256": "5057bf15326da5b70a82d7ab44ee309d913955b127b7c513c470d4bdd251b9d7"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_a.glb",
+      "bytes": 109172,
+      "sha256": "81abe9c04a14bc3c3a48610578b555ba8f2d4a5aa92d41e3fc06950e57eb6612"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_a_lod1.glb",
+      "bytes": 55000,
+      "sha256": "9f56850489ba163ba0f2b848a131444faf4e718d44033e3f77aff8a5bf4abefb"
+    },
+    {
+      "path": "preview/flower_cluster_b-back.jpg",
+      "bytes": 11036,
+      "sha256": "1e6c767b146edae95b8ae9be91d4780353dc13e9af8efd77588354661a327fc1"
+    },
+    {
+      "path": "preview/flower_cluster_b-bottom.jpg",
+      "bytes": 6810,
+      "sha256": "84dc676342801fea94881a98e878137798023384c84cfce07f451f2b0a6c1578"
+    },
+    {
+      "path": "preview/flower_cluster_b-front.jpg",
+      "bytes": 10327,
+      "sha256": "72954902481a3fa5f2cec7d97e227e780831c14dfd3bd56cc11d58ea67b009a2"
+    },
+    {
+      "path": "preview/flower_cluster_b-oblique.jpg",
+      "bytes": 10873,
+      "sha256": "68b8a9c8748ac39c9f384068be39b8644351876158e79047248884c114b306c3"
+    },
+    {
+      "path": "preview/flower_cluster_b-side.jpg",
+      "bytes": 9054,
+      "sha256": "191bd3ae2d5a655c06143ad24c960993432d4eb5fc94f3b338ba5f1201a6f491"
+    },
+    {
+      "path": "preview/flower_cluster_b-top.jpg",
+      "bytes": 12620,
+      "sha256": "734e779f78571cb433c19b9568e4642d0280f7ea6ac00a20508cb24c1763fc6e"
+    },
+    {
+      "path": "source/flower_cluster/flower_cluster_b.blend",
+      "bytes": 168316,
+      "sha256": "69044f889e848da2a5a261c8dd5d0d1af816b922aac8ad65934fac7ab1c87cf0"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_b.glb",
+      "bytes": 109128,
+      "sha256": "5edd38a5fc28729ebea739d66e8e9a2a9887683002f3b88a37f026ec2e12a62b"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_b_lod1.glb",
+      "bytes": 55000,
+      "sha256": "25bcc871fac3613d87d447e04fbe5b69c1eb708f5b5b23613c91fcca9792be6b"
+    },
+    {
+      "path": "preview/flower_cluster_c-back.jpg",
+      "bytes": 11039,
+      "sha256": "ef852196a6d03e05a6d939dbe4ea2fe27504386bf24b7d75308cf4b80d7bae1d"
+    },
+    {
+      "path": "preview/flower_cluster_c-bottom.jpg",
+      "bytes": 6796,
+      "sha256": "cd9d9604be31b986391767595e65af767254a68de5a0e9f5728b50e6b6888c72"
+    },
+    {
+      "path": "preview/flower_cluster_c-front.jpg",
+      "bytes": 10337,
+      "sha256": "4f2b3cdde16e8241fc42d58258cf29fb1975bd92e9fca2804dd25b5a43243778"
+    },
+    {
+      "path": "preview/flower_cluster_c-oblique.jpg",
+      "bytes": 10704,
+      "sha256": "3155776478213253fd47d054e399182bee0bc6de498de3577bdf0dd2a293fb5f"
+    },
+    {
+      "path": "preview/flower_cluster_c-side.jpg",
+      "bytes": 9052,
+      "sha256": "e6ba08ba833d7386fdc6698b7168216e40f6ddb8f844db09a217f28571dc32f0"
+    },
+    {
+      "path": "preview/flower_cluster_c-top.jpg",
+      "bytes": 12184,
+      "sha256": "53aa652e00630f3b915e6f3aac1ece73c7595f9b7991f0efd5049493231098cd"
+    },
+    {
+      "path": "source/flower_cluster/flower_cluster_c.blend",
+      "bytes": 169964,
+      "sha256": "d2fca6135cb9aeeea13af566fe129b7adb5b5c7f19f0da8d5c3299dd06d5a606"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_c.glb",
+      "bytes": 109128,
+      "sha256": "f6dcab6e0ea394cfbbfda8e5067000cbea6715920b7b9e9e991136bac0e6fe50"
+    },
+    {
+      "path": "export/flower_cluster/flower_cluster_c_lod1.glb",
+      "bytes": 55000,
+      "sha256": "27dd75171b7c06ef8eded56304c37657ae08e6c1244a9c7a762f71df35ed063f"
+    },
+    {
+      "path": "preview/rock_a-back.jpg",
+      "bytes": 6527,
+      "sha256": "58c8f830cdd1175a3ce50757a192d743a150d454ab638d82ad292d412b910e96"
+    },
+    {
+      "path": "preview/rock_a-bottom.jpg",
+      "bytes": 6323,
+      "sha256": "5929cf034af378ba86fa6d75caa3f110f9481b8c06fc2a2208a624a74dd67783"
+    },
+    {
+      "path": "preview/rock_a-front.jpg",
+      "bytes": 6366,
+      "sha256": "dcb89ce1f9cae2f7d540255df0f5f3d2721bbbf3a6c423c1c7c698efd35497ac"
+    },
+    {
+      "path": "preview/rock_a-oblique.jpg",
+      "bytes": 6159,
+      "sha256": "a906129f30079c63b6181e25ae6f969e3c828eea07c743639888b563d52facff"
+    },
+    {
+      "path": "preview/rock_a-side.jpg",
+      "bytes": 5827,
+      "sha256": "8d11868e1b786a7eb559fb5db6700260cb84e724db4177ec8ea8e70b10e12fb8"
+    },
+    {
+      "path": "preview/rock_a-top.jpg",
+      "bytes": 6509,
+      "sha256": "2b23bc62023dc963782f7ad7e23ee28ef72bb2ee4cf6e26512753cb71096e286"
+    },
+    {
+      "path": "source/rock/rock_a.blend",
+      "bytes": 98187,
+      "sha256": "f9809da783747c16978080ddb0e8ad130e0fc028cc40e524e8a07fa953fb7634"
+    },
+    {
+      "path": "export/rock/rock_a.glb",
+      "bytes": 19220,
+      "sha256": "e064fc67f7cafa0f66dceb2a786eaeeda108f9a732b5e31ee87cc3a0494af291"
+    },
+    {
+      "path": "export/rock/rock_a_lod1.glb",
+      "bytes": 11648,
+      "sha256": "3bc7275960f36678190d086ce86d02c118e16f8c4a91b1fca355646f0ff39b58"
+    },
+    {
+      "path": "preview/rock_b-back.jpg",
+      "bytes": 5943,
+      "sha256": "334f22fd77ca5e70119b8ae93ce79fac61ea1ce33c7639eae78f14552ffaef63"
+    },
+    {
+      "path": "preview/rock_b-bottom.jpg",
+      "bytes": 6792,
+      "sha256": "5d26aaf2deff45fdda46cdc918aa6f45fbd5dc66a07c6003ee8371da88460033"
+    },
+    {
+      "path": "preview/rock_b-front.jpg",
+      "bytes": 5814,
+      "sha256": "292ef3a389f300c34c3fa897ea74ff17edce860f61049a258ee8e567b392b8ec"
+    },
+    {
+      "path": "preview/rock_b-oblique.jpg",
+      "bytes": 5906,
+      "sha256": "81968c1e4df88fc0acf6b05294f1946249466192e150140366d9611be7d6b4f9"
+    },
+    {
+      "path": "preview/rock_b-side.jpg",
+      "bytes": 4855,
+      "sha256": "b9d7a87db8a1302407f134db5b72a40712e21a997e68d907c6222dc1f60392a1"
+    },
+    {
+      "path": "preview/rock_b-top.jpg",
+      "bytes": 6830,
+      "sha256": "e968ec50ba5b6c4c75efe88234fe334229df07dcae94c01c116394ca419d5f38"
+    },
+    {
+      "path": "source/rock/rock_b.blend",
+      "bytes": 98043,
+      "sha256": "0091911b584251666d792f1e561553aa9728703adc91f0a0e5dd6993220ca386"
+    },
+    {
+      "path": "export/rock/rock_b.glb",
+      "bytes": 17460,
+      "sha256": "27bc29f875021eda8e267ad9b77bbb50d335b5051ec307a7ffde93ecf745ca28"
+    },
+    {
+      "path": "export/rock/rock_b_lod1.glb",
+      "bytes": 10460,
+      "sha256": "c71eb7bdbf7c6fe213ab5ec17b71285cb57c7a63c67f5cf1fcbbaa91723f05b5"
+    },
+    {
+      "path": "preview/rock_c-back.jpg",
+      "bytes": 6650,
+      "sha256": "0b5897471dad70fee62e178271190f22415ffdb3be871a95152bc6fb1b658a4a"
+    },
+    {
+      "path": "preview/rock_c-bottom.jpg",
+      "bytes": 5443,
+      "sha256": "aa9e52e57a7a0e0e38010b22da20ba68ab0233293b1b70f3a4ee9e7d4250d35f"
+    },
+    {
+      "path": "preview/rock_c-front.jpg",
+      "bytes": 6545,
+      "sha256": "6613f7d224baa9b4c8b2bace55ead2cb208bf08cc83762a5beaa28785146e597"
+    },
+    {
+      "path": "preview/rock_c-oblique.jpg",
+      "bytes": 5906,
+      "sha256": "56e1e48c1ed77e2951a93570994cdc63be6975ac1547fdfee3d4d437c5c34a85"
+    },
+    {
+      "path": "preview/rock_c-side.jpg",
+      "bytes": 6171,
+      "sha256": "9514b76d0db4745572280a38abdef9ef67b3bdadaaccfd3302bcc09b722e1464"
+    },
+    {
+      "path": "preview/rock_c-top.jpg",
+      "bytes": 5543,
+      "sha256": "cbcb0256f459cf48f9f513da432ea0610782e034b0edbb7a1a17442b832f172c"
+    },
+    {
+      "path": "source/rock/rock_c.blend",
+      "bytes": 98168,
+      "sha256": "642ef7ef185693e23978a5b6667acd77d14a7e73615abd5ba187407fa0ef62f1"
+    },
+    {
+      "path": "export/rock/rock_c.glb",
+      "bytes": 20408,
+      "sha256": "18795e4ed2de665b6fb0e3529b0b37c9663192939e83f300814c6bbd226ec851"
+    },
+    {
+      "path": "export/rock/rock_c_lod1.glb",
+      "bytes": 12396,
+      "sha256": "c8655eba5ee43fec57da81c5938fcd103a856dc9fafbb0acae628f4ce917e2c7"
+    },
+    {
+      "path": "preview/rock_cluster_a-back.jpg",
+      "bytes": 7140,
+      "sha256": "60f61fdcbe96df7ddb472fb3445ba453329c50581f28757273a4a4dc622dd27c"
+    },
+    {
+      "path": "preview/rock_cluster_a-bottom.jpg",
+      "bytes": 7158,
+      "sha256": "b34eb211502f204dcb7ea1ff67e7a2ae4f83e6c8bff3109b222df94e5da6d3a9"
+    },
+    {
+      "path": "preview/rock_cluster_a-front.jpg",
+      "bytes": 6753,
+      "sha256": "f6e0232c03fd4cc0363a6b03330ae49a83ae8302e85683e3e69b88f76819b115"
+    },
+    {
+      "path": "preview/rock_cluster_a-oblique.jpg",
+      "bytes": 6686,
+      "sha256": "60feac8b4603b66e97c3a1eeb7ebb92d4ffb37ee332193c99bcf9e450d7039b5"
+    },
+    {
+      "path": "preview/rock_cluster_a-side.jpg",
+      "bytes": 6397,
+      "sha256": "cbb0ce12005891c411c404060e5ae8b8f1cda9a620905e150b43e01aa34f3667"
+    },
+    {
+      "path": "preview/rock_cluster_a-top.jpg",
+      "bytes": 7548,
+      "sha256": "af7e06ccbbb76783543000e79e8da7f64352d9e84217dab0346740f2fbfaa0fb"
+    },
+    {
+      "path": "source/rock_cluster/rock_cluster_a.blend",
+      "bytes": 108499,
+      "sha256": "d781be850ba720c7a1c033c408f47563f1fb51d4ef083480b4f48e6df6e90640"
+    },
+    {
+      "path": "export/rock_cluster/rock_cluster_a.glb",
+      "bytes": 53604,
+      "sha256": "d16b47f7f459f57c5f293ad7ca7dd81d19b93ef606bd8f89a5cd708e5ee2ffdb"
+    },
+    {
+      "path": "export/rock_cluster/rock_cluster_a_lod1.glb",
+      "bytes": 29416,
+      "sha256": "6f09f7c3360e9e439fc350d0b7f4d3de9879277a670cd09a081f84cbbeb864ea"
+    },
+    {
+      "path": "preview/rock_cluster_b-back.jpg",
+      "bytes": 7171,
+      "sha256": "a8fa20c674f9a72a7467ddc872bcfc5ea1063602edd218809364f6e6730c3493"
+    },
+    {
+      "path": "preview/rock_cluster_b-bottom.jpg",
+      "bytes": 7227,
+      "sha256": "ed932b8c97aebe93a1eb5f3c84176f5f6ea159f8784d93a3dc3f0832bff98556"
+    },
+    {
+      "path": "preview/rock_cluster_b-front.jpg",
+      "bytes": 6692,
+      "sha256": "86c53765f3dc01f176a838d6580f8cfec802105733d384c9b124e349dc87be92"
+    },
+    {
+      "path": "preview/rock_cluster_b-oblique.jpg",
+      "bytes": 6611,
+      "sha256": "3298e583c00b975731d33288cfebff5b5519e8dfed286d84e23b1ede421ce2c4"
+    },
+    {
+      "path": "preview/rock_cluster_b-side.jpg",
+      "bytes": 5256,
+      "sha256": "40abe1c06cd57eb7ee6f5e0b073d09fd6cb78f271fada9e7a727ae2db7503a07"
+    },
+    {
+      "path": "preview/rock_cluster_b-top.jpg",
+      "bytes": 7538,
+      "sha256": "56cf1463ff6528ecaf83f28f5375fef49dd6e062cfff9a932ea6f68992159c18"
+    },
+    {
+      "path": "source/rock_cluster/rock_cluster_b.blend",
+      "bytes": 116127,
+      "sha256": "1c0cf804769c9bc2e3959f987dfb99a20e7fb6f472355c7ba8c3518a98d1431e"
+    },
+    {
+      "path": "export/rock_cluster/rock_cluster_b.glb",
+      "bytes": 75368,
+      "sha256": "5f1fc95459ae2cd021770feac64f660e1b58ba2ae4c4e7ce1f56016029830532"
+    },
+    {
+      "path": "export/rock_cluster/rock_cluster_b_lod1.glb",
+      "bytes": 34432,
+      "sha256": "54283cdba98da381c72faf3612c703e404fb1acdfad59ef23ce70e0c6d42c4f5"
+    }
+  ]
+}

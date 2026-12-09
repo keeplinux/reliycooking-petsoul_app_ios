@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 
 const origin = 'https://app.silifield.local'
-const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 const mime: Record<string,string> = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.jpg':'image/jpeg', '.png':'image/png' }
 
 test('鸿蒙安全源与CSP承载生产资源，支持WebCrypto、IndexedDB和原有页面', async ({page}) => {
@@ -28,7 +28,9 @@ test('鸿蒙安全源与CSP承载生产资源，支持WebCrypto、IndexedDB和�
   await expect(page.locator('input').first()).toHaveValue('13800138000')
   await page.getByRole('button',{name:'登录',exact:true}).click()
   await expect(page.getByRole('button',{name:'扫码',exact:true})).toBeVisible()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   await page.reload()
   await expect(page.getByRole('button',{name:'母舰',exact:true})).toBeVisible()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   expect(errors).toEqual([])
 })

@@ -4,17 +4,18 @@ import { Cake, Plus } from 'lucide-react'
 import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { createPetModel } from '../petModel'
-import type { Pet } from '../nav'
+import type { Pet, PlanetRoute } from '../nav'
 
 /** 已录入宠物的档案页：标题为宠物名，展示 3D 形象回传模型与录入资料 */
-export function PetProfileView({ petId }: { petId: string }) {
+export function PetProfileView({ petId, returnTo }: { petId: string; returnTo?: PlanetRoute }) {
   const { navigate, pets } = useApp()
   const pet = pets.find((item) => item.id === petId)
+  const goBack = () => navigate(returnTo ?? { name: 'home' })
 
   if (!pet) {
     return (
       <>
-        <TopBar title="宠物档案" onBack={() => navigate({ name: 'home' })} />
+        <TopBar title="宠物档案" onBack={goBack} />
         <main className="flex flex-1 items-center justify-center p-4">
           <p className="m-0 text-sm text-[#171717]/45">宠物不存在或已删除</p>
         </main>
@@ -24,7 +25,7 @@ export function PetProfileView({ petId }: { petId: string }) {
 
   return (
     <>
-      <TopBar title={pet.name} onBack={() => navigate({ name: 'home' })} />
+      <TopBar title={pet.name} onBack={goBack} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 safe-bottom">
         {/* 服务器回传的 3D 形象（模型生成成功后不再回显采集的四视图/视频） */}
         <section className="flex aspect-square w-full max-w-sm flex-col items-center justify-center overflow-hidden self-center rounded-lg border border-[#171717]/10 bg-white">
@@ -47,7 +48,7 @@ export function PetProfileView({ petId }: { petId: string }) {
 
         <button
           type="button"
-          onClick={() => navigate({ name: 'petCapture' })}
+          onClick={() => navigate({ name: 'petCapture', returnTo })}
           className="flex h-11 w-full max-w-sm items-center justify-center gap-2 self-center rounded-lg bg-[#171717] text-sm font-medium text-white hover:bg-[#171717]/85"
         >
           <Plus size={16} /> 添加新宠物

@@ -5,7 +5,7 @@ import { Camera, Check, Image as ImageIcon, LoaderCircle, RotateCw, Upload, Vide
 import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { buildPetModelSeed } from '../petModel'
-import type { PetGender } from '../nav'
+import type { PetGender, PlanetRoute } from '../nav'
 
 type BuildPhase = 'editing' | 'uploading' | 'building' | 'returning'
 type MediaMode = 'photos' | 'video'
@@ -70,8 +70,9 @@ function compressImage(file: File): Promise<string> {
   })
 }
 
-export function PetCapture() {
+export function PetCapture({ returnTo }: { returnTo?: PlanetRoute }) {
   const { navigate, addPet } = useApp()
+  const goBack = () => navigate(returnTo ?? { name: 'home' })
   const cameraRef = useRef<HTMLInputElement>(null)
   const albumRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLInputElement>(null)
@@ -159,7 +160,7 @@ export function PetCapture() {
           : { kind: 'video', url: videoUrl! },
         model: buildPetModelSeed({ name: name.trim(), birthday }),
       })
-      navigate({ name: 'home' })
+      goBack()
     } catch {
       window.alert('资料保存失败，请释放存储空间后重试。')
       setPhase('editing')
@@ -168,7 +169,7 @@ export function PetCapture() {
 
   return (
     <>
-      <TopBar title="录入宠物数字形象" onBack={() => navigate({ name: 'home' })} />
+      <TopBar title="录入宠物数字形象" onBack={goBack} />
       <main className="flex min-h-0 w-full flex-1 flex-col items-center gap-4 overflow-y-auto p-4 safe-bottom">
         {/* 采集模式切换 */}
         <div className="grid w-full max-w-sm grid-cols-2 gap-1 rounded-lg bg-[#171717]/5 p-1">

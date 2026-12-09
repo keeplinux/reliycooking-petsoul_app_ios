@@ -1,5 +1,6 @@
 """Save editable meshes and matching section anchors from the authored waterway exports."""
 import json
+import sys
 from pathlib import Path
 
 import bpy
@@ -7,10 +8,13 @@ from mathutils import Quaternion, Vector
 
 BASE = Path("素材/星球/技术规划/阶段2交付")
 world = json.loads(Path("public/planet-preview/world.json").read_text())
+selected = set(sys.argv[1:])
 for model in world["models"]:
     if model["role"] not in ("water", "bank"):
         continue
     name = model["id"]
+    if selected and name not in selected:
+        continue
     family = name[:-2]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str((BASE/"export"/family/(name+".glb")).resolve()))

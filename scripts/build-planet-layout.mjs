@@ -1,18 +1,23 @@
 // Run from the repository root. Child slots below belong to the audited whitebox revision.
 import * as T from 'three'
 import { desertWeight as desert, buildDesertEdge } from './planet-desert-edge.mjs'
-import { buildCatWalk } from './planet-cat-walk.mjs'
+import { buildLandscapeDetails } from './planet-landscape-details.mjs'
+import { buildCatRoutine } from './planet-cat-routine.mjs'
+import { buildRoamingCats } from './planet-roaming-cats.mjs'
+import { buildCatWalk, sampledWalk } from './planet-cat-walk.mjs'
 import { buildCatActivities } from './planet-cat-activities.mjs'
 import { buildCatFacilities } from './planet-cat-facilities.mjs'
 import { buildPolar } from './planet-polar.mjs'
 import { buildVolcano } from './planet-volcano.mjs'
+import { surveyCoast, refineCoast, shoreTint, coastalRocks, exportCoastAssets } from './planet-coast.mjs'
+import { bindOceanData, exportOceanShell } from './planet-ocean.mjs'
 import { buildWaterway } from './build-waterway.mjs'
+import { buildWaterStationModel } from './build-water-station-model.mjs'
 import { publishModel } from './planet-model-file.mjs'
 import { buildCloudModels } from './planet-clouds.mjs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { MeshoptSimplifier } from 'meshoptimizer'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 
@@ -37,50 +42,41 @@ function radius(n) {
 let seed = 1130
 const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
 const smooth = T.MathUtils.smoothstep
-const colors = Object.fromEntries(Object.entries({
-  sea:'#1177b5', shoal:'#40c6da', foam:'#c5ece4', beach:'#ecc984', meadow:'#94b34e', sand:'#edbe68'
-}).map(([key, value]) => [key, new T.Color(value)]))
-// Sample adjacent directions so even steep whitebox shores have visible shallow water.
-function coast(n) {
-  const east = new T.Vector3(n.z, 0, -n.x).normalize()
-  const north = new T.Vector3().crossVectors(n, east)
-  let distance = 1
-  for (const axis of [east, north]) for (const sign of [-1, 1]) {
-    for (const step of [.018, .042, .075]) {
-      if (radius(n.clone().addScaledVector(axis, sign*step).normalize()) > 3.021) {
-        distance = Math.min(distance, step)
-        break
-      }
-    }
-  }
-  return 1 - smooth(distance, 0, .09)
-}
-const globe = new T.SphereGeometry(1, 224, 144)
+const coastline = surveyCoast(source, radius)
+const { geometry:globe, profiles } = refineCoast(new T.SphereGeometry(1,224,144),coastline)
 const surface = globe.attributes.position, shades = []
-for (let i = 0; i < surface.count; i++) {
-  const n = new T.Vector3().fromBufferAttribute(surface, i).normalize()
-  const r = radius(n), h = r - 3
-  surface.setXYZ(i, n.x*r, n.y*r, n.z*r)
+const meadowColor = new T.Color('#94b34e')
+const sandColor = new T.Color('#edbe68')
+const dryGrass = new T.Color('#b0b55d')
+const straw = new T.Color('#ccba74')
+const volcanicSoil = new T.Color('#8c7560')
+const estuaryDirection = new T.Vector3(.075,-.753,.654).normalize()
+function terrainTint(n,{height,distance}) {
   const dry = desert(n)
-  const land = colors.meadow.clone().lerp(new T.Color('#b0b55d'),smooth(dry,0,.38))
-    .lerp(new T.Color('#ccba74'),smooth(dry,.24,.69)).lerp(colors.sand,smooth(dry,.56,.94))
-  if (n.z < -.94) {
-    const distance = 3*Math.hypot(n.x,n.y)+.018*Math.sin(26*n.x+8*n.y)
-    land.lerp(new T.Color('#8c7560'),1-smooth(distance,.45,.70))
+  const land = meadowColor.clone().lerp(dryGrass,smooth(dry,0,.38))
+    .lerp(straw,smooth(dry,.24,.69)).lerp(sandColor,smooth(dry,.56,.94))
+  if (n.z<-.94) {
+    const distance=3*Math.hypot(n.x,n.y)+.018*Math.sin(26*n.x+8*n.y)
+    land.lerp(volcanicSoil,1-smooth(distance,.45,.70))
   }
   land.multiplyScalar(1+dry*.033*Math.sin(70*n.y+7*Math.sin(n.x*12)))
-  const c = colors.sea.clone().lerp(colors.shoal,smooth(h,.0003,.007))
-    .lerp(colors.foam,smooth(h,.005,.011)).lerp(colors.beach,smooth(h,.01,.019))
-    .lerp(land,smooth(h,.017,.031))
-  if (h < .009) c.lerp(colors.shoal, coast(n) * .86)
-  c.multiplyScalar(1 + .032*Math.sin(36*n.x + 8*Math.sin(7*n.z))*Math.cos(29*n.y))
-  shades.push(c.r,c.g,c.b)
+  const islandSand=n.x>.53 && n.dot(coastline.island)>.973 ? .83 : 0
+  const sandWeight=Math.max(dry,islandSand,.86*smooth(n.dot(estuaryDirection),.951,.995))
+  const rockWeight=smooth(n.dot(coastline.rocky),.972,.999)
+  const c = height<3.019 ? coastline.water(n) :
+    coastline.water(n).lerp(shoreTint(Math.max(0,distance),land,sandWeight,rockWeight),smooth(height,3.019,3.029))
+  c.multiplyScalar(1+.032*Math.sin(36*n.x+8*Math.sin(7*n.z))*Math.cos(29*n.y))
+  return c
+}
+for (let i=0;i<surface.count;i++) {
+  const n=new T.Vector3().fromBufferAttribute(surface,i).normalize()
+  shades.push(...terrainTint(n,profiles[i]).toArray())
 }
 globe.computeVertexNormals()
-globe.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
+globe.setAttribute('color',new T.Float32BufferAttribute(shades,3))
 const scene = new T.Group()
 const felt = new T.MeshStandardMaterial({ name:'world_felt', vertexColors:true })
-const terrain = new T.Mesh(globe, felt)
+const terrain = new T.Mesh(globe,new T.MeshStandardMaterial({name:'planet_surface',vertexColors:true}))
 terrain.name = 'continents'
 scene.add(terrain)
 const batches = new Map()
@@ -95,32 +91,20 @@ function add(region, geometry, tint, matrix) {
   if (!batches.has(region)) batches.set(region, [])
   batches.get(region).push(geometry)
 }
-await MeshoptSimplifier.ready
-const cache = new Map()
-function simplified(original, faces) {
-  const key = original.uuid + '/' + faces
-  if (cache.has(key)) return cache.get(key).clone()
-  const p = original.attributes.position
-  const indices = Uint32Array.from(original.index.array)
-  const [index] = MeshoptSimplifier.simplify(indices,p.array,3,Math.min(indices.length,faces*3),.2,['Permissive'])
-  const [remap,count] = MeshoptSimplifier.compactMesh(index)
-  const geometry = new T.BufferGeometry()
-  for (const name of ['position','normal','uv','color']) {
-    const attr = original.attributes[name]
-    if (!attr) continue
-    const size = attr.itemSize
-    const out = new Float32Array(count*size)
-    for (let i = 0; i < remap.length; i++) if (remap[i] < count) out.set(attr.array.subarray(i*size,(i+1)*size),remap[i]*size)
-    geometry.setAttribute(name,new T.BufferAttribute(out,size))
-  }
-  geometry.setIndex(new T.BufferAttribute(count<65536 ? Uint16Array.from(index) : index,1))
-  cache.set(key,geometry)
-  return geometry.clone()
-}
 globalThis.FileReader = class {
   readAsArrayBuffer(blob) { blob.arrayBuffer().then(value=>{this.result=value; this.onloadend?.()}) }
 }
-const {models: waterModels, contains: inWaterway, wetChannel, river, waterway, crossingFrames} = await buildWaterway(path,parts[75],[parts[76],parts[77]],radius,desert)
+const {models: waterModels, contains: inWaterway, wetChannel, river, waterway, crossingFrames} = await buildWaterway(path,parts[75],[parts[76],parts[77]],radius,desert,coastline.water)
+bindOceanData(globe,profiles,waterway.joins.at(-1))
+await exportOceanShell()
+const shorelineRocks=coastalRocks(coastline,inWaterway)
+if (shorelineRocks) {
+  shorelineRocks.setIndex(Array.from({length:shorelineRocks.attributes.position.count},(_, i)=>i))
+  const mesh=new T.Mesh(shorelineRocks,felt)
+  mesh.name='rocky-coast'
+  scene.add(mesh)
+}
+await exportCoastAssets(coastline)
 
 // Keep each affected tree near its original grove, outside the widened banks and bridge approaches.
 const treePositions = parts.slice(1,67).map(root=>root.position.clone())
@@ -170,7 +154,8 @@ for (const [asset,instances] of Object.entries(forests)) {
     treeModels.push({...await publishModel(path,asset,lod),role:'tree',instances})
   }
 }
-const catRoots = parts.slice(78,84).map(part=>part.position)
+const catSlots = parts.slice(78,84)
+const catRoots = catSlots.map(part=>part.position)
 const {models:facilityModels, facilities} = await buildCatFacilities(path,radius,inWaterway,
   parts.slice(68,75),treePositions,catRoots)
 const catActivities = buildCatActivities(facilities,radius,inWaterway,treePositions,catRoots)
@@ -202,18 +187,96 @@ catActivities.push(buildCatWalk(bridge,crossingFrames,radius,inWaterway,wetChann
     position:new T.Vector3().fromArray(site.position),radius:model.id.startsWith('palm') ? .08 : .05,
   }))),
 ]))
-// Place the reviewed cat at the six cat roots in the full scene.
-const catSpec = manifest.models.find(model=>model.id==='cat_a')
-const catBytes = await readFile(path+catSpec.url)
-const { scene: cat } = await new GLTFLoader().parseAsync(catBytes.buffer.slice(catBytes.byteOffset,catBytes.byteOffset+catBytes.length),'')
-cat.updateMatrixWorld(true)
-for (let i=78; i<=83; i++) {
-  cat.traverse(part=>{
-    if (!part.isMesh) return
-    const shape = simplified(part.geometry.index ? part.geometry : mergeVertices(part.geometry), 750)
-    add('cats',shape,null,parts[i].matrixWorld.clone().multiply(part.matrixWorld))
-  })
+const landscape=await buildLandscapeDetails(path,radius,desert,inWaterway,[
+  ...treePositions.map(position=>({position,radius:.112})),
+  ...catRoots.map(position=>({position,radius:.115})),
+  ...facilities.map(site=>({position:new T.Vector3().fromArray(site.position),radius:site.footprint})),
+  ...edgeModels.filter(model=>model.lod===0).flatMap(model=>model.instances.map(site=>({
+    position:new T.Vector3().fromArray(site.position),radius:model.id.startsWith('palm') ? .112 : .042,
+  }))),
+],catActivities)
+const sceneCatScale = catSlots[0].getWorldScale(new T.Vector3()).x
+catActivities.push(buildCatRoutine(catActivities,sceneCatScale,radius,inWaterway,[
+  ...treePositions.map(position=>({position,radius:.055})),
+  ...catRoots.map(position=>({position,radius:.112})),
+  ...facilities.map(site=>({position:new T.Vector3().fromArray(site.position),radius:site.footprint})),
+  ...edgeModels.filter(model=>model.lod===0).flatMap(model=>model.instances.map(site=>({
+    position:new T.Vector3().fromArray(site.position),radius:model.id.startsWith('palm') ? .10 : .033,
+  }))),
+  ...landscape.occupied,
+]))
+const stationNormal = new T.Vector3(.25,1.35,2.77).normalize()
+const stationPosition = stationNormal.clone().multiplyScalar(radius(stationNormal)+.003)
+const stationScale = .38
+const stationClearance = .15
+if (radius(stationNormal)<3.029 || inWaterway(stationNormal,stationClearance) ||
+  landscape.occupied.some(site=>site.position.distanceTo(stationPosition)<site.radius+stationClearance) ||
+  catActivities.some(track=>[...track.steps,...(track.returnSteps??[])].some(step=>
+    step.points.some(point=>new T.Vector3().fromArray(point).distanceTo(stationPosition)<stationClearance)))) {
+  throw Error('Water station needs a dry clearing away from landscape details and cat paths')
 }
+const waterStation = {position:stationPosition.toArray(),
+  quaternion:new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),stationNormal).toArray(),scale:stationScale}
+const stationEast = new T.Vector3().crossVectors(new T.Vector3(0,1,0),stationNormal).normalize()
+const stationNorth = new T.Vector3().crossVectors(stationNormal,stationEast)
+const stationCatPath = Array.from({length:38},(_,index)=>{
+  const angle = (42 + index) * Math.PI / 60
+  const direction = stationPosition.clone().addScaledVector(stationEast,.255*Math.cos(angle))
+    .addScaledVector(stationNorth,.235*Math.sin(angle)).normalize()
+  return direction.multiplyScalar(radius(direction)+.003)
+})
+function stationPathClear(point) {
+  const direction = point.clone().normalize()
+  return !(radius(direction)<3.025 || inWaterway(direction,.075) ||
+    treePositions.some(tree=>tree.distanceTo(point)<.14) ||
+    catRoots.some(cat=>cat.distanceTo(point)<.20) ||
+    landscape.occupied.some(site=>site.position.distanceTo(point)<site.radius+.06))
+}
+if(!stationCatPath.every(stationPathClear)) throw Error('Water station cat path needs a clear dry route')
+const stationOut = sampledWalk('walk',stationCatPath,undefined,.19)
+const stationBack = sampledWalk('walk',[...stationCatPath].reverse(),undefined,.19)
+const waterStationCat = {scale:sceneCatScale,steps:[stationOut,
+  {kind:'turn',points:[stationOut.points.at(-1)],facing:stationBack.facing,duration:.6},
+  stationBack,{kind:'turn',points:[stationBack.points.at(-1)],facing:stationOut.facing,duration:.6}]}
+const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],sceneCatScale,radius,coastline,inWaterway,[
+  ...treePositions.map(position=>({position,radius:.07})),
+  ...facilities.map(site=>({position:new T.Vector3().fromArray(site.position),radius:site.footprint})),
+  ...landscape.occupied,
+  {position:stationPosition,radius:.30},
+])
+// Project the local relief onto the existing terrain so its edges meet the ground.
+for (const {asset,instances} of landscape.landforms) {
+  const sourceFile='素材/星球/技术规划/阶段2交付/export/'+asset.slice(0,-2)+'/'+asset+'.glb'
+  const bytes=await readFile(sourceFile)
+  const {scene:source}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+  source.updateMatrixWorld(true)
+  for(const site of instances) {
+    const origin=new T.Vector3().fromArray(site.position)
+    const q=new T.Quaternion().fromArray(site.quaternion)
+    source.traverse(part=>{
+      if (!part.isMesh) return
+      const shape=part.geometry.clone().applyMatrix4(part.matrixWorld)
+      const verts=shape.attributes.position, tints=shape.attributes.color
+      const p=new T.Vector3(), tint=new T.Color()
+      for(let i=0;i<verts.count;i++){
+        p.fromBufferAttribute(verts,i)
+        const height=p.y*site.scale
+        p.y=0
+        p.multiplyScalar(site.scale).applyQuaternion(q).add(origin).normalize()
+        const profile=coastline.shape(p)
+        // The low shoulder fades from the tinted patch into the surrounding soil.
+        tint.setRGB(tints.getX(i),tints.getY(i),tints.getZ(i))
+        tint.lerp(terrainTint(p,profile),1-smooth(height,.003,.040))
+        tints.setXYZ(i,tint.r,tint.g,tint.b)
+        p.multiplyScalar(profile.height+height-.003)
+        verts.setXYZ(i,p.x,p.y,p.z)
+      }
+      shape.computeVertexNormals()
+      add(site.region,shape,null,new T.Matrix4())
+    })
+  }
+}
+const catSpec = manifest.models.find(model=>model.id==='cat_a')
 const volcanoModels = await buildVolcano(path,radius)
 const polarModels = await buildPolar(path,[parts[2834],parts[2844]],radius,inWaterway)
 
@@ -229,7 +292,7 @@ for (let i=0; i<2300; i++) {
   const n = new T.Vector3(w*Math.sin(a),y,w*Math.cos(a))
   if (radius(n)<3.032 || Math.abs(y)>.86 || desert(n)>.5 || n.z<-.98) continue
   const size = .016 + .023*random()
-  if (inWaterway(n,size)) continue
+  if (inWaterway(n,size) || landscape.overlaps(n.clone().multiplyScalar(radius(n)),size)) continue
   tuft('meadow',n,.009,[size,size*.68,size],i%5?'#88a54b':['#eac769','#e79981','#e4e4ac'][i%3])
 }
 for (const [name,geometries] of batches) {
@@ -248,9 +311,15 @@ const sha256 = hash(binary)
 const triangles = scene.children.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
 const url = 'world-'+sha256.slice(0,10)+'.glb'
 await writeFile(path+url,binary)
+const waterStationModel = await buildWaterStationModel(path)
 const clouds = await buildCloudModels(path, radius)
-const revision = hash(Buffer.from([sha256, JSON.stringify(clouds), JSON.stringify(treeModels), JSON.stringify(edgeModels), JSON.stringify(volcanoModels), JSON.stringify(polarModels), JSON.stringify(facilityModels), JSON.stringify(facilities), JSON.stringify(catActivities), JSON.stringify(waterModels), JSON.stringify(crossings)].join('/')))
-await writeFile(path+'world.json',JSON.stringify({...manifest,crossings,facilities,catActivities,demoCat:{...catSpec,placement:null},river,waterway,desertFocus,version:'world-'+revision.slice(0,8),models:[{
+const shoreline = {
+  island:coastline.island.clone().multiplyScalar(radius(coastline.island)).toArray(),
+  overview:coastline.island.clone().lerp(coastline.mainland,.53).setLength(3).toArray(),
+  rocks:coastline.rocky.clone().multiplyScalar(3.025).toArray(),
+}
+const revision = hash(Buffer.from([sha256, JSON.stringify(clouds), JSON.stringify(treeModels), JSON.stringify(edgeModels), JSON.stringify(volcanoModels), JSON.stringify(polarModels), JSON.stringify(facilityModels), JSON.stringify(facilities), JSON.stringify(catActivities), JSON.stringify(waterModels), JSON.stringify(crossings), JSON.stringify(shoreline), JSON.stringify(landscape.models), JSON.stringify(landscape.focus), JSON.stringify(waterStation), JSON.stringify(waterStationCat), JSON.stringify(roamingCats), waterStationModel.sha256].join('/')))
+await writeFile(path+'world.json',JSON.stringify({...manifest,crossings,facilities,catActivities,demoCat:{...catSpec,placement:null},river,waterway,shoreline,desertFocus,landscapeFocus:landscape.focus,landforms:landscape.landforms,waterStation,waterStationModel,waterStationCat,roamingCats,version:'world-'+revision.slice(0,8),models:[{
   id:'world',role:'ground',placement:null,url,sha256,bytes:binary.length,triangles,meshes:scene.children.length
-},...clouds,...treeModels,...waterModels,...edgeModels,...volcanoModels,...polarModels,...facilityModels]},null,2)+'\n')
+},...clouds,...treeModels,...waterModels,...edgeModels,...volcanoModels,...polarModels,...facilityModels,...landscape.models]},null,2)+'\n')
 console.log({url,triangles,bytes:binary.length})

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { buildDevice, mergeDevice } from '../../src/provisioning'
+import type { DeviceInput } from '../../src/nav'
+import { STATION_HOME_VIEW_KEY } from '../../src/planet-preview/homeView'
 
 test('共享页面导航、商城、模拟配网与登录持久化', async ({ page }, testInfo) => {
   const errors: string[] = []
@@ -11,6 +14,14 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   await expect(page.locator('input').first()).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('button', { name: '母舰' })).toBeVisible()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  const readScene = () => page.getByTestId('planet-preview-metrics').textContent().then(value => JSON.parse(value || '{}'))
+  const { width, height } = page.viewportSize()!
+  const { waterStationScreen: station, waterStationCatScreen: cat } = await readScene()
+  expect(Math.abs(station[0] - width / 2)).toBeLessThan(10)
+  expect(station[1] / height).toBeCloseTo(.16864, 4)
+  expect(Math.hypot(cat[0] - station[0], cat[1] - station[1])).toBeLessThan(width * .35)
+  await expect.poll(async () => (await readScene()).waterStationCatScreen).not.toEqual(cat)
   await page.screenshot({ path: testInfo.outputPath('01-home.png') })
   await page.getByRole('button', { name: '母舰' }).click()
   await expect(page.getByRole('heading', { name: '设置', exact: true })).toBeVisible()
@@ -29,4 +40,156 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   await expect(page.getByRole('button', { name: '母舰' })).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pet-smart-app:account') ?? 'null')?.identifier)).toBe('13800138000')
   expect(errors).toEqual([])
+})
+
+test('登录前直达链接不加载星球，登录后首页使用整球并预置一台饮水机', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const planetLink = 'http://127.0.0.1:4173/?preview=planet&layout=world&focus=partners'
+  const assetRequests: string[] = []
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/planet-preview/')) assetRequests.push(request.url())
+  })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('http://127.0.0.1:4173/')
+  await expect(button('登录')).toBeVisible()
+  await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
+  await page.goto(planetLink)
+  await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
+  await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
+  expect(assetRequests).toEqual([])
+
+  await button('登录').click()
+  await expect(page.getByRole('heading', { name: '硅宠场域' })).toBeVisible()
+  await expect(button('母舰')).toBeVisible()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
+  expect(assetRequests.some(url => url.endsWith('/world.json'))).toBe(true)
+  expect(assetRequests.some(url => /\/silipet_water_station-[\da-f]+\.glb$/.test(url))).toBe(true)
+  await expect(page.getByRole('region', { name: '全星球布局' })).toHaveCount(0)
+  await expect(button('复位星球')).toHaveCount(0)
+  const nav = (await page.getByRole('navigation', { name: '主导航' }).boundingBox())!
+  expect((await button('探针').boundingBox())!.width).toBeCloseTo(nav.width / 2, 0)
+  expect((await button('母舰').boundingBox())!.x).toBeCloseTo(nav.x + nav.width / 2, 0)
+
+  const deviceCount = await page.evaluate(() => {
+    const account = JSON.parse(localStorage.getItem('pet-smart-app:account')!)
+    const devices = JSON.parse(localStorage.getItem('pet-smart-app:devices-v3:' + encodeURIComponent(account.id))!)
+    return devices.filter((device: DeviceInput) => device.productId === 'smart-water' && device.status === 'unbound').length
+  })
+  expect(deviceCount).toBe(1)
+  const metrics = async () => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
+  await expect.poll(async () => (await metrics()).waterStationScreen).toHaveLength(2)
+  const [x, y] = (await metrics()).waterStationScreen
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByText('该设备尚未绑定')).toBeVisible()
+  await button('返回').click()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  const canvas = (await page.getByTestId('planet-preview-canvas').boundingBox())!
+  const start = await metrics()
+  await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(canvas.x + canvas.width * .63, canvas.y + canvas.height / 2, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => (await metrics()).rootQuaternion).not.toEqual(start.rootQuaternion)
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), STATION_HOME_VIEW_KEY)).not.toBeNull()
+  const rotated = (await metrics()).rootQuaternion as number[]
+  await page.goto('http://127.0.0.1:4173/')
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  const restored = (await metrics()).rootQuaternion as number[]
+  expect(Math.abs(restored.reduce((dot, n, index) => dot + n * rotated[index], 0))).toBeCloseTo(1, 5)
+  const beforeZoom = (await metrics()).waterStationScreen
+  await page.getByTestId('planet-preview-canvas').evaluate(element => {
+    element.dispatchEvent(new WheelEvent('wheel', { deltaY: 360, cancelable: true }))
+  })
+  await expect.poll(async () => (await metrics()).waterStationScreen).not.toEqual(beforeZoom)
+  await page.touchscreen.tap(190, 200)
+  await page.touchscreen.tap(190, 200)
+  await expect.poll(async () => {
+    const rotation = (await metrics()).rootQuaternion as number[]
+    return Math.abs(rotation.reduce((dot, n, index) => dot + n * start.rootQuaternion[index], 0))
+  }).toBeCloseTo(1, 5)
+  await expect.poll(async () => (await metrics()).waterStationScreen[1]).toBeCloseTo(y, 3)
+  await button('母舰').click()
+  await button('退出登录').click()
+  await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
+  await page.reload()
+  await expect(button('登录')).toBeVisible()
+  await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
+})
+
+test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复位', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('http://127.0.0.1:4173/')
+  await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  const canvas = page.getByTestId('planet-preview-canvas')
+  const bounds = (await canvas.boundingBox())!
+  const screenCenter = [bounds.x + bounds.width / 2, bounds.y + bounds.height / 2]
+  const metrics = async () => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
+  const initial = await metrics()
+  const pinch = (from: number, to: number) => canvas.evaluate((element, { from, to }) => {
+    const dispatch = (type: string, id: number, x: number) => {
+      element.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: 240, bubbles: true }))
+    }
+    // Browser-generated pointer capture is unavailable for synthetic touch IDs.
+    const capture = element.setPointerCapture
+    element.setPointerCapture = () => {}
+    try {
+      dispatch('pointerdown', 11, 30)
+      dispatch('pointerdown', 12, 30 + from)
+      dispatch('pointermove', 12, 30 + to)
+      dispatch('pointerup', 12, 30 + to)
+      dispatch('pointerup', 11, 30)
+    } finally {
+      element.setPointerCapture = capture
+    }
+  }, { from, to })
+  const expectScale = (point: number[], anchor: number[], scale: number) => {
+    point.forEach((coordinate, axis) => {
+      expect(coordinate).toBeCloseTo(screenCenter[axis] + (anchor[axis] - screenCenter[axis]) * scale, 3)
+    })
+  }
+
+  await pinch(60, 120)
+  await expect.poll(async () => (await metrics()).waterStationScreen).not.toEqual(initial.waterStationScreen)
+  const zoomed = await metrics()
+  expectScale(zoomed.waterStationScreen, initial.waterStationScreen, 2)
+  expectScale(zoomed.planetCenterScreen, initial.planetCenterScreen, 2)
+  expect(zoomed.rootQuaternion).toEqual(initial.rootQuaternion)
+
+  await pinch(8, 240)
+  await expect.poll(async () => (await metrics()).waterStationScreen).not.toEqual(zoomed.waterStationScreen)
+  const close = await metrics()
+  expectScale(close.waterStationScreen, initial.waterStationScreen, 24)
+  expectScale(close.planetCenterScreen, initial.planetCenterScreen, 24)
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{}').zoom, STATION_HOME_VIEW_KEY)).toBe(24)
+
+  await pinch(150, 50)
+  await expect.poll(async () => (await metrics()).waterStationScreen).not.toEqual(close.waterStationScreen)
+  const beforeDrag = await metrics()
+  expectScale(beforeDrag.planetCenterScreen, initial.planetCenterScreen, 8)
+  await page.mouse.move(screenCenter[0], screenCenter[1])
+  await page.mouse.down()
+  await page.mouse.move(screenCenter[0] + 65, screenCenter[1] + 50, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => (await metrics()).rootQuaternion).not.toEqual(beforeDrag.rootQuaternion)
+  expect((await metrics()).planetCenterScreen).toEqual(beforeDrag.planetCenterScreen)
+  expect((await metrics()).clickCount).toBe(initial.clickCount)
+
+  await page.touchscreen.tap(screenCenter[0], screenCenter[1])
+  await page.touchscreen.tap(screenCenter[0], screenCenter[1])
+  await expect.poll(async () => (await metrics()).planetCenterScreen).toEqual(initial.planetCenterScreen)
+  expect((await metrics()).waterStationScreen).toEqual(initial.waterStationScreen)
+})
+
+test('首次绑定沿用默认饮水机的位置，并合并同一台待配网设备', () => {
+  const original: DeviceInput = {
+    productId: 'smart-water', sn: 'DEFAULT01', mac: '', wifiSsid: null, status: 'unbound', source: 'scan',
+  }
+  const slot = buildDevice(original)
+  const discovered = buildDevice({ ...original, sn: 'REAL01', status: 'pending', source: 'hotspot' })
+  const result = mergeDevice([slot, discovered], { ...original, sn: 'REAL01', wifiSsid: 'test-wifi', status: 'bound' })
+  expect(result).toHaveLength(1)
+  expect(result[0]).toMatchObject({ id: slot.id, sn: 'REAL01', status: 'bound', wifiSsid: 'test-wifi' })
+  expect(mergeDevice(result, { ...original, sn: 'REAL01', status: 'pending', source: 'hotspot' })).toBe(result)
 })

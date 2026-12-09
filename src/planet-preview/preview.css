@@ -55,3 +55,42 @@
 
 .planet-lab__activity{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .planet-lab__activity button{flex:none}
+.planet-lab__activity .planet-lab__routine-action{min-height:36px;padding:6px 12px;border:1px solid #526b46;border-radius:9px;background:#526b46;color:#fff;font-size:12px;font-weight:600}
+.planet-lab__world-panel .planet-lab__routine-views{display:block;margin-left:auto;padding:6px 0 0 8px;border:0;background:transparent;color:#695d45;font-size:11px}
+
+@media(max-height:680px){.planet-lab__world-panel .planet-lab__angles{padding-top:5px;margin-top:5px}}
+
+@media(max-width:390px){.planet-lab__view button{padding-inline:12px}}
+
+.planet-lab__world-view button{padding-inline:clamp(8px,2vw,13px)}
+.planet-lab__world-effects{position:absolute;top:calc(env(safe-area-inset-top,0px) + 154px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:7px;background:#fffcf2ee;border:1px solid #fff;border-radius:13px;box-shadow:0 6px 22px #584d3515}
+.planet-lab__world-effects button{white-space:nowrap;border:1px solid #e6e2d2;border-radius:7px;padding:5px 8px;background:#fffdf6;color:#726b57;font-size:10px}
+.planet-lab__world-effects button[aria-pressed=true]{background:#e2ebd6;color:#435d36}
+@media(max-height:680px){.planet-lab__world-effects{top:calc(env(safe-area-inset-top,0px) + 137px)}}
+
+.planet-lab__landmarks button{white-space:nowrap}
+.planet-lab__landmarks .planet-lab__desert{font-size:12px}
+.planet-lab__world-panel .planet-lab__panel-top h2{white-space:nowrap}
+@media(max-width:370px){.planet-lab__world-panel .planet-lab__panel-top{gap:6px}.planet-lab__landmarks{gap:4px}.planet-lab__landmarks button{padding-inline:5px}}
+
+.planet-lab__partners{max-height:min(54%,420px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+.planet-lab__partners h2{font-size:16px;font-weight:650;margin:0}
+.planet-lab__partner-group{display:grid;gap:6px;margin-top:10px}
+.planet-lab__partner-group + .planet-lab__partner-group{padding-top:10px;border-top:1px solid #e4dfd0}
+.planet-lab__partner-group-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.planet-lab__partner-group-title>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.planet-lab__partner-group-title h3{margin:0;font-size:12px;font-weight:650;white-space:nowrap}
+.planet-lab__partner-hint{margin:5px 0;color:#695f4e;font-size:12px;line-height:1.55}
+.planet-lab__partners .planet-lab__partner-link{justify-self:start;border:0;background:none;color:#455c39;padding:6px 0;font-size:11px;font-weight:600;text-align:left}
+.planet-lab__partners .planet-lab__partner-row{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;align-items:center;gap:9px;min-height:48px;padding:6px 8px;border:1px solid #e9e4d6;border-radius:11px;background:#fffdf7;text-align:left;color:#4f493b;font-size:12px}
+.planet-lab__partner-row strong,.planet-lab__partner-row small{display:block;overflow-wrap:anywhere}
+.planet-lab__partner-row small{margin-top:1px;color:#716856;font-size:10px}
+.planet-lab__partner-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#e8edde;color:#53684a}
+.planet-lab__partner-icon--device{background:#e4edf0;color:#44636b}
+
+.planet-lab--home .planet-lab__panel{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
+.planet-lab__pending{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;width:min(calc(100% - 32px),430px);max-height:30%;overflow-y:auto;transform:translateX(-50%);padding:9px 12px;border:1px solid #fff;border-radius:13px;background:#fffcf2f5;color:#4f493b}
+.planet-lab__pending p,.planet-lab__pending button span:last-child{display:flex;align-items:center;gap:5px}
+.planet-lab__pending p{margin:0;font-size:12px;font-weight:600}
+.planet-lab__pending small{display:block;font-size:10px;color:#716856}
+.planet-lab__pending button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:6px 8px;border:1px solid #e9e4d6;border-radius:8px;background:#fffdf7;text-align:left;color:#4f493b;font-size:11px}

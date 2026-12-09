@@ -112,7 +112,7 @@ function addDetails(rows, locate) {
   return pieces.length ? new T.Mesh(mergeGeometries(pieces),bankMaterial) : null
 }
 
-export async function buildWaterway(output,tube,bridges,radiusAt,desertAt) {
+export async function buildWaterway(output,tube,bridges,radiusAt,desertAt,coastalWater) {
   // Retain the reviewed width variation at each station, even when the river path changes.
   const profile=JSON.parse(await readFile('素材/星球/技术规划/阶段2交付/config/creek-width-profile.json','utf8'))
   const {centers,mouthStart}=centerline(tube,radiusAt,profile.halfWidths)
@@ -196,9 +196,10 @@ export async function buildWaterway(output,tube,bridges,radiusAt,desertAt) {
     waterMat.transparent=mouth
     const surface=strip(reach,WATER_COLUMNS,(r,t)=>{
       const edge=Math.abs(t*2-1)
+      const p=locate(r,(2*t-1)*r.width,.0075)
       const color=new T.Color('#268eab').lerp(new T.Color('#69c9c4'),edge**1.6)
-        .lerp(new T.Color('#1682b4'),r.sea)
-      return {p:locate(r,(2*t-1)*r.width,.0075),color,v:t,alpha:mouth ? 1-smooth(r.sea,.74,1):undefined}
+      if (mouth) color.lerp(coastalWater(p.clone().normalize(), false),smooth(r.sea,.20,.92))
+      return {p,color,v:t,alpha:mouth ? 1-smooth(r.sea,.63,1):undefined}
     })
     // The same radial normal and longitudinal UV drive the wave on both sides of each join.
     const normals=surface.attributes.normal, vertices=surface.attributes.position

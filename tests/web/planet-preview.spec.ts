@@ -1,8 +1,19 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import type { PreviewMetrics } from '../../src/planet-preview/types'
+import type { PreviewManifest, PreviewMetrics } from '../../src/planet-preview/types'
+import type { Account, Device, Pet } from '../../src/nav'
 
 const url = 'http://127.0.0.1:4173/?preview=planet'
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('pet-smart-app:account')) {
+      localStorage.setItem('pet-smart-app:account', JSON.stringify({
+        id: 'planet-preview-test', method: 'wechat', identifier: 'planettest',
+      }))
+    }
+  })
+})
+
 const metrics = async (page: Page): Promise<PreviewMetrics> => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
 async function open(page: Page, target = url) {
   await page.goto(target)
@@ -170,4 +181,248 @@ test('沿溪散步依次经过两座桥，切换镜头会结束散步', async ({
   await button('再演示一次').click()
   await button('北极冰盖').click()
   await expect(button('下一步')).toHaveCount(0)
+})
+
+test('海岸视角可在窄屏切换，入海口支持链接直达', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, url + '&layout=world&focus=coast')
+  const status = page.locator('.planet-lab__message')
+  await expect(status).toContainText('猫咪大陆东岸')
+  for (const name of ['肉垫岛', '岩石岸线']) {
+    const button = page.getByRole('button', { name, exact: true })
+    await expect(button).toBeInViewport()
+    await button.click()
+    await expect(status).toContainText(name)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await open(page, url + '&layout=world&focus=mouth')
+  await expect(status).toContainText('汇入浅海')
+})
+
+test('草丘与沙丘可直接进入，切回河岸仍可播放猫咪路线', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, url + '&layout=world&focus=meadow')
+  const status = page.locator('.planet-lab__message')
+  await expect(status).toContainText('草丘、花簇和石组')
+  await page.getByRole('button', { name: '沙丘', exact: true }).click()
+  await expect(status).toContainText('弯月沙丘')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.getByRole('button', { name: '沿溪散步', exact: true }).click()
+  await page.getByRole('button', { name: '开始散步', exact: true }).click()
+  await page.getByRole('button', { name: '下一步', exact: true }).click()
+  await expect(status).toContainText('正在过北桥')
+})
+
+test('整球水面可独立冻结和恢复，环境暂停与减少动态会同步冻结', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  await open(page, url + '&layout=world&focus=coast')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect.poll(async () => (await metrics(page)).waterTime).toBeGreaterThan(.1)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button('环境').click()
+  await expect(button('水面动态')).toBeInViewport()
+  await button('水面动态').click()
+  await expect(button('水面动态')).toHaveAttribute('aria-pressed', 'false')
+  await page.waitForTimeout(550)
+  const stopped = await metrics(page)
+  await expect.poll(async () => (await metrics(page)).simulationTime).toBeGreaterThan(stopped.simulationTime)
+  expect((await metrics(page)).waterTime).toBe(stopped.waterTime)
+  await button('水面动态').click()
+  await expect.poll(async () => (await metrics(page)).waterTime).toBeGreaterThan(stopped.waterTime)
+  await button('低画质').click()
+  await button('暂停动态').click()
+  await expect.poll(async () => (await metrics(page)).paused).toBeTruthy()
+  const paused = (await metrics(page)).waterTime
+  await page.waitForTimeout(600)
+  expect((await metrics(page)).waterTime).toBe(paused)
+  await button('继续动态').click()
+  await expect.poll(async () => (await metrics(page)).waterTime).toBeGreaterThan(paused)
+  await button('减少动态').click()
+  await expect.poll(async () => (await metrics(page)).reducedMotion).toBeTruthy()
+  const reduced = (await metrics(page)).waterTime
+  await page.waitForTimeout(600)
+  expect((await metrics(page)).waterTime).toBe(reduced)
+  expect(errors).toEqual([])
+})
+
+test('猫咪行程从星球入口和直达链接自动播放，并可暂停和继续', async ({ page }) => {
+  await open(page, url + '&layout=world')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('猫咪行程').click()
+  await expect(button('暂停行程')).toBeVisible()
+  const start = (await metrics(page)).activityPosition
+  expect(start).toHaveLength(3)
+  await expect.poll(async () => (await metrics(page)).activityPosition).not.toEqual(start)
+  await button('暂停行程').click()
+  await expect(button('继续行程')).toBeVisible()
+  const paused = (await metrics(page)).activityPosition
+  await expect.poll(async () => (await metrics(page)).activity?.phase).toBe('paused')
+  expect((await metrics(page)).activityPosition).toEqual(paused)
+  await button('继续行程').click()
+  await expect(page.locator('.planet-lab__message')).not.toContainText('已暂停')
+  await expect.poll(async () => (await metrics(page)).activityPosition).not.toEqual(paused)
+
+  await open(page, url + '&layout=world&focus=cat-routine')
+  await expect(button('暂停行程')).toBeVisible()
+  expect((await metrics(page)).activityPosition).toHaveLength(3)
+})
+
+test('拖动镜头打断跳跃时，小猫先落稳，再从落脚点继续', async ({ page }) => {
+  let landing: number[] = []
+  await page.route('**/planet-preview/world.json', async route => {
+    const response = await route.fetch()
+    const manifest: PreviewManifest = await response.json()
+    const jump = manifest.catActivities!.find(activity => activity.kind === 'routine')!.steps.find(step => step.kind === 'jump')!
+    jump.duration = 1.8
+    landing = jump.points.at(-1)!
+    await route.fulfill({ response, json: manifest })
+  })
+  await open(page, url + '&layout=world&focus=cat-routine')
+  const status = page.locator('.planet-lab__message')
+  await expect(status).toContainText('轻跳到上一层')
+  const canvas = (await page.getByTestId('planet-preview-canvas').boundingBox())!
+  await page.mouse.move(canvas.x + canvas.width * .5, canvas.y + canvas.height * .4)
+  await page.mouse.down()
+  await page.mouse.move(canvas.x + canvas.width * .7, canvas.y + canvas.height * .4, { steps: 4 })
+  await page.mouse.up()
+  await expect(status).toContainText('小猫落稳了')
+  const stopped = (await metrics(page)).activityPosition!
+  expect(Math.hypot(...stopped.map((axis, index) => axis - landing[index]))).toBeLessThan(.003)
+  await page.getByRole('button', { name: '继续行程', exact: true }).click()
+  await expect.poll(async () => (await metrics(page)).activity?.phase).toBe('playing')
+  await expect.poll(async () => (await metrics(page)).activityPosition).not.toEqual(stopped)
+})
+
+test('窄屏逐站查看时，切换视角再返回会保留行程进度', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, url + '&layout=world&focus=cat-routine')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(button('猫咪行程')).toBeInViewport()
+  await expect(button('下一步')).toBeInViewport()
+  expect((await metrics(page)).activityPosition).toHaveLength(3)
+  const status = page.locator('.planet-lab__message')
+  await button('下一步').click()
+  await expect(status).toContainText('爬架顶层')
+  const atPerch = (await metrics(page)).activityPosition
+  await button('展开其他视角').click()
+  await button('北极冰盖').click()
+  await expect.poll(async () => (await metrics(page)).activityPosition).toBeUndefined()
+  await button('继续猫咪行程').click()
+  expect((await metrics(page)).activityPosition).toEqual(atPerch)
+  for (const checkpoint of ['逐层下架', '木桥走到西岸', '软垫上趴好']) {
+    await button('下一步').click()
+    await expect(status).toContainText(checkpoint)
+  }
+  await expect(button('重播行程')).toBeVisible()
+})
+
+const planetOwner: Account = { id: 'phone:13800138007', method: 'phone', identifier: '13800138007' }
+const planetPets: Pet[] = ['奶盖', '栗子'].map((name, index) => ({
+  id: 'planet-pet-' + index, name, birthday: '', gender: 'male', breed: '家猫', media: null,
+  model: { color: '#b8794e', scale: 1, pattern: 'solid' },
+}))
+const planetDevices: Device[] = ['饮水舱 A', '饮水舱 B'].map((name, index) => ({
+  id: 'planet-water-' + index, name, kind: 'water', productId: 'smart-water', online: false,
+  sn: 'PLANET0' + index, mac: 'A4:C1:38:2B:71:0' + index, wifiSsid: null,
+  source: 'scan', status: index ? 'pending' : 'unbound', boundAt: 0,
+}))
+
+async function seedPlanetPartners(page: Page, bindings = {}, pets = planetPets) {
+  await page.addInitScript(({ owner, pets, devices, bindings }) => {
+    if (localStorage.getItem('planet-partners-fixture')) return
+    localStorage.setItem('planet-partners-fixture', '1')
+    localStorage.setItem('pet-smart-app:account', JSON.stringify(owner))
+    const scope = encodeURIComponent(owner.id)
+    localStorage.setItem('pet-smart-app:pets:' + scope, JSON.stringify(pets))
+    localStorage.setItem('pet-smart-app:devices-v3:' + scope, JSON.stringify(devices))
+    localStorage.setItem('silifield:planet-partners:' + scope, JSON.stringify(bindings))
+  }, { owner: planetOwner, pets, devices: planetDevices, bindings })
+}
+
+test('点击行程猫与饮水舱命中正确档案和设备，返回保留行程位置', async ({ page }) => {
+  await seedPlanetPartners(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, url + '&layout=world&focus=cat-routine')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const original = (await metrics(page)).activityPosition
+  const tapCat = async () => {
+    await expect.poll(async () => (await metrics(page)).routineCatScreen).toHaveLength(2)
+    const [x, y] = (await metrics(page)).routineCatScreen!
+    await page.touchscreen.tap(x, y)
+  }
+  await tapCat()
+  await expect(page.getByRole('heading', { name: '选择行程猫' })).toBeVisible()
+  await page.getByRole('button', { name: /^栗子/ }).click()
+  await expect(page.getByRole('heading', { name: '栗子' })).toBeVisible()
+  await button('返回').click()
+  await expect(button('下一步')).toBeVisible()
+  expect((await metrics(page)).activityPosition).toEqual(original)
+  await tapCat()
+  await expect(page.getByRole('heading', { name: '栗子' })).toBeVisible()
+  await button('返回').click()
+  await expect(button('下一步')).toBeVisible()
+
+  await button('伙伴').click()
+  await expect(page.getByRole('heading', { name: '星球伙伴' })).toBeVisible()
+  await button('找到饮水舱').click()
+  await expect.poll(async () => {
+    const point = (await metrics(page)).waterStationScreen
+    return point ? Math.abs(point[0] - 160) : Infinity
+  }).toBeLessThan(30)
+  const [x, y] = (await metrics(page)).waterStationScreen!
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByRole('heading', { name: '选择饮水舱设备' })).toBeVisible()
+  await page.getByRole('button', { name: /饮水舱 B.*PLANET01/ }).click()
+  await expect(page.getByRole('heading', { name: '饮水舱 B' })).toBeVisible()
+  await expect(page.getByText('该设备尚未配网')).toBeVisible()
+  await button('返回').click()
+  await expect(button('下一步')).toBeVisible()
+  expect((await metrics(page)).activityPosition).toEqual(original)
+})
+
+test('失效的行程猫关联需要重新选择，其他账号看不到原有伙伴', async ({ page }) => {
+  await seedPlanetPartners(page, { petId: 'removed-pet' }, [planetPets[0]])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, url + '&layout=world&focus=cat-routine')
+  const [x, y] = (await metrics(page)).routineCatScreen!
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByRole('heading', { name: '选择行程猫' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^奶盖/ })).toBeVisible()
+  await page.evaluate(() => {
+    localStorage.setItem('pet-smart-app:account', JSON.stringify({ id: 'other-planet-owner', method: 'phone', identifier: '13800138009' }))
+  })
+  await open(page, url + '&layout=world&focus=partners')
+  await expect(page.getByText('还没有宠物档案。')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^奶盖|^栗子|^饮水舱 B/ })).toHaveCount(0)
+})
+
+test('一只行程猫和三只不同品种的NPC猫在大陆上活动', async ({ page }) => {
+  const target = url + '&layout=world'
+  const response = await page.request.get('http://127.0.0.1:4173/planet-preview/world.json')
+  const manifest: PreviewManifest = await response.json()
+  const areas = manifest.roamingCats!.areas
+  await open(page, target)
+  const initial = (await metrics(page)).roamingCatPositions!
+  expect(initial).toHaveLength(3)
+  expect((await metrics(page)).sceneCatBreeds).toEqual(['tabby', 'siamese', 'shorthair', 'cow'])
+  await expect.poll(async () => (await metrics(page)).roamingCatPositions).not.toEqual(initial)
+  const moved = (await metrics(page)).roamingCatPositions!
+  moved.forEach((position, index) => {
+    const samples = areas[index].flatMap(node => node.flatMap(link => link.points))
+    expect(samples.some(sample => Math.hypot(...sample.map((axis, i) => axis - position[i])) < .012)).toBe(true)
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(async () => (await metrics(page)).reducedMotion).toBe(true)
+  const frozen = (await metrics(page)).roamingCatPositions
+  await page.waitForTimeout(600)
+  expect((await metrics(page)).roamingCatPositions).toEqual(frozen)
+  await open(page, target)
+  expect((await metrics(page)).roamingCatPositions).not.toEqual(frozen)
 })

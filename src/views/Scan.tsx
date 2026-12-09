@@ -31,7 +31,7 @@ import {
   parseQrPayload,
 } from '../provisioning'
 import type { ProvisionFailure, ProvisionResult, QrPayload } from '../provisioning'
-import type { ProvisionSource } from '../nav'
+import type { PlanetRoute, ProvisionSource } from '../nav'
 
 /**
  * 配网向导阶段：
@@ -54,11 +54,13 @@ export function ScanView({
   initialPayload,
   source = 'scan',
   expectProductId,
+  returnTo,
 }: {
   initialPayload?: QrPayload
   source?: ProvisionSource
   /** 从未绑定设备的「扫码绑定」入口进入时锁定产品型号，只识别该产品 */
   expectProductId?: string
+  returnTo?: PlanetRoute
 }) {
   const { navigate, devices, addDevice } = useApp()
   const [phase, setPhase] = useState<Phase>(() => {
@@ -188,12 +190,12 @@ export function ScanView({
       return
     }
     // 绑定已在配网成功时写入，这里只负责返回首页
-    navigate({ name: 'home' })
+    navigate(returnTo ?? { name: 'home' })
   }
 
   function handleBack() {
     if (phase.name === 'scan' || initialPayload) {
-      navigate({ name: 'home' })
+      navigate(returnTo ?? { name: 'home' })
       return
     }
     resetWizard()
@@ -201,7 +203,7 @@ export function ScanView({
 
   function goHotspotFallback() {
     setFallbackPrompt(false)
-    navigate({ name: 'hotspot' })
+    navigate({ name: 'hotspot', returnTo })
   }
 
   function wizardIndex(): number {

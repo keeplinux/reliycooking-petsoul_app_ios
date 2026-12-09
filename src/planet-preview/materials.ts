@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { animateOcean } from './ocean'
 
 export type FeltTextures = { color: T.Texture; normal: T.Texture; roughness: T.Texture }
 export type MotionUniforms = {
   time: { value: number }; windTime: { value: number }; waterTime: { value: number }
-  windWorld: { value: T.Vector3 }; reduced: { value: number }
+  windWorld: { value: T.Vector3 }; reduced: { value: number }; oceanDetail: { value: number }
 }
 
 const vertexHeader = /* glsl */`
@@ -80,14 +81,19 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
     if (existing) return existing
     const water = ['water_flow','creek_flow','estuary_flow'].includes(name)
     const face = name === 'cat_face'
+    const planetSurface = name === 'planet_surface'
     const mat = new T.MeshPhysicalMaterial({
       name, transparent: name === 'estuary_flow', depthWrite: name !== 'estuary_flow', vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
       sheen: water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
       map: face || water ? null : textures.color,
       normalMap: face ? null : textures.normal, roughnessMap: water || face ? null : textures.roughness,
-      normalScale: new T.Vector2().setScalar(water ? .14 : name === 'cloud_felt' ? .18 : name === 'world_felt' ? .28 : name === 'basalt_felt' ? .36 : name === 'polar_felt' ? .34 : name === 'facility_wood' ? .42 : .7),
+      normalScale: new T.Vector2().setScalar(water ? .14 : name === 'cloud_felt' ? .18 : (name === 'world_felt' || planetSurface) ? .28 : name === 'basalt_felt' ? .36 : name === 'polar_felt' ? .34 : name === 'facility_wood' ? .42 : .7),
       side: name === 'grass_plush' ? T.DoubleSide : T.FrontSide,
     })
+    if (planetSurface) {
+      mat.onBeforeCompile = shader => animateOcean(shader,motion.waterTime,motion.oceanDetail)
+      mat.customProgramCacheKey = () => 'planet-ocean-v1'
+    }
     if (name.startsWith('molten_')) {
       mat.map = null
       mat.roughnessMap = null
@@ -135,7 +141,8 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
             float glint = smoothstep(.82,.99,cos(phase)) * smoothstep(-.45,.68,sin(along*18.0+lateral*4.7));
             float broken = smoothstep(-.18,.82,sin(along*37.0-uWaterTime*.55+2.0*lateral));
             float foam = smoothstep(.77,.97,abs(lateral)+.055*sin(phase))*broken;
-            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.80,.94,.88),.12*glint+.59*foam);
+            float waterEdge = smoothstep(.08,.93,diffuseColor.a);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.80,.94,.88),(.12*glint+.59*foam)*waterEdge);
           ` : /* glsl */`
             #include <color_fragment>
             float edge = abs(vPreviewUv.y-.5)*2.0;

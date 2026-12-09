@@ -73,7 +73,7 @@ struct Index {
       response.setResponseData(bytes.buffer);
       response.setResponseHeader([
         { headerKey: 'X-Content-Type-Options', headerValue: 'nosniff' },
-        { headerKey: 'Content-Security-Policy', headerValue: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'" }
+        { headerKey: 'Content-Security-Policy', headerValue: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'" }
       ]);
     } catch (_) { response.setResponseCode(404); response.setReasonMessage('Not Found'); }
     return response;

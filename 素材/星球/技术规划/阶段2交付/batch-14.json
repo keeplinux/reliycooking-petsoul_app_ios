@@ -1,0 +1,43 @@
+{
+  "scene": "world-c0fc0d22",
+  "facilityRoute": [
+    "perch-north",
+    "creek-north-bridge",
+    "den-north"
+  ],
+  "geometry": {
+    "scene": "world-c0fc0d22",
+    "steps": 21,
+    "durationSeconds": 23.38669384872664,
+    "transitions": 20,
+    "maxSeparationPU": 1.2412670766236366e-16,
+    "groundSamples": 587,
+    "bridgeWaterSamples": 59,
+    "maxGroundGapPU": 0.004867740584400426,
+    "originalDemosPreserved": true,
+    "checkpoints": [
+      6,
+      8,
+      16,
+      20
+    ]
+  },
+  "review": {
+    "browser": "WebKit",
+    "normalPlayback": true,
+    "pauseAndResumeInPlace": true,
+    "reducedMotionCheckpoints": 4
+  },
+  "files": [
+    {
+      "path": "preview/batch-14.jpg",
+      "bytes": 172945,
+      "sha256": "25ae376c24f8e97dc52d38d173a7bc99a735761fa1b8c14fc85f39cd9ea6db38"
+    },
+    {
+      "path": "preview/batch-14.gif",
+      "bytes": 3457845,
+      "sha256": "c34e5cfbccc3495d2c7296f299b7c531c0f5ed33c38f29a8990096cd85c69348"
+    }
+  ]
+}

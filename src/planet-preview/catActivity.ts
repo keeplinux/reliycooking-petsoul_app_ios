@@ -1,4 +1,5 @@
 import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
+import catScale from './cat-scale.json'
 import type { CatStep } from './types'
 
 const PAWS = ['front_left', 'front_right', 'back_left', 'back_right']
@@ -59,7 +60,7 @@ export function createActivityCat(root: Object3D) {
     if (step.kind === 'exit') crouch = MathUtils.smoothstep(1 - t, 0, .35) * .42
     if (reclining) crouch = .42 + .08 * tucking
     root.scale.set(scale, scale * (1 - crouch), scale)
-    root.position.copy(position).addScaledVector(normal, .002 + .006 * Math.abs(walk))
+    root.position.copy(position).addScaledVector(normal, .002 + .006 * catScale.factor * Math.abs(walk))
     legs.forEach((leg, k) => {
       if (!leg) return
       leg.rotation.x = (k === 0 || k === 3 ? 1 : -1) * walk * .50

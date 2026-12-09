@@ -5,7 +5,7 @@ import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { HOTSPOT_GATEWAY, HOTSPOT_PASSWORD, HOTSPOT_SSID, useHotspotDiscovery } from '../hotspot'
 import type { HotspotDevice } from '../hotspot'
-import type { QrPayload } from '../nav'
+import type { PlanetRoute, QrPayload } from '../nav'
 import { products } from '../catalog'
 
 function payloadOf(device: HotspotDevice): QrPayload {
@@ -24,7 +24,7 @@ function payloadOf(device: HotspotDevice): QrPayload {
  * 设备蓝牙模块异常导致 BLE 配网不可用的场景。
  * 入口收敛在配网失败提示与设置页的故障排查项，不放在首页明面上。
  */
-export function HotspotBindView() {
+export function HotspotBindView({ returnTo }: { returnTo?: PlanetRoute }) {
   const { navigate, devices, addDevice } = useApp()
 
   const handleFound = useCallback(
@@ -51,7 +51,7 @@ export function HotspotBindView() {
 
   return (
     <>
-      <TopBar title="保底配网" onBack={() => navigate({ name: 'home' })} />
+      <TopBar title="保底配网" onBack={() => navigate(returnTo ?? { name: 'home' })} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 safe-bottom">
         <section className="rounded-xl border border-[#171717]/10 bg-white p-4">
           <h2 className="m-0 flex items-center gap-1.5 text-sm font-semibold">
@@ -162,6 +162,7 @@ export function HotspotBindView() {
                         name: 'provision',
                         payload: payloadOf(device),
                         source: 'hotspot',
+                        returnTo,
                       })
                     }
                     className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#171717] text-sm font-medium text-white hover:bg-[#171717]/85"

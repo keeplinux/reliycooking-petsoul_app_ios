@@ -1,15 +1,21 @@
 import * as T from 'three'
+import catScale from './cat-scale.json'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { createWaterDeviceModel } from '../deviceModel'
+import { HOME_OPENING_DISTANCE, HOME_OPENING_DOLLY, HOME_OPENING_OFFSET, HOME_OPENING_ROTATION, readSavedView, saveView, STATION_HOME_VIEW_KEY } from './homeView'
 import { activityProgress, createActivityCat } from './catActivity'
+import { createRoamingCats } from './roamingCats'
+import { applyCatBreed, NPC_CAT_BREEDS, ROUTINE_CAT_BREED } from './catBreeds'
 import { createFeltMaterials } from './materials'
 import type { FeltTextures, MotionUniforms } from './materials'
-import type { CatActivity, CatActivityStatus, ModelSpec, Placement, PreviewManifest, PreviewMetrics, PreviewOptions } from './types'
+import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
 
 import { worldLabels, worldRotation, type Direction, type ForestRegion, type Pole } from './world'
 
 const BASE = import.meta.env.BASE_URL + 'planet-preview/'
 const UP = new T.Vector3(0, 1, 0)
 const Z = new T.Vector3(0, 0, 1)
+const MAX_ZOOM = 24
 const defaults: PreviewOptions = { wind: true, water: true, paused: false, reducedMotion: false, lowQuality: false }
 
 export interface PreviewController {
@@ -18,6 +24,13 @@ export interface PreviewController {
   face(direction: Direction): void
   focusFacility(id: string): void
   focusCatWalk(): void
+  focusCatRoutine(resume?: boolean): void
+  getRoutineCheckpoint(): RoutineCheckpoint | undefined
+  pauseCatRoutine(): void
+  setWaterStationVisible(visible: boolean): void
+  focusWaterStation(): void
+  focusShore(view: ShoreView): void
+  focusLandscape(view: LandscapeView): void
   toggleCatActivity(): void
   focusPolar(pole: Pole): void
   focusVolcano(): void
@@ -28,9 +41,15 @@ export interface PreviewController {
   dispose(): void
 }
 
-export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: PreviewMetrics) => void, onMessage: (message: string) => void, world = false): PreviewController {
+export function createPlanetPreview(
+  mount: HTMLDivElement,
+  onMetrics: (metrics: PreviewMetrics) => void,
+  onMessage: (message: string) => void,
+  world = false,
+  partners?: { onPick: (target: PartnerTarget) => void; routine?: RoutineCheckpoint; skipLinkFocus: boolean; home: boolean },
+): PreviewController {
   let options = { ...defaults }, disposed = false, simulationTime = 0, lastTime = 0, lastRender = 0, lastMetrics = 0
-  let windFrozen = 0, waterFrozen = 0, raf = 0, state: PreviewMetrics['state'] = 'loading', error: string | undefined
+  let windFrozen = 0, waterTime = 0, raf = 0, state: PreviewMetrics['state'] = 'loading', error: string | undefined
   let manifest: PreviewManifest | undefined, assetsReady = false, contextLost = false, loadedBytes = 0, clickCount = 0, dragCount = 0, contextRestoreCount = 0
   const abort = new AbortController()
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' })
@@ -55,10 +74,28 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   sun.shadow.normalBias = .006
   sun.shadow.bias = -.0002
   scene.add(sun)
-  const camera = new T.PerspectiveCamera(42, 1, .03, 100)
-  const cameraDirection = new T.Vector3(0, 3.7, 8.2).normalize()
-  let distance = 10.4, distanceTarget = distance, minimumDistance = 4.25
+  const home = partners?.home === true
+  const homeView = home ? readSavedView(STATION_HOME_VIEW_KEY) : null
+  const camera = new T.PerspectiveCamera(home ? 45 : 42, 1, .03, home ? 140 : 100)
+  const legacyCamera = new T.Vector3(0, 5.6, 5.6)
+  if (homeView) legacyCamera.set(homeView.camera.x, homeView.camera.y, homeView.camera.z)
+  if (legacyCamera.lengthSq() === 0) legacyCamera.set(0, 5.6, 5.6)
+  const homeScale = 3 / 2.4
+  const maximumDistance = home ? 79.2 * homeScale : 16
+  const homeMinDistance = 4.6 * homeScale
+  const savedDistance = homeView ? T.MathUtils.clamp(legacyCamera.length() * homeScale, homeMinDistance, maximumDistance) : HOME_OPENING_DISTANCE
+  const cameraDirection = home ? legacyCamera.normalize() : new T.Vector3(0, 3.7, 8.2).normalize()
+  const walkOrigin = new T.Vector3(), walkView = new T.Vector3()
+  const walkRotation = new T.Quaternion(), walkBasis = new T.Matrix4()
+  const cameraFacing = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(cameraDirection, walkOrigin, UP))
+  let distance = home ? savedDistance : 10.4, distanceTarget = distance
+  const minZoom = home ? .06 : .5
+  let zoom = T.MathUtils.clamp(homeView?.zoom ?? 1, minZoom, MAX_ZOOM), zoomTarget = zoom
+  let homeSaveTimer = 0, inertiaX = 0, inertiaY = 0
+  let homeTap: { x: number; y: number; at: number; timer: number } | undefined
   const cameraAim = new T.Vector3(), aimTarget = new T.Vector3()
+  const homeDolly = new T.Vector3().fromArray(HOME_OPENING_DOLLY)
+  const cameraLook = new T.Vector3()
   const planet = new T.Group()
   planet.name = 'planet_preview_root'
   scene.add(planet)
@@ -66,7 +103,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   let baseRotation = new T.Quaternion()
   const regionNormal = new T.Vector3(0, 0, 1)
   const motion: MotionUniforms = {
-    time: { value: 0 }, windTime: { value: 0 }, waterTime: { value: 0 },
+    time: { value: 0 }, windTime: { value: 0 }, waterTime: { value: 0 }, oceanDetail: { value: 1 },
     windWorld: { value: new T.Vector3(1, 0, .25).normalize() }, reduced: { value: 0 },
   }
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
@@ -78,13 +115,19 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   const clouds: { mesh: T.InstancedMesh; lod: number; phase: number }[] = []
   let cat: T.Object3D | undefined, head: T.Object3D | undefined, tail: T.Object3D | undefined, greetUntil = 0
   let activityCat: ReturnType<typeof createActivityCat> | undefined
+  let roamingCats: ReturnType<typeof createRoamingCats> | undefined
+  let waterStation: T.Object3D | undefined, showWaterStation = false, waterStationFocused = false
+  let stationCatDuration = 0
   let activity: CatActivity | undefined
   let activityStatus: CatActivityStatus | undefined
-  let activityStart = 0, activityIndex = 0, returning = false, followCat = false
+  let activityStart = 0, activityIndex = 0, activityFraction = 0, returning = false, followCat = false
+  let activityPausedAt = 0, routineCamera: string | undefined
+  let routineBookmark: RoutineCheckpoint | undefined
+  let pauseRoutineOnLanding = false
   const frameIntervals: number[] = []
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: { x: number; y: number; id: number; cancelled: boolean; dragged: boolean; downKind: string | null } | null = null
-  let pinchDistance = 0, pinchCameraDistance = 0
+  let pinchDistance = 0, pinching = false
   const raycaster = new T.Raycaster()
   const pointer = new T.Vector2()
   const ringMaterial = new T.MeshBasicMaterial({ color: '#f5efd8', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })
@@ -97,8 +140,11 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   let rippleAt = -Infinity
 
   const emit = () => {
-    const catPoint = cat?.localToWorld(new T.Vector3(0, .09, 0)).project(camera)
     const rect = renderer.domElement.getBoundingClientRect()
+    const project = (object: T.Object3D, height: number) => {
+      const point = object.localToWorld(new T.Vector3(0, height, 0)).project(camera)
+      return [rect.left + (point.x + 1) * rect.width / 2, rect.top + (1 - point.y) * rect.height / 2]
+    }
     const sorted = [...frameIntervals].sort((a, b) => a - b)
     const p95 = sorted.length ? sorted[Math.floor((sorted.length - 1) * .95)] : 0
     const radialError = manifest?.models.filter(m => m.instances).flatMap(m => m.instances ?? []).reduce((max, i) => {
@@ -109,11 +155,19 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     onMetrics({ state, version: manifest?.version ?? '正在载入', fps: sorted.length ? Math.round(1000 / (sorted.reduce((a, b) => a + b, 0) / sorted.length)) : 0,
       frameP95Ms: Math.round(p95 * 10) / 10, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, loadedBytes,
-      simulationTime: Math.round(simulationTime * 1000) / 1000, rootQuaternion: planet.quaternion.toArray(), radialErrorDeg: radialError,
+      waterTime: Math.round(waterTime * 1000) / 1000, simulationTime: Math.round(simulationTime * 1000) / 1000, rootQuaternion: planet.quaternion.toArray(), radialErrorDeg: radialError,
       riverSeamErrorPU: manifest?.river.seamMaxPositionErrorPU ?? 0, clickCount, dragCount, pointerCount: pointers.size,
       contextRestoreCount, reducedMotion: options.reducedMotion, paused: options.paused, hidden: document.hidden, error,
       activity: activityStatus,
-      catScreen: catPoint ? [rect.left + (catPoint.x + 1) * rect.width / 2, rect.top + (1 - catPoint.y) * rect.height / 2] : null })
+      activityPosition: activity && activityStatus?.phase !== 'ready' && activityCat?.root.visible ? activityCat.root.position.toArray() : undefined,
+      canResumeRoutine: !!routineBookmark,
+      catScreen: cat ? project(cat, .09) : null,
+      routineCatScreen: activity?.kind === 'routine' && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
+      waterStationCatScreen: home && !activity && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
+      roamingCatPositions: roamingCats?.positions(),
+      sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
+      planetCenterScreen: project(planet, 0),
+      waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
     object.position.fromArray(placement.position)
@@ -152,7 +206,10 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     root.traverse(object => {
       if (!(object instanceof T.Mesh)) return
       geometries.add(object.geometry)
-      if (world) object.userData.pickKind = spec.role === 'cat' ? '活动小猫' : worldLabels[object.name] ?? '地表'
+      if (world) {
+        const label = object.name === 'cats' ? 'scenic-cats' : worldLabels[object.name]
+        object.userData.pickKind = spec.role === 'cat' ? 'activity-cat' : label ?? '地表'
+      }
       const original = Array.isArray(object.material) ? object.material : [object.material]
       const name = original[0].name
       if (world && (name === 'creek_flow' || name === 'estuary_flow')) object.userData.pickKind = 'water'
@@ -214,11 +271,19 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     manifest = await response.json() as PreviewManifest
     regionNormal.fromArray(manifest.region.normal)
     baseRotation = new T.Quaternion().setFromUnitVectors(regionNormal, cameraDirection)
-    if (world) baseRotation = worldRotation('front', cameraDirection)
+    if (home) {
+      baseRotation.fromArray(HOME_OPENING_ROTATION)
+      if (homeView?.planet) {
+        const { x, y, z, w } = homeView.planet
+        baseRotation.set(x, y, z, w).normalize()
+      }
+    } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
     const [color, normal, roughness] = await Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture))
     materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion)
-    const specs = manifest.demoCat ? [...manifest.models, manifest.demoCat] : manifest.models
+    const specs = [...manifest.models]
+    if (manifest.demoCat) specs.push(manifest.demoCat)
+    if (world && manifest.waterStationModel) specs.push(manifest.waterStationModel)
     const loaded = await Promise.all(specs.map(async spec => {
       const buffer = await loadBytes(spec.url, spec.sha256)
       const gltf = await new GLTFLoader().parseAsync(buffer, BASE)
@@ -229,9 +294,23 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     for (const entry of loaded) {
       if (!entry) continue
       const { spec, root } = entry
+      if (spec === manifest.waterStationModel) {
+        waterStation = root
+        continue
+      }
       prepare(root, spec)
       if (spec === manifest.demoCat) {
         root.visible = false
+        if (world && manifest.roamingCats) {
+          roamingCats = createRoamingCats(root, manifest.roamingCats)
+          roamingCats.update(simulationTime)
+          for (const npc of roamingCats.roots) {
+            npc.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
+            planet.add(npc)
+          }
+          applyCatBreed(root, ROUTINE_CAT_BREED)
+          root.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
+        }
         activityCat = createActivityCat(root)
         planet.add(root)
         continue
@@ -243,16 +322,42 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
         planet.add(root)
       }
       if (spec.role === 'cat') {
+        root.scale.multiplyScalar(catScale.factor)
         cat = root
         head = root.getObjectByName('head_pivot')
         tail = root.getObjectByName('tail_pivot')
       }
     }
+    if (world && manifest.waterStation) {
+      waterStation ??= createWaterDeviceModel()
+      applyPlacement(waterStation, manifest.waterStation)
+      waterStation.userData.pickKind = 'water-station'
+      waterStation.visible = showWaterStation
+      waterStation.traverse(object => {
+        if (!(object instanceof T.Mesh)) return
+        geometries.add(object.geometry)
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        materials.forEach(material => sourceMaterials.add(material))
+        object.castShadow = true
+        object.receiveShadow = true
+      })
+      planet.add(waterStation)
+    }
+    if (home) updateCamera(0, true)
+    stationCatDuration = manifest.waterStationCat?.steps.reduce((seconds, step) => seconds + step.duration, 0) ?? 0
+    updateStationCat()
     assetsReady = true
     state = contextLost ? 'context-lost' : 'ready'
     renderer.compile(scene, camera)
-    const focus = world ? new URLSearchParams(location.search).get('focus') : null
-    if (focus === 'creek-walk') focusCatWalk()
+    const focus = world && !partners?.skipLinkFocus ? new URLSearchParams(location.search).get('focus') : null
+    if (world && partners?.routine) focusCatRoutine(false, partners.routine)
+    else if (focus === 'meadow' || focus === 'dunes') focusLandscape(focus)
+    else if (focus === 'coast') focusShore('overview')
+    else if (focus === 'island') focusShore('island')
+    else if (focus === 'rocky-coast') focusShore('rocks')
+    else if (focus === 'mouth') focusWaterway('mouth')
+    else if (focus === 'creek-walk') focusCatWalk()
+    else if (focus === 'cat-routine') focusCatRoutine()
     else if (focus === 'volcano') focusVolcano()
     else if (focus === 'north-ice' || focus === 'south-ice') focusPolar(focus === 'north-ice' ? 'north' : 'south')
     else if (focus && manifest.facilities?.some(site => site.id === focus)) focusFacility(focus)
@@ -263,11 +368,25 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     state = 'error'; error = cause instanceof Error ? cause.message : '载入失败'; emit()
   })
 
-  function clearActivity() {
+  function getRoutineCheckpoint() {
+    if (activity?.kind === 'routine' && activityCat?.root.visible) {
+      if (activityStatus?.phase === 'done') return undefined
+      const kind = activity.steps[activityIndex].kind
+      return { index: activityIndex, fraction: kind === 'jump' || kind === 'drop' ? 1 : activityFraction }
+    }
+    return routineBookmark
+  }
+
+  function clearActivity(saveRoutine = true) {
+    if (saveRoutine) routineBookmark = getRoutineCheckpoint()
     activity = undefined
     activityStatus = undefined
     returning = false
     followCat = false
+    routineCamera = undefined
+    pauseRoutineOnLanding = false
+    waterStationFocused = false
+    zoomTarget = 1
     if (activityCat) activityCat.root.visible = false
   }
 
@@ -281,16 +400,36 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     return returning ? activity?.returnSteps : activity?.steps
   }
 
+  function elapsedAt(steps: CatStep[], index: number, fraction: number) {
+    return steps.slice(0, index).reduce((seconds, step) => seconds + step.duration, 0) + steps[index].duration * fraction
+  }
+
   function poseActivity(fraction: number) {
     const track = activeTrack()
     if (!activity || !track || !activityCat) return
+    activityFraction = fraction
     const initialHeading = returning ? activity.steps.at(-1)?.facing : undefined
-    activityCat.pose(track, activity.scale, activityIndex, fraction, initialHeading)
-    if (activity.kind === 'walk' && followCat) frameWalk(activityCat.root.position)
+    activityCat.pose(track, activity.scale * catScale.factor, activityIndex, fraction, initialHeading)
+    if (!followCat) return
+    if (activity.kind === 'walk') frameWalk(activityCat.root.position)
+    else if (activity.kind === 'routine') frameRoutine(track[activityIndex].cameraFacility, activityCat.root.position)
+  }
+
+  function updateStationCat() {
+    const route = manifest?.waterStationCat
+    if (!world || !activityCat || !route || !stationCatDuration || (activity && activityStatus?.phase !== 'ready')) return
+    const progress = activityProgress(route.steps, simulationTime % stationCatDuration)
+    const previousFacing = progress.index === 0 ? route.steps.at(-1)?.facing : undefined
+    activityCat.pose(route.steps, route.scale * catScale.factor, progress.index, progress.fraction, previousFacing)
   }
 
   function describeActivityStep() {
     const step = activeTrack()?.[activityIndex]
+    if (step?.message) {
+      onMessage(step.message)
+      return
+    }
+    if (activity?.kind === 'routine' && activityIndex === 0) onMessage('小猫正在走向爬架。')
     if (step?.kind === 'enter') onMessage('小猫低头钻进树洞。')
     if (step?.kind === 'settle') onMessage('小猫在软垫上收起爪子。')
     if (step?.kind === 'jump') onMessage('小猫轻跳到上一层。')
@@ -305,6 +444,11 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
 
   function finishActivity() {
     if (!activity || !activityStatus) return
+    if (activity.kind === 'routine') {
+      setActivityPhase('done')
+      onMessage('小猫走完今天的行程，已经在树洞软垫上趴好。')
+      return
+    }
     if (activity.kind === 'walk') {
       setActivityPhase('done')
       onMessage('小猫过完两座桥，回到了西岸。')
@@ -319,9 +463,44 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     onMessage(activityStatus.kind === 'rest' ? '小猫已经在软垫上趴好。' : '小猫到达了最上层。')
   }
 
+  function pauseRoutine(message: string, at = simulationTime) {
+    pauseRoutineOnLanding = false
+    activityPausedAt = at
+    setActivityPhase('paused')
+    onMessage(message)
+  }
+
+  function yieldActivityCamera() {
+    if (activity?.kind === 'routine' && activityStatus?.phase === 'playing' && followCat) {
+      const kind = activity.steps[activityIndex].kind
+      if ((kind === 'jump' || kind === 'drop') && activityFraction < 1) {
+        pauseRoutineOnLanding = true
+      } else {
+        pauseRoutine('行程已暂停，点「继续行程」回到小猫。')
+      }
+    }
+    followCat = false
+    routineCamera = undefined
+  }
+
   function toggleCatActivity() {
     if (state !== 'ready' || !activity || !activityCat || !activityStatus) return
+    if (activityStatus.phase === 'paused') {
+      activityStart += simulationTime - activityPausedAt
+      if (activity.kind === 'routine' && !followCat) {
+        followCat = true
+        poseActivity(activityFraction)
+        updateCamera(0, true)
+      }
+      setActivityPhase(options.reducedMotion || options.paused ? 'step' : 'playing')
+      describeActivityStep()
+      return
+    }
     if (activityStatus.phase === 'playing') {
+      if (activity.kind === 'routine') {
+        pauseRoutine('小猫的行程已暂停。')
+        return
+      }
       if (returning) {
         returning = false
         activityIndex = activity.steps.length - 1
@@ -337,7 +516,11 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     if (activityStatus.phase === 'step') {
       const track = activeTrack()
       if (!track) return
-      activityIndex += 1
+      if (activity.kind === 'routine') {
+        followCat = true
+        const next = track.findIndex((step, index) => index > activityIndex && step.milestone)
+        activityIndex = next < 0 ? track.length - 1 : next
+      } else activityIndex += 1
       poseActivity(track[activityIndex].kind === 'bridge' ? .5 : 1)
       if (activityIndex === track.length - 1) finishActivity()
       else {
@@ -348,29 +531,77 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     }
 
     returning = activityStatus.phase === 'arrived'
-    followCat = activity.kind === 'walk'
+    followCat = activity.kind === 'walk' || activity.kind === 'routine'
+    routineCamera = undefined
     activityIndex = 0
     activityStart = simulationTime
     poseActivity(0)
-    setActivityPhase(options.reducedMotion || options.paused ? 'step' : 'playing')
-    if (followCat) describeActivityStep()
+    const stepMode = options.reducedMotion || options.paused
+    if (activity.kind === 'routine') updateCamera(0, true)
+    setActivityPhase(stepMode ? 'step' : 'playing')
+    if (activity.kind === 'routine' && stepMode) onMessage('小猫已就位，点「下一步」查看动作。')
+    else if (followCat) describeActivityStep()
     else if (returning) onMessage(activityStatus.kind === 'rest' ? '小猫起身准备出窝。' : '小猫转身准备下去。')
     else onMessage(activityStatus.kind === 'rest' ? '小猫从空地走向树洞。' : '小猫准备跳上平台。')
   }
 
   function clearAim() {
     aimTarget.set(0, 0, 0)
-    minimumDistance = 4.25
   }
 
-  const walkOrigin = new T.Vector3(), walkView = new T.Vector3()
-  const walkRotation = new T.Quaternion(), walkBasis = new T.Matrix4()
-  const cameraFacing = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(cameraDirection, walkOrigin, UP))
   function frameWalk(position: T.Vector3) {
+    zoomTarget = 1
     walkView.copy(position).normalize().addScaledVector(UP, .135)
     walkRotation.setFromRotationMatrix(walkBasis.lookAt(walkView, walkOrigin, UP)).invert().premultiply(cameraFacing)
     targetRotation = walkRotation
     aimTarget.copy(position).setLength(position.length() + .035).applyQuaternion(walkRotation)
+  }
+
+  function focusLandscape(view: LandscapeView) {
+    const position = manifest?.landscapeFocus?.[view]
+    if (!position) return
+    clearActivity()
+    clearAim()
+    const center = new T.Vector3().fromArray(position)
+    const bearing = center.clone().normalize().addScaledVector(UP, view === 'meadow' ? .24 : .29)
+    const framing = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(bearing, walkOrigin, UP))
+      .invert().premultiply(cameraFacing)
+    targetRotation = framing
+    aimTarget.copy(center).applyQuaternion(framing)
+    distanceTarget = view === 'meadow' ? 4.45 : 4.64
+    onMessage(view === 'meadow' ? '暖爪草原 · 草丘、花簇和石组' : '暖爪沙漠 · 弯月沙丘与沙脊')
+    emit()
+  }
+
+  function focusShore(view: ShoreView) {
+    const position = manifest?.shoreline?.[view]
+    if (!position) return
+    clearActivity()
+    clearAim()
+    const center = new T.Vector3().fromArray(position)
+    const bearing = center.clone().normalize().addScaledVector(UP, view === 'overview' ? .10 : .19)
+    if (view !== 'rocks') {
+      const tangent = new T.Vector3().crossVectors(UP, center).normalize()
+      bearing.addScaledVector(tangent, view === 'island' ? .43 : .25)
+    }
+    const framing = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(bearing, walkOrigin, UP))
+      .invert().premultiply(cameraFacing)
+    targetRotation = framing
+    aimTarget.copy(center).applyQuaternion(framing)
+    distanceTarget = view === 'overview' ? 7.04 : view === 'island' ? 5.25 : 4.78
+    const labels = { overview: '猫咪大陆东岸 · 肉垫岛', island: '肉垫岛 · 草坡、沙环与浅海', rocks: '岩石岸线 · 岩群与浅水' }
+    onMessage(labels[view])
+    emit()
+  }
+
+  function focusWaterway(site: 'north' | 'south' | 'mouth') {
+    clearActivity()
+    clearAim()
+    const position = manifest?.waterway?.focus[site]
+    if (!position) return
+    targetRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3().fromArray(position).normalize(), cameraDirection)
+    distanceTarget = site === 'mouth' ? 4.85 : 4.65
+    onMessage(site === 'mouth' ? '溪流在这里汇入浅海。' : '轻点桥下的溪水可泛起涟漪。')
   }
 
   function focusCatWalk() {
@@ -379,10 +610,61 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     clearActivity()
     activity = track
     activityStatus = { facilityId: track.facilityId, kind: 'walk', phase: 'ready' }
-    minimumDistance = 4.32
     distanceTarget = 4.50
     frameWalk(new T.Vector3().fromArray(track.steps[0].points[0]))
     onMessage('沿溪散步 · 经北桥和南桥回到西岸。')
+    emit()
+  }
+
+  function frameRoutine(id: string | undefined, position: T.Vector3) {
+    if (id) {
+      if (routineCamera === id) return
+      const site = manifest?.facilities?.find(facility => facility.id === id)
+      if (site) {
+        frameFacility(site)
+        routineCamera = id
+        return
+      }
+    }
+    routineCamera = undefined
+    distanceTarget = 4.50
+    frameWalk(position)
+  }
+
+  function focusCatRoutine(resume = false, fromPage?: RoutineCheckpoint) {
+    const track = manifest?.catActivities?.find(candidate => candidate.kind === 'routine')
+    if (!track || !activityCat) return
+    const saved = fromPage ?? (resume ? routineBookmark : undefined)
+    clearActivity(false)
+    routineBookmark = undefined
+    activity = track
+    activityStatus = { facilityId: track.facilityId, kind: 'routine', phase: 'ready' }
+    if (!saved) {
+      toggleCatActivity()
+      return
+    }
+    followCat = true
+    activityIndex = saved.index
+    activityStart = simulationTime - elapsedAt(track.steps, saved.index, saved.fraction)
+    poseActivity(saved.fraction)
+    updateCamera(0, true)
+    const stepMode = options.reducedMotion || options.paused
+    if (fromPage && !stepMode) {
+      pauseRoutine('已回到小猫，点「继续行程」接着看。')
+      return
+    }
+    setActivityPhase(stepMode ? 'step' : 'playing')
+    onMessage(stepMode ? '已回到小猫，点「下一步」继续。' : '小猫从上次的位置继续行程。')
+  }
+
+  function focusWaterStation() {
+    if (!waterStation?.visible) return
+    clearActivity()
+    waterStationFocused = true
+    distanceTarget = 4.55
+    frameWalk(waterStation.position)
+    updateCamera(0)
+    onMessage('轻点饮水舱查看对应设备。')
     emit()
   }
 
@@ -394,6 +676,13 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     if (activity && activityCat) {
       activityStatus = { facilityId: id, kind: site.region === 'dens' ? 'rest' : 'climb', phase: 'ready' }
     }
+    frameFacility(site)
+    onMessage(worldLabels[site.region] + (activityStatus ? ' · 可播放小猫动作。' : ' · 轻点可查看设施名称。'))
+    emit()
+  }
+
+  function frameFacility(site: Facility) {
+    zoomTarget = 1
     const center = new T.Vector3().fromArray(site.position)
     const orientation = new T.Quaternion().fromArray(site.quaternion)
     const outward = UP.clone().applyQuaternion(orientation)
@@ -406,15 +695,11 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     const framing = to.multiply(from.invert())
     targetRotation = framing
     aimTarget.copy(center).addScaledVector(outward, site.height * site.scale * .49).applyQuaternion(framing)
-    minimumDistance = 3.92
-    distanceTarget = minimumDistance
-    onMessage(worldLabels[site.region] + (activityStatus ? ' · 可播放小猫动作。' : ' · 轻点可查看设施名称。'))
-    emit()
+    distanceTarget = 3.92
   }
 
   function focusPolar(pole: Pole) {
     clearActivity()
-    minimumDistance = 4.25
     const framing = worldRotation(pole, cameraDirection)
     framing.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -.49))
     targetRotation = framing
@@ -425,7 +710,6 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
 
   function focusVolcano() {
     clearActivity()
-    minimumDistance = 4.25
     const framing = worldRotation('back', cameraDirection)
     const right = new T.Vector3(1,0,0)
     framing.premultiply(new T.Quaternion().setFromAxisAngle(right,-.24))
@@ -451,7 +735,11 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     if (!hit) return null
     let object: T.Object3D | null = hit.object
     while (object && object !== planet) {
-      if (object.userData.pickKind) return { kind: object.userData.pickKind as string, point: hit.point }
+      if (object.userData.pickKind) {
+        const kind = object.userData.pickKind as string
+        const sceneKind = kind === 'activity-cat' && world ? 'routine-cat' : kind
+        return { kind: sceneKind, point: hit.point }
+      }
       object = object.parent
     }
     return { kind: 'surface', point: hit.point }
@@ -465,69 +753,155 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   }
   function down(event: PointerEvent) {
     if (event.button !== 0 && event.pointerType === 'mouse') return
+    inertiaX = inertiaY = 0
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     renderer.domElement.setPointerCapture(event.pointerId)
     if (pointers.size === 1) gesture = { x: event.clientX, y: event.clientY, id: event.pointerId, cancelled: false, dragged: false, downKind: pick(event.clientX, event.clientY)?.kind ?? null }
     else {
       if (gesture) gesture.cancelled = true
-      const [a, b] = [...pointers.values()]
-      pinchDistance = Math.hypot(a.x - b.x, a.y - b.y)
-      pinchCameraDistance = distanceTarget
+      cancelHomeTap()
+      if (pointers.size === 2) {
+        pinchDistance = pointerSpread()
+        pinching = false
+      }
     }
   }
+  function pointerSpread() {
+    const [a, b] = pointers.values()
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+  }
+
+  function stopCameraFraming() {
+    targetRotation = null
+    yieldActivityCamera()
+    distanceTarget = distance
+    aimTarget.copy(cameraAim)
+  }
+
+  function scaleView(multiplier: number) {
+    zoomTarget = T.MathUtils.clamp(zoomTarget * multiplier, minZoom, MAX_ZOOM)
+  }
+
   function move(event: PointerEvent) {
     const previous = pointers.get(event.pointerId)
     if (!previous) return
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.size > 1) {
-      const [a, b] = [...pointers.values()]
-      distanceTarget = T.MathUtils.clamp(pinchCameraDistance * pinchDistance / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), minimumDistance, 16)
+      const spread = pointerSpread()
+      if (!pinching) {
+        if (Math.abs(pinchDistance - spread) < 4) return
+        stopCameraFraming()
+        pinching = true
+      }
+      scaleView(spread / pinchDistance)
+      pinchDistance = spread
       return
     }
     if (!gesture || gesture.cancelled) return
     if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) {
-      if (!gesture.dragged) { gesture.dragged = true; dragCount++ }
-      targetRotation = null
-      followCat = false
-      clearAim()
-      const factor = Math.PI * .70 / Math.max(200, mount.clientHeight)
-      const right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
-      const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
-      planet.rotateOnWorldAxis(up, (event.clientX - previous.x) * factor)
-      planet.rotateOnWorldAxis(right, (event.clientY - previous.y) * factor)
+      cancelHomeTap()
+      if (!gesture.dragged) {
+        gesture.dragged = true
+        dragCount++
+        stopCameraFraming()
+      }
+      const factor = Math.PI * .70 / (Math.max(home ? 1 : 200, mount.clientHeight) * Math.max(1, zoom))
+      const dx = (event.clientX - previous.x) * factor, dy = (event.clientY - previous.y) * factor
+      rotatePlanet(dx, dy)
+      if (home && !options.reducedMotion) {
+        inertiaX = (inertiaX + dx) / 2
+        inertiaY = (inertiaY + dy) / 2
+      }
     }
+  }
+  function rotatePlanet(dx: number, dy: number) {
+    const right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
+    const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+    planet.rotateOnWorldAxis(up, dx)
+    planet.rotateOnWorldAxis(right, dy)
+  }
+  function activateHit(hit: NonNullable<ReturnType<typeof pick>>) {
+  if (hit.kind === 'cat') greet()
+  else if (partners && (hit.kind === 'routine-cat' || hit.kind === 'water-station' || hit.kind === 'scenic-cats')) {
+    clickCount++
+    partners.onPick(hit.kind)
+  } else if (hit.kind === 'water') {
+    clickCount++; rippleAt = simulationTime
+    const local = planet.worldToLocal(hit.point.clone()), n = local.clone().normalize()
+    ring.position.copy(local).addScaledVector(n, .013)
+    ring.quaternion.setFromUnitVectors(Z, n)
+    ring.visible = true
+    onMessage('溪水泛起一圈小小的涟漪。')
+  } else if (world) {
+    const point = planet.worldToLocal(hit.point.clone())
+    const island = manifest?.shoreline?.island
+    const onIsland = island && point.clone().normalize().dot(new T.Vector3().fromArray(island).normalize()) > .985
+    const surface = point.length() < 3.012 ? '海洋' : onIsland ? '肉垫岛' : point.z < 0 ? '火山大陆' : '猫咪大陆'
+    onMessage(hit.kind === '地表' ? surface : hit.kind)
+  } else onMessage('草原和树林沿球面生长，拖动看看不同角度。')
   }
   function up(event: PointerEvent) {
     const candidate = gesture
     const wasSingle = pointers.size === 1
-    pointers.delete(event.pointerId)
+    if (!pointers.delete(event.pointerId)) return
+    if (pointers.size > 1) pinchDistance = pointerSpread()
+    if (home && (candidate?.dragged || !wasSingle)) storeHomeCameraSoon()
     if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId)
     if (candidate?.id === event.pointerId && !candidate.cancelled && !candidate.dragged && wasSingle && event.type === 'pointerup'
       && Math.hypot(event.clientX - candidate.x, event.clientY - candidate.y) <= 8) {
       const hit = pick(event.clientX, event.clientY)
-      if (hit && hit.kind === candidate.downKind) {
-        if (hit.kind === 'cat') greet()
-        else if (hit.kind === 'water') {
-          clickCount++; rippleAt = simulationTime
-          const local = planet.worldToLocal(hit.point.clone()), n = local.clone().normalize()
-          ring.position.copy(local).addScaledVector(n, .013)
-          ring.quaternion.setFromUnitVectors(Z, n)
-          ring.visible = true
-          onMessage('溪水泛起一圈小小的涟漪。')
-        } else if (world) {
-          const point = planet.worldToLocal(hit.point.clone())
-          const surface = point.length() < 3.012 ? '海洋' : point.z < 0 ? '火山大陆' : '猫咪大陆'
-          onMessage(hit.kind === '地表' ? surface : hit.kind)
-        } else onMessage('草原和树林沿球面生长，拖动看看不同角度。')
-      }
+      const selection = hit?.kind === candidate.downKind ? hit : null
+      if (home) handleHomeTap(event, selection)
+      else if (selection) activateHit(selection)
     }
     if (candidate) candidate.cancelled = true
     if (pointers.size === 0) gesture = null
     emit()
   }
+  function cancelHomeTap() {
+    if (!homeTap) return
+    window.clearTimeout(homeTap.timer)
+    homeTap = undefined
+  }
+
+  function handleHomeTap(event: PointerEvent, hit: ReturnType<typeof pick>) {
+    if (state !== 'ready') return
+    const { clientX: x, clientY: y, timeStamp: at } = event
+    const doubleTap = homeTap && at - homeTap.at <= 320 && Math.hypot(x - homeTap.x, y - homeTap.y) <= 32
+    cancelHomeTap()
+    if (doubleTap) {
+      inertiaX = inertiaY = 0
+      clearAim()
+      const origin = new T.Quaternion().fromArray(HOME_OPENING_ROTATION)
+      targetRotation = origin
+      distanceTarget = HOME_OPENING_DISTANCE
+      zoomTarget = 1
+      window.clearTimeout(homeSaveTimer)
+      saveView(cameraDirection.clone().multiplyScalar(HOME_OPENING_DISTANCE / homeScale), origin, STATION_HOME_VIEW_KEY)
+      if (options.reducedMotion) updateCamera(0, true)
+      return
+    }
+    const timer = window.setTimeout(() => {
+      homeTap = undefined
+      if (hit) activateHit(hit)
+    }, 320)
+    homeTap = { x, y, at, timer }
+  }
+
   function wheel(event: WheelEvent) {
     event.preventDefault()
-    distanceTarget = T.MathUtils.clamp(distanceTarget * Math.exp(event.deltaY * .0013), minimumDistance, 16)
+    cancelHomeTap()
+    if (!event.deltaY) return
+    inertiaX = inertiaY = 0
+    stopCameraFraming()
+    scaleView(Math.exp(-event.deltaY * (home ? -Math.log(.95) * .006 : .0013)))
+    if (home) storeHomeCameraSoon()
+  }
+  function storeHomeCameraSoon() {
+    window.clearTimeout(homeSaveTimer)
+    homeSaveTimer = window.setTimeout(() => {
+      saveView(cameraDirection.clone().multiplyScalar(distanceTarget / homeScale), planet.quaternion, STATION_HOME_VIEW_KEY, zoomTarget)
+    }, 800)
   }
   const lost = (event: Event) => { event.preventDefault(); contextLost = true; state = 'context-lost'; emit() }
   const restored = () => { contextLost = false; contextRestoreCount++; state = error ? 'error' : assetsReady ? 'ready' : 'loading'; lastTime = 0; emit() }
@@ -537,19 +911,51 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
-    camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(42) / 2) / Math.min(1, camera.aspect)))
-    camera.setViewOffset(width, height, 0, height * .075, width, height)
-    camera.updateProjectionMatrix()
+    if (!home) camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(42) / 2) / Math.min(1, camera.aspect)))
+    updateProjection(width, height)
+  }
+  function updateProjection(width: number, height: number) {
+    const compose = T.MathUtils.clamp((maximumDistance - distance) / (maximumDistance - HOME_OPENING_DISTANCE), 0, 1)
+    const offset = home ? -HOME_OPENING_OFFSET * compose : .075
+    // Scale the framing offset as well as the field of view so the center pixel keeps the same ray.
+    camera.zoom = zoom
+    camera.setViewOffset(width, height, 0, height * offset * zoom, width, height)
+    return compose
   }
   const observer = new ResizeObserver(resize)
   observer.observe(mount)
   resize()
   const visibility = () => {
+    cancelHomeTap()
     lastTime = 0; lastRender = 0
     pointers.clear(); gesture = null
+    inertiaX = inertiaY = 0
     if (document.hidden) cancelAnimationFrame(raf)
     else if (!disposed) raf = requestAnimationFrame(frame)
   }
+  function updateCamera(dt: number, immediate = options.reducedMotion) {
+    if (targetRotation) {
+      planet.quaternion.slerp(targetRotation, immediate ? 1 : 1 - Math.exp(-dt * 6))
+      if (planet.quaternion.angleTo(targetRotation) < .0005) { planet.quaternion.copy(targetRotation); targetRotation = null }
+    }
+    const blend = immediate ? 1 : 1 - Math.exp(-dt * 7)
+    distance = T.MathUtils.lerp(distance, distanceTarget, blend)
+    zoom = T.MathUtils.lerp(zoom, zoomTarget, blend)
+    camera.position.copy(cameraDirection).multiplyScalar(distance)
+    cameraAim.lerp(aimTarget, blend)
+    cameraLook.copy(cameraAim)
+    if (camera.view) {
+      const { fullWidth, fullHeight } = camera.view
+      const compose = updateProjection(fullWidth, fullHeight)
+      if (home && !waterStationFocused && !activity) {
+        camera.position.addScaledVector(homeDolly, compose)
+        cameraLook.addScaledVector(homeDolly, compose)
+      }
+    }
+    camera.lookAt(cameraLook)
+    camera.updateMatrixWorld()
+  }
+
   function frame(now: number) {
     if (disposed || document.hidden) return
     raf = requestAnimationFrame(frame)
@@ -557,29 +963,39 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
     lastTime = now; lastRender = now
-    if (!contextLost && !options.paused && !options.reducedMotion) simulationTime += dt
+    if (!contextLost && !options.paused && !options.reducedMotion) {
+      simulationTime += dt
+      if (options.water) waterTime += dt
+    }
     motion.time.value = simulationTime
     motion.windTime.value = options.wind ? simulationTime : windFrozen
-    motion.waterTime.value = options.water ? simulationTime : waterFrozen
+    motion.waterTime.value = waterTime
     motion.reduced.value = options.reducedMotion ? 1 : 0
-    if (targetRotation) {
-      planet.quaternion.slerp(targetRotation, options.reducedMotion ? 1 : 1 - Math.exp(-dt * 6))
-      if (planet.quaternion.angleTo(targetRotation) < .0005) { planet.quaternion.copy(targetRotation); targetRotation = null }
+    updateCamera(dt)
+    if (home && !options.reducedMotion && !pointers.size && Math.hypot(inertiaX, inertiaY) > 1e-5) {
+      const decay = Math.pow(.92, dt * 60)
+      const travel = (1 - decay) / .08
+      rotatePlanet(inertiaX * travel, inertiaY * travel)
+      inertiaX *= decay
+      inertiaY *= decay
     }
     motion.windWorld.value.set(1, 0, .25).normalize().applyQuaternion(planet.quaternion)
-    distance = T.MathUtils.lerp(distance, distanceTarget, options.reducedMotion ? 1 : 1 - Math.exp(-dt * 7))
-    camera.position.copy(cameraDirection).multiplyScalar(distance)
-    cameraAim.lerp(aimTarget, options.reducedMotion ? 1 : 1 - Math.exp(-dt * 7))
-    camera.lookAt(cameraAim)
     const track = activeTrack()
+    updateStationCat()
+    roamingCats?.update(simulationTime)
     if (track && activityStatus?.phase === 'playing') {
       const progress = activityProgress(track, simulationTime - activityStart)
-      if (activityIndex !== progress.index) {
-        activityIndex = progress.index
-        describeActivityStep()
+      if (pauseRoutineOnLanding && (activityIndex !== progress.index || progress.done)) {
+        poseActivity(1)
+        pauseRoutine('小猫落稳了，点「继续行程」接着看。', activityStart + elapsedAt(track, activityIndex, 1))
+      } else {
+        if (activityIndex !== progress.index) {
+          activityIndex = progress.index
+          describeActivityStep()
+        }
+        poseActivity(progress.fraction)
+        if (progress.done) finishActivity()
       }
-      poseActivity(progress.fraction)
-      if (progress.done) finishActivity()
     }
     if (head) head.rotation.x = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.5) * .035 + (simulationTime < greetUntil ? Math.sin(simulationTime * 7) * .12 : 0)
     if (tail) tail.rotation.z = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.7) * .12
@@ -629,19 +1045,28 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
   return {
     setOptions(next) {
       if (options.wind && !next.wind) windFrozen = simulationTime
-      if (options.water && !next.water) waterFrozen = simulationTime
       if (options.lowQuality !== next.lowQuality) {
         for (const mesh of instancedMeshes) if (mesh.name.startsWith('grass_clump')) mesh.count = next.lowQuality ? Math.floor(mesh.instanceMatrix.count * .45) : mesh.instanceMatrix.count
+        motion.oceanDetail.value = next.lowQuality ? 0 : 1
         sun.shadow.mapSize.set(next.lowQuality ? 512 : 1024, next.lowQuality ? 512 : 1024)
         sun.shadow.map?.dispose(); sun.shadow.map = null
       }
       const track = activeTrack()
       if (next.reducedMotion && !options.reducedMotion && activityStatus?.phase === 'playing' && track) {
-        poseActivity(track[activityIndex].kind === 'bridge' ? .5 : 1)
-        if (activityIndex === track.length - 1) finishActivity()
-        else setActivityPhase('step')
+        if (activity?.kind === 'routine') {
+          if (pauseRoutineOnLanding) poseActivity(1)
+          pauseRoutineOnLanding = false
+          setActivityPhase('step')
+        } else {
+          poseActivity(track[activityIndex].kind === 'bridge' ? .5 : 1)
+          if (activityIndex === track.length - 1) finishActivity()
+          else setActivityPhase('step')
+        }
       }
-      options = { ...next }; resize(); emit()
+      options = { ...next }
+      resize()
+      if (options.reducedMotion) updateCamera(0)
+      emit()
     },
     setView(view) {
       clearActivity()
@@ -657,6 +1082,18 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     focusVolcano,
     focusFacility,
     focusCatWalk,
+    focusCatRoutine,
+    getRoutineCheckpoint,
+    pauseCatRoutine() {
+      if (activity?.kind === 'routine' && activityStatus?.phase === 'playing') pauseRoutine('小猫的行程已暂停。')
+    },
+    setWaterStationVisible(visible) {
+      showWaterStation = visible
+      if (waterStation) waterStation.visible = visible
+    },
+    focusWaterStation,
+    focusShore,
+    focusLandscape,
     toggleCatActivity,
     focusPolar,
     focusDesert() {
@@ -667,15 +1104,7 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
       distanceTarget = 5.9
       onMessage('暖爪沙漠 · 草原交界')
     },
-    focusWaterway(site) {
-      clearActivity()
-      clearAim()
-      const position = manifest?.waterway?.focus[site]
-      if (!position) return
-      targetRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3().fromArray(position).normalize(), cameraDirection)
-      distanceTarget = site === 'mouth' ? 4.85 : 4.65
-      onMessage(site === 'mouth' ? '溪流在这里汇入浅海。' : '轻点桥下的溪水可泛起涟漪。')
-    },
+    focusWaterway,
     focusForest(region) {
       clearActivity()
       clearAim()
@@ -697,6 +1126,8 @@ export function createPlanetPreview(mount: HTMLDivElement, onMetrics: (metrics: 
     greet,
     dispose() {
       if (disposed) return
+      window.clearTimeout(homeSaveTimer)
+      cancelHomeTap()
       disposed = true; abort.abort(); cancelAnimationFrame(raf); observer.disconnect(); pointers.clear()
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel)

@@ -6,7 +6,7 @@ import { TopBar } from '../components/TopBar'
 import { WaterDataAnalysis } from '../components/WaterDataAnalysis'
 import { buildSmartWaterData } from '../deviceData'
 import { payloadFromDevice } from '../provisioning'
-import type { Pet } from '../nav'
+import type { Pet, PlanetRoute } from '../nav'
 
 /** 一段录像：start 为当天起始分钟，duration 单位分钟 */
 type RecordClip = {
@@ -114,9 +114,10 @@ function buildRecordDays(pets: Pet[]): RecordDay[] {
   })
 }
 
-export function DeviceView({ deviceId }: { deviceId: string }) {
+export function DeviceView({ deviceId, returnTo }: { deviceId: string; returnTo?: PlanetRoute }) {
   const { navigate, devices } = useApp()
   const device = devices.find((item) => item.id === deviceId)
+  const goBack = () => navigate(returnTo ?? { name: 'home' })
   // 设备数据按实际录入的宠物生成（数量一致；未录入时为空数据）
   const data = useMemo(() => buildSmartWaterData([]), [])
   const recordDays = useMemo(() => buildRecordDays([]), [])
@@ -126,7 +127,7 @@ export function DeviceView({ deviceId }: { deviceId: string }) {
   if (!device) {
     return (
       <>
-        <TopBar title="设备" onBack={() => navigate({ name: 'home' })} />
+        <TopBar title="设备" onBack={goBack} />
         <main className="flex flex-1 items-center justify-center p-4">
           <p className="m-0 text-sm text-[#171717]/45">设备不存在</p>
         </main>
@@ -136,7 +137,7 @@ export function DeviceView({ deviceId }: { deviceId: string }) {
 
   return (
     <>
-      <TopBar title={device.name} onBack={() => navigate({ name: 'home' })} />
+      <TopBar title={device.name} onBack={goBack} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 safe-bottom">
         {device.status === 'unbound' ? (
           <div className="flex flex-col gap-2.5 rounded-lg bg-amber-50 px-4 py-3">
@@ -151,7 +152,7 @@ export function DeviceView({ deviceId }: { deviceId: string }) {
             </div>
             <button
               type="button"
-              onClick={() => navigate({ name: 'scan', expectProductId: device.productId })}
+              onClick={() => navigate({ name: 'scan', expectProductId: device.productId, returnTo })}
               className="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#171717] text-sm font-medium text-white hover:bg-[#171717]/85"
             >
               <QrCode size={15} /> 扫码绑定
@@ -175,6 +176,7 @@ export function DeviceView({ deviceId }: { deviceId: string }) {
                   name: 'provision',
                   payload: payloadFromDevice(device),
                   source: 'hotspot',
+                  returnTo,
                 })
               }
               className="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#171717] text-sm font-medium text-white hover:bg-[#171717]/85"

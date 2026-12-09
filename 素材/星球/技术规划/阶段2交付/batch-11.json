@@ -1,0 +1,368 @@
+{
+  "scene": "world-a93afa4d",
+  "priorScene": "world-8006d99b",
+  "referencePlates": [
+    "05-v2",
+    "06",
+    "18"
+  ],
+  "worldLayout": {
+    "islands": 1,
+    "reviewViews": [
+      "coast",
+      "island",
+      "rocky-coast",
+      "mouth"
+    ],
+    "position": {
+      "island": [
+        2.144276622767316,
+        0.6323668715346632,
+        2.070596633086324
+      ],
+      "overview": [
+        1.4566172042849048,
+        0.5923985940636769,
+        2.5548640327682035
+      ],
+      "rocks": [
+        -2.621776381869913,
+        -0.23734058121631157,
+        1.4901620891624543
+      ]
+    }
+  },
+  "geometry": {
+    "before": "world-8006d99b",
+    "scene": "world-a93afa4d",
+    "retainedVertices": 32625,
+    "refinedVertices": 43244,
+    "maxSurveyVertexErrorPU": 0,
+    "coastRockTriangles": 1680,
+    "estuaryPositionsPreserved": true,
+    "bridgeFramesPreserved": true,
+    "catRoutesPreserved": true,
+    "assets": [
+      {
+        "asset": "shore_a",
+        "triangles": [
+          3020,
+          974
+        ]
+      },
+      {
+        "asset": "shore_b",
+        "triangles": [
+          3020,
+          974
+        ]
+      },
+      {
+        "asset": "shore_c",
+        "triangles": [
+          4220,
+          1154
+        ]
+      },
+      {
+        "asset": "island_a",
+        "triangles": [
+          5984,
+          1584
+        ]
+      },
+      {
+        "asset": "island_b",
+        "triangles": [
+          5984,
+          1584
+        ]
+      },
+      {
+        "asset": "island_c",
+        "triangles": [
+          5984,
+          1584
+        ]
+      }
+    ]
+  },
+  "webkitTestsPassed": 9,
+  "files": [
+    {
+      "path": "preview/batch-11.jpg",
+      "bytes": 157378,
+      "sha256": "75b23f4fb718b740f6947373fc079de46b4e1abb4350d1049c277a7aad1ae3e2"
+    },
+    {
+      "path": "preview/batch-11-assets.jpg",
+      "bytes": 60396,
+      "sha256": "6ca6c3a2df11fd9b8ac78717b4e041d3894b2843eb0dafb7ee57e4b8cc8b90d5"
+    },
+    {
+      "path": "export/estuary/estuary_a.glb",
+      "bytes": 53692,
+      "sha256": "72f995ac9db15fa40966831ed3bc7b344ed053554ae2c54c5d8d185dfd4c523d"
+    },
+    {
+      "path": "source/estuary/estuary_a.blend",
+      "bytes": 123270,
+      "sha256": "047fc3bf626d074043a518431dfe4be964a49a10634b76defbd72b7d6d3b1b73"
+    },
+    {
+      "path": "export/shore/shore_a.glb",
+      "bytes": 93820,
+      "sha256": "54ef52a28f05f424d7f81778d734405c489f945ad5e58d8a1f625bbced9aae13"
+    },
+    {
+      "path": "export/shore/shore_a_lod1.glb",
+      "bytes": 33528,
+      "sha256": "4e44243659b854aac4715063e400a662713fdecb3d6eefa25ca171f258dfcec4"
+    },
+    {
+      "path": "source/shore/shore_a.blend",
+      "bytes": 171902,
+      "sha256": "c7e8a30853aee177c1d32deecb0a9fb14701d17024745f3f7831fd95d2912c29"
+    },
+    {
+      "path": "preview/shore_a-back.jpg",
+      "bytes": 5596,
+      "sha256": "9c1f77bda52e9d11399e6bb1ac517321092e9b6655b4f84d79532a7183f4b623"
+    },
+    {
+      "path": "preview/shore_a-front.jpg",
+      "bytes": 6438,
+      "sha256": "13a8d38a39c020b66854a0857e14850d8a5c511a1ebd0d17ad589ae643d1e8e2"
+    },
+    {
+      "path": "preview/shore_a-oblique.jpg",
+      "bytes": 9061,
+      "sha256": "b25c983612a161a1d950782af77df8e2e3160a8fce8e40f4d6f09eb2c55500ed"
+    },
+    {
+      "path": "preview/shore_a-side.jpg",
+      "bytes": 6038,
+      "sha256": "3a2986f31848d365eb6f485087a350384cb5b4b6efdf8088b115e21d0ccbe752"
+    },
+    {
+      "path": "preview/shore_a-top.jpg",
+      "bytes": 9093,
+      "sha256": "2371a82539c91d68bfea621a8053fc8b557d444338cf6296a3fad492dd231cc6"
+    },
+    {
+      "path": "export/shore/shore_b.glb",
+      "bytes": 93820,
+      "sha256": "964433ffa2635c3bcae832368a34c0a53209a13c68194635e5d8f6d6d917adae"
+    },
+    {
+      "path": "export/shore/shore_b_lod1.glb",
+      "bytes": 33528,
+      "sha256": "cbf68713257979d9d2405f79c1faf88ad07a8872cee33f908dec790a4972443c"
+    },
+    {
+      "path": "source/shore/shore_b.blend",
+      "bytes": 172444,
+      "sha256": "d170a8373a3b15388068f5c40fb1d7a3e50d285b4288c4ffc4688cb58ac9cc05"
+    },
+    {
+      "path": "preview/shore_b-back.jpg",
+      "bytes": 5551,
+      "sha256": "f8aba552336d664fafdf980883b8cd2cfc3bab91c29391b337d8f88bb83692f4"
+    },
+    {
+      "path": "preview/shore_b-front.jpg",
+      "bytes": 6292,
+      "sha256": "e6a262bb00d1a54483a28640a7023b48cbd6bf2bfc6824fcd51e247b201c85ee"
+    },
+    {
+      "path": "preview/shore_b-oblique.jpg",
+      "bytes": 8877,
+      "sha256": "6cdfb00993feb5266728c452414f68ec93446c51671e53f95abc16bd7f0f3a46"
+    },
+    {
+      "path": "preview/shore_b-side.jpg",
+      "bytes": 6014,
+      "sha256": "511124f65812d20db7d850c497b78ace24482b99171aac6d157678487cc03a09"
+    },
+    {
+      "path": "preview/shore_b-top.jpg",
+      "bytes": 8861,
+      "sha256": "02b51b802adb1dd38c038b67449760a4ce5d9e3105d29aca00ed35d11206ea10"
+    },
+    {
+      "path": "export/shore/shore_c.glb",
+      "bytes": 260784,
+      "sha256": "4b9a98eb34b35e10811871777aa7b808ea83abd2372aaa791a1a63fd9eae8641"
+    },
+    {
+      "path": "export/shore/shore_c_lod1.glb",
+      "bytes": 59752,
+      "sha256": "0542e9a3b84d92db9b829044680823d99e197b573ec8216302adbac438eab95b"
+    },
+    {
+      "path": "source/shore/shore_c.blend",
+      "bytes": 215908,
+      "sha256": "5c460b28ae6f43106d3a99ef16e9b2315a5c7e41c80d3fae7f7368caaeba464d"
+    },
+    {
+      "path": "preview/shore_c-back.jpg",
+      "bytes": 6239,
+      "sha256": "163bf2a5167121af913e717eb2fa2a39255f3c1bcc5df87cf5d45be4e40ac641"
+    },
+    {
+      "path": "preview/shore_c-front.jpg",
+      "bytes": 7322,
+      "sha256": "23138f90c43bd936c1016abe6d9120b1078a14cf5908ed55a44af36e1bd9dc8d"
+    },
+    {
+      "path": "preview/shore_c-oblique.jpg",
+      "bytes": 10345,
+      "sha256": "2a3e26a778682e7754bbcec1858189267f66ba12b645b6366465922deb7eaf43"
+    },
+    {
+      "path": "preview/shore_c-side.jpg",
+      "bytes": 6186,
+      "sha256": "5e94495aa2e983a64f63ef3b1a78a912fee5f6dc65ba7554fbbf5f774da4447b"
+    },
+    {
+      "path": "preview/shore_c-top.jpg",
+      "bytes": 10219,
+      "sha256": "3b0f001813ea206f3627644b869c3cc95919618022196cc7101962611e5cb227"
+    },
+    {
+      "path": "export/island/island_a.glb",
+      "bytes": 174580,
+      "sha256": "ac27e51a82d4f286b2d274f3b06c88fbb157ce7b89c41c79530b0caa0267c50f"
+    },
+    {
+      "path": "export/island/island_a_lod1.glb",
+      "bytes": 48732,
+      "sha256": "e6a5819ad10a8e87c73f546b6e0374a608457be786dc2458b5bad1cb71b39a3b"
+    },
+    {
+      "path": "source/island/island_a.blend",
+      "bytes": 254763,
+      "sha256": "e28039757602bee9535db1bc3ff0b877b4802cf97030dc1d8368dd1f473c3dce"
+    },
+    {
+      "path": "preview/island_a-back.jpg",
+      "bytes": 5331,
+      "sha256": "4827b7678534fe47d00e89c978c49faa704bac8ca66b6c098e0b34c72144002e"
+    },
+    {
+      "path": "preview/island_a-bottom.jpg",
+      "bytes": 7915,
+      "sha256": "67424838d01cb00e6f612a7e89fb8a20929a900d4a3d913d4c89787a823eaafa"
+    },
+    {
+      "path": "preview/island_a-front.jpg",
+      "bytes": 5122,
+      "sha256": "9b85d74e0b599a53dc25b71ec24ef4e1bebb4a63a195a2b1ac2b2b1a67c7eff3"
+    },
+    {
+      "path": "preview/island_a-oblique.jpg",
+      "bytes": 7100,
+      "sha256": "cb34b7e7f50970915c89f8656b3bf1b1d5c635db997b18ad4af50f1efe4bb9a1"
+    },
+    {
+      "path": "preview/island_a-side.jpg",
+      "bytes": 4867,
+      "sha256": "1f8a24aeddd452cb2f067e262b44db0b3a6aa40884f9971d5419e47fbf0adbff"
+    },
+    {
+      "path": "preview/island_a-top.jpg",
+      "bytes": 9182,
+      "sha256": "1a59750d77e9e3eec55394e1945da8f40263a6669db60229a1aa8c119b6c7004"
+    },
+    {
+      "path": "export/island/island_b.glb",
+      "bytes": 174580,
+      "sha256": "70f3a53b2de07d19cc4043efc7ac28d60be0633a8aeb7e491001ff75c549701f"
+    },
+    {
+      "path": "export/island/island_b_lod1.glb",
+      "bytes": 48728,
+      "sha256": "1dacac687bee4f4cf2f092743ecb6b04750e2b18afb1a73ea4aa87b4487c1553"
+    },
+    {
+      "path": "source/island/island_b.blend",
+      "bytes": 255367,
+      "sha256": "a9bdf3ac4f242d4a40e1630b6f70d381ee9093b3cd52d0db1cd1b2dd31367dcf"
+    },
+    {
+      "path": "preview/island_b-back.jpg",
+      "bytes": 5335,
+      "sha256": "79d3437001e0e181bda471ac116724afb935a4f072f34fb03d2a73572eb71c1d"
+    },
+    {
+      "path": "preview/island_b-bottom.jpg",
+      "bytes": 7840,
+      "sha256": "de7ca99e020e76d724718bc7e5dfdfa11192a9be2509d3244f00ede20ee81685"
+    },
+    {
+      "path": "preview/island_b-front.jpg",
+      "bytes": 5144,
+      "sha256": "e3993971053ed7b61c2e06c596bb1e3ded46d531bd76db1313c2648a9a2eb16e"
+    },
+    {
+      "path": "preview/island_b-oblique.jpg",
+      "bytes": 7208,
+      "sha256": "77ec881f37c9b2fe0d026514050057bcf0ced11f612df18f732cdd5c7fe2b0e1"
+    },
+    {
+      "path": "preview/island_b-side.jpg",
+      "bytes": 4819,
+      "sha256": "6052f2d105fc6cc2e97b7ff0b76eb553ba8bf7149c6d2e286a1579839a5bb48b"
+    },
+    {
+      "path": "preview/island_b-top.jpg",
+      "bytes": 9120,
+      "sha256": "c7bdd62c679f43ced2838a5a0ef0d9bda2512d8dab96ac01f5c29ca58287cd8f"
+    },
+    {
+      "path": "export/island/island_c.glb",
+      "bytes": 174580,
+      "sha256": "c3a066b91a47b789df4f703a9691ec584222185d0dd4c741b187dc91836c7da8"
+    },
+    {
+      "path": "export/island/island_c_lod1.glb",
+      "bytes": 48728,
+      "sha256": "87d696a2ddfe3c74a148cc01108440c8c9a0c6110590520126b398740eb7f2a7"
+    },
+    {
+      "path": "source/island/island_c.blend",
+      "bytes": 254817,
+      "sha256": "8ae4c71883ae52b881d114d1d07b5b6acf3ffce640c227f5ceb6a38d968a3086"
+    },
+    {
+      "path": "preview/island_c-back.jpg",
+      "bytes": 5285,
+      "sha256": "e5c8b7635d5cadc8fe420190ee514b4eb6831f855964d847175c4672e03ba22f"
+    },
+    {
+      "path": "preview/island_c-bottom.jpg",
+      "bytes": 7824,
+      "sha256": "56aa760a1c5248c77d0be10f691c48f018d1113f6d2ab22c24daf383b33ef390"
+    },
+    {
+      "path": "preview/island_c-front.jpg",
+      "bytes": 5203,
+      "sha256": "002203a479e15a99410122700d6f0a1fe32c765356913cec94d1b8b9b2ef3d43"
+    },
+    {
+      "path": "preview/island_c-oblique.jpg",
+      "bytes": 7125,
+      "sha256": "b7a6d695a71f41f3d397b82481d99d5f57e38f7f39a90c0220750366c8796ac2"
+    },
+    {
+      "path": "preview/island_c-side.jpg",
+      "bytes": 4953,
+      "sha256": "d0b10cb8f5304820db9841f25371521e2f430310915fdc246fd02c5b5d181b26"
+    },
+    {
+      "path": "preview/island_c-top.jpg",
+      "bytes": 9113,
+      "sha256": "afadf44f291e3904098b999b5a3b16cd9051fa8a81cb1f61c46133f2a6d5904c"
+    }
+  ]
+}

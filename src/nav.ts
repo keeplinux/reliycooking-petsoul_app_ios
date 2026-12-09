@@ -1,17 +1,25 @@
+import type { RoutineCheckpoint } from './planet-preview/types'
+
+export type PlanetRoute = {
+  name: 'home' | 'planetPreview'
+  layout?: 'world' | 'sample'
+  partners?: boolean
+  routine?: RoutineCheckpoint
+}
+
 export type View =
   | { name: 'splash' }
-  | { name: 'home' }
   | { name: 'mall' }
   | { name: 'purchase'; productId: string; variant?: number }
-  | { name: 'scan'; expectProductId?: string }
-  | { name: 'hotspot' }
-  | { name: 'provision'; payload: QrPayload; source: ProvisionSource }
+  | { name: 'scan'; expectProductId?: string; returnTo?: PlanetRoute }
+  | { name: 'hotspot'; returnTo?: PlanetRoute }
+  | { name: 'provision'; payload: QrPayload; source: ProvisionSource; returnTo?: PlanetRoute }
   | { name: 'settings' }
-  | { name: 'planetPreview' }
+  | PlanetRoute
   | { name: 'avatarPicker' }
-  | { name: 'device'; deviceId: string }
-  | { name: 'petCapture'; petId?: string }
-  | { name: 'petProfile'; petId: string }
+  | { name: 'device'; deviceId: string; returnTo?: PlanetRoute }
+  | { name: 'petCapture'; petId?: string; returnTo?: PlanetRoute }
+  | { name: 'petProfile'; petId: string; returnTo?: PlanetRoute }
 
 export type AccountMethod = 'phone' | 'wechat'
 
