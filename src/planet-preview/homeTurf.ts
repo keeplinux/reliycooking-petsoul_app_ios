@@ -1,6 +1,18 @@
 import * as T from 'three'
 
 const tileSize = 768
+export const homeTurfAssets = {
+  color: {
+    file: 'home-turf-color-v1.webp',
+    sha256: '1d8804a9952ad05ad049e6e46c37d719446a682514d6c4378a55bd4274a5ec34',
+  },
+  relief: {
+    file: 'home-turf-relief-v1.webp',
+    sha256: '8020e213392b96e87cbbac2298cbdf0f9804d04bd485f6fe2c481c04105cee2d',
+  },
+}
+
+export type HomeTurf = { color: T.Texture; relief?: T.Texture }
 
 export function createTurfTile() {
   const canvas = document.createElement('canvas')
@@ -60,9 +72,20 @@ export function createTurfTile() {
   return tex
 }
 
-export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, tile: T.Texture) {
-  shader.uniforms.uHomeTurf = { value: tile }
-  shader.fragmentShader = 'uniform sampler2D uHomeTurf;\n' + shader.fragmentShader
+export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, turf: HomeTurf) {
+  shader.uniforms.uHomeTurf = { value: turf.color }
+  shader.fragmentShader = `
+    uniform sampler2D uHomeTurf;
+    vec3 planetTurf(sampler2D tile, vec3 p, vec3 weights) {
+      return texture2D(tile, p.zy).rgb * weights.x
+        + texture2D(tile, p.xz).rgb * weights.y
+        + texture2D(tile, p.xy).rgb * weights.z;
+    }
+  ` + shader.fragmentShader
+  if (turf.relief) {
+    shader.uniforms.uHomeTurfRelief = { value: turf.relief }
+    shader.fragmentShader = 'uniform sampler2D uHomeTurfRelief;\n' + shader.fragmentShader
+  }
   shader.fragmentShader = shader.fragmentShader.replace(
     'diffuseColor.rgb *= mix(vec3(1.0), tint, homeMask);',
     `
@@ -71,13 +94,40 @@ export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, tile:
       vec3 turfRight = normalize(cross(vec3(0.0, 1.0, .001), turfOrigin));
       vec3 turfForward = normalize(cross(turfOrigin, turfRight));
       vec3 turfOffset = samplePoint - uHomeSampleCenter;
+      float grassTint = smoothstep(.035, .085, vColor.g - vColor.r)
+        * smoothstep(.08, .22, vColor.g - vColor.b);
+      float turfCover = max(homeMask, grassTint * (1.0 - vOceanData.y));
+      vec3 weights = pow(abs(normalize(samplePoint)), vec3(6.0));
+      weights /= weights.x + weights.y + weights.z;
+      vec3 globalUv = samplePoint * 2.35;
       vec2 turfUv = vec2(dot(turfOffset, turfRight), dot(turfOffset, turfForward)) * 2.35;
       turfUv += .031 * sin(turfUv.yx * 3.1 + vec2(.6, 1.9));
-      vec3 turfColor = texture2D(uHomeTurf, turfUv).rgb;
-      float turfLuminance = dot(turfColor, vec3(.24, .66, .10));
-      diffuseColor.rgb = mix(diffuseColor.rgb, turfColor * vec3(.89, 1.02, .61) * (1.0 + patches * .12), homeMask * .98);
-      float turfPixel = max(length(dFdx(turfUv)), length(dFdy(turfUv))) * 768.0;
-      surfaceHeight += homeMask * turfLuminance * .00047 * (1.0 - smoothstep(1.3, 7.0, turfPixel));
+      ${turf.relief ? `
+        turfUv.y = -turfUv.y;
+        vec3 turfColor = mix(planetTurf(uHomeTurf, globalUv, weights), texture2D(uHomeTurf, turfUv).rgb, homeMask);
+        vec3 turfRelief = mix(planetTurf(uHomeTurfRelief, globalUv, weights), texture2D(uHomeTurfRelief, turfUv).rgb, homeMask);
+        diffuseColor.rgb = mix(diffuseColor.rgb, turfColor * vec3(1.17, 1.06, .79) * (1.0 + patches * .13), turfCover);
+        float turfPixel = max(length(dFdx(turfUv)), length(dFdy(turfUv))) * 1024.0;
+        float resolvedFibre = 1.0 - smoothstep(1.05, 4.4, turfPixel);
+        surfaceHeight = mix(surfaceHeight, (turfRelief.r - .50) * .00034 * resolvedFibre, turfCover);
+      ` : `
+        vec3 turfColor = mix(planetTurf(uHomeTurf, globalUv, weights), texture2D(uHomeTurf, turfUv).rgb, homeMask);
+        float turfLuminance = dot(turfColor, vec3(.24, .66, .10));
+        diffuseColor.rgb = mix(diffuseColor.rgb, turfColor * vec3(.89, 1.02, .61) * (1.0 + patches * .12), turfCover * .98);
+        float turfPixel = max(length(dFdx(turfUv)), length(dFdy(turfUv))) * 768.0;
+        surfaceHeight += homeMask * turfLuminance * .00047 * (1.0 - smoothstep(1.3, 7.0, turfPixel));
+      `}
     `,
   )
+  if (turf.relief) {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, mix(.64, .94, turfRelief.g), turfCover);
+    `)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      float turfOcclusion = mix(1.0, turfRelief.b * .50 + .50, turfCover);
+      reflectedLight.indirectDiffuse *= turfOcclusion;
+    `)
+  }
 }

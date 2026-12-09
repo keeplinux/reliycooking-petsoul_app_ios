@@ -14,9 +14,11 @@ const readJSON = async path => JSON.parse(await readFile(path, 'utf8'))
 
 async function verify(directory) {
   const complete = await readJSON(join(directory, 'complete.json'))
-  assert.deepEqual(complete.captures, views, 'Capture bundle is incomplete')
+  const captures = complete.captures
+  assert.ok(captures?.length === views.length || captures?.length === views.length + 1, 'Capture bundle is incomplete')
+  assert.deepEqual(captures, captures.length === views.length ? views : [...views, 'bank'], 'Unexpected camera presets')
   const records = []
-  for (const view of views) {
+  for (const view of captures) {
     const metadata = await readJSON(join(directory, view + '.json'))
     const png = await readFile(join(directory, view + '.png'))
     assert.equal(metadata.capture, view, 'Wrong camera preset')
@@ -44,7 +46,7 @@ async function verify(directory) {
       assert.deepEqual(metadata[field], first[field], `Mixed capture bundle: ${field}`)
     }
   }
-  assert.equal(new Set(records.map(record => record.hash)).size, views.length, 'Multiple views contain the same screenshot')
+  assert.equal(new Set(records.map(record => record.hash)).size, captures.length, 'Multiple views contain the same screenshot')
   return records
 }
 
@@ -52,7 +54,9 @@ const first = await verify(captureDirectory)
 if (comparisonDirectory) {
   const second = await verify(comparisonDirectory)
   first.forEach(({ metadata }, index) => {
-    const current = second[index].metadata
+    const current = second[index]?.metadata
+    if (!current && metadata.capture === 'bank') return
+    assert.ok(current, 'Missing comparison view')
     assert.equal(current.capture, metadata.capture)
     assert.equal(current.device, metadata.device, 'Comparison uses different iPhone models')
     assert.equal(current.image.width, metadata.image.width, 'Comparison image widths differ')

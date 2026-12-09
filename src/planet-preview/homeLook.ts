@@ -1,10 +1,10 @@
 import type * as T from 'three'
-import { bindHomeTurf } from './homeTurf'
+import { bindHomeTurf, type HomeTurf } from './homeTurf'
 
 export type HomeMaterialSample = {
   center: { value: T.Vector3 }
   toPlanet: { value: T.Matrix3 }
-  turf?: T.Texture
+  turf?: HomeTurf
 }
 
 const terrain = new Set(['planet_surface', 'world_felt', 'grass_plush', 'landscape_stone', 'facility_stone', 'facility_moss'])
@@ -56,7 +56,7 @@ export function applyHomeMaterial(
   const compile = material.onBeforeCompile
   const cacheKey = material.customProgramCacheKey()
   const turf = name === 'planet_surface' ? sample.turf : undefined
-  material.customProgramCacheKey = () => cacheKey + ':home-material:' + name + (turf ? ':turf' : '')
+  material.customProgramCacheKey = () => cacheKey + ':home-material:' + name + (turf?.relief ? ':baked-turf' : turf ? ':turf' : '')
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer)
     shader.uniforms.uHomeSampleCenter = sample.center

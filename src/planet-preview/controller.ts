@@ -11,8 +11,10 @@ import { createHomeGround } from './homeGround'
 import { prepareHomeSurfaceDetail } from './homeSurfaceDetail'
 import { createHomeEnvironment } from './homeEnvironment'
 import { createHomeContactField } from './homeContact'
+import { applyHomeRiverCut, createHomeRiverCut, shapeHomeRiverbed } from './homeRiverCut'
 import { createHomeFountainFinish } from './homeFountain'
-import { createTurfTile } from './homeTurf'
+import { createTurfTile, homeTurfAssets, type HomeTurf } from './homeTurf'
+import type { HomeMaterialSample } from './homeLook'
 import type { FeltTextures, MotionUniforms } from './materials'
 import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
 
@@ -74,7 +76,7 @@ export function createPlanetPreview(
   const reviewParams = new URLSearchParams(location.search)
   const look = reviewParams.get('planetLook')
   const requestedReview = reviewParams.get('planetReview')
-  const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river')
+  const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river' || requestedReview === 'bank')
     ? requestedReview : null
   let reviewSeed = 2563
   const reviewRandom = review ? () => {
@@ -84,8 +86,8 @@ export function createPlanetPreview(
   let reviewingRiver = false
   const newMaterials = home && look !== 'original'
   const newLighting = newMaterials && look !== 'material'
-  const homeSample = newMaterials ? {
-    center: { value: new T.Vector3() }, toPlanet: { value: new T.Matrix3() }, turf: createTurfTile(),
+  const homeSample: HomeMaterialSample | undefined = newMaterials ? {
+    center: { value: new T.Vector3() }, toPlanet: { value: new T.Matrix3() },
   } : undefined
   const planetBasis = new T.Matrix4()
   renderer.toneMappingExposure = newLighting ? 1.04 : .98
@@ -141,6 +143,7 @@ export function createPlanetPreview(
   }
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
   let homeGround: ReturnType<typeof createHomeGround>
+  let homeRiverCut: ReturnType<typeof createHomeRiverCut> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
   const images: ImageBitmap[] = [], instancedMeshes: T.InstancedMesh[] = []
   type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; meshes: T.InstancedMesh[][] }
@@ -201,7 +204,7 @@ export function createPlanetPreview(
       roamingCatPositions: roamingCats?.positions(),
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
       planetCenterScreen: project(planet, 0),
-      homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles },
+      homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles, bedStones: homeGround.bedStones },
       waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
@@ -221,11 +224,9 @@ export function createPlanetPreview(
     loadedBytes += buffer.byteLength
     return buffer
   }
-  const loadTexture = async (file: string) => {
-    const entry = manifest!.textures.find(t => t.url === file)
-    if (!entry) throw new Error('材质清单缺失：' + file)
-    const buffer = await loadBytes(file, entry.sha256)
-    const image = await createImageBitmap(new Blob([buffer], { type: 'image/png' }))
+  const loadTextureBytes = async (file: string, sha256: string, mime: string) => {
+    const buffer = await loadBytes(file, sha256)
+    const image = await createImageBitmap(new Blob([buffer], { type: mime }))
     if (disposed) { image.close(); throw new Error('预览已关闭') }
     images.push(image)
     const texture = new T.Texture(image)
@@ -236,6 +237,33 @@ export function createPlanetPreview(
     texture.needsUpdate = true
     textures.add(texture)
     return texture
+  }
+  const loadTexture = async (file: string) => {
+    const entry = manifest!.textures.find(t => t.url === file)
+    if (!entry) throw new Error('材质清单缺失：' + file)
+    return loadTextureBytes(file, entry.sha256, 'image/png')
+  }
+  const loadHomeTurf = async (): Promise<HomeTurf | undefined> => {
+    if (!homeSample) return
+    if (look !== 'legacy-turf') {
+      try {
+        const [color, relief] = await Promise.all([homeTurfAssets.color, homeTurfAssets.relief]
+          .map(asset => loadTextureBytes(asset.file, asset.sha256, 'image/webp')))
+        for (const texture of [color, relief]) {
+          texture.repeat.set(1, 1)
+          texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+        }
+        return { color, relief }
+      } catch (error) {
+        if (disposed || abort.signal.aborted) throw error
+        console.warn('草坪贴图无法载入，使用内置草坪材质。', error)
+      }
+    }
+    const color = createTurfTile()
+    if (color) {
+      textures.add(color)
+      return { color }
+    }
   }
   const prepare = (root: T.Object3D, spec: ModelSpec) => {
     root.traverse(object => {
@@ -251,7 +279,13 @@ export function createPlanetPreview(
       if (world && name === 'riverbank_plush') object.userData.pickKind = '爪爪溪河岸'
       original.forEach(m => sourceMaterials.add(m))
       const flowerLeaf = homeSample && spec.id.startsWith('flower_') && name === 'foliage_plush'
-      const homeMaterial = flowerLeaf ? 'foliage_flower' : homeSample && object.name === 'meadow' && name === 'world_felt' ? 'meadow_pebble' : name
+      let homeMaterial = name
+      if (homeSample) {
+        if (flowerLeaf) homeMaterial = 'foliage_flower'
+        if (name === 'world_felt' && object.name === 'meadow') homeMaterial = 'meadow_pebble'
+        if (name === 'riverbank_plush' && object.name.startsWith('sandy_bed')) homeMaterial = 'home_riverbed'
+        if (name === 'riverbank_plush' && object.name.startsWith('riverbank')) homeMaterial = 'home_riverbank'
+      }
       if (homeSample) prepareHomeSurfaceDetail(object.geometry, homeMaterial)
       object.material = materialLibrary!.get(homeMaterial)
       object.customDepthMaterial = materialLibrary!.depth(name)
@@ -317,8 +351,13 @@ export function createPlanetPreview(
       }
     } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
-    const [color, normal, roughness] = await Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture))
-    if (homeSample && manifest.waterStation) homeSample.center.value.fromArray(manifest.waterStation.position)
+    const [[color, normal, roughness], turf] = await Promise.all([
+      Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture)), loadHomeTurf(),
+    ])
+    if (homeSample && manifest.waterStation) {
+      homeSample.center.value.fromArray(manifest.waterStation.position)
+      homeSample.turf = turf
+    }
     const contact = newLighting && homeSample ? createHomeContactField(manifest) : undefined
     if (contact) textures.add(contact.texture)
     materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact)
@@ -390,9 +429,26 @@ export function createPlanetPreview(
       })
       planet.add(waterStation)
       if (homeSample && look !== 'material') {
+        shapeHomeRiverbed(planet)
         homeGround = createHomeGround(
           planet, homeSample.center.value, motion, sun.position.clone().normalize(), geometries, sourceMaterials, manifest.crossings,
         )
+        const focus = manifest.waterway?.focus
+        if (focus) {
+          const middle = new T.Vector3().fromArray(focus.north).add(new T.Vector3().fromArray(focus.mouth)).setLength(3)
+          const cut = createHomeRiverCut(planet, middle)
+          homeRiverCut = cut
+          textures.add(cut.texture)
+          const land = materialLibrary.get('planet_surface')
+          const compile = land.onBeforeCompile
+          const key = land.customProgramCacheKey()
+          land.onBeforeCompile = function (shader, renderer) {
+            compile.call(this, shader, renderer)
+            applyHomeRiverCut(shader, cut)
+          }
+          land.customProgramCacheKey = () => key + ':river-cut'
+          land.needsUpdate = true
+        }
       }
     }
     if (home) updateCamera(0, true)
@@ -408,10 +464,14 @@ export function createPlanetPreview(
     renderer.compile(scene, camera)
     const focus = world && !partners?.skipLinkFocus ? new URLSearchParams(location.search).get('focus') : null
     if (world && partners?.routine) focusCatRoutine(false, partners.routine)
-    else if (home && manifest.waterway && (review === 'river' || reviewParams.get('planetSample') === 'river')) {
+    else if (home && manifest.waterway && (review === 'bank' || reviewParams.get('planetSample') === 'bank')) {
+      frameBankReview(manifest.waterway.focus)
+    }
+    else if (home && manifest.waterway && (review === 'river' || ['river', 'south'].includes(reviewParams.get('planetSample') ?? ''))) {
       reviewingRiver = true
       distanceTarget = 4.9
-      frameWalk(new T.Vector3().fromArray(manifest.waterway.focus.north))
+      const site = reviewParams.get('planetSample') === 'south' ? 'south' : 'north'
+      frameWalk(new T.Vector3().fromArray(manifest.waterway.focus[site]))
       updateCamera(0, true)
     }
     else if (focus === 'meadow' || focus === 'dunes') focusLandscape(focus)
@@ -620,6 +680,24 @@ export function createPlanetPreview(
     aimTarget.copy(position).setLength(position.length() + .035).applyQuaternion(walkRotation)
   }
 
+  function frameBankReview(focus: Record<'north' | 'south' | 'mouth', number[]>) {
+    reviewingRiver = true
+    const north = new T.Vector3().fromArray(focus.north)
+    const radial = north.clone().normalize()
+    const downstream = new T.Vector3().fromArray(focus.south).sub(north).projectOnPlane(radial).normalize()
+    const shore = radial.clone().cross(downstream).normalize()
+    const target = north.clone().addScaledVector(downstream, -.48).setLength(north.length())
+      .addScaledVector(shore, .043)
+    const eye = target.clone().addScaledVector(downstream, -.41).addScaledVector(shore, .17)
+      .addScaledVector(radial, .43)
+    const localBasis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, radial))
+    targetRotation = cameraFacing.clone().multiply(localBasis.invert())
+    distanceTarget = eye.length()
+    aimTarget.copy(target).applyQuaternion(targetRotation)
+    zoomTarget = 1
+    updateCamera(0, true)
+  }
+
   function focusLandscape(view: LandscapeView) {
     const position = manifest?.landscapeFocus?.[view]
     if (!position) return
@@ -790,6 +868,7 @@ export function createPlanetPreview(
     const hits = raycaster.intersectObjects(planet.children, true)
     const hit = hits.find(h => {
       if (h.object === ring) return false
+      if (h.object.name === 'continents' && homeRiverCut?.contains(planet.worldToLocal(h.point.clone()))) return false
       for (let object: T.Object3D | null = h.object; object && object !== planet; object = object.parent) {
         if (!object.visible) return false
       }
@@ -1214,7 +1293,7 @@ export function createPlanetPreview(
       document.removeEventListener('visibilitychange', visibility)
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
       textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()
-      skyEnvironment?.dispose(); homeSample?.turf?.dispose()
+      skyEnvironment?.dispose()
       sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
     },
   }

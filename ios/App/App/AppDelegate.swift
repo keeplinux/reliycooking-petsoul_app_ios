@@ -36,7 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private var planetReviewStarted = false
 
     private enum PlanetReviewView: String, CaseIterable {
-        case opening, close, river
+        case opening, close, river, bank
     }
 
     private func startPlanetReviewIfRequested() {
@@ -50,7 +50,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let id = argument("--planet-review-id") ?? UUID().uuidString
         let look = argument("--planet-review-look") ?? "lit"
         guard id.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression) != nil,
-              ["original", "material", "lit"].contains(look) else {
+              ["original", "material", "lit", "legacy-turf"].contains(look) else {
             NSLog("Planet review arguments are invalid")
             return
         }
@@ -135,7 +135,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                     switch view {
                     case .opening: self.capturePlanetReview(.close, look: look, directory: directory, attempts: 60)
                     case .close: self.capturePlanetReview(.river, look: look, directory: directory, attempts: 60)
-                    case .river:
+                    case .river: self.capturePlanetReview(.bank, look: look, directory: directory, attempts: 60)
+                    case .bank:
                         let result = ["directory": directory.lastPathComponent, "captures": PlanetReviewView.allCases.map(\.rawValue)] as [String: Any]
                         try self.writePlanetReviewJSON(result, to: directory.appendingPathComponent("complete.json"))
                         NSLog("Planet review capture complete: %@", directory.lastPathComponent)

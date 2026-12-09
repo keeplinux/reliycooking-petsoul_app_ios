@@ -62,7 +62,7 @@ export type PreviewMetrics = {
   routineCatScreen?: number[]
   waterStationScreen?: number[]
   planetCenterScreen?: number[]
-  homeGround?: { blades: number; pebbles: number }
+  homeGround?: { blades: number; pebbles: number; bedStones: number }
   waterStationCatScreen?: number[]
   roamingCatPositions?: number[][]
   sceneCatBreeds?: string[]

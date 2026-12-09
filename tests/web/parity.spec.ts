@@ -131,6 +131,7 @@ test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复�
   const initial = await metrics()
   expect(initial.homeGround.blades).toBeGreaterThan(10_000)
   expect(initial.homeGround.pebbles).toBeGreaterThan(10)
+  expect(initial.homeGround.bedStones).toBeGreaterThan(300)
   const pinch = (from: number, to: number) => canvas.evaluate((element, { from, to }) => {
     const dispatch = (type: string, id: number, x: number) => {
       element.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: 240, bubbles: true }))
@@ -208,8 +209,24 @@ test('真机审核机位固定动画并保留用户保存的视角', async ({ pa
     return metrics()
   }
   const opening = await readFrame()
+  const turfAssets = ['home-turf-color-v1.webp', 'home-turf-relief-v1.webp']
+    .map(name => origin + '/planet-preview/' + name)
+  const turfResponses: { url: string; ok: boolean }[] = []
+  const renderErrors: string[] = []
+  page.on('response', response => {
+    const url = response.url()
+    if (turfAssets.includes(url)) turfResponses.push({ url, ok: response.ok() })
+  })
+  page.on('pageerror', error => renderErrors.push(error.message))
+  page.on('console', message => {
+    if (/WebGLProgram|Shader Error|INVALID_OPERATION|草坪贴图无法载入/i.test(message.text())) renderErrors.push(message.text())
+  })
   await page.goto(origin + '/?planetReview=close')
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   const close = await readFrame()
+  expect(turfResponses.sort((a, b) => a.url.localeCompare(b.url)))
+    .toEqual(turfAssets.map(url => ({ url, ok: true })))
+  expect(renderErrors).toEqual([])
   expect(close.simulationTime).toBe(0)
   expect(close.rootQuaternion).not.toEqual(opening.rootQuaternion)
   expect(close.roamingCatPositions).toEqual(opening.roamingCatPositions)
@@ -220,6 +237,12 @@ test('真机审核机位固定动画并保留用户保存的视角', async ({ pa
   expect(Math.hypot(...repeated.waterStationScreen.map((value: number, axis: number) => value - close.waterStationScreen[axis])))
     .toBeLessThan(.01)
   expect(await page.evaluate(key => localStorage.getItem(key), STATION_HOME_VIEW_KEY)).toBe(saved)
+  await page.goto(origin + '/?planetReview=bank')
+  const bank = await readFrame()
+  expect(bank.homeGround.pebbles).toBeGreaterThan(80)
+  expect(bank.homeGround.bedStones).toBeGreaterThan(300)
+  expect(bank.rootQuaternion).not.toEqual(close.rootQuaternion)
+  expect(renderErrors).toEqual([])
 })
 
 test('首次绑定沿用默认饮水机的位置，并合并同一台待配网设备', () => {

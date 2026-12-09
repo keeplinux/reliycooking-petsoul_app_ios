@@ -3,6 +3,7 @@ import { animateOcean } from './ocean'
 import { applyHomeMaterial, type HomeMaterialSample } from './homeLook'
 import { applyHomeContact, type HomeContactField } from './homeContact'
 import { applyCreekSurface } from './homeWater'
+import { applyHomeRiverbed } from './homeRiverbed'
 
 export type FeltTextures = { color: T.Texture; normal: T.Texture; roughness: T.Texture }
 export type MotionUniforms = {
@@ -86,16 +87,22 @@ export function createFeltMaterials(
     if (existing) return existing
     const water = ['water_flow','creek_flow','estuary_flow'].includes(name)
     const homeCreek = !!sample && name === 'creek_flow'
+    const homeBed = name === 'home_riverbed' || name === 'home_riverbank'
     const face = name === 'cat_face'
     const planetSurface = name === 'planet_surface'
     const mat = new T.MeshPhysicalMaterial({
       name, transparent: name === 'estuary_flow' || homeCreek, depthWrite: name !== 'estuary_flow' && !homeCreek, vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
-      sheen: water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
-      map: face || water ? null : textures.color,
-      normalMap: face ? null : textures.normal, roughnessMap: water || face ? null : textures.roughness,
+      sheen: homeBed ? 0 : water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
+      map: face || water || homeBed ? null : textures.color,
+      normalMap: face || homeBed ? null : textures.normal, roughnessMap: water || face || homeBed ? null : textures.roughness,
       normalScale: new T.Vector2().setScalar(water ? .14 : name === 'cloud_felt' ? .18 : (name === 'world_felt' || planetSurface) ? .28 : name === 'basalt_felt' ? .36 : name === 'polar_felt' ? .34 : name === 'facility_wood' ? .42 : .7),
       side: name === 'grass_plush' ? T.DoubleSide : T.FrontSide,
     })
+    if (homeBed) {
+      mat.roughness = name === 'home_riverbank' ? .87 : .76
+      mat.onBeforeCompile = shader => applyHomeRiverbed(shader, motion.waterTime, name === 'home_riverbank')
+      mat.customProgramCacheKey = () => name + '-v1'
+    }
     if (planetSurface) {
       mat.onBeforeCompile = shader => animateOcean(shader,motion.waterTime,motion.oceanDetail)
       mat.customProgramCacheKey = () => 'planet-ocean-v1'

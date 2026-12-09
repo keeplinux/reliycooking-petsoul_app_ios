@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { MotionUniforms } from './materials'
-import { createPebbleSurface, removeCoarsePebbles } from './homePebbles'
+import { buildHomeRiverStones, removeCoarsePebbles } from './homePebbles'
 
 const up = new T.Vector3(0, 1, 0)
 const patchRadius = 1.34
@@ -26,7 +26,7 @@ export function createHomeGround(
   geometries: Set<T.BufferGeometry>, materials: Set<T.Material>,
   crossings: { connections: number[][] }[] = [],
 ) {
-  const terrain: Surface[] = [], water: Surface[] = [], banks: Surface[] = []
+  const terrain: Surface[] = [], water: Surface[] = [], banks: Surface[] = [], bed: Surface[] = []
   planet.updateWorldMatrix(true, true)
   const inverse = planet.matrixWorld.clone().invert()
   planet.traverse(object => {
@@ -35,8 +35,9 @@ export function createHomeGround(
     if (object.name === 'continents') terrain.push(surface)
     if (object.name === 'creek') water.push(surface)
     if (object.name.startsWith('riverbank') && object.geometry.attributes.uv) banks.push(surface)
+    if (object.name.startsWith('sandy_bed') && object.geometry.attributes.uv) bed.push(surface)
     if (object.name.startsWith('bank_flowers_and_stones')) {
-      removeCoarsePebbles(object.geometry, surface.toPlanet, center, patchRadius)
+      removeCoarsePebbles(object.geometry)
     }
   })
   if (!terrain.length) return
@@ -45,7 +46,8 @@ export function createHomeGround(
   const patchRight = new T.Vector3().crossVectors(up, center).normalize()
   if (patchRight.lengthSq() === 0) patchRight.set(1, 0, 0)
   const patchForward = new T.Vector3().crossVectors(center, patchRight).normalize()
-  const waterKey = (p: T.Vector3) => Math.floor(p.dot(patchRight) / wetCell) + 512 * Math.floor(p.dot(patchForward) / wetCell)
+  const shingle = buildHomeRiverStones(planet, patchRight, patchForward, banks, bed, crossings, geometries, materials)
+  const waterKey = (p: T.Vector3) => Math.floor(p.x / wetCell) + 512 * Math.floor(p.y / wetCell) + 262144 * Math.floor(p.z / wetCell)
   const wetCells = new Set<number>()
   const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3()
   const ab = new T.Vector3(), ac = new T.Vector3()
@@ -55,7 +57,6 @@ export function createHomeGround(
       a.fromBufferAttribute(positions, index?.getX(offset) ?? offset).applyMatrix4(toPlanet)
       b.fromBufferAttribute(positions, index?.getX(offset + 1) ?? offset + 1).applyMatrix4(toPlanet)
       c.fromBufferAttribute(positions, index?.getX(offset + 2) ?? offset + 2).applyMatrix4(toPlanet)
-      if (a.distanceToSquared(center) > (patchRadius + .18) ** 2) continue
       ab.subVectors(b, a); ac.subVectors(c, a)
       const steps = Math.max(1, Math.ceil(Math.max(ab.length(), ac.length(), b.distanceTo(c)) / (.44 * wetCell)))
       for (let row = 0; row <= steps; row++) {
@@ -66,7 +67,14 @@ export function createHomeGround(
       }
     }
   }
-  const isWet = (p: T.Vector3) => wetCells.has(waterKey(p))
+  const wetSurface = new T.Vector3()
+  const isWet = (p: T.Vector3) => {
+    const radius = p.length()
+    for (let offset = -.015; offset <= .031; offset += .015) {
+      if (wetCells.has(waterKey(wetSurface.copy(p).multiplyScalar(1 + offset / radius)))) return true
+    }
+    return false
+  }
   const bladeGeometry = new T.BufferGeometry()
   const bladePositions: number[] = [], bladeUvs: number[] = [], bladeIndices: number[] = [], bladeDirections: number[] = []
   // Long, curved blades occupy the gaps between roots when viewed from above.
@@ -202,6 +210,7 @@ export function createHomeGround(
     const positions = geometry.attributes.position
     const index = geometry.index
     const ocean = geometry.attributes._oceandata
+    const color = geometry.attributes.color
     for (let offset = 0; offset < (index?.count ?? positions.count); offset += 3) {
       const ia = index?.getX(offset) ?? offset
       const ib = index?.getX(offset + 1) ?? offset + 1
@@ -210,39 +219,41 @@ export function createHomeGround(
       a.fromBufferAttribute(positions, ia).applyMatrix4(toPlanet)
       b.fromBufferAttribute(positions, ib).applyMatrix4(toPlanet)
       c.fromBufferAttribute(positions, ic).applyMatrix4(toPlanet)
-      if (a.distanceToSquared(center) > 2.35 && b.distanceToSquared(center) > 2.35 && c.distanceToSquared(center) > 2.35) continue
+      const near = Math.min(a.distanceToSquared(center), b.distanceToSquared(center), c.distanceToSquared(center)) < 2.35
+      if (!near && (!color || [ia, ib, ic].some(i => color.getY(i) - color.getX(i) < .055 || color.getY(i) < color.getZ(i) * 1.4))) continue
       const area = ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() * .5
-      const samples = Math.floor(area * 15700 + random())
+      const samples = Math.floor(area * (near ? 15700 : 1800) + random())
       for (let index = 0; index < samples; index++) {
         const u = Math.sqrt(random()), v = random()
         point.copy(a).multiplyScalar(1 - u).addScaledVector(b, u * (1 - v)).addScaledVector(c, u * v)
         const radial = normal.copy(point).normalize()
         const edge = point.distanceTo(center)
-        const density = 1 - T.MathUtils.smoothstep(edge, .93, patchRadius)
-        if (density < random() || inFootprint() || isWet(point)) continue
+        const density = near ? Math.max(.13, 1 - T.MathUtils.smoothstep(edge, .93, patchRadius)) : 1
+        if (density < random() || inFootprint() || isWet(point) || shingle.nearPebble(point, -.0015)) continue
         const rootX = point.dot(patchRight), rootY = point.dot(patchForward)
         const gridX = Math.floor(rootX / rootSpacing), gridY = Math.floor(rootY / rootSpacing)
         const key = gridX + gridY * rootGridStride
-        if (roots.has(key)) continue
+        if (near && roots.has(key)) continue
         let intersects = false
-        for (let y = -1; y <= 1 && !intersects; y++) {
+        for (let y = -1; near && y <= 1 && !intersects; y++) {
           for (let x = -1; x <= 1 && !intersects; x++) {
             const neighbor = roots.get(key + x + y * rootGridStride)
             if (neighbor && (neighbor.x - rootX) ** 2 + (neighbor.y - rootY) ** 2 < rootSpacing ** 2) intersects = true
           }
         }
         if (intersects) continue
-        roots.set(key, { x: rootX, y: rootY })
+        if (near) roots.set(key, { x: rootX, y: rootY })
         const length = .010 + random() ** 1.10 * .012
         pose.position.copy(point).addScaledVector(radial, -.0007)
         direction.copy(fieldDirection).addScaledVector(radial, -fieldDirection.dot(radial)).normalize()
+        if (direction.lengthSq() < .01) direction.copy(patchRight).projectOnPlane(radial).normalize()
         side.crossVectors(radial, direction)
         pose.quaternion.setFromRotationMatrix(bladeBasis.makeBasis(side, radial, direction))
         pose.rotateY((random() - .5) * 1.5 + Math.sin(point.x * 16 - point.z * 19) * .26)
         pose.scale.set(length * (.80 + random() * .36), length, length)
         pose.updateMatrix()
         tone.copy(dark).lerp(lightGrass, random() * .66 + .12 * Math.sin(point.x * 31 + point.z * 23) + .16)
-        const patchKey = Math.floor(point.dot(patchRight) / .36) + 64 * Math.floor(point.dot(patchForward) / .36)
+        const patchKey = Math.floor(point.x / .45) + 64 * Math.floor(point.y / .45) + 4096 * Math.floor(point.z / .45)
         let patch = patches.get(patchKey)
         if (!patch) {
           patch = { matrices: [], colors: [] }
@@ -265,59 +276,23 @@ export function createHomeGround(
     blades.computeBoundingSphere()
     if (blades.boundingSphere) blades.boundingSphere.radius += .03
     planet.add(blades)
-    return { blades, count }
+    return { blades, count, center: blades.boundingSphere!.center }
   })
 
-  const gravel = createPebbleSurface()
-  geometries.add(gravel.geometry)
-  materials.add(gravel.material)
-  const deckSpans = crossings.filter(({ connections }) => connections.length === 2)
-    .map(({ connections }) => new T.Line3(new T.Vector3().fromArray(connections[0]), new T.Vector3().fromArray(connections[1])))
-  const deckPoint = new T.Vector3()
-  const pebbleSites: T.Vector3[] = []
-  for (const { geometry, toPlanet } of banks) {
-    const positions = geometry.attributes.position, uv = geometry.attributes.uv
-    for (let index = 0; index < positions.count; index++) {
-      if (uv.getY(index) < .24 || uv.getY(index) > .76) continue
-      point.fromBufferAttribute(positions, index).applyMatrix4(toPlanet)
-      if (point.distanceToSquared(center) > patchRadius ** 2 || pebbleSites.some(site => site.distanceToSquared(point) < .0017)) continue
-      if (deckSpans.some(span => span.closestPointToPoint(point, true, deckPoint).distanceToSquared(point) < .0084)) continue
-      if (random() < .29) continue
-      pebbleSites.push(point.clone())
-    }
-  }
-  if (pebbleSites.length) {
-    const pebbles = new T.InstancedMesh(gravel.geometry, gravel.material, pebbleSites.length)
-    pebbles.name = 'home-river-pebbles'
-    pebbles.raycast = () => {}
-    pebbles.castShadow = pebbles.receiveShadow = true
-    pebbleSites.forEach((site, index) => {
-      const size = .009 + random() ** 1.34 * .020
-      normal.copy(site).normalize()
-      pose.position.copy(site).addScaledVector(normal, -.0006 - .002 * random())
-      pose.quaternion.setFromUnitVectors(up, normal)
-      pose.rotateY(random() * Math.PI * 2)
-      pose.scale.set(size, size * (.40 + random() * .2), size * (.65 + random() * .3))
-      pose.updateMatrix()
-      pebbles.setMatrixAt(index, pose.matrix)
-      tone.set('#cfc6b4').lerp(new T.Color('#9f9d91'), random() * .62)
-      pebbles.setColorAt(index, tone)
-    })
-    pebbles.computeBoundingSphere()
-    planet.add(pebbles)
-  }
-  const view = new T.Vector3()
+  const view = new T.Vector3(), inverseRotation = new T.Quaternion()
   return {
     update(camera: T.PerspectiveCamera, pixels: number, lowQuality: boolean) {
-      view.copy(center).applyQuaternion(planet.quaternion)
-      const apparent = pixels * .02 / Math.max(.2, view.distanceTo(camera.position))
-      fade.value = T.MathUtils.smoothstep(apparent, 1.35, 3.3)
-      for (const { blades, count } of batches) {
-        blades.visible = fade.value > .005
-        blades.count = lowQuality ? Math.floor(count * .53) : count
+      fade.value = 1
+      view.copy(camera.position).applyQuaternion(inverseRotation.copy(planet.quaternion).invert())
+      for (const { blades, count, center } of batches) {
+        const apparent = pixels * .02 / Math.max(.2, view.distanceTo(center))
+        const fraction = T.MathUtils.smoothstep(apparent, 1.35, 3.3)
+        blades.count = Math.floor(count * fraction * (lowQuality ? .53 : 1))
+        blades.visible = blades.count > 0
       }
     },
     blades: count * bladeFan.length,
-    pebbles: pebbleSites.length,
+    pebbles: shingle.pebbles,
+    bedStones: shingle.bedStones,
   }
 }
