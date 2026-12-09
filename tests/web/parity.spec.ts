@@ -228,6 +228,7 @@ test('真机审核机位固定动画并保留用户保存的视角', async ({ pa
     .toEqual(turfAssets.map(url => ({ url, ok: true })))
   expect(renderErrors).toEqual([])
   expect(close.simulationTime).toBe(0)
+  expect(close.cloudDriftDeg).toBe(0)
   expect(close.rootQuaternion).not.toEqual(opening.rootQuaternion)
   expect(close.roamingCatPositions).toEqual(opening.roamingCatPositions)
   await page.reload()
@@ -242,6 +243,7 @@ test('真机审核机位固定动画并保留用户保存的视角', async ({ pa
   expect(bank.homeGround.pebbles).toBeGreaterThan(80)
   expect(bank.homeGround.bedStones).toBeGreaterThan(300)
   expect(bank.rootQuaternion).not.toEqual(close.rootQuaternion)
+  expect(bank.cloudDriftDeg).toBe(0)
   expect(renderErrors).toEqual([])
 })
 

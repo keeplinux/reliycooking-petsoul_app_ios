@@ -250,6 +250,29 @@ test('整球水面可独立冻结和恢复，环境暂停与减少动态会同�
   expect(errors).toEqual([])
 })
 
+test('云层随统一时钟绕极轴漂移，暂停与减少动态时冻结', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, url + '&layout=world')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect.poll(async () => (await metrics(page)).cloudDriftDeg).toBeGreaterThan(.05)
+  const running = await metrics(page)
+  // The drift is a pure function of the shared clock: 0.6° per simulated second.
+  expect(running.cloudDriftDeg).toBeCloseTo(running.simulationTime * .6, 2)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button('环境').click()
+  await button('暂停动态').click()
+  await expect.poll(async () => (await metrics(page)).paused).toBeTruthy()
+  const paused = (await metrics(page)).cloudDriftDeg
+  await page.waitForTimeout(600)
+  expect((await metrics(page)).cloudDriftDeg).toBe(paused)
+  await button('继续动态').click()
+  await expect.poll(async () => (await metrics(page)).cloudDriftDeg).toBeGreaterThan(paused)
+  await button('减少动态').click()
+  const reduced = (await metrics(page)).cloudDriftDeg
+  await page.waitForTimeout(600)
+  expect((await metrics(page)).cloudDriftDeg).toBe(reduced)
+})
+
 test('猫咪行程从星球入口和直达链接自动播放，并可暂停和继续', async ({ page }) => {
   await open(page, url + '&layout=world')
   const button = (name: string) => page.getByRole('button', { name, exact: true })

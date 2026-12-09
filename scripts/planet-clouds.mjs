@@ -1,6 +1,9 @@
 import { publishModel } from './planet-model-file.mjs'
 import { Matrix4, Quaternion, Vector3, MathUtils } from 'three'
 
+// The layer drifts around the polar axis, so it must clear the tallest canopy (radius 3.56) and the volcano (3.36).
+const ALTITUDE = .72
+
 const catalog = {
   cloud_cumulus_a: [
     ['eastern-cumulus', 83, 36, 1.04, 8],
@@ -26,7 +29,7 @@ export async function buildCloudModels(output, radiusAt) {
       const frame = new Matrix4().makeBasis(east,up,east.clone().cross(up))
       const orientation = new Quaternion().setFromRotationMatrix(frame)
         .multiply(new Quaternion().setFromAxisAngle(new Vector3(0,1,0), MathUtils.degToRad(yaw)))
-      return {id, position:up.clone().multiplyScalar(radiusAt(up)+.39).toArray(), quaternion:orientation.toArray(), scale}
+      return {id, position:up.clone().multiplyScalar(radiusAt(up)+ALTITUDE).toArray(), quaternion:orientation.toArray(), scale}
     })
     for (const lod of [0, 1]) {
       specs.push({...await publishModel(output,asset,lod),role:'cloud',instances})

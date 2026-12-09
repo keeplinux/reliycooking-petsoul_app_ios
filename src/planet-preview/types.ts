@@ -67,4 +67,5 @@ export type PreviewMetrics = {
   roamingCatPositions?: number[][]
   sceneCatBreeds?: string[]
   waterStationFocused?: boolean
+  cloudDriftDeg?: number
 }

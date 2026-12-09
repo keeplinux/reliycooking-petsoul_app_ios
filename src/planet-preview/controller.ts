@@ -24,6 +24,8 @@ const BASE = import.meta.env.BASE_URL + 'planet-preview/'
 const UP = new T.Vector3(0, 1, 0)
 const Z = new T.Vector3(0, 0, 1)
 const MAX_ZOOM = 24
+// Clouds circle the polar axis with the wind: 0.6°/s, one revolution every ten minutes.
+const CLOUD_DRIFT = T.MathUtils.degToRad(.6)
 const defaults: PreviewOptions = { wind: true, water: true, paused: false, reducedMotion: false, lowQuality: false }
 
 export interface PreviewController {
@@ -205,7 +207,8 @@ export function createPlanetPreview(
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
       planetCenterScreen: project(planet, 0),
       homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles, bedStones: homeGround.bedStones },
-      waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused })
+      waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused,
+      cloudDriftDeg: clouds.length ? Math.round(T.MathUtils.radToDeg(simulationTime * CLOUD_DRIFT) * 1000) / 1000 : undefined })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
     object.position.fromArray(placement.position)
@@ -1179,9 +1182,10 @@ export function createPlanetPreview(
         }
       }
     }
+    const cloudDrift = simulationTime * CLOUD_DRIFT
     for (const {mesh, lod, phase} of clouds) {
       mesh.visible = lod === (options.lowQuality || distance > 6.6 ? 1 : 0)
-      mesh.rotation.y = .015 * (Math.sin(simulationTime * .085 + phase) - Math.sin(phase))
+      mesh.rotation.y = cloudDrift + .015 * (Math.sin(simulationTime * .085 + phase) - Math.sin(phase))
       mesh.rotation.z = .004 * Math.sin(simulationTime * .11)
     }
     renderer.info.reset()
