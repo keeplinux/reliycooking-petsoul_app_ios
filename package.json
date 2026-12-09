@@ -16,7 +16,6 @@
     "verify:parity": "node scripts/verify-parity.mjs",
     "build:ios": "npm run sync:ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath .build/ios CODE_SIGNING_ALLOWED=NO build",
     "test:web": "playwright test --project=ios-webkit",
-    "verify:baseline": "node scripts/verify-baseline.mjs",
     "test:ios": "sh scripts/test-ios.sh",
     "release:ios": "sh scripts/release-ios.sh",
     "install:ios": "sh scripts/install-ios.sh",

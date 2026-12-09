@@ -54,9 +54,8 @@ JS→ArkTS 仅暴露 SilifieldNative.invoke(string)：
 
 ```sh
 npm ci
-npm run sync
-npm run verify:parity
-npm run verify:baseline
+npm run sync:harmony
+npm run verify:parity -- --all
 npm run verify:water-protocol
 npm run test:web
 npm run build:harmony
@@ -65,7 +64,9 @@ npm run verify:harmony-package
 node scripts/build-harmony.mjs --release
 ```
 
-sync 同时更新 Capacitor 两端和鸿蒙 rawfile，verify:parity 校验三端全部资源 SHA-256。仅运行 build/sync:harmony 后若两端资源落后，parity 应失败，不自动跳过。
+sync:harmony 更新鸿蒙 rawfile，verify:parity --all 校验三端全部资源 SHA-256。若其他端资源落后，parity 应失败，不自动跳过。当前 Android 与鸿蒙包内还是暂停前的旧资源，parity --all 会失败，这是预期；复刻时先同步三端再校验。
+
+`npm run verify:baseline`（安卓 v1.3.16 基线校验）已于 2026-12-09 停用：iOS 已有意偏离该基线，Android 之后按 iOS 复刻。基线记录保留在 `docs/verification/android-baseline.json`。
 
 工程打开目录为 harmony/，需要华为 DevEco Studio 与 HarmonyOS SDK。工程初始 API12 / modelVersion5.0.0；使用更新 IDE 时按其官方工程升级检查处理，不从未知镜像下载编译器或更换成 Android 项目。build-harmony.mjs 可通过 DEVECO_HOME 或 HVIGORW_JS 指定已有工具。先在 IDE 完成工程同步及 SDK 安装。
 
