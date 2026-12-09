@@ -5,6 +5,7 @@
 - 状态：阶段0已执行并形成交付；资料基线就绪，三端运行/真机验收有待办，见[执行报告](阶段0交付/PHASE0_REVIEW.md)。
 - 配套文档：[阶段 0：基线与验收规格](阶段0_基线与验收规格规划.md)。
 - 适用平台：iOS、Android、HarmonyOS NEXT。
+- 最新状态：[项目现状](../../../docs/STATUS.md)（2026-12-09）。本文保留为 2026-11-25 的规划记录，其中"当前"字样不代表现状。
 
 ## 1. 目标与范围
 
@@ -44,7 +45,7 @@
 
 ### 2.2 技术基线
 
-- 共享端：React、TypeScript、Three.js；当前首页实现位于 `src/components/HomeScene.tsx`。
+- 共享端：React、TypeScript、Three.js；当前首页实现位于 `src/views/PlanetPreview.tsx` 与 `src/planet-preview/`（`src/components/HomeScene.tsx` 已于 2026-12-09 删除）。
 - iOS / Android 宿主：Capacitor。
 - HarmonyOS NEXT 宿主：ArkTS Stage + ArkWeb。
 - 现有首页包含实时三维星球、旋转缩放、程序化猫咪行为和猫/设备点击处理，可作为接入基础。
@@ -159,7 +160,7 @@ React 负责页面与业务状态；高频动画留在独立运行循环中。�
 
 - `output/planets/PRODUCTION_PLAN.md`：历史静态总览资产计划，保留备查。
 - `harmony/README.md`、`harmony/HARMONY_PORT_PLAN.md`、`docs/verification/HARMONY_2026-10-20.md`：历史 NEXT 状态与边界，本轮重新验证。
-- `package.json`、`capacitor.config.ts`、`src/components/HomeScene.tsx`：当前共享渲染与接入基础。
+- `package.json`、`capacitor.config.ts`、`src/views/PlanetPreview.tsx`、`src/planet-preview/`：当前共享渲染与接入基础。
 
 技术资料：
 

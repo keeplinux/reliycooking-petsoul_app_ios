@@ -1,80 +1,75 @@
 # 硅宠场域 · Pet Smart App
 
-统一 React + TypeScript + Three.js 前端；Android 与 iOS 使用 Capacitor 8。
-本次以 keeplinux/pet-smart-app 的 `2e92bf6f85841c51f072fd1a809e503e7cba0634`（v1.3.16）为基准导入。
-旧 SwiftUI 原型及其设计/开发规划已移除，可从 Git 历史恢复。
+React + TypeScript + Three.js 统一前端，Capacitor 8 封装原生壳。登录后的首页是一颗可旋转、可缩放、可点击的 3D 猫咪星球。
+
+- 当前只开发 iOS（用户决定 D07，2026-11-25）。Android 与 HarmonyOS 暂停，等 iOS 完成后用同一份 `src/` 直接复刻。
+- 功能现状、待验收项和已知问题见 [项目现状](docs/STATUS.md)。
 
 ## 目录
 
-- `src/`：双端共享的页面、状态、原型数据与 3D 场景。
-- `src/platform/`：原生能力适配边界，目前包含相机。
-- `public/`：共享字体、图片等资源。
-- `android/`：原安卓工程，包名 com.pawlink.petwater。
-- `ios/`：Capacitor iOS 工程，同一包名，最低 iOS 16，iPhone 竖屏。
-- `harmony/`：HarmonyOS NEXT ArkTS/ArkWeb 工程与接入方案，已完成原生编译与 NEXT 模拟器验证；真机签名验收待完成。
-- `docs/verification/`：本次迁移验证结果与限制。
-- `tests/ios/`：独立 XCUITest 导航/持久化验收工程。
+| 路径 | 内容 |
+| --- | --- |
+| `src/` | 双端共享的页面、状态、3D 星球与原型数据 |
+| `src/platform/` | 原生能力适配边界：相机、扫码、BLE、设备协议、鸿蒙桥 |
+| `src/planet-preview/` | 3D 星球模块：资产加载、材质、猫、设施、首页近景 |
+| `public/planet-preview/` | 星球运行时资产：`world.json`、112 个 GLB、毛毡与草坪贴图，约 17 MB |
+| `ios/` | Capacitor iOS 工程（活跃），最低 iOS 16，iPhone 竖屏 |
+| `android/` | Capacitor Android 工程（暂停，复刻模板） |
+| `harmony/` | HarmonyOS NEXT ArkTS/ArkWeb 工程（暂停，复刻模板） |
+| `firmware/`、`protocol/` | ESP32-S3 参考固件与设备协议 Schema |
+| `scripts/` | 星球资产构建、iOS 构建/测试/发布、资源校验脚本 |
+| `tests/web/`、`tests/ios/` | Playwright（iOS WebKit）与 XCUITest 验收 |
+| `docs/` | 项目现状、硬件协议、iOS 发布、验收记录 |
+| `素材/`、`output/` | 美术源文件、阶段交付物、已确认白模与六视图（星球重建的输入） |
+| `artifacts/harmony/1.3.18/` | 历史鸿蒙未签名 HAP，与 `harmony/web-manifest.json` 成对保留 |
 
-## 本地开发
+## iOS 开发
 
-Node.js 22+、npm；iOS 需要 Xcode 26+；Android 需要 Android SDK 36 和现代 JDK（当前 Gradle/Capacitor 所需版本）。
+需要 Node.js 22+、npm 和 Xcode 26+。
 
 ```sh
 npm ci
-npm run dev
+npm run dev             # 浏览器开发；/preview-phone.html 是手机外壳预览
 npm run lint
-npm run sync
-npm run verify:parity
-npm run verify:baseline
-npm run open:ios
-npm run open:android
+npm run build
+npm run sync            # 构建并同步到 iOS 壳；不要直接修改 ios/App/App/public
+npm run verify:parity   # iOS 壳内 Web 资源与 dist 逐文件一致
+npm run build:ios       # 模拟器构建
+npm run test:web        # Playwright iOS WebKit；首次需 npx playwright install chromium webkit
+npm run test:ios        # XCUITest；需先 build:ios、启动模拟器，并安装 xcodegen
 ```
 
-每次修改共享代码后执行 `npm run sync`，同时更新两端原生壳内的 dist；不要直接修改原生 public 目录。
-`verify:parity` 比较全部 Web 资源的 SHA-256，并检测额外资源，防止任意一端使用旧包。
-构建 iOS 模拟器应用：`npm run build:ios`。真机运行在 Xcode 中配置自己的签名团队。
+签名打包与真机安装见 [iOS 发布说明](docs/IOS_RELEASE.md)：`npm run release:ios`、`npm run install:ios`。GitHub 下载 IPA 仍需有效的苹果签名与设备授权。
 
-## iOS 自动验收
+## 星球资产
 
-先安装构建产物到启动的模拟器：
+- `npm run build:planet-layout`：由已确认白模 `output/planets/cat-planet-whitebox.glb` 和阶段 2 导出资产重建 `world.json` 与世界 GLB。输出按内容哈希命名，脚本不清理旧文件，重建后请检查 `public/planet-preview/` 是否留下未引用文件。
+- `python3 scripts/build-home-turf.py <源图>`：重新烘焙首页草坪贴图；源图在 `素材/星球/材质源/首页草坪/`。
+- 真机画面核验：Debug 包支持 `--capture-planet-review` 启动参数（见 `ios/App/App/AppDelegate.swift`），截图包用 `node scripts/verify-planet-review.mjs <目录> [对比目录]` 校验。
+- 开发期可在地址后加 `?preview=planet` 打开"草原小样"布局，用于阶段 1 美术审阅；正式包不暴露入口。
+
+## 暂停的平台
+
+Android 与 HarmonyOS 的工程、脚本和历史产物都保留，不参与日常构建：
 
 ```sh
-xcrun simctl install booted .build/ios/Build/Products/Debug-iphonesimulator/App.app
-xcodegen generate --spec tests/ios/project.yml
-xcodebuild -project tests/ios/ParityTests.xcodeproj -scheme ParityUITests -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO test
+npm run sync:android      # 复刻时：同步共享资源到 Android 壳
+npm run sync:harmony      # 复刻时：同步共享资源到 HarmonyOS 壳
+npm run build:harmony     # 需要 DevEco Studio 与 HarmonyOS SDK
 ```
 
-测试验证登录、首页、设置、商城切换、扫码入口、重启登录持久化，并将截图保存到 xcresult。
-测试使用当前安卓原型的模拟账号，不代表真实认证验证。
+复刻前需要重新确认：原生插件清单、包内 Web 资源、WebGL 性能与权限、签名。鸿蒙历史状态见 `harmony/README.md` 和 `docs/verification/HARMONY_2026-10-20.md`。
 
-## v1.3.18 原设计 + 真实设备接入
+## 硬件
 
-恢复 1.3.17 的首页、底部导航、品牌字体与页面结构，撤销 1.4.0 新增的卡片和入口。保留账号隔离、退出重登不清资料、媒体存储及通知偏好等底层修复。
+- 设备二维码、UUID、AES-GCM 会话和报文分片已定义，BLE 配网在 App 内是真实实现。
+- ESP32-S3 参考固件只编译未烧录，没有实机联调，不能声称任意现有宠物设备可用。
+- 协议与待完成边界见 [通信协议](docs/HARDWARE_PROTOCOL_V1.md) 和 [硬件开发资料](docs/hardware/README.md)；`npm run verify:water-protocol` 校验协议样例。
 
-- 相机使用原生扫码插件，相册使用真实二维码解码；不再随机生成设备。
-- BLE 使用系统扫描/连接与 GATT，校验机身身份后加密下发 WiFi，收到设备有效联网回执才登记本机设备。
-- 已定义设备二维码、UUID、AES-GCM 会话和报文分片，提供可编译的 ESP32 参考固件与二维码生成脚本。
-- 硬件使用说明及待完成边界见 [通信协议](docs/HARDWARE_PROTOCOL_V1.md)。当前没有实际设备联调，不能声称任意现有宠物设备可用。
+## 业务边界
 
-## 当前业务边界
+- 真实：本地账号隔离与持久化、相册二维码解码、原生扫码、BLE 配网、3D 星球首页。
+- 模拟或占位：登录、宠物模型与品种、设备详情数据、水泵与灯光。
+- 缺失：云端与认证、传感器与视频、热点直连配网。
 
-扫码和 BLE 配网已改为真实插件与自定义固件协议；登录、模型重建、云端和传感器等能力仍待接入。模拟版本更新已移除。
-本次完成统一工程与平台移植，不代表已接入硬件、正式服务端或 App Store 发布。
-
-## Git 合并与审核
-
-统一工程通过 `codex/unified-capacitor` 整理，发布远端沿用当前仓库 origin。
-这里已同时包含 Android 与 iOS 源码，后续应以一个仓库维护，不再分别修改两套 src。
-当前仓库同时维护 Android/iOS；安卓原仓库是 v1.3.16 的设计与代码来源。后续日常迭代应只在统一工程进行，避免两边分别修改。
-
-浏览器验收：首次执行 `npx playwright install chromium webkit`，随后执行 `npm run test:web`。测试屏蔽外网资源以验证内置字体和离线首屏。
-
-迁移结果与截图见 [验收记录](docs/verification/MIGRATION.md)。
-
-苹果真机签名打包见 [iOS 发布说明](docs/IOS_RELEASE.md)，执行 `npm run release:ios`。GitHub 下载 IPA 仍需有效苹果签名与设备授权。
-
-## ESP32-S3 饮水机开发
-
-保持现有 App 界面，硬件以 ESP32-S3 为目标。传感器、摄像头/视频、TF、灯语、网络/云端和音频均已整理预留合同，详见 [硬件开发资料](docs/hardware/README.md)。当前固件仍只实现 BLE 配网，业务数据和外设功能尚未实现。执行 `npm run verify:water-protocol` 校验协议样例。
-
-鸿蒙适配工程及构建前提见 [鸿蒙说明](harmony/README.md)；执行 `npm run build:harmony` 前需要 DevEco Studio 与 HarmonyOS SDK。已生成的 [NEXT 未签名 HAP 与安装说明](artifacts/harmony/1.3.18/INSTALL.md)可用于模拟器验证，NEXT 手机仍需合法签名。
+逐项说明见 [项目现状](docs/STATUS.md)。
