@@ -26,6 +26,8 @@ const Z = new T.Vector3(0, 0, 1)
 const MAX_ZOOM = 24
 // Clouds circle the polar axis with the wind: 0.6°/s, one revolution every ten minutes.
 const CLOUD_DRIFT = T.MathUtils.degToRad(.6)
+// A two-finger twist rolls the planet once the fingers turn by more than one degree.
+const TWIST_START = T.MathUtils.degToRad(1)
 const defaults: PreviewOptions = { wind: true, water: true, paused: false, reducedMotion: false, lowQuality: false }
 
 export interface PreviewController {
@@ -167,6 +169,7 @@ export function createPlanetPreview(
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: { x: number; y: number; id: number; cancelled: boolean; dragged: boolean; downKind: string | null } | null = null
   let pinchDistance = 0, pinching = false
+  let twistAngle: number | null = null, twistAccum = 0, twisting = false, twistCount = 0
   const raycaster = new T.Raycaster()
   const pointer = new T.Vector2()
   const ringMaterial = new T.MeshBasicMaterial({ color: '#f5efd8', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })
@@ -195,7 +198,7 @@ export function createPlanetPreview(
       frameP95Ms: Math.round(p95 * 10) / 10, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, loadedBytes,
       waterTime: Math.round(waterTime * 1000) / 1000, simulationTime: Math.round(simulationTime * 1000) / 1000, rootQuaternion: planet.quaternion.toArray(), radialErrorDeg: radialError,
-      riverSeamErrorPU: manifest?.river.seamMaxPositionErrorPU ?? 0, clickCount, dragCount, pointerCount: pointers.size,
+      riverSeamErrorPU: manifest?.river.seamMaxPositionErrorPU ?? 0, clickCount, dragCount, twistCount, pointerCount: pointers.size,
       contextRestoreCount, reducedMotion: options.reducedMotion, paused: options.paused, hidden: document.hidden, error,
       activity: activityStatus,
       activityPosition: activity && activityStatus?.phase !== 'ready' && activityCat?.root.visible ? activityCat.root.position.toArray() : undefined,
@@ -208,7 +211,8 @@ export function createPlanetPreview(
       planetCenterScreen: project(planet, 0),
       homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles, bedStones: homeGround.bedStones },
       waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused,
-      cloudDriftDeg: clouds.length ? Math.round(T.MathUtils.radToDeg(simulationTime * CLOUD_DRIFT) * 1000) / 1000 : undefined })
+      cloudDriftDeg: clouds.length ? Math.round(T.MathUtils.radToDeg(simulationTime * CLOUD_DRIFT) * 1000) / 1000 : undefined,
+      zoom: Math.round(zoom * 1000) / 1000, viewAxis: camera.position.clone().sub(planet.position).normalize().toArray() })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
     object.position.fromArray(placement.position)
@@ -908,12 +912,21 @@ export function createPlanetPreview(
       if (pointers.size === 2) {
         pinchDistance = pointerSpread()
         pinching = false
+        twistAngle = pointerAngle()
+        twistAccum = 0
+        twisting = false
       }
     }
   }
   function pointerSpread() {
     const [a, b] = pointers.values()
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+  }
+  function pointerAngle() {
+    const [a, b] = pointers.values()
+    const dx = b.x - a.x, dy = b.y - a.y
+    // Fingers closer than 24 px give a noisy direction.
+    return Math.hypot(dx, dy) >= 24 ? Math.atan2(dy, dx) : null
   }
 
   function stopCameraFraming() {
@@ -933,6 +946,21 @@ export function createPlanetPreview(
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.size > 1) {
       const spread = pointerSpread()
+      const angle = pointerAngle()
+      if (angle !== null && twistAngle !== null) {
+        const delta = Math.atan2(Math.sin(angle - twistAngle), Math.cos(angle - twistAngle))
+        twistAngle = angle
+        if (twisting) rollPlanet(delta)
+        else {
+          twistAccum += delta
+          if (Math.abs(twistAccum) >= TWIST_START) {
+            twisting = true
+            twistCount++
+            stopCameraFraming()
+            rollPlanet(twistAccum)
+          }
+        }
+      } else twistAngle = angle
       if (!pinching) {
         if (Math.abs(pinchDistance - spread) < 4) return
         stopCameraFraming()
@@ -965,6 +993,11 @@ export function createPlanetPreview(
     planet.rotateOnWorldAxis(up, dx)
     planet.rotateOnWorldAxis(right, dy)
   }
+  function rollPlanet(angle: number) {
+    // Spin about the line of sight to the planet center so the surface follows the fingers.
+    // Screen angles grow clockwise (y points down), which is the opposite sense of that axis.
+    planet.rotateOnWorldAxis(camera.position.clone().sub(planet.position).normalize(), -angle)
+  }
   function activateHit(hit: NonNullable<ReturnType<typeof pick>>) {
   if (hit.kind === 'cat') greet()
   else if (partners && (hit.kind === 'routine-cat' || hit.kind === 'water-station' || hit.kind === 'scenic-cats')) {
@@ -990,6 +1023,7 @@ export function createPlanetPreview(
     const wasSingle = pointers.size === 1
     if (!pointers.delete(event.pointerId)) return
     if (pointers.size > 1) pinchDistance = pointerSpread()
+    else { twistAngle = null; twistAccum = 0; twisting = false }
     if (home && (candidate?.dragged || !wasSingle)) storeHomeCameraSoon()
     if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId)
     if (candidate?.id === event.pointerId && !candidate.cancelled && !candidate.dragged && wasSingle && event.type === 'pointerup'
@@ -1074,6 +1108,7 @@ export function createPlanetPreview(
     cancelHomeTap()
     lastTime = 0; lastRender = 0
     pointers.clear(); gesture = null
+    twistAngle = null; twistAccum = 0; twisting = false
     inertiaX = inertiaY = 0
     if (document.hidden) cancelAnimationFrame(raf)
     else if (!disposed) raf = requestAnimationFrame(frame)

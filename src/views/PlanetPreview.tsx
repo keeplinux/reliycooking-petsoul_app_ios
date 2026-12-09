@@ -14,8 +14,8 @@ import '../planet-preview/preview.css'
 const initialMetrics: PreviewMetrics = {
   state: 'loading', version: '正在载入', fps: 0, frameP95Ms: 0, calls: 0, triangles: 0, geometries: 0, textures: 0,
   loadedBytes: 0, waterTime: 0, simulationTime: 0, rootQuaternion: [0, 0, 0, 1], radialErrorDeg: 0, riverSeamErrorPU: 0,
-  clickCount: 0, dragCount: 0, pointerCount: 0, contextRestoreCount: 0, reducedMotion: false, paused: false, hidden: false, catScreen: null,
-  canResumeRoutine: false,
+  clickCount: 0, dragCount: 0, twistCount: 0, pointerCount: 0, contextRestoreCount: 0, reducedMotion: false, paused: false, hidden: false, catScreen: null,
+  canResumeRoutine: false, zoom: 1, viewAxis: [0, 0, 1],
 }
 
 export default function PlanetPreview({ route }: { route: PlanetRoute }) {

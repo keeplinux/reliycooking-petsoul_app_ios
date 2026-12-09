@@ -194,6 +194,72 @@ test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复�
   expect(overview.clickCount).toBe(initial.clickCount)
 })
 
+test('首页双指旋转让星球绕视线滚转，不改变缩放', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('http://127.0.0.1:4173/')
+  await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  const canvas = page.getByTestId('planet-preview-canvas')
+  const metrics = async () => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
+  const offset = (frame: { waterStationScreen: number[]; planetCenterScreen: number[] }) =>
+    frame.waterStationScreen.map((value: number, axis: number) => value - frame.planetCenterScreen[axis])
+  const bearing = (frame: { waterStationScreen: number[]; planetCenterScreen: number[] }) => {
+    const [x, y] = offset(frame)
+    return Math.atan2(y, x)
+  }
+  // World-space rotation that takes one planet orientation to another.
+  const turn = (from: number[], to: number[]) => {
+    const [x1, y1, z1, w1] = from, [x2, y2, z2, w2] = to
+    const sign = (w2 * w1 + x2 * x1 + y2 * y1 + z2 * z1) < 0 ? -1 : 1
+    const axis = [
+      sign * (w1 * x2 - w2 * x1 - y2 * z1 + z2 * y1),
+      sign * (w1 * y2 - w2 * y1 - z2 * x1 + x2 * z1),
+      sign * (w1 * z2 - w2 * z1 - x2 * y1 + y2 * x1),
+    ]
+    const length = Math.hypot(...axis)
+    return { angle: 2 * Math.acos(Math.min(1, Math.abs(w2 * w1 + x2 * x1 + y2 * y1 + z2 * z1))), axis: axis.map(value => value / length) }
+  }
+  const initial = await metrics()
+  await canvas.evaluate(element => {
+    const dispatch = (type: string, id: number, x: number, y: number) => {
+      element.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }))
+    }
+    const at = (degrees: number) => [196 + 80 * Math.cos(degrees * Math.PI / 180), 420 + 80 * Math.sin(degrees * Math.PI / 180)]
+    // Browser-generated pointer capture is unavailable for synthetic touch IDs.
+    const capture = element.setPointerCapture
+    element.setPointerCapture = () => {}
+    try {
+      dispatch('pointerdown', 21, ...at(0))
+      dispatch('pointerdown', 22, ...at(180))
+      // Turn both fingers 40° clockwise around their midpoint at a constant spread.
+      for (let degrees = 5; degrees <= 40; degrees += 5) {
+        dispatch('pointermove', 21, ...at(degrees))
+        dispatch('pointermove', 22, ...at(180 + degrees))
+      }
+      dispatch('pointerup', 22, ...at(220))
+      dispatch('pointerup', 21, ...at(40))
+    } finally {
+      element.setPointerCapture = capture
+    }
+  })
+  await expect.poll(async () => (await metrics()).twistCount).toBe(1)
+  const rolled = await metrics()
+  expect(rolled.rootQuaternion).not.toEqual(initial.rootQuaternion)
+  // The planet turns 40° about the line of sight, so its center and the zoom stay put.
+  const rotation = turn(initial.rootQuaternion, rolled.rootQuaternion)
+  expect(rotation.angle).toBeCloseTo(40 * Math.PI / 180, 2)
+  expect(Math.abs(rotation.axis.reduce((dot: number, value: number, axis: number) => dot + value * rolled.viewAxis[axis], 0))).toBeCloseTo(1, 3)
+  expect(rolled.planetCenterScreen).toEqual(initial.planetCenterScreen)
+  expect(rolled.zoom).toBe(initial.zoom)
+  // The surface follows the fingers clockwise on screen; the tilted lens makes the arc slightly elliptical.
+  const turned = bearing(rolled) - bearing(initial)
+  expect(turned).toBeGreaterThan(30 * Math.PI / 180)
+  expect(turned).toBeLessThan(50 * Math.PI / 180)
+  expect(rolled.clickCount).toBe(initial.clickCount)
+  expect(rolled.dragCount).toBe(initial.dragCount)
+})
+
 test('真机审核机位固定动画并保留用户保存的视角', async ({ page }) => {
   const saved = JSON.stringify({ camera: { x: 0, y: 4, z: 4 }, planet: { x: 0, y: 0, z: 0, w: 1 }, zoom: 1.2 })
   await page.addInitScript(({ key, saved }) => {

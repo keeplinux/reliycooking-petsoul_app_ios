@@ -53,7 +53,7 @@ export type PreviewMetrics = {
   state: 'loading' | 'ready' | 'error' | 'context-lost'; version: string; fps: number; frameP95Ms: number
   calls: number; triangles: number; geometries: number; textures: number; loadedBytes: number
   waterTime: number; simulationTime: number; rootQuaternion: number[]; radialErrorDeg: number; riverSeamErrorPU: number
-  clickCount: number; dragCount: number; pointerCount: number; contextRestoreCount: number
+  clickCount: number; dragCount: number; twistCount: number; pointerCount: number; contextRestoreCount: number
   reducedMotion: boolean; paused: boolean; hidden: boolean; error?: string
   catScreen: number[] | null
   activity?: CatActivityStatus
@@ -68,4 +68,6 @@ export type PreviewMetrics = {
   sceneCatBreeds?: string[]
   waterStationFocused?: boolean
   cloudDriftDeg?: number
+  zoom: number
+  viewAxis: number[]
 }
