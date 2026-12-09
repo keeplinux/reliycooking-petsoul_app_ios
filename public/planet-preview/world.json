@@ -3,7 +3,7 @@
   "version": "world-5dbc4ff9",
   "seed": 20261125,
   "activePlatform": "iOS",
-  "assetStatus": "phase1_procedural_lookdev_candidate_not_final_library",
+  "assetStatus": "phase2_library_integrated_candidate_pending_review",
   "radiusPU": 3,
   "region": {
     "latitudeDeg": 30,
@@ -11512,9 +11512,9 @@
     "shadowMap": 1024
   },
   "limits": [
-    "程序化可编辑源与真实GLB，非Blender精修正式资产",
-    "KTX2链路暂未验证，本小样用PNG并报告实际资源",
-    "完整66款资产、整球地理细节与正式猫骨骼在后续阶段"
+    "世界网格由已确认白模重采样并程序化生成；场景资产来自阶段2导出GLB，饮水舱来自CAD模型，猫咪沿用阶段0基线模型",
+    "全部GLB无贴图、动画与骨骼，毛绒质感由运行时材质与着色器生成；KTX2链路暂未验证，使用PNG与WebP",
+    "资产库目标34类66变体，当前导出32类64变体；猫骨骼动画、美术确认与iPhone实机验收在后续阶段"
   ],
   "crossings": [
     {

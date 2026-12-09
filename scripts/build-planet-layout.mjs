@@ -318,8 +318,17 @@ const shoreline = {
   overview:coastline.island.clone().lerp(coastline.mainland,.53).setLength(3).toArray(),
   rocks:coastline.rocky.clone().multiplyScalar(3.025).toArray(),
 }
+// The world build integrates the stage 2 library, so it must not inherit the stage 1 sample status.
+const worldStatus = {
+  assetStatus:'phase2_library_integrated_candidate_pending_review',
+  limits:[
+    '世界网格由已确认白模重采样并程序化生成；场景资产来自阶段2导出GLB，饮水舱来自CAD模型，猫咪沿用阶段0基线模型',
+    '全部GLB无贴图、动画与骨骼，毛绒质感由运行时材质与着色器生成；KTX2链路暂未验证，使用PNG与WebP',
+    '资产库目标34类66变体，当前导出32类64变体；猫骨骼动画、美术确认与iPhone实机验收在后续阶段',
+  ],
+}
 const revision = hash(Buffer.from([sha256, JSON.stringify(clouds), JSON.stringify(treeModels), JSON.stringify(edgeModels), JSON.stringify(volcanoModels), JSON.stringify(polarModels), JSON.stringify(facilityModels), JSON.stringify(facilities), JSON.stringify(catActivities), JSON.stringify(waterModels), JSON.stringify(crossings), JSON.stringify(shoreline), JSON.stringify(landscape.models), JSON.stringify(landscape.focus), JSON.stringify(waterStation), JSON.stringify(waterStationCat), JSON.stringify(roamingCats), waterStationModel.sha256].join('/')))
-await writeFile(path+'world.json',JSON.stringify({...manifest,crossings,facilities,catActivities,demoCat:{...catSpec,placement:null},river,waterway,shoreline,desertFocus,landscapeFocus:landscape.focus,landforms:landscape.landforms,waterStation,waterStationModel,waterStationCat,roamingCats,version:'world-'+revision.slice(0,8),models:[{
+await writeFile(path+'world.json',JSON.stringify({...manifest,...worldStatus,crossings,facilities,catActivities,demoCat:{...catSpec,placement:null},river,waterway,shoreline,desertFocus,landscapeFocus:landscape.focus,landforms:landscape.landforms,waterStation,waterStationModel,waterStationCat,roamingCats,version:'world-'+revision.slice(0,8),models:[{
   id:'world',role:'ground',placement:null,url,sha256,bytes:binary.length,triangles,meshes:scene.children.length
 },...clouds,...treeModels,...waterModels,...edgeModels,...volcanoModels,...polarModels,...facilityModels,...landscape.models]},null,2)+'\n')
 console.log({url,triangles,bytes:binary.length})
