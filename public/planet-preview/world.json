@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "version": "world-00286590",
+  "version": "world-f7173255",
   "seed": 20261125,
   "activePlatform": "iOS",
   "assetStatus": "phase2_library_integrated_candidate_pending_review",
@@ -54,8 +54,8 @@
       "id": "world",
       "role": "ground",
       "placement": null,
-      "url": "world-6b1b0d3edb.glb",
-      "sha256": "6b1b0d3edbdabf6bf6c0fdd183b00ec27eb278f5c159d31f2bfb45c592735e11",
+      "url": "world-86a7d4dbea.glb",
+      "sha256": "86a7d4dbea753bba568c0ee35628a9ace0b2448f23aec06dda2e9bc94ffc004c",
       "bytes": 4843048,
       "triangles": 140982,
       "meshes": 7
@@ -3606,11 +3606,11 @@
     {
       "id": "river_water_b",
       "role": "water",
-      "url": "river_water_b-5f3750bb95.glb",
-      "sha256": "5f3750bb9512348f405f1242f3bb878a76918eca7776a0e94f1bb23cfdc6d1e2",
+      "url": "river_water_b-c0fb54b71a.glb",
+      "sha256": "c0fb54b71ae882392ea3893b96ae47b383ad8312319e6cabb20e24402baf86ea",
       "triangles": 1632,
       "meshes": 1,
-      "bytes": 50920,
+      "bytes": 54728,
       "placement": {
         "position": [
           -0.5134021002435112,
@@ -3629,11 +3629,11 @@
     {
       "id": "river_bed_b",
       "role": "bank",
-      "url": "river_bed_b-75a8057c6b.glb",
-      "sha256": "75a8057c6bb71e44cb79d98f6c7feba85b177f3a7951d75bc60a5c138b3f2b31",
+      "url": "river_bed_b-f8304c4ce0.glb",
+      "sha256": "f8304c4ce01afa93d385b3daa327d578f24465fb383a9f34a462368ddc89bf79",
       "triangles": 1700,
       "meshes": 4,
-      "bytes": 73320,
+      "bytes": 73324,
       "placement": {
         "position": [
           -0.5134021002435112,
@@ -3652,11 +3652,11 @@
     {
       "id": "river_water_a",
       "role": "water",
-      "url": "river_water_a-3a6eca28f7.glb",
-      "sha256": "3a6eca28f70641436a533f476cf8332cc5f48fb8639be0c0a6b041ff168d2712",
+      "url": "river_water_a-eb06ae96be.glb",
+      "sha256": "eb06ae96be8b4799f1d4230cd5a010f8999018d4c5bbb9fff8cff506c582aa89",
       "triangles": 1536,
       "meshes": 1,
-      "bytes": 48068,
+      "bytes": 51672,
       "placement": {
         "position": [
           -0.35962245692763467,
@@ -3675,8 +3675,8 @@
     {
       "id": "river_bed_a",
       "role": "bank",
-      "url": "river_bed_a-2bdcb51285.glb",
-      "sha256": "2bdcb51285966c46a06118506dea4cb96316f9fb54e8dc78ee7b7e8a44a7d30e",
+      "url": "river_bed_a-c50581be5e.glb",
+      "sha256": "c50581be5ea0a905415d98f7fda6b2a8e59ec3280ae3311e196dc559d41b58d0",
       "triangles": 1680,
       "meshes": 4,
       "bytes": 74096,
@@ -3698,11 +3698,11 @@
     {
       "id": "river_water_c",
       "role": "water",
-      "url": "river_water_c-82ac78c7a5.glb",
-      "sha256": "82ac78c7a5b1834e2be0711c30e6b412f91dca129102fd8a11091ac081049e0a",
+      "url": "river_water_c-1b790f3870.glb",
+      "sha256": "1b790f387043d669e3b980f52f287515738400f983b0a9d22c8bfa33f88d0808",
       "triangles": 1632,
       "meshes": 1,
-      "bytes": 50932,
+      "bytes": 54744,
       "placement": {
         "position": [
           -0.10755868173894184,
@@ -3721,8 +3721,8 @@
     {
       "id": "river_bed_c",
       "role": "bank",
-      "url": "river_bed_c-f6f4f4d2d5.glb",
-      "sha256": "f6f4f4d2d5662612bc8fcf756eef1e03580a567ff47dacf50d8068964fabb661",
+      "url": "river_bed_c-bfd333d08d.glb",
+      "sha256": "bfd333d08d3f2f11c117c8f29b3515e06c99f1c92e1543047aff27fcc13e46d9",
       "triangles": 1980,
       "meshes": 4,
       "bytes": 89832,
@@ -3744,11 +3744,11 @@
     {
       "id": "estuary_a",
       "role": "water",
-      "url": "estuary_a-72f995ac9d.glb",
-      "sha256": "72f995ac9db15fa40966831ed3bc7b344ed053554ae2c54c5d8d185dfd4c523d",
-      "triangles": 1236,
+      "url": "estuary_a-e56bd6d647.glb",
+      "sha256": "e56bd6d647457d45cbf1b4787cfcc6dfed16107090ff43d928f1dd5ae29812a1",
+      "triangles": 1620,
       "meshes": 5,
-      "bytes": 53692,
+      "bytes": 68108,
       "placement": {
         "position": [
           0.21338238403465615,

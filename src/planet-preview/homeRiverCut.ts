@@ -51,8 +51,9 @@ export function createHomeRiverCut(planet: T.Group, center: T.Vector3) {
   planet.traverse(object => {
     if (!(object instanceof T.Mesh) || !object.name.startsWith('sandy_bed')) return
     surfaceMatrix.multiplyMatrices(inverse, object.matrixWorld)
-    const position = object.geometry.attributes.position, index = object.geometry.index
+    const { position, color } = object.geometry.attributes, index = object.geometry.index
     for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+      if (color?.itemSize === 4 && [0, 1, 2].some(j => color.getW(index?.getX(i + j) ?? i + j) < .995)) continue
       pixel(a.fromBufferAttribute(position, index?.getX(i) ?? i).applyMatrix4(surfaceMatrix))
       pixel(b.fromBufferAttribute(position, index?.getX(i + 1) ?? i + 1).applyMatrix4(surfaceMatrix))
       pixel(c.fromBufferAttribute(position, index?.getX(i + 2) ?? i + 2).applyMatrix4(surfaceMatrix))

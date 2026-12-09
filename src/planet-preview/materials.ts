@@ -86,12 +86,12 @@ export function createFeltMaterials(
     const existing = cached.get(name)
     if (existing) return existing
     const water = ['water_flow','creek_flow','estuary_flow'].includes(name)
-    const homeCreek = !!sample && name === 'creek_flow'
-    const homeBed = name === 'home_riverbed' || name === 'home_riverbank'
+    const homeCreek = !!sample && (name === 'creek_flow' || name === 'estuary_flow')
+    const homeBed = name === 'home_riverbed' || name === 'home_estuary_bed' || name === 'home_riverbank'
     const face = name === 'cat_face'
     const planetSurface = name === 'planet_surface'
     const mat = new T.MeshPhysicalMaterial({
-      name, transparent: name === 'estuary_flow' || homeCreek, depthWrite: name !== 'estuary_flow' && !homeCreek, vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
+      name, transparent: name === 'estuary_flow' || homeCreek || name === 'home_estuary_bed', depthWrite: name !== 'estuary_flow' && !homeCreek && name !== 'home_estuary_bed', vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
       sheen: homeBed ? 0 : water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
       map: face || water || homeBed ? null : textures.color,
       normalMap: face || homeBed ? null : textures.normal, roughnessMap: water || face || homeBed ? null : textures.roughness,

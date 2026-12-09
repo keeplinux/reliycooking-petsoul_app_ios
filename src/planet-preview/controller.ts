@@ -7,6 +7,7 @@ import { activityProgress, createActivityCat } from './catActivity'
 import { createRoamingCats } from './roamingCats'
 import { applyCatBreed, NPC_CAT_BREEDS, ROUTINE_CAT_BREED } from './catBreeds'
 import { createFeltMaterials } from './materials'
+import { createRiverFish } from './riverFish'
 import { createHomeGround } from './homeGround'
 import { prepareHomeSurfaceDetail } from './homeSurfaceDetail'
 import { createHomeEnvironment } from './homeEnvironment'
@@ -80,7 +81,7 @@ export function createPlanetPreview(
   const reviewParams = new URLSearchParams(location.search)
   const look = reviewParams.get('planetLook')
   const requestedReview = reviewParams.get('planetReview')
-  const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river' || requestedReview === 'bank')
+  const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river' || requestedReview === 'bank' || requestedReview === 'mouth' || requestedReview === 'fish')
     ? requestedReview : null
   let reviewSeed = 2563
   const reviewRandom = review ? () => {
@@ -146,6 +147,7 @@ export function createPlanetPreview(
     windWorld: { value: new T.Vector3(1, 0, .25).normalize() }, reduced: { value: 0 },
   }
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
+  let riverFish: ReturnType<typeof createRiverFish>
   let homeGround: ReturnType<typeof createHomeGround>
   let homeRiverCut: ReturnType<typeof createHomeRiverCut> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
@@ -290,7 +292,10 @@ export function createPlanetPreview(
       if (homeSample) {
         if (flowerLeaf) homeMaterial = 'foliage_flower'
         if (name === 'world_felt' && object.name === 'meadow') homeMaterial = 'meadow_pebble'
-        if (name === 'riverbank_plush' && object.name.startsWith('sandy_bed')) homeMaterial = 'home_riverbed'
+        if (name === 'riverbank_plush' && object.name.startsWith('sandy_bed')) {
+          homeMaterial = spec.id === 'estuary_a' ? 'home_estuary_bed' : 'home_riverbed'
+          if (spec.id === 'estuary_a') object.renderOrder = -1
+        }
         if (name === 'riverbank_plush' && object.name.startsWith('riverbank')) homeMaterial = 'home_riverbank'
       }
       if (homeSample) prepareHomeSurfaceDetail(object.geometry, homeMaterial)
@@ -435,6 +440,7 @@ export function createPlanetPreview(
         object.receiveShadow = true
       })
       planet.add(waterStation)
+      if (home) riverFish = createRiverFish(planet, geometries, sourceMaterials, reviewRandom)
       if (homeSample && look !== 'material') {
         shapeHomeRiverbed(planet)
         homeGround = createHomeGround(
@@ -471,14 +477,38 @@ export function createPlanetPreview(
     renderer.compile(scene, camera)
     const focus = world && !partners?.skipLinkFocus ? new URLSearchParams(location.search).get('focus') : null
     if (world && partners?.routine) focusCatRoutine(false, partners.routine)
+    else if (review === 'fish' && riverFish) {
+      reviewingRiver = true
+      const target = riverFish.focus
+      const radial = target.clone().normalize()
+      const eye = target.clone().addScaledVector(radial,.32).addScaledVector(UP.clone().projectOnPlane(radial).normalize(),.11)
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,walkOrigin,UP))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      aimTarget.copy(target).applyQuaternion(targetRotation)
+      distanceTarget = eye.length()
+      zoomTarget = 1
+      updateCamera(0,true)
+    }
     else if (home && manifest.waterway && (review === 'bank' || reviewParams.get('planetSample') === 'bank')) {
       frameBankReview(manifest.waterway.focus)
     }
-    else if (home && manifest.waterway && (review === 'river' || ['river', 'south'].includes(reviewParams.get('planetSample') ?? ''))) {
+    else if (home && manifest.waterway && (review === 'river' || review === 'mouth' || ['river', 'south', 'mouth'].includes(reviewParams.get('planetSample') ?? ''))) {
       reviewingRiver = true
-      distanceTarget = 4.9
-      const site = reviewParams.get('planetSample') === 'south' ? 'south' : 'north'
-      frameWalk(new T.Vector3().fromArray(manifest.waterway.focus[site]))
+      const site = review === 'mouth' || reviewParams.get('planetSample') === 'mouth' ? 'mouth'
+        : reviewParams.get('planetSample') === 'south' ? 'south' : 'north'
+      if (site === 'mouth') {
+        const mouth = new T.Vector3().fromArray(manifest.waterway.focus.mouth)
+        const normal = mouth.clone().normalize()
+        const flow = mouth.clone().sub(new T.Vector3().fromArray(manifest.waterway.focus.south)).projectOnPlane(normal).normalize()
+        const eye = mouth.clone().addScaledVector(flow, .92).addScaledVector(normal, .92)
+        const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, normal))
+        targetRotation = cameraFacing.clone().multiply(basis.invert())
+        aimTarget.copy(mouth).applyQuaternion(targetRotation)
+        distanceTarget = eye.length()
+      } else {
+        distanceTarget = 4.9
+        frameWalk(new T.Vector3().fromArray(manifest.waterway.focus[site]))
+      }
       updateCamera(0, true)
     }
     else if (focus === 'meadow' || focus === 'dunes') focusLandscape(focus)
@@ -1177,6 +1207,7 @@ export function createPlanetPreview(
     homeGround?.update(camera, mount.clientHeight * camera.projectionMatrix.elements[5] / 2, options.lowQuality)
     const track = activeTrack()
     updateStationCat()
+    riverFish?.update(simulationTime)
     roamingCats?.update(simulationTime)
     if (track && activityStatus?.phase === 'playing') {
       const progress = activityProgress(track, simulationTime - activityStart)
@@ -1330,6 +1361,7 @@ export function createPlanetPreview(
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel)
       canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', restored)
       document.removeEventListener('visibilitychange', visibility)
+      riverFish?.dispose()
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
       textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()
       skyEnvironment?.dispose()

@@ -43,6 +43,8 @@ npm run test:ios        # XCUITest；需先 build:ios、启动模拟器，并安
 
 ## 星球资产
 
+后续材质、光影和河鱼设计请参照[星球画质目标与审核图](素材/星球/画质目标/README.md)。
+
 - `npm run build:planet-layout`：由已确认白模 `output/planets/cat-planet-whitebox.glb` 和阶段 2 导出资产重建 `world.json` 与世界 GLB。输出按内容哈希命名，脚本不清理旧文件，重建后请检查 `public/planet-preview/` 是否留下未引用文件。
 - `python3 scripts/build-home-turf.py <源图>`：重新烘焙首页草坪贴图；源图在 `素材/星球/材质源/首页草坪/`。
 - 真机画面核验：Debug 包支持 `--capture-planet-review` 启动参数（见 `ios/App/App/AppDelegate.swift`），截图包用 `node scripts/verify-planet-review.mjs <目录> [对比目录]` 校验。

@@ -132,6 +132,24 @@ export async function buildWaterway(output,tube,bridges,radiusAt,desertAt,coasta
     const n=r.origin.clone().addScaledVector(r.side,lateral).normalize()
     return n.multiplyScalar(radiusAt(n)+raise)
   }
+  const mouthRadius=rows[mouthStart].origin.length()
+  const channelWidth=(r,t)=> (2*t-1)*r.width
+    * (1+smooth(r.sea,0,.66)*(t>.5?.74:.28))
+  const mouthWater=(r,lateral)=>{
+    const n=r.origin.clone().addScaledVector(r.side,lateral).normalize()
+    const join=smooth(r.sea,0,.23)
+    const level=T.MathUtils.lerp(mouthRadius+.0075,3.003,smooth(r.sea,0,.94))
+    return n.multiplyScalar(T.MathUtils.lerp(radiusAt(n)+.0075,level,join))
+  }
+  // Include the home scene's radial recess when measuring the existing water column.
+  function channelDepth(r,t) {
+    const mid=1-Math.abs(2*t-1)
+    const base=T.MathUtils.lerp(.0045+.002*mid,.018+.035*mid,smooth(r.sea,0,.78))
+    const homeRecess=.014*mid
+    const previous=base+homeRecess
+    const increase=.30*previous*smooth(mid,0,1)
+    return {bedOffset:base+increase,waterDepth:previous+increase}
+  }
   const crossingFrames=bridges.map(bridge=>{
     const r=rows.reduce((best,row)=>row.origin.distanceToSquared(bridge.position)<best.origin.distanceToSquared(bridge.position)?row:best)
     // Local +Z is the direction of travel over the deck. Its endpoints sit inside the two banks.
@@ -196,11 +214,13 @@ export async function buildWaterway(output,tube,bridges,radiusAt,desertAt,coasta
     waterMat.transparent=mouth
     const surface=strip(reach,WATER_COLUMNS,(r,t)=>{
       const edge=Math.abs(t*2-1)
-      const p=locate(r,(2*t-1)*r.width,.0075)
+      const p=mouth ? mouthWater(r,channelWidth(r,t)) : locate(r,(2*t-1)*r.width,.0075)
       const color=new T.Color('#268eab').lerp(new T.Color('#69c9c4'),edge**1.6)
       if (mouth) color.lerp(coastalWater(p.clone().normalize(), false),smooth(r.sea,.20,.92))
-      return {p,color,v:t,alpha:mouth ? 1-smooth(r.sea,.63,1):undefined}
+      return {p,color,v:t,alpha:mouth ? 1-smooth(r.sea,.56,1):undefined}
     })
+    const depths=reach.flatMap(r=>Array.from({length:WATER_COLUMNS+1},(_,j)=>channelDepth(r,j/WATER_COLUMNS).waterDepth))
+    surface.setAttribute('_waterdepth',new T.Float32BufferAttribute(depths,1))
     // The same radial normal and longitudinal UV drive the wave on both sides of each join.
     const normals=surface.attributes.normal, vertices=surface.attributes.position
     for(let i=0;i<vertices.count;i++){
@@ -208,20 +228,29 @@ export async function buildWaterway(output,tube,bridges,radiusAt,desertAt,coasta
       normals.setXYZ(i,n.x,n.y,n.z)
     }
     const water=new T.Mesh(surface,waterMat);water.name=mouth?'estuary':'creek';wet.add(water)
-    const bedGeometry=strip(reach.filter(r=>r.sea<.62),2,(r,t)=>({
-      p:locate(r,(t*2-1)*r.width,.001+.002*Math.abs(2*t-1)),
-      color:new T.Color('#c9a36e'),v:t
-    }))
-    const floor=new T.Mesh(bedGeometry,bankMaterial);floor.name='sandy_bed';banks.add(floor)
+    const bedGeometry=strip(reach,mouth?8:2,(r,t)=>{
+      const lateral=channelWidth(r,t)
+      const p=mouth ? mouthWater(r,lateral) : locate(r,lateral,.0075)
+      p.setLength(p.length()-channelDepth(r,t).bedOffset)
+      return {p,color:new T.Color('#c9a36e'),v:t,alpha:mouth?Math.max(1-smooth(r.sea,.60,.94),smooth(radiusAt(p.clone().normalize()),3.001,3.016)):undefined}
+    })
+    const floor=new T.Mesh(bedGeometry,mouth?bankMaterial.clone():bankMaterial);floor.name='sandy_bed';banks.add(floor)
     for(const sign of [-1,1]){
       const geometry=strip(reach.filter(r=>r.sea<.84),4,(r,t)=>{
         // Increase lateral offset in vertex order on both sides for outward winding.
         const u=sign===1?t:1-t
-        const width=(.047+.012*Math.cos(r.length*5))*(1-r.fade)
+        const flat=mouth && sign===1 ? .15*smooth(r.sea,.02,.37)*(1-smooth(r.sea,.56,.84)) : 0
+        const width=(.047+.012*Math.cos(r.length*5))*(1-r.fade)+flat
         const height=(.0075*(1-u)+.015*Math.sin(Math.PI*u))*(1-r.fade)
         const ground=new T.Color('#94b34e').lerp(new T.Color('#edbe68'),desertAt(r.n))
         const color=new T.Color('#d4b683').lerp(ground,smooth(u,.20,.90))
-        return {p:locate(r,sign*(r.width+(u-.055)*width),height),color,v:u}
+        const lateral=channelWidth(r,sign===1?1:0)+sign*(u-.055)*width
+        const p=locate(r,lateral,height)
+        if(mouth){
+          const shelf=mouthWater(r,lateral).length()+T.MathUtils.lerp(-.004,.013,u)
+          p.setLength(T.MathUtils.lerp(p.length(),shelf,smooth(r.sea,0,.42)*(1-smooth(u,.75,1))))
+        }
+        return {p,color,v:u}
       })
       const bank=new T.Mesh(geometry,bankMaterial);bank.name='riverbank';banks.add(bank)
     }
@@ -243,7 +272,16 @@ export async function buildWaterway(output,tube,bridges,radiusAt,desertAt,coasta
   }
   const contains = (n,margin) => inside(n,margin,true)
   const wetChannel = (n,margin) => inside(n,margin,false)
+  const outlet=rows.slice(mouthStart)
+  const mouthBedHeight = (n, originalRadius) => {
+    const row=outlet.reduce((best,r)=>r.n.dot(n)>best.n.dot(n)?r:best)
+    const offset=3*n.dot(row.side)
+    const width=Math.abs(channelWidth(row,offset>0?1:0))
+    const blend=smooth(row.sea,0,.16)*(1-smooth(Math.abs(offset),width*.88,width*1.15))
+      *(1-smooth(3*row.n.angleTo(n),width,width+.11))
+    return T.MathUtils.lerp(originalRadius,Math.min(originalRadius,mouthWater(row,offset).length()-.105),blend)
+  }
   if(seamMaxPositionErrorPU>1e-5 || seamMaxUVError>1e-6) throw Error('River module seam mismatch')
   const river={seamMaxPositionErrorPU,seamMaxUVError,sharedFlowUV:true,waveAmplitudePU:.006*.29,maxWaveExcursionPU:.009*.29}
-  return {models,contains,wetChannel,river,crossingFrames,waterway:{widthScale:WIDTH_SCALE,reference:profile.source,joins,focus:{north:crossingFrames[0].focus,south:crossingFrames[1].focus,mouth:rows.find(r=>r.sea>.47).origin.toArray()}}}
+  return {models,contains,wetChannel,mouthBedHeight,river,crossingFrames,waterway:{widthScale:WIDTH_SCALE,reference:profile.source,joins,focus:{north:crossingFrames[0].focus,south:crossingFrames[1].focus,mouth:rows.find(r=>r.sea>.47).origin.toArray()}}}
 }

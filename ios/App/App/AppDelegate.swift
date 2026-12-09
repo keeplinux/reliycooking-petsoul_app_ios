@@ -36,7 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private var planetReviewStarted = false
 
     private enum PlanetReviewView: String, CaseIterable {
-        case opening, close, river, bank
+        case opening, close, river, bank, mouth, fish
     }
 
     private func startPlanetReviewIfRequested() {
@@ -136,7 +136,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                     case .opening: self.capturePlanetReview(.close, look: look, directory: directory, attempts: 60)
                     case .close: self.capturePlanetReview(.river, look: look, directory: directory, attempts: 60)
                     case .river: self.capturePlanetReview(.bank, look: look, directory: directory, attempts: 60)
-                    case .bank:
+                    case .bank: self.capturePlanetReview(.mouth, look: look, directory: directory, attempts: 60)
+                    case .mouth: self.capturePlanetReview(.fish, look: look, directory: directory, attempts: 60)
+                    case .fish:
                         let result = ["directory": directory.lastPathComponent, "captures": PlanetReviewView.allCases.map(\.rawValue)] as [String: Any]
                         try self.writePlanetReviewJSON(result, to: directory.appendingPathComponent("complete.json"))
                         NSLog("Planet review capture complete: %@", directory.lastPathComponent)

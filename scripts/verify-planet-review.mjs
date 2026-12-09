@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-const views = ['opening', 'close', 'river']
+const views = ['opening', 'close', 'river', 'bank', 'mouth', 'fish']
 const [captureDirectory, comparisonDirectory] = process.argv.slice(2)
 if (!captureDirectory) {
   console.error('Usage: node scripts/verify-planet-review.mjs <capture-directory> [comparison-directory]')
@@ -15,8 +15,8 @@ const readJSON = async path => JSON.parse(await readFile(path, 'utf8'))
 async function verify(directory) {
   const complete = await readJSON(join(directory, 'complete.json'))
   const captures = complete.captures
-  assert.ok(captures?.length === views.length || captures?.length === views.length + 1, 'Capture bundle is incomplete')
-  assert.deepEqual(captures, captures.length === views.length ? views : [...views, 'bank'], 'Unexpected camera presets')
+  assert.ok(captures?.length >= 3 && captures.length <= views.length, 'Capture bundle is incomplete')
+  assert.deepEqual(captures, views.slice(0, captures.length), 'Unexpected camera presets')
   const records = []
   for (const view of captures) {
     const metadata = await readJSON(join(directory, view + '.json'))
@@ -55,7 +55,7 @@ if (comparisonDirectory) {
   const second = await verify(comparisonDirectory)
   first.forEach(({ metadata }, index) => {
     const current = second[index]?.metadata
-    if (!current && metadata.capture === 'bank') return
+    if (!current && ['bank', 'mouth', 'fish'].includes(metadata.capture)) return
     assert.ok(current, 'Missing comparison view')
     assert.equal(current.capture, metadata.capture)
     assert.equal(current.device, metadata.device, 'Comparison uses different iPhone models')

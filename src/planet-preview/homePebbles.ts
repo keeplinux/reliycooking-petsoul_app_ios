@@ -21,7 +21,7 @@ function createPebbleSurface(submerged: boolean) {
 
   const material = new T.MeshPhysicalMaterial({
     roughness: submerged ? .61 : .39,
-    clearcoat: submerged ? 0 : .31,
+    clearcoat: submerged ? .14 : .52,
     clearcoatRoughness: .25,
   })
   material.customProgramCacheKey = () => submerged ? 'home-submerged-stone' : 'home-bank-pebble'
@@ -53,7 +53,7 @@ function createPebbleSurface(submerged: boolean) {
     `)
     shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
       #include <roughnessmap_fragment>
-      roughnessFactor = ${submerged ? '.64 + .12 * freckles' : 'mix(.60, .28, wet) + .12 * freckles'};
+      roughnessFactor = ${submerged ? '.38 + .16 * freckles' : 'mix(.60, .21, wet) + .12 * freckles'};
     `)
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
@@ -108,8 +108,10 @@ export function buildHomeRiverStones(
         a.fromBufferAttribute(positions, ia).applyMatrix4(toPlanet)
         b.fromBufferAttribute(positions, ib).applyMatrix4(toPlanet)
         c.fromBufferAttribute(positions, ic).applyMatrix4(toPlanet)
+        const alpha = geometry.attributes.color
+        const coverage = alpha?.itemSize === 4 ? (alpha.getW(ia) + alpha.getW(ib) + alpha.getW(ic)) / 3 : 1
         const area = ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() * .5
-        const samples = Math.floor(area * (submerged ? 5800 : fringe ? 5900 : 11000) + random())
+        const samples = Math.floor(area * coverage ** 2.8 * (submerged ? 5800 : fringe ? 5900 : 11000) + random())
         for (let sample = 0; sample < samples; sample++) {
           const r1 = Math.sqrt(random()), r2 = random()
           const wa = 1 - r1, wb = r1 * (1 - r2), wc = r1 * r2

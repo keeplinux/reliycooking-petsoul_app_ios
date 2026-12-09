@@ -94,7 +94,17 @@ function add(region, geometry, tint, matrix) {
 globalThis.FileReader = class {
   readAsArrayBuffer(blob) { blob.arrayBuffer().then(value=>{this.result=value; this.onloadend?.()}) }
 }
-const {models: waterModels, contains: inWaterway, wetChannel, river, waterway, crossingFrames} = await buildWaterway(path,parts[75],[parts[76],parts[77]],radius,desert,coastline.water)
+const {models: waterModels, contains: inWaterway, wetChannel, mouthBedHeight, river, waterway, crossingFrames} = await buildWaterway(path,parts[75],[parts[76],parts[77]],radius,desert,coastline.water)
+const mouthFloor = new T.Vector3()
+const mouthDirection = new T.Vector3().fromArray(waterway.focus.mouth).normalize()
+for (let i=0;i<surface.count;i++) {
+  const originalRadius=mouthFloor.fromBufferAttribute(surface,i).length()
+  mouthFloor.normalize()
+  if (mouthFloor.dot(mouthDirection)<.93) continue
+  mouthFloor.setLength(mouthBedHeight(mouthFloor,originalRadius))
+  surface.setXYZ(i,mouthFloor.x,mouthFloor.y,mouthFloor.z)
+}
+globe.computeVertexNormals()
 bindOceanData(globe,profiles,waterway.joins.at(-1))
 await exportOceanShell()
 const shorelineRocks=coastalRocks(coastline,inWaterway)

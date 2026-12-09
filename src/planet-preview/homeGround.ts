@@ -33,7 +33,7 @@ export function createHomeGround(
     if (!(object instanceof T.Mesh)) return
     const surface = { geometry: object.geometry, toPlanet: new T.Matrix4().multiplyMatrices(inverse, object.matrixWorld) }
     if (object.name === 'continents') terrain.push(surface)
-    if (object.name === 'creek') water.push(surface)
+    if (object.name === 'creek' || object.name === 'estuary') water.push(surface)
     if (object.name.startsWith('riverbank') && object.geometry.attributes.uv) banks.push(surface)
     if (object.name.startsWith('sandy_bed') && object.geometry.attributes.uv) bed.push(surface)
     if (object.name.startsWith('bank_flowers_and_stones')) {
