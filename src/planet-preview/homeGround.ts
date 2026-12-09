@@ -1,0 +1,323 @@
+import * as T from 'three'
+import type { MotionUniforms } from './materials'
+import { createPebbleSurface, removeCoarsePebbles } from './homePebbles'
+
+const up = new T.Vector3(0, 1, 0)
+const patchRadius = 1.34
+const wetCell = .022
+const bladeFan = [
+  { angle: -.47, length: .85, x: -.33, z: .19 },
+  { angle: -.16, length: 1.08, x: .02, z: -.28 },
+  { angle: .26, length: .78, x: .35, z: .16 },
+  { angle: .59, length: .95, x: -.19, z: -.39 },
+]
+
+function seededRandom(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+
+type Surface = { geometry: T.BufferGeometry; toPlanet: T.Matrix4 }
+
+export function createHomeGround(
+  planet: T.Group, center: T.Vector3, motion: MotionUniforms, light: T.Vector3,
+  geometries: Set<T.BufferGeometry>, materials: Set<T.Material>,
+  crossings: { connections: number[][] }[] = [],
+) {
+  const terrain: Surface[] = [], water: Surface[] = [], banks: Surface[] = []
+  planet.updateWorldMatrix(true, true)
+  const inverse = planet.matrixWorld.clone().invert()
+  planet.traverse(object => {
+    if (!(object instanceof T.Mesh)) return
+    const surface = { geometry: object.geometry, toPlanet: new T.Matrix4().multiplyMatrices(inverse, object.matrixWorld) }
+    if (object.name === 'continents') terrain.push(surface)
+    if (object.name === 'creek') water.push(surface)
+    if (object.name.startsWith('riverbank') && object.geometry.attributes.uv) banks.push(surface)
+    if (object.name.startsWith('bank_flowers_and_stones')) {
+      removeCoarsePebbles(object.geometry, surface.toPlanet, center, patchRadius)
+    }
+  })
+  if (!terrain.length) return
+  const random = seededRandom(91321)
+  const point = new T.Vector3()
+  const patchRight = new T.Vector3().crossVectors(up, center).normalize()
+  if (patchRight.lengthSq() === 0) patchRight.set(1, 0, 0)
+  const patchForward = new T.Vector3().crossVectors(center, patchRight).normalize()
+  const waterKey = (p: T.Vector3) => Math.floor(p.dot(patchRight) / wetCell) + 512 * Math.floor(p.dot(patchForward) / wetCell)
+  const wetCells = new Set<number>()
+  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3()
+  const ab = new T.Vector3(), ac = new T.Vector3()
+  for (const { geometry, toPlanet } of water) {
+    const positions = geometry.attributes.position, index = geometry.index
+    for (let offset = 0; offset < (index?.count ?? positions.count); offset += 3) {
+      a.fromBufferAttribute(positions, index?.getX(offset) ?? offset).applyMatrix4(toPlanet)
+      b.fromBufferAttribute(positions, index?.getX(offset + 1) ?? offset + 1).applyMatrix4(toPlanet)
+      c.fromBufferAttribute(positions, index?.getX(offset + 2) ?? offset + 2).applyMatrix4(toPlanet)
+      if (a.distanceToSquared(center) > (patchRadius + .18) ** 2) continue
+      ab.subVectors(b, a); ac.subVectors(c, a)
+      const steps = Math.max(1, Math.ceil(Math.max(ab.length(), ac.length(), b.distanceTo(c)) / (.44 * wetCell)))
+      for (let row = 0; row <= steps; row++) {
+        for (let col = 0; col <= steps - row; col++) {
+          point.copy(a).addScaledVector(ab, row / steps).addScaledVector(ac, col / steps)
+          wetCells.add(waterKey(point))
+        }
+      }
+    }
+  }
+  const isWet = (p: T.Vector3) => wetCells.has(waterKey(p))
+  const bladeGeometry = new T.BufferGeometry()
+  const bladePositions: number[] = [], bladeUvs: number[] = [], bladeIndices: number[] = [], bladeDirections: number[] = []
+  // Long, curved blades occupy the gaps between roots when viewed from above.
+  for (const { angle, length, x: rootX, z: rootZ } of bladeFan) {
+    const start = bladePositions.length / 3
+    const right = Math.cos(angle), forward = Math.sin(angle)
+    const shape = [
+      [-.116, 0, 0, 0, 0], [.116, 0, 0, 1, 0],
+      [-.138, .27, .26, 0, .39], [.138, .27, .26, 1, .39],
+      [-.079, .40, .73, 0, .73], [.079, .40, .73, 1, .73],
+      [0, .45, 1.30, .5, 1],
+    ]
+    for (const [x, y, z, u, v] of shape) {
+      bladePositions.push(rootX + (right * x + forward * z) * length, y * length,
+        rootZ + (-forward * x + right * z) * length)
+      bladeUvs.push(u, v)
+      bladeDirections.push(forward * (.45 + .55 * v), 1 - .80 * v, right * (.45 + .55 * v))
+    }
+    bladeIndices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2,
+      start + 2, start + 3, start + 4, start + 3, start + 5, start + 4,
+      start + 4, start + 5, start + 6)
+  }
+  bladeGeometry.setAttribute('position', new T.Float32BufferAttribute(bladePositions, 3))
+  bladeGeometry.setAttribute('uv', new T.Float32BufferAttribute(bladeUvs, 2))
+  bladeGeometry.setAttribute('aBladeDirection', new T.Float32BufferAttribute(bladeDirections, 3))
+  bladeGeometry.setIndex(bladeIndices)
+  bladeGeometry.computeVertexNormals()
+  geometries.add(bladeGeometry)
+  const bladeMaterial = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .66, alphaHash: true })
+  materials.add(bladeMaterial)
+  const fade = { value: 1 }
+  bladeMaterial.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, {
+      uGrassTime: motion.windTime, uGrassReduced: motion.reduced, uGrassFade: fade, uGrassLight: { value: light },
+    })
+    shader.vertexShader = `
+      uniform float uGrassTime;
+      uniform float uGrassReduced;
+      attribute vec3 aBladeDirection;
+      varying vec2 vBladeUv;
+      varying vec3 vBladeUp;
+      varying vec3 vBladeDirection;
+    ` + shader.vertexShader
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vBladeUv = uv;
+      vec3 anchor = instanceMatrix[3].xyz;
+      vec3 gustAxis = normalize(vec3(.95, .0, .24));
+      float gust = sin(dot(anchor, vec3(5.0, 1.8, 3.4)) - uGrassTime * 1.65)
+        + .34 * sin(dot(anchor, vec3(11.8, 2.5, -7.0)) - uGrassTime * 2.3);
+      float bend = uv.y * uv.y * (1.0 - uGrassReduced) * gust * .19;
+      transformed.x += bend * dot(gustAxis, normalize(instanceMatrix[0].xyz));
+      transformed.z += bend * dot(gustAxis, normalize(instanceMatrix[2].xyz));
+      vBladeUp = normalize(mat3(modelMatrix) * instanceMatrix[1].xyz);
+      vBladeDirection = normalize(mat3(modelMatrix * instanceMatrix) * (aBladeDirection + vec3(0.0, 0.0, bend)));
+    `)
+    shader.fragmentShader = `
+      uniform float uGrassFade;
+      uniform vec3 uGrassLight;
+      varying vec2 vBladeUv;
+      varying vec3 vBladeUp;
+      varying vec3 vBladeDirection;
+    ` + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      float bladeTip = smoothstep(.22, .98, vBladeUv.y);
+      float strandX = vBladeUv.x * 3.0 + .29 * vBladeUv.y * vBladeUv.y;
+      float strand = floor(strandX);
+      float strandOffset = abs(fract(strandX) - .5);
+      float strandFootprint = max(.012, fwidth(strandX) * .75);
+      float strandEdge = mix(.39, .26, bladeTip);
+      float strandMask = 1.0 - smoothstep(strandEdge - strandFootprint, strandEdge + strandFootprint, strandOffset);
+      float strandTips = mix(.70, 1.025, step(.49, strand) * (1.0 - step(1.51, strand)));
+      strandMask *= 1.0 - smoothstep(strandTips - .13, strandTips, vBladeUv.y);
+      float bladeRidge = 1.0 - smoothstep(.035, .21, strandOffset);
+      diffuseColor.rgb *= mix(vec3(.47, .67, .34), vec3(1.38, 1.29, .62), bladeTip);
+      diffuseColor.rgb *= .92 + .22 * bladeRidge;
+      diffuseColor.a *= uGrassFade * mix(strandMask, .71, smoothstep(.27, .85, strandFootprint));
+    `)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      vec3 groundNormal = normalize(mat3(viewMatrix) * vBladeUp);
+      normal *= mix(-1.0, 1.0, step(0.0, dot(normal, groundNormal)));
+      normal = normalize(mix(normal, groundNormal, .52));
+    `)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `
+      #include <lights_fragment_end>
+      vec3 grassLight = normalize(mat3(viewMatrix) * uGrassLight);
+      vec3 grassEye = normalize(vViewPosition);
+      vec3 grassHalf = normalize(grassLight + grassEye);
+      vec3 tangent = normalize(mat3(viewMatrix) * vBladeDirection);
+      float gloss = pow(1.0 - abs(dot(grassHalf, tangent)), 6.0);
+      float through = pow(max(0.0, dot(grassEye, -grassLight)), 2.0);
+      float lit = clamp(dot(reflectedLight.directDiffuse, vec3(.21, .72, .07)) * 4.1, 0.0, 1.0);
+      reflectedLight.directSpecular += vec3(.37, .30, .11)
+        * bladeTip * (.35 + .65 * bladeRidge) * (gloss * .56 + through * .18) * lit;
+    `)
+  }
+
+  const patches = new Map<number, { matrices: number[]; colors: number[] }>()
+  const pose = new T.Object3D(), normal = new T.Vector3()
+  const tone = new T.Color()
+  const dark = new T.Color('#33531a'), lightGrass = new T.Color('#919d3c')
+  const fieldDirection = patchRight.clone().multiplyScalar(.80).addScaledVector(patchForward, .57).normalize()
+  const direction = new T.Vector3(), side = new T.Vector3(), bladeBasis = new T.Matrix4()
+  const stationFootprint = new T.Vector3()
+  const station = planet.children.find(object => object.userData.pickKind === 'water-station')
+  const toStation = station && station.matrixWorld.clone().invert().multiply(planet.matrixWorld)
+  const stationBounds = new T.Box3()
+  if (station) {
+    const inverseStation = station.matrixWorld.clone().invert()
+    station.traverse(object => {
+      if (!(object instanceof T.Mesh)) return
+      if (!object.geometry.boundingBox) object.geometry.computeBoundingBox()
+      if (object.geometry.boundingBox) {
+        stationBounds.union(object.geometry.boundingBox.clone().applyMatrix4(inverseStation.clone().multiply(object.matrixWorld)))
+      }
+    })
+  }
+  const halfFootprint = stationBounds.getSize(new T.Vector3()).multiplyScalar(.5)
+  const footprintCenter = stationBounds.getCenter(new T.Vector3())
+  const inFootprint = () => {
+    if (!toStation || halfFootprint.x === 0 || halfFootprint.z === 0) return point.distanceToSquared(center) < .005
+    stationFootprint.copy(point).applyMatrix4(toStation).sub(footprintCenter)
+    const x = stationFootprint.x / halfFootprint.x, z = stationFootprint.z / halfFootprint.z
+    return x ** 4 + z ** 4 < .90
+  }
+  const roots = new Map<number, { x: number; y: number }>()
+  const rootSpacing = .0042
+  const rootGridStride = 1024
+  let count = 0
+  for (const { geometry, toPlanet } of terrain) {
+    const positions = geometry.attributes.position
+    const index = geometry.index
+    const ocean = geometry.attributes._oceandata
+    for (let offset = 0; offset < (index?.count ?? positions.count); offset += 3) {
+      const ia = index?.getX(offset) ?? offset
+      const ib = index?.getX(offset + 1) ?? offset + 1
+      const ic = index?.getX(offset + 2) ?? offset + 2
+      if (ocean && Math.max(ocean.getY(ia), ocean.getY(ib), ocean.getY(ic)) > .15) continue
+      a.fromBufferAttribute(positions, ia).applyMatrix4(toPlanet)
+      b.fromBufferAttribute(positions, ib).applyMatrix4(toPlanet)
+      c.fromBufferAttribute(positions, ic).applyMatrix4(toPlanet)
+      if (a.distanceToSquared(center) > 2.35 && b.distanceToSquared(center) > 2.35 && c.distanceToSquared(center) > 2.35) continue
+      const area = ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() * .5
+      const samples = Math.floor(area * 15700 + random())
+      for (let index = 0; index < samples; index++) {
+        const u = Math.sqrt(random()), v = random()
+        point.copy(a).multiplyScalar(1 - u).addScaledVector(b, u * (1 - v)).addScaledVector(c, u * v)
+        const radial = normal.copy(point).normalize()
+        const edge = point.distanceTo(center)
+        const density = 1 - T.MathUtils.smoothstep(edge, .93, patchRadius)
+        if (density < random() || inFootprint() || isWet(point)) continue
+        const rootX = point.dot(patchRight), rootY = point.dot(patchForward)
+        const gridX = Math.floor(rootX / rootSpacing), gridY = Math.floor(rootY / rootSpacing)
+        const key = gridX + gridY * rootGridStride
+        if (roots.has(key)) continue
+        let intersects = false
+        for (let y = -1; y <= 1 && !intersects; y++) {
+          for (let x = -1; x <= 1 && !intersects; x++) {
+            const neighbor = roots.get(key + x + y * rootGridStride)
+            if (neighbor && (neighbor.x - rootX) ** 2 + (neighbor.y - rootY) ** 2 < rootSpacing ** 2) intersects = true
+          }
+        }
+        if (intersects) continue
+        roots.set(key, { x: rootX, y: rootY })
+        const length = .010 + random() ** 1.10 * .012
+        pose.position.copy(point).addScaledVector(radial, -.0007)
+        direction.copy(fieldDirection).addScaledVector(radial, -fieldDirection.dot(radial)).normalize()
+        side.crossVectors(radial, direction)
+        pose.quaternion.setFromRotationMatrix(bladeBasis.makeBasis(side, radial, direction))
+        pose.rotateY((random() - .5) * 1.5 + Math.sin(point.x * 16 - point.z * 19) * .26)
+        pose.scale.set(length * (.80 + random() * .36), length, length)
+        pose.updateMatrix()
+        tone.copy(dark).lerp(lightGrass, random() * .66 + .12 * Math.sin(point.x * 31 + point.z * 23) + .16)
+        const patchKey = Math.floor(point.dot(patchRight) / .36) + 64 * Math.floor(point.dot(patchForward) / .36)
+        let patch = patches.get(patchKey)
+        if (!patch) {
+          patch = { matrices: [], colors: [] }
+          patches.set(patchKey, patch)
+        }
+        patch.matrices.push(...pose.matrix.elements)
+        patch.colors.push(tone.r, tone.g, tone.b)
+        count++
+      }
+    }
+  }
+  const batches = Array.from(patches.values(), ({ matrices, colors }) => {
+    const count = colors.length / 3
+    const blades = new T.InstancedMesh(bladeGeometry, bladeMaterial, count)
+    blades.name = 'home-grass-blades'
+    blades.raycast = () => {}
+    blades.receiveShadow = true
+    blades.instanceMatrix.array.set(matrices)
+    blades.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)
+    blades.computeBoundingSphere()
+    if (blades.boundingSphere) blades.boundingSphere.radius += .03
+    planet.add(blades)
+    return { blades, count }
+  })
+
+  const gravel = createPebbleSurface()
+  geometries.add(gravel.geometry)
+  materials.add(gravel.material)
+  const deckSpans = crossings.filter(({ connections }) => connections.length === 2)
+    .map(({ connections }) => new T.Line3(new T.Vector3().fromArray(connections[0]), new T.Vector3().fromArray(connections[1])))
+  const deckPoint = new T.Vector3()
+  const pebbleSites: T.Vector3[] = []
+  for (const { geometry, toPlanet } of banks) {
+    const positions = geometry.attributes.position, uv = geometry.attributes.uv
+    for (let index = 0; index < positions.count; index++) {
+      if (uv.getY(index) < .24 || uv.getY(index) > .76) continue
+      point.fromBufferAttribute(positions, index).applyMatrix4(toPlanet)
+      if (point.distanceToSquared(center) > patchRadius ** 2 || pebbleSites.some(site => site.distanceToSquared(point) < .0017)) continue
+      if (deckSpans.some(span => span.closestPointToPoint(point, true, deckPoint).distanceToSquared(point) < .0084)) continue
+      if (random() < .29) continue
+      pebbleSites.push(point.clone())
+    }
+  }
+  if (pebbleSites.length) {
+    const pebbles = new T.InstancedMesh(gravel.geometry, gravel.material, pebbleSites.length)
+    pebbles.name = 'home-river-pebbles'
+    pebbles.raycast = () => {}
+    pebbles.castShadow = pebbles.receiveShadow = true
+    pebbleSites.forEach((site, index) => {
+      const size = .009 + random() ** 1.34 * .020
+      normal.copy(site).normalize()
+      pose.position.copy(site).addScaledVector(normal, -.0006 - .002 * random())
+      pose.quaternion.setFromUnitVectors(up, normal)
+      pose.rotateY(random() * Math.PI * 2)
+      pose.scale.set(size, size * (.40 + random() * .2), size * (.65 + random() * .3))
+      pose.updateMatrix()
+      pebbles.setMatrixAt(index, pose.matrix)
+      tone.set('#cfc6b4').lerp(new T.Color('#9f9d91'), random() * .62)
+      pebbles.setColorAt(index, tone)
+    })
+    pebbles.computeBoundingSphere()
+    planet.add(pebbles)
+  }
+  const view = new T.Vector3()
+  return {
+    update(camera: T.PerspectiveCamera, pixels: number, lowQuality: boolean) {
+      view.copy(center).applyQuaternion(planet.quaternion)
+      const apparent = pixels * .02 / Math.max(.2, view.distanceTo(camera.position))
+      fade.value = T.MathUtils.smoothstep(apparent, 1.35, 3.3)
+      for (const { blades, count } of batches) {
+        blades.visible = fade.value > .005
+        blades.count = lowQuality ? Math.floor(count * .53) : count
+      }
+    },
+    blades: count * bladeFan.length,
+    pebbles: pebbleSites.length,
+  }
+}

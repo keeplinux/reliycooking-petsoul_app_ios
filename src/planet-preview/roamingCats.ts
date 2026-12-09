@@ -8,29 +8,29 @@ function heading(points: number[][], start: number, end: number) {
   return new Vector3().fromArray(points[end]).sub(new Vector3().fromArray(points[start])).normalize().toArray()
 }
 
-function randomItem<T>(items: T[]) {
-  return items[Math.floor(Math.random() * items.length)]
+function randomItem<T>(items: T[], random: () => number) {
+  return items[Math.floor(random() * items.length)]
 }
 
-function walk(link: RoamingCatLink): CatStep {
+function walk(link: RoamingCatLink, random: () => number): CatStep {
   return {
-    kind: 'walk', points: link.points, duration: link.duration * (.84 + Math.random() * .42),
+    kind: 'walk', points: link.points, duration: link.duration * (.84 + random() * .42),
     facing: heading(link.points, 0, 1), followPath: true,
   }
 }
 
-export function createRoamingCats(model: Object3D, config: RoamingCats) {
+export function createRoamingCats(model: Object3D, config: RoamingCats, random = Math.random) {
   const actors = NPC_CAT_BREEDS.map((breed, index) => {
     const area = config.areas[index]
-    const from = Math.floor(Math.random() * area.length)
-    const edge = randomItem(area[from])
-    const leg = walk(edge)
+    const from = Math.floor(random() * area.length)
+    const edge = randomItem(area[from], random)
+    const leg = walk(edge, random)
     const root = applyCatBreed(model.clone(true), breed)
     root.traverse(part => { part.userData.pickKind = 'scenic-cats' })
     const cat = createActivityCat(root)
     return {
       area, from, to: edge.to, steps: [leg],
-      started: -Math.random() * leg.duration, duration: leg.duration,
+      started: -random() * leg.duration, duration: leg.duration,
       facing: leg.facing, cat, scale: config.scale * catScale.factor * catSizes[breed],
     }
   })
@@ -45,9 +45,9 @@ export function createRoamingCats(model: Object3D, config: RoamingCats) {
         const prior = steps[steps.length - 1].points
         const options = actor.area[actor.to]
         const alternatives = options.filter(link => link.to !== actor.from)
-        const next = randomItem(alternatives.length ? alternatives : options)
-        const leg = walk(next)
-        const turn: CatStep = { kind: 'turn', points: [leg.points[0]], facing: leg.facing, duration: .48 + Math.random() * 1.55 }
+        const next = randomItem(alternatives.length ? alternatives : options, random)
+        const leg = walk(next, random)
+        const turn: CatStep = { kind: 'turn', points: [leg.points[0]], facing: leg.facing, duration: .48 + random() * 1.55 }
         actor.facing = heading(prior, Math.max(0, prior.length - 4), prior.length - 1)
         actor.started += actor.duration
         actor.duration = turn.duration + leg.duration

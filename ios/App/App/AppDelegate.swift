@@ -27,7 +27,167 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+#if DEBUG
+        startPlanetReviewIfRequested()
+#endif
     }
+
+#if DEBUG
+    private var planetReviewStarted = false
+
+    private enum PlanetReviewView: String, CaseIterable {
+        case opening, close, river
+    }
+
+    private func startPlanetReviewIfRequested() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !planetReviewStarted, arguments.contains("--capture-planet-review") else { return }
+        planetReviewStarted = true
+        func argument(_ flag: String) -> String? {
+            guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+            return arguments[index + 1]
+        }
+        let id = argument("--planet-review-id") ?? UUID().uuidString
+        let look = argument("--planet-review-look") ?? "lit"
+        guard id.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression) != nil,
+              ["original", "material", "lit"].contains(look) else {
+            NSLog("Planet review arguments are invalid")
+            return
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("planet-review-\(id)", isDirectory: true)
+        guard !FileManager.default.fileExists(atPath: directory.path) else {
+            NSLog("Planet review ID already exists: %@", id)
+            return
+        }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+            capturePlanetReview(.opening, look: look, directory: directory, attempts: 60)
+        } catch {
+            NSLog("Planet review directory failed: %@", error.localizedDescription)
+        }
+    }
+
+    private func capturePlanetReview(_ view: PlanetReviewView, look: String, directory: URL, attempts: Int) {
+        guard attempts > 0 else {
+            NSLog("Planet review timed out: %@", view.rawValue)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            let retry = { self.capturePlanetReview(view, look: look, directory: directory, attempts: attempts - 1) }
+            guard UIApplication.shared.applicationState == .active else { retry(); return }
+            guard let window = self.window,
+                  let webView = (window.rootViewController as? CAPBridgeViewController)?.webView else {
+                retry()
+                return
+            }
+            let probe = """
+                (() => {
+                    const url = new URL(location.href);
+                    if (url.searchParams.get('planetReview') !== '\(view.rawValue)' ||
+                        url.searchParams.get('planetLook') !== '\(look)') {
+                        url.searchParams.delete('planetSample');
+                        url.searchParams.set('planetReview', '\(view.rawValue)');
+                        url.searchParams.set('planetLook', '\(look)');
+                        location.replace(url.href);
+                        return null;
+                    }
+                    const home = document.querySelector('.planet-lab--home[data-state="ready"]');
+                    const canvas = home?.querySelector('[data-testid="planet-preview-canvas"]');
+                    const metrics = home?.querySelector('[data-testid="planet-preview-metrics"]');
+                    if (!canvas || !metrics) return null;
+                    const frame = JSON.parse(metrics.textContent);
+                    const rect = canvas.getBoundingClientRect();
+                    if (frame.state !== 'ready' || frame.triangles < 1000 || !rect.width ||
+                        !rect.height || !canvas.width || !canvas.height) return null;
+                    const entry = [...document.querySelectorAll('script[type="module"][src]')].map(script => new URL(script.src).pathname);
+                    return JSON.stringify({
+                        scene: frame.version, position: frame.waterStationScreen, rootRotation: frame.rootQuaternion,
+                        triangles: frame.triangles, drawCalls: frame.calls, grass: frame.homeGround, entry,
+                        canvas: { width: canvas.width, height: canvas.height, cssWidth: rect.width, cssHeight: rect.height,
+                            pixelRatio: canvas.width / rect.width, devicePixelRatio }
+                    });
+                })()
+                """
+            webView.evaluateJavaScript(probe) { raw, _ in
+                guard let raw = raw as? String,
+                      let parsed = try? JSONSerialization.jsonObject(with: Data(raw.utf8)),
+                      var metadata = parsed as? [String: Any] else { retry(); return }
+                var drewWindow = false
+                let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                    drewWindow = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                guard drewWindow, let pixels = image.cgImage,
+                      let sampleColors = self.planetReviewColorCount(pixels), sampleColors >= 24,
+                      let png = image.pngData() else { retry(); return }
+                do {
+                    let settings = Bundle.main.infoDictionary
+                    metadata["capture"] = view.rawValue
+                    metadata["look"] = look
+                    metadata["device"] = self.planetReviewDeviceModel()
+                    metadata["iOS"] = UIDevice.current.systemVersion
+                    metadata["version"] = settings?["CFBundleShortVersionString"]
+                    metadata["build"] = settings?["CFBundleVersion"]
+                    metadata["timestamp"] = ISO8601DateFormatter().string(from: Date())
+                    metadata["image"] = ["width": pixels.width, "height": pixels.height, "sampleColors": sampleColors]
+                    try png.write(to: directory.appendingPathComponent("\(view.rawValue).png"), options: .atomic)
+                    try self.writePlanetReviewJSON(metadata, to: directory.appendingPathComponent("\(view.rawValue).json"))
+                    switch view {
+                    case .opening: self.capturePlanetReview(.close, look: look, directory: directory, attempts: 60)
+                    case .close: self.capturePlanetReview(.river, look: look, directory: directory, attempts: 60)
+                    case .river:
+                        let result = ["directory": directory.lastPathComponent, "captures": PlanetReviewView.allCases.map(\.rawValue)] as [String: Any]
+                        try self.writePlanetReviewJSON(result, to: directory.appendingPathComponent("complete.json"))
+                        NSLog("Planet review capture complete: %@", directory.lastPathComponent)
+                        webView.evaluateJavaScript("""
+                            (() => {
+                                const url = new URL(location.href);
+                                url.searchParams.delete('planetReview');
+                                url.searchParams.delete('planetLook');
+                                location.replace(url.href);
+                            })()
+                            """, completionHandler: nil)
+                    }
+                } catch {
+                    NSLog("Planet review could not save %@: %@", view.rawValue, error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func writePlanetReviewJSON(_ values: [String: Any], to file: URL) throws {
+        let data = try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys])
+        try data.write(to: file, options: .atomic)
+    }
+
+    private func planetReviewColorCount(_ image: CGImage) -> Int? {
+        let width = 12, height = 20
+        let crop = CGRect(x: image.width / 6, y: image.height / 4, width: image.width * 2 / 3, height: image.height / 2)
+        guard let center = image.cropping(to: crop),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let bytes = context.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        context.draw(center, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var colors = Set<Int>()
+        for index in 0..<(width * height) {
+            let offset = index * 4
+            let red = Int(bytes[offset] / 8)
+            let green = Int(bytes[offset + 1] / 8)
+            let blue = Int(bytes[offset + 2] / 8)
+            colors.insert(red << 10 | green << 5 | blue)
+        }
+        return colors.count
+    }
+
+    private func planetReviewDeviceModel() -> String {
+        var system = utsname()
+        uname(&system)
+        return withUnsafeBytes(of: &system.machine) {
+            String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self)
+        }
+    }
+#endif
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.

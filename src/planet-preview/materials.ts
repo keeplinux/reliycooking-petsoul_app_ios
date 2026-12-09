@@ -1,5 +1,8 @@
 import * as T from 'three'
 import { animateOcean } from './ocean'
+import { applyHomeMaterial, type HomeMaterialSample } from './homeLook'
+import { applyHomeContact, type HomeContactField } from './homeContact'
+import { applyCreekSurface } from './homeWater'
 
 export type FeltTextures = { color: T.Texture; normal: T.Texture; roughness: T.Texture }
 export type MotionUniforms = {
@@ -64,7 +67,9 @@ function vertexMotion(shader: T.WebGLProgramParametersWithUniforms) {
   }
 }
 
-export function createFeltMaterials(textures: FeltTextures, motion: MotionUniforms) {
+export function createFeltMaterials(
+  textures: FeltTextures, motion: MotionUniforms, sample?: HomeMaterialSample, contact?: HomeContactField,
+) {
   const cached = new Map<string, T.MeshPhysicalMaterial>()
   const depthCached = new Map<string, T.MeshDepthMaterial>()
   const attach = (shader: T.WebGLProgramParametersWithUniforms, name: string) => {
@@ -80,10 +85,11 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
     const existing = cached.get(name)
     if (existing) return existing
     const water = ['water_flow','creek_flow','estuary_flow'].includes(name)
+    const homeCreek = !!sample && name === 'creek_flow'
     const face = name === 'cat_face'
     const planetSurface = name === 'planet_surface'
     const mat = new T.MeshPhysicalMaterial({
-      name, transparent: name === 'estuary_flow', depthWrite: name !== 'estuary_flow', vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
+      name, transparent: name === 'estuary_flow' || homeCreek, depthWrite: name !== 'estuary_flow' && !homeCreek, vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
       sheen: water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
       map: face || water ? null : textures.color,
       normalMap: face ? null : textures.normal, roughnessMap: water || face ? null : textures.roughness,
@@ -132,7 +138,8 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
       mat.onBeforeCompile = shader => {
         attach(shader, name)
         shader.fragmentShader = 'uniform float uWaterTime;\nvarying vec2 vPreviewUv;\n' + shader.fragmentShader
-        if (water) {
+        if (homeCreek) applyCreekSurface(shader)
+        else if (water) {
           shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', name !== 'water_flow' ? /* glsl */`
             #include <color_fragment>
             float lateral = vPreviewUv.y*2.0-1.0;
@@ -159,7 +166,17 @@ export function createFeltMaterials(textures: FeltTextures, motion: MotionUnifor
           `)
         }
       }
-      mat.customProgramCacheKey = () => 'planet-preview-v1-' + name
+      mat.customProgramCacheKey = () => 'planet-preview-v1-' + name + (homeCreek ? '-home-shallows' : '')
+    }
+    if (sample) applyHomeMaterial(mat, name, sample)
+    if (contact && planetSurface) {
+      const compile = mat.onBeforeCompile
+      const cacheKey = mat.customProgramCacheKey()
+      mat.customProgramCacheKey = () => cacheKey + ':contact'
+      mat.onBeforeCompile = function (shader, renderer) {
+        compile.call(this, shader, renderer)
+        applyHomeContact(shader, contact)
+      }
     }
     cached.set(name, mat)
     return mat

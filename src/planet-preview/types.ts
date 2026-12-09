@@ -42,6 +42,7 @@ export type PreviewManifest = {
   catActivities?: CatActivity[]
   demoCat?: ModelSpec
   waterway?: { focus: Record<'north' | 'south' | 'mouth', number[]> }
+  crossings?: { connections: number[][] }[]
   textures: { url: string; sha256: string; bytes: number }[]
   models: ModelSpec[]
   river: { seamMaxPositionErrorPU: number; seamMaxUVError: number; sharedFlowUV: boolean; waveAmplitudePU: number; maxWaveExcursionPU: number }
@@ -61,6 +62,7 @@ export type PreviewMetrics = {
   routineCatScreen?: number[]
   waterStationScreen?: number[]
   planetCenterScreen?: number[]
+  homeGround?: { blades: number; pebbles: number }
   waterStationCatScreen?: number[]
   roamingCatPositions?: number[][]
   sceneCatBreeds?: string[]

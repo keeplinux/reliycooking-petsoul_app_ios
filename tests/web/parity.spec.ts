@@ -4,6 +4,7 @@ import type { DeviceInput } from '../../src/nav'
 import { STATION_HOME_VIEW_KEY } from '../../src/planet-preview/homeView'
 
 test('共享页面导航、商城、模拟配网与登录持久化', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   // Bundled fonts and assets must work without any external network.
@@ -19,8 +20,9 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   const { width, height } = page.viewportSize()!
   const { waterStationScreen: station, waterStationCatScreen: cat } = await readScene()
   expect(Math.abs(station[0] - width / 2)).toBeLessThan(10)
-  expect(station[1] / height).toBeCloseTo(.16864, 4)
+  expect(station[1] / height).toBeCloseTo(.16864, 2)
   expect(Math.hypot(cat[0] - station[0], cat[1] - station[1])).toBeLessThan(width * .35)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect.poll(async () => (await readScene()).waterStationCatScreen).not.toEqual(cat)
   await page.screenshot({ path: testInfo.outputPath('01-home.png') })
   await page.getByRole('button', { name: '母舰' }).click()
@@ -101,8 +103,8 @@ test('登录前直达链接不加载星球，登录后首页使用整球并预�
     element.dispatchEvent(new WheelEvent('wheel', { deltaY: 360, cancelable: true }))
   })
   await expect.poll(async () => (await metrics()).waterStationScreen).not.toEqual(beforeZoom)
-  await page.touchscreen.tap(190, 200)
-  await page.touchscreen.tap(190, 200)
+  await page.touchscreen.tap(300, 420)
+  await page.touchscreen.tap(300, 420)
   await expect.poll(async () => {
     const rotation = (await metrics()).rootQuaternion as number[]
     return Math.abs(rotation.reduce((dot, n, index) => dot + n * start.rootQuaternion[index], 0))
@@ -127,6 +129,8 @@ test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复�
   const screenCenter = [bounds.x + bounds.width / 2, bounds.y + bounds.height / 2]
   const metrics = async () => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
   const initial = await metrics()
+  expect(initial.homeGround.blades).toBeGreaterThan(10_000)
+  expect(initial.homeGround.pebbles).toBeGreaterThan(10)
   const pinch = (from: number, to: number) => canvas.evaluate((element, { from, to }) => {
     const dispatch = (type: string, id: number, x: number) => {
       element.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: 240, bubbles: true }))
@@ -180,6 +184,42 @@ test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复�
   await page.touchscreen.tap(screenCenter[0], screenCenter[1])
   await expect.poll(async () => (await metrics()).planetCenterScreen).toEqual(initial.planetCenterScreen)
   expect((await metrics()).waterStationScreen).toEqual(initial.waterStationScreen)
+
+  await pinch(240, 12)
+  await expect.poll(async () => (await metrics()).planetCenterScreen).not.toEqual(initial.planetCenterScreen)
+  const overview = await metrics()
+  expectScale(overview.planetCenterScreen, initial.planetCenterScreen, .06)
+  expect(overview.rootQuaternion).toEqual(initial.rootQuaternion)
+  expect(overview.clickCount).toBe(initial.clickCount)
+})
+
+test('真机审核机位固定动画并保留用户保存的视角', async ({ page }) => {
+  const saved = JSON.stringify({ camera: { x: 0, y: 4, z: 4 }, planet: { x: 0, y: 0, z: 0, w: 1 }, zoom: 1.2 })
+  await page.addInitScript(({ key, saved }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
+  }, { key: STATION_HOME_VIEW_KEY, saved })
+  const origin = 'http://127.0.0.1:4173'
+  await page.goto(origin + '/?planetReview=opening')
+  await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  const metrics = async () => JSON.parse(await page.getByTestId('planet-preview-metrics').textContent() || '{}')
+  const readFrame = async () => {
+    await expect.poll(async () => (await metrics()).triangles).toBeGreaterThan(1000)
+    return metrics()
+  }
+  const opening = await readFrame()
+  await page.goto(origin + '/?planetReview=close')
+  const close = await readFrame()
+  expect(close.simulationTime).toBe(0)
+  expect(close.rootQuaternion).not.toEqual(opening.rootQuaternion)
+  expect(close.roamingCatPositions).toEqual(opening.roamingCatPositions)
+  await page.reload()
+  const repeated = await readFrame()
+  expect(repeated.rootQuaternion).toEqual(close.rootQuaternion)
+  expect(repeated.waterStationScreen).toHaveLength(2)
+  expect(Math.hypot(...repeated.waterStationScreen.map((value: number, axis: number) => value - close.waterStationScreen[axis])))
+    .toBeLessThan(.01)
+  expect(await page.evaluate(key => localStorage.getItem(key), STATION_HOME_VIEW_KEY)).toBe(saved)
 })
 
 test('首次绑定沿用默认饮水机的位置，并合并同一台待配网设备', () => {

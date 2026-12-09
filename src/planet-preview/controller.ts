@@ -7,6 +7,12 @@ import { activityProgress, createActivityCat } from './catActivity'
 import { createRoamingCats } from './roamingCats'
 import { applyCatBreed, NPC_CAT_BREEDS, ROUTINE_CAT_BREED } from './catBreeds'
 import { createFeltMaterials } from './materials'
+import { createHomeGround } from './homeGround'
+import { prepareHomeSurfaceDetail } from './homeSurfaceDetail'
+import { createHomeEnvironment } from './homeEnvironment'
+import { createHomeContactField } from './homeContact'
+import { createHomeFountainFinish } from './homeFountain'
+import { createTurfTile } from './homeTurf'
 import type { FeltTextures, MotionUniforms } from './materials'
 import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
 
@@ -55,7 +61,6 @@ export function createPlanetPreview(
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' })
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = .98
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.info.autoReset = false
@@ -65,18 +70,45 @@ export function createPlanetPreview(
   mount.appendChild(renderer.domElement)
   const scene = new T.Scene()
   scene.background = new T.Color('#ece6d9')
-  scene.add(new T.HemisphereLight('#fff6e5', '#a6ad9b', .95))
-  const sun = new T.DirectionalLight('#fff4df', 2.4)
-  sun.position.set(-6, 9, 9)
+  const home = partners?.home === true
+  const reviewParams = new URLSearchParams(location.search)
+  const look = reviewParams.get('planetLook')
+  const requestedReview = reviewParams.get('planetReview')
+  const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river')
+    ? requestedReview : null
+  let reviewSeed = 2563
+  const reviewRandom = review ? () => {
+    reviewSeed = (Math.imul(reviewSeed, 1664525) + 1013904223) >>> 0
+    return reviewSeed / 4294967296
+  } : undefined
+  let reviewingRiver = false
+  const newMaterials = home && look !== 'original'
+  const newLighting = newMaterials && look !== 'material'
+  const homeSample = newMaterials ? {
+    center: { value: new T.Vector3() }, toPlanet: { value: new T.Matrix3() }, turf: createTurfTile(),
+  } : undefined
+  const planetBasis = new T.Matrix4()
+  renderer.toneMappingExposure = newLighting ? 1.04 : .98
+  scene.add(new T.HemisphereLight(newLighting ? '#d5e3fd' : '#fff6e5', newLighting ? '#777d54' : '#a6ad9b', newLighting ? .22 : .95))
+  const sun = new T.DirectionalLight(newLighting ? '#ffe3ad' : '#fff4df', newLighting ? 3.14 : 2.4)
+  sun.position.set(newLighting ? -9 : -6, newLighting ? 4 : 9, newLighting ? 6 : 9)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  const shadowSize = newLighting ? 2048 : 1024
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 30 })
-  sun.shadow.normalBias = .006
+  sun.shadow.normalBias = newLighting ? .0028 : .006
   sun.shadow.bias = -.0002
   scene.add(sun)
-  const home = partners?.home === true
-  const homeView = home ? readSavedView(STATION_HOME_VIEW_KEY) : null
-  const camera = new T.PerspectiveCamera(home ? 45 : 42, 1, .03, home ? 140 : 100)
+  const skyEnvironment = newLighting ? createHomeEnvironment(sun.position.clone().normalize()) : undefined
+  if (newLighting) {
+    scene.environment = skyEnvironment ?? null
+    scene.environmentIntensity = .55
+    const fill = new T.DirectionalLight('#cbdcff', .17)
+    fill.position.set(7, 4, -3)
+    scene.add(fill)
+  }
+  const homeView = home && !review ? readSavedView(STATION_HOME_VIEW_KEY) : null
+  const camera = new T.PerspectiveCamera(home ? 38.3 : 42, 1, .03, home ? 140 : 100)
   const legacyCamera = new T.Vector3(0, 5.6, 5.6)
   if (homeView) legacyCamera.set(homeView.camera.x, homeView.camera.y, homeView.camera.z)
   if (legacyCamera.lengthSq() === 0) legacyCamera.set(0, 5.6, 5.6)
@@ -96,6 +128,7 @@ export function createPlanetPreview(
   const cameraAim = new T.Vector3(), aimTarget = new T.Vector3()
   const homeDolly = new T.Vector3().fromArray(HOME_OPENING_DOLLY)
   const cameraLook = new T.Vector3()
+  const cameraForward = new T.Vector3()
   const planet = new T.Group()
   planet.name = 'planet_preview_root'
   scene.add(planet)
@@ -107,6 +140,7 @@ export function createPlanetPreview(
     windWorld: { value: new T.Vector3(1, 0, .25).normalize() }, reduced: { value: 0 },
   }
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
+  let homeGround: ReturnType<typeof createHomeGround>
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
   const images: ImageBitmap[] = [], instancedMeshes: T.InstancedMesh[] = []
   type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; meshes: T.InstancedMesh[][] }
@@ -167,6 +201,7 @@ export function createPlanetPreview(
       roamingCatPositions: roamingCats?.positions(),
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
       planetCenterScreen: project(planet, 0),
+      homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles },
       waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused })
   }
   const applyPlacement = (object: T.Object3D, placement: Placement) => {
@@ -215,7 +250,10 @@ export function createPlanetPreview(
       if (world && (name === 'creek_flow' || name === 'estuary_flow')) object.userData.pickKind = 'water'
       if (world && name === 'riverbank_plush') object.userData.pickKind = '爪爪溪河岸'
       original.forEach(m => sourceMaterials.add(m))
-      object.material = materialLibrary!.get(name)
+      const flowerLeaf = homeSample && spec.id.startsWith('flower_') && name === 'foliage_plush'
+      const homeMaterial = flowerLeaf ? 'foliage_flower' : homeSample && object.name === 'meadow' && name === 'world_felt' ? 'meadow_pebble' : name
+      if (homeSample) prepareHomeSurfaceDetail(object.geometry, homeMaterial)
+      object.material = materialLibrary!.get(homeMaterial)
       object.customDepthMaterial = materialLibrary!.depth(name)
       object.castShadow = !(world && ['continents', 'meadow'].includes(object.name)) && spec.role !== 'water' && name !== 'foliage_fuzz'
       object.receiveShadow = name !== 'foliage_fuzz'
@@ -280,7 +318,10 @@ export function createPlanetPreview(
     } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
     const [color, normal, roughness] = await Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture))
-    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion)
+    if (homeSample && manifest.waterStation) homeSample.center.value.fromArray(manifest.waterStation.position)
+    const contact = newLighting && homeSample ? createHomeContactField(manifest) : undefined
+    if (contact) textures.add(contact.texture)
+    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact)
     const specs = [...manifest.models]
     if (manifest.demoCat) specs.push(manifest.demoCat)
     if (world && manifest.waterStationModel) specs.push(manifest.waterStationModel)
@@ -302,7 +343,7 @@ export function createPlanetPreview(
       if (spec === manifest.demoCat) {
         root.visible = false
         if (world && manifest.roamingCats) {
-          roamingCats = createRoamingCats(root, manifest.roamingCats)
+          roamingCats = createRoamingCats(root, manifest.roamingCats, reviewRandom)
           roamingCats.update(simulationTime)
           for (const npc of roamingCats.roots) {
             npc.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
@@ -336,14 +377,30 @@ export function createPlanetPreview(
       waterStation.traverse(object => {
         if (!(object instanceof T.Mesh)) return
         geometries.add(object.geometry)
-        const materials = Array.isArray(object.material) ? object.material : [object.material]
-        materials.forEach(material => sourceMaterials.add(material))
+        const finish = (material: T.Material) => {
+          sourceMaterials.add(material)
+          if (!newMaterials || !(material instanceof T.MeshStandardMaterial)) return material
+          const finished = createHomeFountainFinish(material, object.name)
+          sourceMaterials.add(finished)
+          return finished
+        }
+        object.material = Array.isArray(object.material) ? object.material.map(finish) : finish(object.material)
         object.castShadow = true
         object.receiveShadow = true
       })
       planet.add(waterStation)
+      if (homeSample && look !== 'material') {
+        homeGround = createHomeGround(
+          planet, homeSample.center.value, motion, sun.position.clone().normalize(), geometries, sourceMaterials, manifest.crossings,
+        )
+      }
     }
     if (home) updateCamera(0, true)
+    if (review === 'close') {
+      rotatePlanet(0, .14)
+      zoomTarget = 1.82
+      updateCamera(0, true)
+    }
     stationCatDuration = manifest.waterStationCat?.steps.reduce((seconds, step) => seconds + step.duration, 0) ?? 0
     updateStationCat()
     assetsReady = true
@@ -351,6 +408,12 @@ export function createPlanetPreview(
     renderer.compile(scene, camera)
     const focus = world && !partners?.skipLinkFocus ? new URLSearchParams(location.search).get('focus') : null
     if (world && partners?.routine) focusCatRoutine(false, partners.routine)
+    else if (home && manifest.waterway && (review === 'river' || reviewParams.get('planetSample') === 'river')) {
+      reviewingRiver = true
+      distanceTarget = 4.9
+      frameWalk(new T.Vector3().fromArray(manifest.waterway.focus.north))
+      updateCamera(0, true)
+    }
     else if (focus === 'meadow' || focus === 'dunes') focusLandscape(focus)
     else if (focus === 'coast') focusShore('overview')
     else if (focus === 'island') focusShore('island')
@@ -876,8 +939,9 @@ export function createPlanetPreview(
       targetRotation = origin
       distanceTarget = HOME_OPENING_DISTANCE
       zoomTarget = 1
+      reviewingRiver = false
       window.clearTimeout(homeSaveTimer)
-      saveView(cameraDirection.clone().multiplyScalar(HOME_OPENING_DISTANCE / homeScale), origin, STATION_HOME_VIEW_KEY)
+      if (!review) saveView(cameraDirection.clone().multiplyScalar(HOME_OPENING_DISTANCE / homeScale), origin, STATION_HOME_VIEW_KEY)
       if (options.reducedMotion) updateCamera(0, true)
       return
     }
@@ -898,6 +962,7 @@ export function createPlanetPreview(
     if (home) storeHomeCameraSoon()
   }
   function storeHomeCameraSoon() {
+    if (review) return
     window.clearTimeout(homeSaveTimer)
     homeSaveTimer = window.setTimeout(() => {
       saveView(cameraDirection.clone().multiplyScalar(distanceTarget / homeScale), planet.quaternion, STATION_HOME_VIEW_KEY, zoomTarget)
@@ -907,7 +972,9 @@ export function createPlanetPreview(
   const restored = () => { contextLost = false; contextRestoreCount++; state = error ? 'error' : assetsReady ? 'ready' : 'loading'; lastTime = 0; emit() }
   const resize = () => {
     const width = mount.clientWidth || 320, height = mount.clientHeight || 640
-    const ratio = Math.min(window.devicePixelRatio || 1, options.lowQuality ? 1 : 1.5, 2048 / Math.max(width, height))
+    const maximumRatio = options.lowQuality ? 1 : newLighting ? 2.5 : 1.5
+    const bufferLimit = newLighting ? 2304 : 2048
+    const ratio = Math.min(window.devicePixelRatio || 1, maximumRatio, bufferLimit / Math.max(width, height))
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
@@ -915,12 +982,8 @@ export function createPlanetPreview(
     updateProjection(width, height)
   }
   function updateProjection(width: number, height: number) {
-    const compose = T.MathUtils.clamp((maximumDistance - distance) / (maximumDistance - HOME_OPENING_DISTANCE), 0, 1)
-    const offset = home ? -HOME_OPENING_OFFSET * compose : .075
-    // Scale the framing offset as well as the field of view so the center pixel keeps the same ray.
-    camera.zoom = zoom
-    camera.setViewOffset(width, height, 0, height * offset * zoom, width, height)
-    return compose
+    camera.zoom = home ? Math.max(1, zoom) : zoom
+    camera.setViewOffset(width, height, 0, home ? 0 : height * .075 * zoom, width, height)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(mount)
@@ -946,13 +1009,26 @@ export function createPlanetPreview(
     cameraLook.copy(cameraAim)
     if (camera.view) {
       const { fullWidth, fullHeight } = camera.view
-      const compose = updateProjection(fullWidth, fullHeight)
-      if (home && !waterStationFocused && !activity) {
-        camera.position.addScaledVector(homeDolly, compose)
-        cameraLook.addScaledVector(homeDolly, compose)
-      }
+      updateProjection(fullWidth, fullHeight)
+    }
+    const compose = home && !reviewingRiver ? T.MathUtils.clamp((maximumDistance - distance) / (maximumDistance - HOME_OPENING_DISTANCE), 0, 1) : 0
+    if (home && !waterStationFocused && !activity) {
+      camera.position.addScaledVector(homeDolly, compose)
+      cameraLook.addScaledVector(homeDolly, compose)
     }
     camera.lookAt(cameraLook)
+    if (home) {
+      // Reproduce the opening center ray with camera pitch and a symmetric lens.
+      const tilt = Math.atan(2 * HOME_OPENING_OFFSET * compose * Math.tan(Math.PI / 8))
+      camera.rotateX(tilt)
+      // Pull back along that ray for a wider view without a wide-angle lens.
+      if (zoom < 1) {
+        cameraForward.set(0, 0, -1).applyQuaternion(camera.quaternion)
+        const depth = -camera.position.dot(cameraForward)
+        const pullback = Math.min(Math.max(0, 120 - depth), Math.max(0, depth) * (1 / zoom - 1))
+        camera.position.addScaledVector(cameraForward, -pullback)
+      }
+    }
     camera.updateMatrixWorld()
   }
 
@@ -963,7 +1039,7 @@ export function createPlanetPreview(
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
     lastTime = now; lastRender = now
-    if (!contextLost && !options.paused && !options.reducedMotion) {
+    if (!contextLost && !options.paused && !options.reducedMotion && !review) {
       simulationTime += dt
       if (options.water) waterTime += dt
     }
@@ -980,6 +1056,8 @@ export function createPlanetPreview(
       inertiaY *= decay
     }
     motion.windWorld.value.set(1, 0, .25).normalize().applyQuaternion(planet.quaternion)
+    if (homeSample) homeSample.toPlanet.value.setFromMatrix4(planetBasis.makeRotationFromQuaternion(planet.quaternion)).transpose()
+    homeGround?.update(camera, mount.clientHeight * camera.projectionMatrix.elements[5] / 2, options.lowQuality)
     const track = activeTrack()
     updateStationCat()
     roamingCats?.update(simulationTime)
@@ -1048,7 +1126,8 @@ export function createPlanetPreview(
       if (options.lowQuality !== next.lowQuality) {
         for (const mesh of instancedMeshes) if (mesh.name.startsWith('grass_clump')) mesh.count = next.lowQuality ? Math.floor(mesh.instanceMatrix.count * .45) : mesh.instanceMatrix.count
         motion.oceanDetail.value = next.lowQuality ? 0 : 1
-        sun.shadow.mapSize.set(next.lowQuality ? 512 : 1024, next.lowQuality ? 512 : 1024)
+        const size = next.lowQuality ? 512 : shadowSize
+        sun.shadow.mapSize.set(size, size)
         sun.shadow.map?.dispose(); sun.shadow.map = null
       }
       const track = activeTrack()
@@ -1135,6 +1214,7 @@ export function createPlanetPreview(
       document.removeEventListener('visibilitychange', visibility)
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
       textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()
+      skyEnvironment?.dispose(); homeSample?.turf?.dispose()
       sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
     },
   }
