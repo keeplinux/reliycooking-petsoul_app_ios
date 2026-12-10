@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import type { PreviewManifest, PreviewMetrics } from '../../src/planet-preview/types'
 import type { Account, Device, Pet } from '../../src/nav'
 
-const url = 'http://127.0.0.1:4173/?preview=planet'
+const url = '/?preview=planet'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('pet-smart-app:account')) {
@@ -428,7 +428,7 @@ test('失效的行程猫关联需要重新选择，其他账号看不到原有�
 
 test('一只行程猫和三只不同品种的NPC猫在大陆上活动', async ({ page }) => {
   const target = url + '&layout=world'
-  const response = await page.request.get('http://127.0.0.1:4173/planet-preview/world.json')
+  const response = await page.request.get('/planet-preview/world.json')
   const manifest: PreviewManifest = await response.json()
   const areas = manifest.roamingCats!.areas
   await open(page, target)

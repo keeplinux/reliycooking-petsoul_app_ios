@@ -55,7 +55,7 @@ test('鸿蒙启动时注入扫码能力，不进入Capacitor浏览器失败分�
       return 'accepted'
     } } })
   })
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
   await expect(page.locator('input').first()).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await page.getByRole('button', { name: '扫码', exact: true }).click()
