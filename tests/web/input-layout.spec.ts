@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 for (const width of [320, 375, 390, 430]) {
   test(`宠物名字输入和键盘高度变化后布局保持在 ${width}px 屏幕内`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
-    await page.goto('http://127.0.0.1:4173/tests/fixtures/pet-capture.html')
+    await page.goto('/tests/fixtures/pet-capture.html')
     const name = page.getByPlaceholder('比如：咪咪')
     await name.scrollIntoViewIfNeeded()
     await name.fill('糯米123')
