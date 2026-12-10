@@ -36,8 +36,17 @@ npm run sync            # 构建并同步到 iOS 壳；不要直接修改 ios/Ap
 npm run verify:parity   # iOS 壳内 Web 资源与 dist 逐文件一致
 npm run build:ios       # 模拟器构建
 npm run test:web        # Playwright iOS WebKit；首次需 npx playwright install chromium webkit
-npm run test:ios        # XCUITest；需先 build:ios 并安装 xcodegen。脚本自动启动目标模拟器，安装与测试固定同一台（IOS_SIMULATOR_UDID 优先，其次 IOS_SIMULATOR_NAME，默认 iPhone 17 Pro），并重装 App 保证用例从干净数据开始
 ```
+
+原生验收在 iPhone 真机上运行。安装 xcodegen，连接并解锁已配对的 iPhone，再设置 `IOS_DEVELOPMENT_TEAM` 与 `IOS_DEVICE_ID`（Xcode 真机 destination ID）。
+
+```sh
+npm run sync
+sh ios/scripts/build-device-app.sh
+npm run test:ios
+```
+
+草原小样用例需要先执行 `VITE_PLANET_PREVIEW=1 npm run sync`，再签名构建并运行测试。
 
 签名打包与真机安装见 [iOS 发布说明](docs/IOS_RELEASE.md)：`npm run release:ios`、`npm run install:ios`。GitHub 下载 IPA 仍需有效的苹果签名与设备授权。
 

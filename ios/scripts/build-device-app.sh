@@ -2,7 +2,7 @@
 set -eu
 
 PROJECT=ios/App/App.xcodeproj
-APP=.build/device/Build/Products/Debug-iphoneos/App.app
+APP=.build/ios-device/Build/Products/Debug-iphoneos/App.app
 TEAM=${IOS_DEVELOPMENT_TEAM:-}
 
 if [ -z "$TEAM" ]; then

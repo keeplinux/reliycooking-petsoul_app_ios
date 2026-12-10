@@ -20,7 +20,7 @@
 
 ## 目标
 
-从干净工作树按文档命令即可跑通 iOS 原生验收：`build:ios`、`test:ios` 全绿；默认包验证登录 → 星球首页 → 一项实际交互；安装与 XCUITest 始终落在同一台指定模拟器上。
+按用户最新决定，原生验收统一在 iPhone 真机上执行。签名构建默认包与草原预览包，验证星球首页交互和草原小样入口，并核对安装和 XCUITest 使用同一台 iPhone。下方历史交接和评审保留原模拟器口径。
 
 ## 背景
 
@@ -52,25 +52,24 @@
 
 ## 验收标准
 
-- [ ] ① 从干净工作树执行文档命令，`build:ios`、`test:ios` 均通过。
-- [ ] ② 默认包完成登录、进入星球首页和一项实际交互。
-- [ ] ③ 同时启动两台模拟器时，日志可确认安装与测试落在指定的同一台。
-- [ ] ④ 交接列出通过、失败、跳过数量及跳过原因。
+- [x] ① 签名构建默认包和草原预览包，分别在 iPhone 真机执行 XCUITest。
+- [x] ② 默认包验证登录、进入星球首页和一项实际交互；预览包验证草原小样入口和交互。
+- [x] ③ 日志和测试报告确认安装与测试使用同一台 iPhone。
+- [x] ④ 交接记录通过、失败、跳过数量及跳过原因。
 
 ## 验收命令
 
+设置 `IOS_DEVELOPMENT_TEAM` 与 `IOS_DEVICE_ID` 后执行。
+
 ```sh
-npm run lint
-npm run build
-npm run test:web
-npm run build:ios
+npm run sync
+npm run verify:parity
+sh ios/scripts/build-device-app.sh
 npm run test:ios
-```
 
-开发预览（草原小样）用例需要带构建开关的包：
-
-```sh
-VITE_PLANET_PREVIEW=1 npm run build:ios
+VITE_PLANET_PREVIEW=1 npm run sync
+npm run verify:parity
+sh ios/scripts/build-device-app.sh
 npm run test:ios
 ```
 
@@ -88,7 +87,11 @@ npm run test:ios
 | 模拟器名重复或未启动 | 脚本按 UDID 解析、自动启动并打印 UDID，日志可核对 |
 | 草原小样用例在默认包里应跳过而非失败 | 无"星球预览"入口时 `XCTSkip` 并写明跳过原因 |
 
-## 交接记录（实现者填写）
+## 真机验收交接（2026-12-10）
+
+iPhone 13（iOS 27.2.1）默认包 2 通过、0 失败、2 跳过，草原预览包 3 通过、0 失败、1 跳过。两次 XCUITest 均退出 0，跟安装日志为同一台 iPhone。新增真机结果待独立评审。详见[真机验收记录](../verification/ios/PHYSICAL_ACCEPTANCE_T-20261210-03.md)。
+
+## 历史模拟器交接记录（实现者填写）
 
 - 改动摘要：
   - `scripts/test-ios.sh`：安装与 XCUITest 固定同一模拟器 UDID（`IOS_SIMULATOR_UDID` 优先，其次 `IOS_SIMULATOR_NAME`，默认 iPhone 17 Pro）；自动启动目标模拟器；重装 App 保证用例从干净数据开始；日志打印安装与测试目的地 UDID 供核对。

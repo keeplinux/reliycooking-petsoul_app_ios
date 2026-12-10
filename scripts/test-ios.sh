@@ -20,7 +20,7 @@ BUNDLE_ID=com.pawlink.petwater
 UDID=${IOS_DEVICE_ID:-}
 
 if [ -n "$UDID" ]; then
-  APP=.build/device/Build/Products/Debug-iphoneos/App.app
+  APP=.build/ios-device/Build/Products/Debug-iphoneos/App.app
   if [ ! -d "$APP" ]; then
     echo "test-ios: $APP not found; build the signed device app with ios/scripts/build-device-app.sh first" >&2
     exit 1
@@ -30,14 +30,13 @@ if [ -n "$UDID" ]; then
     echo "test-ios: IOS_DEVICE_ID requires IOS_DEVELOPMENT_TEAM" >&2
     exit 1
   fi
-  INSTALL_RESULT=$(xcrun devicectl device install app --device "$UDID" "$APP" 2>&1)
-  INSTALL_STATUS=$?
-  printf '%s\n' "$INSTALL_RESULT"
-  if [ "$INSTALL_STATUS" -ne 0 ]; then
+  if xcrun devicectl device install app --device "$UDID" "$APP"; then
+    echo "[test-ios] physical device install: UDID=$UDID"
+  else
+    INSTALL_STATUS=$?
     echo "test-ios: install to physical device $UDID failed" >&2
     exit "$INSTALL_STATUS"
   fi
-  echo "[test-ios] physical device install: UDID=$UDID"
 
   xcodegen generate --spec tests/ios/project.yml
   echo "[test-ios] XCUITest destination: id=$UDID"

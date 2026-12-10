@@ -40,7 +40,7 @@
 | 真机安装 | `npm run install:ios`（还需要 `IOS_DEVICE_ID`） |
 
 - `npm run test:web` 串行运行，会复用或启动 `127.0.0.1:4173` 的开发服务器。
-- `npm run test:ios` 需要先 `npm run build:ios` 并安装 xcodegen。脚本自动启动目标模拟器，把安装与 XCUITest 固定到同一台（`IOS_SIMULATOR_UDID` 优先，其次 `IOS_SIMULATOR_NAME`，默认 iPhone 17 Pro）；每次重装 App，保证用例从干净数据开始。草原小样用例（`PlanetPreviewUITests`）需要 `VITE_PLANET_PREVIEW=1 npm run build:ios` 的包，否则跳过。
+- iOS 原生验收一律使用 iPhone 真机。安装 xcodegen，设置 `IOS_DEVELOPMENT_TEAM` 和 `IOS_DEVICE_ID`（Xcode 真机 destination ID），依次执行 `npm run sync`、`sh ios/scripts/build-device-app.sh`、`npm run test:ios`。安装与测试必须命中同一台 iPhone。草原小样验收用 `VITE_PLANET_PREVIEW=1 npm run sync` 后重新签名构建。
 - 星球真机截图包用 `node scripts/verify-planet-review.mjs <目录> [对比目录]` 校验，截图必须来自真机 iPhone。
 
 ## 4. 目录
@@ -91,8 +91,8 @@
 |---|---|
 | Web 源码、Web 用例或测试配置 | `npm run lint`、`npm run build`、`npm run test:web` |
 | 星球运行时资产或其生成器 | 生成器改动先运行对应生成命令（世界布局用 `npm run build:planet-layout`），核查引用与产物差异。执行 Web 门禁、`npm run sync`、`npm run verify:parity`。画面变化按同机位真机截图对照，性能变化记录目标机帧时间 |
-| iOS 壳、Swift 或 Capacitor 配置 | `npm run build:ios`；涉及原生界面或交互时加 `npm run test:ios` |
-| tests/ios/ 用例或工程描述 | `npm run build:ios` 后运行 `npm run test:ios`。安装与测试须命中同一模拟器；记录目标设备、失败和跳过项 |
+| iOS 壳、Swift 或 Capacitor 配置 | 同步并签名构建真机包；涉及原生界面或交互时在 iPhone 上运行 `npm run test:ios` |
+| tests/ios/ 用例或工程描述 | 同步并签名构建真机包后运行 `npm run test:ios`。记录目标 iPhone、通过、失败和跳过项 |
 | BLE 配网实现 | 执行 Web 门禁，核对 tests/web/device-protocol.spec.ts 的身份校验、加密与分片用例结果；涉及水消息 Schema、样例或固件时叠加相应门禁 |
 | 水设备消息 Schema 或样例 | `npm run verify:water-protocol` |
 | 固件源码或构建配置 | 按 [固件指南](docs/hardware/ESP32_S3_FIRMWARE_GUIDE.md) 编译 ESP32-S3 目标；烧录和实机联调结果单列 |

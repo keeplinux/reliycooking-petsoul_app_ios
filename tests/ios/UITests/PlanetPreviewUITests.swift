@@ -1,7 +1,7 @@
 import XCTest
 
 // 开发预览用例：覆盖"草原小样"（阶段 1 美术审阅布局）。
-// 构建开关：VITE_PLANET_PREVIEW=1 npm run build:ios —— 设置页才会出现"星球预览"入口。
+// 构建开关：VITE_PLANET_PREVIEW=1 npm run sync 后签名构建 —— 设置页才会出现"星球预览"入口。
 // 默认构建没有入口，本用例跳过并写明原因，不会把默认包判为失败。
 final class PlanetPreviewUITests: XCTestCase {
     func testGrasslandSampleThroughPreviewEntry() throws {
@@ -16,7 +16,7 @@ final class PlanetPreviewUITests: XCTestCase {
         let preview = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "星球预览")).firstMatch
         for _ in 0..<3 where !preview.isHittable { app.swipeUp() }
         guard preview.waitForExistence(timeout: 5) else {
-            throw XCTSkip("默认构建不带开发预览入口；用 VITE_PLANET_PREVIEW=1 npm run build:ios 重新构建后本用例才会执行")
+            throw XCTSkip("默认构建不带开发预览入口；请执行 VITE_PLANET_PREVIEW=1 npm run sync 后重新签名构建")
         }
         preview.tap()
         // 入口直达全星球布局；切到草原小样要按"返回草原小样"。
@@ -34,7 +34,9 @@ final class PlanetPreviewUITests: XCTestCase {
         add(overview)
         greet.tap()
         XCTAssertTrue(app.staticTexts["喵～小猫向你打了个招呼。"].waitForExistence(timeout: 5))
-        app.buttons["近景"].tap()
+        let sideView = app.buttons["斜侧"]
+        XCTAssertTrue(sideView.waitForExistence(timeout: 5), "草原小样应提供斜侧机位")
+        sideView.tap()
         app.buttons["返回"].tap()
         XCTAssertTrue(app.staticTexts["设置"].waitForExistence(timeout: 5))
     }

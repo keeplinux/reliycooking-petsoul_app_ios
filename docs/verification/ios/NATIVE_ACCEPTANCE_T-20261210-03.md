@@ -1,4 +1,6 @@
-# T-20261210-03 iOS 原生验收路径 · 验证记录
+# T-20261210-03 iOS 原生验收路径 · 历史模拟器记录
+
+当前验收按 [iPhone 真机任务卡](../../tasks/T-20261210-03-ios-native-acceptance.md) 执行。以下保留口径变更前的环境诊断。
 
 - 日期：2026-12-10
 - 分支：`task/T-20261210-03-ios-native-acceptance`（从 `codex/unified-capacitor` 切出）

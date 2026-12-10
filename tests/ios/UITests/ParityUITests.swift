@@ -9,7 +9,7 @@ final class ParityUITests: XCTestCase {
         let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")
         app.launch()
         logRunningDevice()
-        try loginIfNeeded(in: app)
+        signInFromLoginScreen(in: app)
         try assertPlanetHome(in: app)
         snapshot("acceptance-01-planet-home")
 
@@ -53,6 +53,23 @@ final class ParityUITests: XCTestCase {
     }
 
     // MARK: - Planet home flow
+
+    private func signInFromLoginScreen(in app: XCUIApplication) {
+        let login = app.buttons["登录"]
+        if !login.waitForExistence(timeout: 5) {
+            let settings = app.buttons["母舰"]
+            XCTAssertTrue(settings.waitForExistence(timeout: 20), "已登录时应能进入设置")
+            settings.tap()
+            let signOut = app.buttons["退出登录"]
+            for _ in 0..<4 where !signOut.isHittable { app.swipeUp() }
+            XCTAssertTrue(signOut.isHittable, "应能退出当前会话")
+            signOut.tap()
+        }
+        XCTAssertTrue(login.waitForExistence(timeout: 15), "应显示登录入口")
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: login)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed, "演示账号应已加载")
+        login.tap()
+    }
 
     private func loginIfNeeded(in app: XCUIApplication) throws {
         let login = app.buttons["登录"]
