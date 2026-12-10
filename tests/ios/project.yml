@@ -11,7 +11,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.petwater.paritytests
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: $(TEST_RUNNER_CODE_SIGNING_ALLOWED)
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(TEST_RUNNER_DEVELOPMENT_TEAM)
 schemes:
   ParityUITests:
     build:
