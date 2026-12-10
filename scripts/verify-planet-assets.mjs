@@ -44,15 +44,16 @@ async function collectJsonRefs(name) {
 for (const name of jsonFiles) await collectJsonRefs(name)
 
 // ---------------------------------------------------------------------------
-// 2. 源码直接加载的资产。这些文件名硬编码在 src/planet-preview/ 里，
-//    不出现在两份 JSON 清单中：felt-*.png 走 manifest.textures，home-turf-*.webp
-//    只存在于 homeTurf.ts 的 homeTurfAssets 常量。
+// 2. 源码直接加载的资产。felt-*.png 同时通过 manifest.textures 校验，
+//    草坪和草坪岩块贴图由各自的源码模块声明。
 const hardcoded = [
-  { file: 'felt-color.png', source: 'src/planet-preview/controller.ts:367' },
-  { file: 'felt-normal.png', source: 'src/planet-preview/controller.ts:367' },
-  { file: 'felt-roughness.png', source: 'src/planet-preview/controller.ts:367' },
+  { file: 'felt-color.png', source: 'src/planet-preview/controller.ts:375' },
+  { file: 'felt-normal.png', source: 'src/planet-preview/controller.ts:375' },
+  { file: 'felt-roughness.png', source: 'src/planet-preview/controller.ts:375' },
   { file: 'home-turf-color-v1.webp', source: 'src/planet-preview/homeTurf.ts:6' },
   { file: 'home-turf-relief-v1.webp', source: 'src/planet-preview/homeTurf.ts:10' },
+  { file: 'home-rock-surface-color.png', source: 'src/planet-preview/meadowRockMaterial.ts:5' },
+  { file: 'home-rock-review-color.png', source: 'src/planet-preview/meadowRockMaterial.ts:9' },
 ]
 const codeRefs = new Map()
 const missingCode = new Map()

@@ -57,7 +57,8 @@ export async function buildLandscapeDetails(output, radiusAt, desertWeight, inWa
         const q=new Quaternion().setFromUnitVectors(UP,n)
           .multiply(new Quaternion().setFromAxisAngle(UP,rotation))
         const list=groups.get(asset) ?? []
-        list.push({id:asset+'-'+(list.length+1),region,position:p.clone().addScaledVector(n,-.010).toArray(),
+        const siteRegion=dry&&region==='meadow-stones'?'sand-stones':region
+        list.push({id:asset+'-'+(list.length+1),region:siteRegion,position:p.clone().addScaledVector(n,-.010).toArray(),
           quaternion:q.toArray(),scale})
         groups.set(asset,list)
         occupied.push({position:p,radius:size})

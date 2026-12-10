@@ -7,7 +7,7 @@ export type HomeMaterialSample = {
   turf?: HomeTurf
 }
 
-const terrain = new Set(['planet_surface', 'world_felt', 'grass_plush', 'landscape_stone', 'facility_stone', 'facility_moss'])
+const terrain = new Set(['planet_surface', 'home_grass_hill', 'world_felt', 'grass_plush', 'landscape_stone', 'facility_stone', 'facility_moss'])
 
 const stoneRelief = /* glsl */`
   float stoneHash(vec3 p) {
@@ -47,15 +47,15 @@ export function applyHomeMaterial(
   const fur = name === 'cat_coat'
   const leaf = name === 'foliage_flower'
   const petal = name === 'petal_felt'
-  const pebble = name === 'meadow_pebble'
-  if (!fur && !leaf && !petal && !pebble && !terrain.has(name)) return
+  if (!fur && !leaf && !petal && !terrain.has(name)) return
   const stone = name.endsWith('_stone')
   const stamp = name === 'landscape_stone'
   const detailCoords = stamp || leaf || petal
-  const ground = !fur && !leaf && !petal && !stone && !pebble
+  const ground = !fur && !leaf && !petal && !stone
   const compile = material.onBeforeCompile
   const cacheKey = material.customProgramCacheKey()
-  const turf = name === 'planet_surface' ? sample.turf : undefined
+  const grassHill = name === 'home_grass_hill'
+  const turf = name === 'planet_surface' || grassHill ? sample.turf : undefined
   material.customProgramCacheKey = () => cacheKey + ':home-material:' + name + (turf?.relief ? ':baked-turf' : turf ? ':turf' : '')
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer)
@@ -104,7 +104,7 @@ export function applyHomeMaterial(
         vec3 ripple = sin(point + 1.5 * sin(point.yzx * .71));
         return dot(ripple, ripple.yzx) * (1.0 - smoothstep(.5, 2.8, footprint)) / 3.0;
       }
-      ${stone || pebble ? stoneRelief : ''}
+      ${stone ? stoneRelief : ''}
     ` + shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
@@ -165,19 +165,6 @@ export function applyHomeMaterial(
         tint *= mix(petalTint, vec3(1.0 + .28 * pep), pollen);
         surfaceHeight = homeMask * mix(.000038 * silk + .000055 * detail, .00014 * pep, pollen);
       ` : ''}
-      ${pebble ? `
-        vec3 stonePoint = samplePoint * 172.0;
-        float moss = smoothstep(.01, .11, diffuseColor.g - diffuseColor.r);
-        float cover = stoneNoise(stonePoint * .24);
-        float fleck = stoneNoise(stonePoint * 2.2);
-        float fiber = stoneNoise(stonePoint * .99);
-        vec3 chalk = mix(vec3(.37,.31,.23), vec3(.76,.66,.48), cover);
-        vec3 green = mix(vec3(.105,.12,.034), vec3(.31,.38,.114), cover);
-        vec3 stoneColor = mix(chalk, green, moss) * (.80 + .26 * fleck + .15 * fiber);
-        diffuseColor.rgb = mix(diffuseColor.rgb, stoneColor, homeMask * .85);
-        surfaceHeight = homeMask * (.0006 * cover + .00028 * fleck + .00048 * moss * fiber);
-        tint = vec3(1.0);
-      ` : ''}
       diffuseColor.rgb *= mix(vec3(1.0), tint, homeMask);
     `)
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
@@ -190,12 +177,12 @@ export function applyHomeMaterial(
       vec3 sampleSlope = dFdx(surfaceHeight) * sampleRight + dFdy(surfaceHeight) * sampleUp;
       normal = normalize(normal - sign(sampleDet) * sampleSlope / max(abs(sampleDet), 1e-10));
     `)
-    if (stone || leaf || petal || pebble) {
+    if (stone || leaf || petal) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
         #include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, ${stone ? '.84 - .19 * mica' : pebble ? '.71 + moss * .14' : leaf ? '.72 - .14 * network' : '.91 - .09 * pep'}, homeMask);
+        roughnessFactor = mix(roughnessFactor, ${stone ? '.84 - .19 * mica' : leaf ? '.72 - .14 * network' : '.91 - .09 * pep'}, homeMask);
       `)
     }
-    if (turf) bindHomeTurf(shader, turf)
+    if (turf) bindHomeTurf(shader, turf, grassHill)
   }
 }

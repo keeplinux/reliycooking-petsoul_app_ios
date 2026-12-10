@@ -15,7 +15,7 @@ export type Facility = Placement & {
 export type CatStep = {
   kind: 'walk' | 'bridge' | 'enter' | 'settle' | 'wake' | 'exit' | 'jump' | 'drop' | 'turn' | 'balance'
   points: number[][]; facing: number[]; duration: number
-  crossing?: 'north' | 'south'; followPath?: boolean
+  crossing?: 'north' | 'south'; followPath?: boolean; grassShelter?: boolean
   milestone?: boolean; cameraFacility?: string; message?: string
 }
 export type CatActivity = {

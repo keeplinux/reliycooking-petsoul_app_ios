@@ -45,6 +45,7 @@ export function createActivityCat(root: Object3D) {
     root.quaternion.copy(destination)
 
     const walking = step.kind === 'walk' || step.kind === 'bridge'
+      || (step.followPath && (step.kind === 'enter' || step.kind === 'exit'))
     const priorTime = step.followPath ? steps.slice(0,index).reduce((sum, prior) => sum + prior.duration, 0) : 0
     const pace = 2.25
     const envelopes = step.followPath
@@ -58,7 +59,7 @@ export function createActivityCat(root: Object3D) {
     let crouch = 0
     if (step.kind === 'enter') crouch = MathUtils.smoothstep(t, 0, .35) * .42
     if (step.kind === 'exit') crouch = MathUtils.smoothstep(1 - t, 0, .35) * .42
-    if (reclining) crouch = .42 + .08 * tucking
+    if (reclining) crouch = .42 + (step.grassShelter ? .15 : .08) * tucking
     root.scale.set(scale, scale * (1 - crouch), scale)
     root.position.copy(position).addScaledVector(normal, .002 + .006 * catScale.factor * Math.abs(walk))
     legs.forEach((leg, k) => {
@@ -69,11 +70,11 @@ export function createActivityCat(root: Object3D) {
     })
     if (body) body.position.y = -.024 * tucking
     if (head) {
-      head.position.y = .187 - .016 * crouch - .033 * tucking
+      head.position.y = .187 - .016 * crouch - (step.grassShelter ? .051 : .033) * tucking
       head.rotation.x = .09 * walk - .23 * jump + .12 * crouch + .09 * tucking
     }
     if (tail) {
-      tail.rotation.x = .62 * crouch + .23 * jump
+      tail.rotation.x = .62 * crouch + .23 * jump - (step.grassShelter ? 1.35 * tucking : 0)
       tail.rotation.z = .20 * walk
     }
     root.visible = true

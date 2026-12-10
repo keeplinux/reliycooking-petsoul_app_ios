@@ -72,7 +72,7 @@ export function createTurfTile() {
   return tex
 }
 
-export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, turf: HomeTurf) {
+export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, turf: HomeTurf, grassHill: boolean) {
   shader.uniforms.uHomeTurf = { value: turf.color }
   shader.fragmentShader = `
     uniform sampler2D uHomeTurf;
@@ -94,9 +94,11 @@ export function bindHomeTurf(shader: T.WebGLProgramParametersWithUniforms, turf:
       vec3 turfRight = normalize(cross(vec3(0.0, 1.0, .001), turfOrigin));
       vec3 turfForward = normalize(cross(turfOrigin, turfRight));
       vec3 turfOffset = samplePoint - uHomeSampleCenter;
-      float grassTint = smoothstep(.035, .085, vColor.g - vColor.r)
-        * smoothstep(.08, .22, vColor.g - vColor.b);
-      float turfCover = max(homeMask, grassTint * (1.0 - vOceanData.y));
+      ${grassHill ? 'float turfCover = 1.0;' : `
+        float grassTint = smoothstep(.035, .085, vColor.g - vColor.r)
+          * smoothstep(.08, .22, vColor.g - vColor.b);
+        float turfCover = max(homeMask, grassTint * (1.0 - vOceanData.y));
+      `}
       vec3 weights = pow(abs(normalize(samplePoint)), vec3(6.0));
       weights /= weights.x + weights.y + weights.z;
       vec3 globalUv = samplePoint * 2.35;

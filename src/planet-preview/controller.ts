@@ -16,6 +16,7 @@ import { applyHomeRiverCut, createHomeRiverCut, shapeHomeRiverbed } from './home
 import { createHomeFountainFinish } from './homeFountain'
 import { createTurfTile, homeTurfAssets, type HomeTurf } from './homeTurf'
 import type { HomeMaterialSample } from './homeLook'
+import { configureMeadowRockTextures, createMeadowRockMaterial, meadowRockAssets, type MeadowRockTextures } from './meadowRockMaterial'
 import type { FeltTextures, MotionUniforms } from './materials'
 import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
 
@@ -83,6 +84,8 @@ export function createPlanetPreview(
   const requestedReview = reviewParams.get('planetReview')
   const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river' || requestedReview === 'bank' || requestedReview === 'mouth' || requestedReview === 'fish')
     ? requestedReview : null
+  const grassReview = review === 'close' && (look === 'grass-hide' || look === 'grass-hide-next')
+  const rockReview = review === 'close' && (look === 'rock-baseline' || look === 'rock-textured' || look === 'rock-back')
   let reviewSeed = 2563
   const reviewRandom = review ? () => {
     reviewSeed = (Math.imul(reviewSeed, 1664525) + 1013904223) >>> 0
@@ -161,6 +164,7 @@ export function createPlanetPreview(
   let roamingCats: ReturnType<typeof createRoamingCats> | undefined
   let waterStation: T.Object3D | undefined, showWaterStation = false, waterStationFocused = false
   let stationCatDuration = 0
+  let grassReviewTime: number | undefined
   let activity: CatActivity | undefined
   let activityStatus: CatActivityStatus | undefined
   let activityStart = 0, activityIndex = 0, activityFraction = 0, returning = false, followCat = false
@@ -274,6 +278,14 @@ export function createPlanetPreview(
       return { color }
     }
   }
+  const loadMeadowRocks = async (): Promise<MeadowRockTextures | undefined> => {
+    if (!world || (review && look === 'rock-baseline')) return
+    const [surface, stamp] = await Promise.all([meadowRockAssets.surface, meadowRockAssets.stamp]
+      .map(asset => loadTextureBytes(asset.file, asset.sha256, 'image/png')))
+    const textures = { surface, stamp }
+    configureMeadowRockTextures(textures)
+    return textures
+  }
   const prepare = (root: T.Object3D, spec: ModelSpec) => {
     root.traverse(object => {
       if (!(object instanceof T.Mesh)) return
@@ -290,8 +302,8 @@ export function createPlanetPreview(
       const flowerLeaf = homeSample && spec.id.startsWith('flower_') && name === 'foliage_plush'
       let homeMaterial = name
       if (homeSample) {
+        if (world && object.name === 'grass-hills') homeMaterial = 'home_grass_hill'
         if (flowerLeaf) homeMaterial = 'foliage_flower'
-        if (name === 'world_felt' && object.name === 'meadow') homeMaterial = 'meadow_pebble'
         if (name === 'riverbank_plush' && object.name.startsWith('sandy_bed')) {
           homeMaterial = spec.id === 'estuary_a' ? 'home_estuary_bed' : 'home_riverbed'
           if (spec.id === 'estuary_a') object.renderOrder = -1
@@ -301,15 +313,20 @@ export function createPlanetPreview(
       if (homeSample) prepareHomeSurfaceDetail(object.geometry, homeMaterial)
       object.material = materialLibrary!.get(homeMaterial)
       object.customDepthMaterial = materialLibrary!.depth(name)
-      object.castShadow = !(world && ['continents', 'meadow'].includes(object.name)) && spec.role !== 'water' && name !== 'foliage_fuzz'
+      object.castShadow = !(world && object.name === 'continents') && spec.role !== 'water' && name !== 'foliage_fuzz'
       object.receiveShadow = name !== 'foliage_fuzz'
     })
   }
-  const buildInstances = (source: T.Object3D, spec: ModelSpec) => {
+  const buildInstances = (source: T.Object3D, spec: ModelSpec, sites = spec.instances!, rocks?: MeadowRockTextures) => {
     source.updateMatrixWorld(true)
     source.traverse(object => {
       if (!(object instanceof T.Mesh)) return
-      const batch = new T.InstancedMesh(object.geometry, object.material, spec.instances!.length)
+      const batch = new T.InstancedMesh(object.geometry, object.material, sites.length)
+      if (rocks && object.material instanceof T.MeshPhysicalMaterial && object.material.name === 'landscape_stone') {
+        const stamped = /^rock_[ac](?:_lod[12])?$/.test(spec.id)
+        batch.material = createMeadowRockMaterial(object.material, object.geometry, rocks, stamped)
+        sourceMaterials.add(batch.material)
+      }
       batch.name = spec.id + ':' + object.name
       if (world && spec.role !== 'cloud' && spec.lod !== undefined) {
         const family = spec.id.replace(/_lod[12]$/, '')
@@ -322,7 +339,7 @@ export function createPlanetPreview(
             centers:sites.map(site=>new T.Vector3().fromArray(site.position)), meshes:[[], [], []]}
           lodBatches.set(family, batchLod)
         }
-        batch.userData.pickKind = worldLabels[spec.instances![0].region!]
+        batch.userData.pickKind = worldLabels[sites[0].region!]
         batchLod.meshes[spec.lod].push(batch)
         batch.visible = spec.lod === batchLod.level
       }
@@ -338,8 +355,8 @@ export function createPlanetPreview(
       batch.castShadow = object.castShadow
       batch.receiveShadow = object.receiveShadow
       const placementObject = new T.Object3D()
-      for (let i = 0; i < spec.instances!.length; i++) {
-        applyPlacement(placementObject, spec.instances![i]); placementObject.updateMatrix()
+      for (let i = 0; i < sites.length; i++) {
+        applyPlacement(placementObject, sites[i]); placementObject.updateMatrix()
         batch.setMatrixAt(i, placementObject.matrix.clone().multiply(object.matrixWorld))
       }
       batch.instanceMatrix.needsUpdate = true
@@ -363,13 +380,22 @@ export function createPlanetPreview(
       }
     } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
-    const [[color, normal, roughness], turf] = await Promise.all([
+    const [[color, normal, roughness], turf, rocks] = await Promise.all([
       Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture)), loadHomeTurf(),
+      loadMeadowRocks(),
     ])
     if (homeSample && manifest.waterStation) {
       homeSample.center.value.fromArray(manifest.waterStation.position)
       homeSample.turf = turf
     }
+    const grassShelters = manifest.waterStationCat?.steps
+      .filter(step => step.kind === 'settle' && step.grassShelter)
+      .map(step => {
+        const point = new T.Vector3().fromArray(step.points[0])
+        const forward = new T.Vector3().fromArray(step.facing).projectOnPlane(point.clone().normalize()).normalize()
+        const grassCenter = point.clone().addScaledVector(forward, .042)
+        return { step, point, forward, grassCenter }
+      }) ?? []
     const contact = newLighting && homeSample ? createHomeContactField(manifest) : undefined
     if (contact) textures.add(contact.texture)
     materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact)
@@ -407,8 +433,16 @@ export function createPlanetPreview(
         planet.add(root)
         continue
       }
-      if (spec.instances) buildInstances(root, spec)
-      else {
+      if (spec.instances) {
+        const grassSites = rocks ? spec.instances.filter(site => site.region === 'meadow-stones') : []
+        if (grassSites.length) {
+          buildInstances(root, spec, grassSites, rocks)
+          const otherSites = spec.instances.filter(site => site.region !== 'meadow-stones')
+          if (otherSites.length) buildInstances(root, spec, otherSites)
+        } else {
+          buildInstances(root, spec)
+        }
+      } else {
         if (spec.placement) applyPlacement(root, spec.placement)
         root.userData.pickKind = spec.role === 'cat' ? 'cat' : spec.role === 'water' ? 'water' : 'surface'
         planet.add(root)
@@ -444,7 +478,7 @@ export function createPlanetPreview(
       if (homeSample && look !== 'material') {
         shapeHomeRiverbed(planet)
         homeGround = createHomeGround(
-          planet, homeSample.center.value, motion, sun.position.clone().normalize(), geometries, sourceMaterials, manifest.crossings,
+          planet, homeSample.center.value, motion, sun.position.clone().normalize(), geometries, sourceMaterials, manifest.crossings, grassShelters.map(shelter => shelter.grassCenter),
         )
         const focus = manifest.waterway?.focus
         if (focus) {
@@ -465,7 +499,38 @@ export function createPlanetPreview(
       }
     }
     if (home) updateCamera(0, true)
-    if (review === 'close') {
+    const shelterReview = grassReview ? grassShelters[look === 'grass-hide-next' ? 1 : 0] : undefined
+    if (shelterReview && manifest.waterStationCat) {
+      const { step, point: shelterPoint, forward: shelterForward } = shelterReview
+      const steps = manifest.waterStationCat.steps
+      grassReviewTime = elapsedAt(steps, steps.indexOf(step), .8)
+      reviewingRiver = true
+      const radial = shelterPoint.clone().normalize()
+      const center = shelterPoint.clone().addScaledVector(radial, .045)
+      const eye = center.clone().addScaledVector(shelterForward, .62).addScaledVector(radial, .043)
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, radial))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      distanceTarget = eye.length()
+      aimTarget.copy(center).applyQuaternion(targetRotation)
+      zoomTarget = 1
+      updateCamera(0, true)
+    } else if (rockReview) {
+      const placement = manifest.models.find(spec => spec.id === 'rock_a')?.instances?.find(site => site.id === 'rock_a-1')
+      if (!placement) throw new Error('找不到草坪石头试样位置')
+      reviewingRiver = true
+      const ground = new T.Vector3().fromArray(placement.position)
+      const radial = ground.clone().normalize()
+      const center = ground.clone().addScaledVector(radial, .045)
+      const orientation = new T.Quaternion().fromArray(placement.quaternion)
+      const eyeOffset = look === 'rock-back' ? new T.Vector3(.45, .78, -.45) : new T.Vector3(0, .78, .63)
+      const eye = center.clone().add(eyeOffset.normalize().applyQuaternion(orientation).multiplyScalar(.48))
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, radial))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      distanceTarget = eye.length()
+      aimTarget.copy(center).applyQuaternion(targetRotation)
+      zoomTarget = 1
+      updateCamera(0, true)
+    } else if (review === 'close') {
       rotatePlanet(0, .14)
       zoomTarget = 1.82
       updateCamera(0, true)
@@ -578,7 +643,7 @@ export function createPlanetPreview(
   function updateStationCat() {
     const route = manifest?.waterStationCat
     if (!world || !activityCat || !route || !stationCatDuration || (activity && activityStatus?.phase !== 'ready')) return
-    const progress = activityProgress(route.steps, simulationTime % stationCatDuration)
+    const progress = activityProgress(route.steps, grassReviewTime ?? simulationTime % stationCatDuration)
     const previousFacing = progress.index === 0 ? route.steps.at(-1)?.facing : undefined
     activityCat.pose(route.steps, route.scale * catScale.factor, progress.index, progress.fraction, previousFacing)
   }

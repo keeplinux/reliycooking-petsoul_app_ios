@@ -25,14 +25,16 @@ export function createHomeGround(
   planet: T.Group, center: T.Vector3, motion: MotionUniforms, light: T.Vector3,
   geometries: Set<T.BufferGeometry>, materials: Set<T.Material>,
   crossings: { connections: number[][] }[] = [],
+  grassShelters: T.Vector3[] = [],
 ) {
-  const terrain: Surface[] = [], water: Surface[] = [], banks: Surface[] = [], bed: Surface[] = []
+  const terrain: Surface[] = [], hills: Surface[] = [], water: Surface[] = [], banks: Surface[] = [], bed: Surface[] = []
   planet.updateWorldMatrix(true, true)
   const inverse = planet.matrixWorld.clone().invert()
   planet.traverse(object => {
     if (!(object instanceof T.Mesh)) return
     const surface = { geometry: object.geometry, toPlanet: new T.Matrix4().multiplyMatrices(inverse, object.matrixWorld) }
     if (object.name === 'continents') terrain.push(surface)
+    if (object.name === 'grass-hills') hills.push(surface)
     if (object.name === 'creek' || object.name === 'estuary') water.push(surface)
     if (object.name.startsWith('riverbank') && object.geometry.attributes.uv) banks.push(surface)
     if (object.name.startsWith('sandy_bed') && object.geometry.attributes.uv) bed.push(surface)
@@ -174,7 +176,7 @@ export function createHomeGround(
     `)
   }
 
-  const patches = new Map<number, { matrices: number[]; colors: number[] }>()
+  const patches = new Map<number, { matrices: number[]; colors: number[]; grassHeight: number }>()
   const pose = new T.Object3D(), normal = new T.Vector3()
   const tone = new T.Color()
   const dark = new T.Color('#33531a'), lightGrass = new T.Color('#919d3c')
@@ -202,11 +204,15 @@ export function createHomeGround(
     const x = stationFootprint.x / halfFootprint.x, z = stationFootprint.z / halfFootprint.z
     return x ** 4 + z ** 4 < .90
   }
-  const roots = new Map<number, { x: number; y: number }>()
+  const slopeNormal = new T.Vector3()
+  const bladeUp = new T.Vector3()
   const rootSpacing = .0042
   const rootGridStride = 1024
   let count = 0
-  for (const { geometry, toPlanet } of terrain) {
+  for (const surface of [...terrain, ...hills]) {
+    const onHill = hills.includes(surface)
+    const roots = new Map<number, { x: number; y: number }>()
+    const { geometry, toPlanet } = surface
     const positions = geometry.attributes.position
     const index = geometry.index
     const ocean = geometry.attributes._oceandata
@@ -220,52 +226,69 @@ export function createHomeGround(
       b.fromBufferAttribute(positions, ib).applyMatrix4(toPlanet)
       c.fromBufferAttribute(positions, ic).applyMatrix4(toPlanet)
       const near = Math.min(a.distanceToSquared(center), b.distanceToSquared(center), c.distanceToSquared(center)) < 2.35
-      if (!near && (!color || [ia, ib, ic].some(i => color.getY(i) - color.getX(i) < .055 || color.getY(i) < color.getZ(i) * 1.4))) continue
-      const area = ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() * .5
-      const samples = Math.floor(area * (near ? 15700 : 1800) + random())
+      const dense = onHill || near
+      if (!dense && (!color || [ia, ib, ic].some(i => color.getY(i) - color.getX(i) < .055 || color.getY(i) < color.getZ(i) * 1.4))) continue
+      slopeNormal.subVectors(b, a).cross(ac.subVectors(c, a))
+      const area = slopeNormal.length() * .5
+      slopeNormal.normalize()
+      const nearbyShelters = onHill ? grassShelters.filter(shelter =>
+        Math.min(a.distanceToSquared(shelter), b.distanceToSquared(shelter), c.distanceToSquared(shelter)) < .058
+      ) : []
+      const samples = Math.floor(area * (nearbyShelters.length ? 18700 : onHill ? 12100 : near ? 15700 : 1800) + random())
       for (let index = 0; index < samples; index++) {
         const u = Math.sqrt(random()), v = random()
         point.copy(a).multiplyScalar(1 - u).addScaledVector(b, u * (1 - v)).addScaledVector(c, u * v)
         const radial = normal.copy(point).normalize()
         const edge = point.distanceTo(center)
-        const density = near ? Math.max(.13, 1 - T.MathUtils.smoothstep(edge, .93, patchRadius)) : 1
+        const density = near && !onHill ? Math.max(.13, 1 - T.MathUtils.smoothstep(edge, .93, patchRadius)) : 1
         if (density < random() || inFootprint() || isWet(point) || shingle.nearPebble(point, -.0015)) continue
         const rootX = point.dot(patchRight), rootY = point.dot(patchForward)
         const gridX = Math.floor(rootX / rootSpacing), gridY = Math.floor(rootY / rootSpacing)
         const key = gridX + gridY * rootGridStride
-        if (near && roots.has(key)) continue
+        if (dense && roots.has(key)) continue
         let intersects = false
-        for (let y = -1; near && y <= 1 && !intersects; y++) {
+        for (let y = -1; dense && y <= 1 && !intersects; y++) {
           for (let x = -1; x <= 1 && !intersects; x++) {
             const neighbor = roots.get(key + x + y * rootGridStride)
             if (neighbor && (neighbor.x - rootX) ** 2 + (neighbor.y - rootY) ** 2 < rootSpacing ** 2) intersects = true
           }
         }
         if (intersects) continue
-        if (near) roots.set(key, { x: rootX, y: rootY })
-        const length = .010 + random() ** 1.10 * .012
+        if (dense) roots.set(key, { x: rootX, y: rootY })
+        const length = .010 + random() ** 1.10 * (onHill ? .015 : .012)
         pose.position.copy(point).addScaledVector(radial, -.0007)
-        direction.copy(fieldDirection).addScaledVector(radial, -fieldDirection.dot(radial)).normalize()
-        if (direction.lengthSq() < .01) direction.copy(patchRight).projectOnPlane(radial).normalize()
-        side.crossVectors(radial, direction)
-        pose.quaternion.setFromRotationMatrix(bladeBasis.makeBasis(side, radial, direction))
+        bladeUp.copy(radial)
+        if (onHill) bladeUp.addScaledVector(slopeNormal, Math.sign(slopeNormal.dot(radial)) * .32).normalize()
+        direction.copy(fieldDirection).addScaledVector(bladeUp, -fieldDirection.dot(bladeUp)).normalize()
+        if (direction.lengthSq() < .01) direction.copy(patchRight).projectOnPlane(bladeUp).normalize()
+        side.crossVectors(bladeUp, direction)
+        pose.quaternion.setFromRotationMatrix(bladeBasis.makeBasis(side, bladeUp, direction))
         pose.rotateY((random() - .5) * 1.5 + Math.sin(point.x * 16 - point.z * 19) * .26)
-        pose.scale.set(length * (.80 + random() * .36), length, length)
+        let tallGrass = 0
+        for (const shelter of nearbyShelters) {
+          tallGrass = Math.max(tallGrass, 1 - T.MathUtils.smoothstep(point.distanceTo(shelter), .105, .218))
+        }
+        pose.scale.set(
+          length * (.80 + random() * .36) * (1 + tallGrass * .58),
+          length * (1 + tallGrass * 8.5),
+          length * (1 + tallGrass * .92),
+        )
         pose.updateMatrix()
         tone.copy(dark).lerp(lightGrass, random() * .66 + .12 * Math.sin(point.x * 31 + point.z * 23) + .16)
         const patchKey = Math.floor(point.x / .45) + 64 * Math.floor(point.y / .45) + 4096 * Math.floor(point.z / .45)
         let patch = patches.get(patchKey)
         if (!patch) {
-          patch = { matrices: [], colors: [] }
+          patch = { matrices: [], colors: [], grassHeight: 0 }
           patches.set(patchKey, patch)
         }
+        patch.grassHeight = Math.max(patch.grassHeight, pose.scale.y * .55)
         patch.matrices.push(...pose.matrix.elements)
         patch.colors.push(tone.r, tone.g, tone.b)
         count++
       }
     }
   }
-  const batches = Array.from(patches.values(), ({ matrices, colors }) => {
+  const batches = Array.from(patches.values(), ({ matrices, colors, grassHeight }) => {
     const count = colors.length / 3
     const blades = new T.InstancedMesh(bladeGeometry, bladeMaterial, count)
     blades.name = 'home-grass-blades'
@@ -274,7 +297,7 @@ export function createHomeGround(
     blades.instanceMatrix.array.set(matrices)
     blades.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)
     blades.computeBoundingSphere()
-    if (blades.boundingSphere) blades.boundingSphere.radius += .03
+    if (blades.boundingSphere) blades.boundingSphere.radius += .03 + grassHeight * .4
     planet.add(blades)
     return { blades, count, center: blades.boundingSphere!.center }
   })

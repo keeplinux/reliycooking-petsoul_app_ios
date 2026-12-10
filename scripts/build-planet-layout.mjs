@@ -4,7 +4,7 @@ import { desertWeight as desert, buildDesertEdge } from './planet-desert-edge.mj
 import { buildLandscapeDetails } from './planet-landscape-details.mjs'
 import { buildCatRoutine } from './planet-cat-routine.mjs'
 import { buildRoamingCats } from './planet-roaming-cats.mjs'
-import { buildCatWalk, sampledWalk } from './planet-cat-walk.mjs'
+import { buildCatWalk, routeOnLand, sampledWalk } from './planet-cat-walk.mjs'
 import { buildCatActivities } from './planet-cat-activities.mjs'
 import { buildCatFacilities } from './planet-cat-facilities.mjs'
 import { buildPolar } from './planet-polar.mjs'
@@ -148,7 +148,6 @@ for (let slot=1; slot<=66; slot++) {
   const south = root.position.y < -.85
   const variant = north ? 'broadleaf_a' : south ? 'broadleaf_c' : 'broadleaf_b'
   const region = north ? 'north-forest' : south ? 'south-forest' : 'grove'
-  // One draw per root also preserves the existing meadow and ice placement seed.
   const yaw = random()*Math.PI*2
   const site = treeSite(slot)
   const align = new T.Quaternion().setFromUnitVectors(root.position.clone().normalize(),site.clone().normalize())
@@ -255,6 +254,10 @@ const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],scene
   {position:stationPosition,radius:.30},
 ])
 // Project the local relief onto the existing terrain so its edges meet the ground.
+const shelters = new Map(['grass_slope_a','grass_slope_b'].map(asset=>{
+  const site=landscape.landforms.find(landform=>landform.asset===asset).instances[0]
+  return [site,[]]
+}))
 for (const {asset,instances} of landscape.landforms) {
   const sourceFile='素材/星球/技术规划/阶段2交付/export/'+asset.slice(0,-2)+'/'+asset+'.glb'
   const bytes=await readFile(sourceFile)
@@ -283,6 +286,7 @@ for (const {asset,instances} of landscape.landforms) {
       }
       shape.computeVertexNormals()
       add(site.region,shape,null,new T.Matrix4())
+      shelters.get(site)?.push(new T.Mesh(shape))
     })
   }
 }
@@ -290,21 +294,52 @@ const catSpec = manifest.models.find(model=>model.id==='cat_a')
 const volcanoModels = await buildVolcano(path,radius)
 const polarModels = await buildPolar(path,[parts[2834],parts[2844]],radius,inWaterway)
 
-// Small landscape details use repeatable placement in planet coordinates.
-const pebble = new T.SphereGeometry(1,7,5)
-function tuft(region,n,height,scale,color) {
-  const matrix = new T.Matrix4().compose(n.clone().multiplyScalar(radius(n)+height),
-    new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),n),new T.Vector3(...scale))
-  add(region,pebble.clone(),color,matrix)
+// Let the station cat follow each hill's actual surface into the grass and back.
+const blooms=landscape.models.filter(spec=>spec.id.startsWith('flower_')&&spec.lod===0)
+  .flatMap(spec=>spec.instances.map(site=>new T.Vector3().fromArray(site.position)))
+const solidSites=landscape.occupied.filter(site=>blooms.every(bloom=>site.position.distanceToSquared(bloom)>.00015))
+const shelterRay=new T.Raycaster()
+
+function shelterVisit(shelter, meshes) {
+  const center=new T.Vector3().fromArray(shelter.position)
+  const obstacles=solidSites.filter(site=>site.position.distanceToSquared(center)>.00015)
+  const ground=point=>{
+    const normal=point.clone().normalize()
+    const base=radius(normal)
+    // Check the sphere direction: path candidates can start at a different radius.
+    if (normal.clone().multiplyScalar(base).distanceToSquared(center)>.12) return normal.multiplyScalar(base+.003)
+    shelterRay.set(normal.clone().multiplyScalar(3.4),normal.clone().negate())
+    const hill=shelterRay.intersectObjects(meshes,false)[0]?.point.length() ?? 0
+    return normal.multiplyScalar(Math.max(base,hill)+.003)
+  }
+  const safe=point=>{
+    const direction=point.clone().normalize()
+    return !(radius(direction)<3.025 || inWaterway(direction,.075) ||
+      point.distanceTo(stationPosition)<.20 ||
+      treePositions.some(tree=>tree.distanceTo(point)<.14) ||
+      catRoots.some(cat=>cat.distanceTo(point)<.20) ||
+      obstacles.some(site=>site.position.distanceTo(point)<site.radius+.06))
+  }
+  const hidePoint=ground(center)
+  const path=routeOnLand(stationCatPath.at(-1),hidePoint,ground,safe)
+  const threshold=path.findIndex(point=>point.distanceTo(hidePoint)<.095)
+  if(threshold<1 || threshold>=path.length-1) throw Error('草丘需要一段可步行的入口：'+shelter.id)
+  const approach=path.slice(0,threshold+1)
+  const enter=path.slice(threshold)
+  const duckIn=sampledWalk('enter',enter,undefined,.16)
+  const sneakOut=sampledWalk('exit',[...enter].reverse(),undefined,.16)
+  return [
+    sampledWalk('walk',approach,undefined,.20),
+    duckIn,
+    {kind:'settle',points:[hidePoint.toArray()],facing:duckIn.facing,duration:2.8,grassShelter:true},
+    {kind:'wake',points:[hidePoint.toArray()],facing:sneakOut.facing,duration:.60,grassShelter:true},
+    sneakOut,
+    sampledWalk('walk',[...approach].reverse(),undefined,.20),
+  ]
 }
-for (let i=0; i<2300; i++) {
-  const y = 2*random()-1, a = random()*Math.PI*2, w = Math.sqrt(1-y*y)
-  const n = new T.Vector3(w*Math.sin(a),y,w*Math.cos(a))
-  if (radius(n)<3.032 || Math.abs(y)>.86 || desert(n)>.5 || n.z<-.98) continue
-  const size = .016 + .023*random()
-  if (inWaterway(n,size) || landscape.overlaps(n.clone().multiplyScalar(radius(n)),size)) continue
-  tuft('meadow',n,.009,[size,size*.68,size],i%5?'#88a54b':['#eac769','#e79981','#e4e4ac'][i%3])
-}
+
+waterStationCat.steps.splice(1,0,...[...shelters].flatMap(([site,meshes])=>shelterVisit(site,meshes)))
+
 for (const [name,geometries] of batches) {
   const mesh = new T.Mesh(mergeGeometries(geometries),felt)
   mesh.name = name

@@ -50,7 +50,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let id = argument("--planet-review-id") ?? UUID().uuidString
         let look = argument("--planet-review-look") ?? "lit"
         guard id.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression) != nil,
-              ["original", "material", "lit", "legacy-turf"].contains(look) else {
+              ["original", "material", "lit", "legacy-turf", "rock-baseline", "rock-textured", "rock-back", "grass-hide", "grass-hide-next"].contains(look) else {
             NSLog("Planet review arguments are invalid")
             return
         }
@@ -103,7 +103,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                     const entry = [...document.querySelectorAll('script[type="module"][src]')].map(script => new URL(script.src).pathname);
                     return JSON.stringify({
                         scene: frame.version, position: frame.waterStationScreen, rootRotation: frame.rootQuaternion,
-                        triangles: frame.triangles, drawCalls: frame.calls, grass: frame.homeGround, entry,
+                        triangles: frame.triangles, drawCalls: frame.calls, fps: frame.fps, frameP95Ms: frame.frameP95Ms, grass: frame.homeGround, entry,
                         canvas: { width: canvas.width, height: canvas.height, cssWidth: rect.width, cssHeight: rect.height,
                             pixelRatio: canvas.width / rect.width, devicePixelRatio }
                     });
