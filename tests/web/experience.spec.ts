@@ -11,7 +11,7 @@ async function seed(page: import('@playwright/test').Page) {
     localStorage.setItem('pet-smart-app:account',JSON.stringify(owner))
     localStorage.setItem('pet-smart-app:pets',JSON.stringify([pet]))
   }, {owner,pet})
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
 }
 async function login(page: import('@playwright/test').Page, value: string) {
   await expect(page.getByText('正在自动检索账号')).not.toBeVisible()

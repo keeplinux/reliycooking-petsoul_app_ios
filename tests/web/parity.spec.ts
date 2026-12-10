@@ -3,13 +3,14 @@ import { buildDevice, mergeDevice } from '../../src/provisioning'
 import type { DeviceInput } from '../../src/nav'
 import { STATION_HOME_VIEW_KEY } from '../../src/planet-preview/homeView'
 
-test('共享页面导航、商城、模拟配网与登录持久化', async ({ page }, testInfo) => {
+test('共享页面导航、商城、模拟配网与登录持久化', async ({ page, baseURL }, testInfo) => {
+  const origin = baseURL!
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   // Bundled fonts and assets must work without any external network.
-  await page.route('**/*', (route) => route.request().url().startsWith('http://127.0.0.1:4173/') ? route.continue() : route.abort())
-  await page.goto('http://127.0.0.1:4173')
+  await page.route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort())
+  await page.goto('/')
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeEnabled()
   await expect(page.locator('input').first()).toHaveValue('13800138000')
@@ -44,15 +45,15 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   expect(errors).toEqual([])
 })
 
-test('登录前直达链接不加载星球，登录后首页使用整球并预置一台饮水机', async ({ page }) => {
+test('登录前直达链接不加载星球，登录后首页使用整球并预置一台饮水机', async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const planetLink = 'http://127.0.0.1:4173/?preview=planet&layout=world&focus=partners'
+  const planetLink = baseURL + '/?preview=planet&layout=world&focus=partners'
   const assetRequests: string[] = []
   page.on('request', request => {
     if (new URL(request.url()).pathname.startsWith('/planet-preview/')) assetRequests.push(request.url())
   })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
   await expect(button('登录')).toBeVisible()
   await expect(page.getByTestId('planet-preview-canvas')).toHaveCount(0)
   await page.goto(planetLink)
@@ -94,7 +95,7 @@ test('登录前直达链接不加载星球，登录后首页使用整球并预�
   await expect.poll(async () => (await metrics()).rootQuaternion).not.toEqual(start.rootQuaternion)
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), STATION_HOME_VIEW_KEY)).not.toBeNull()
   const rotated = (await metrics()).rootQuaternion as number[]
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   const restored = (await metrics()).rootQuaternion as number[]
   expect(Math.abs(restored.reduce((dot, n, index) => dot + n * rotated[index], 0))).toBeCloseTo(1, 5)
@@ -120,7 +121,7 @@ test('登录前直达链接不加载星球，登录后首页使用整球并预�
 
 test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复位', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
   await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
@@ -196,7 +197,7 @@ test('首页双指以屏幕中心放大至 24 倍，拖动绕球心，双击复�
 
 test('首页双指旋转让星球绕视线滚转，不改变缩放', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('/')
   await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
@@ -260,12 +261,12 @@ test('首页双指旋转让星球绕视线滚转，不改变缩放', async ({ pa
   expect(rolled.dragCount).toBe(initial.dragCount)
 })
 
-test('真机审核机位固定动画并保留用户保存的视角', async ({ page }) => {
+test('真机审核机位固定动画并保留用户保存的视角', async ({ page, baseURL }) => {
+  const origin = baseURL!
   const saved = JSON.stringify({ camera: { x: 0, y: 4, z: 4 }, planet: { x: 0, y: 0, z: 0, w: 1 }, zoom: 1.2 })
   await page.addInitScript(({ key, saved }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
   }, { key: STATION_HOME_VIEW_KEY, saved })
-  const origin = 'http://127.0.0.1:4173'
   await page.goto(origin + '/?planetReview=opening')
   await expect(page.getByLabel('手机号', { exact: true })).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()

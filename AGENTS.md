@@ -12,14 +12,15 @@
 
 | 工具 | 版本 | 用途 |
 |---|---|---|
-| Node.js + npm | 22+ | 前端构建、脚本 |
+| Node.js | 22.x ≥ 22.13，或 ≥ 24 | 前端构建、脚本 |
+| npm | 随 Node.js 安装 | 按锁文件安装依赖 |
 | Xcode | 26+ | iOS 构建、模拟器、签名 |
-| Python 3 | — | 贴图烘焙等普通脚本 |
+| Python 3 | 草坪烘焙另需 Pillow | 贴图烘焙等普通脚本 |
 | Blender | 4.3 | `scripts/` 里 `import bpy` 的资产脚本 |
 | xcodegen | — | 生成 XCUITest 工程 |
-| Playwright 浏览器 | — | 首次运行前 `npx playwright install chromium webkit` |
+| Playwright 浏览器 | — | 默认验收前 `npx playwright install webkit`；Chromium 项目按需安装 |
 
-Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
+运行 Blender 资产脚本前，按脚本说明确认工作目录、bpy 环境和输出路径。
 
 ## 3. 命令
 
@@ -46,7 +47,7 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 
 | 路径 | 内容 | 风险 |
 |---|---|---|
-| `src/planet-preview/` | 3D 星球：资产加载、材质、猫、设施、首页近景。`controller.ts` 是全仓最大的 TypeScript 源文件（1371 行） | 高：性能、手势、着色器 |
+| `src/planet-preview/` | 3D 星球：资产加载、材质、猫、设施、首页近景。`controller.ts` 集中管理场景生命周期和交互 | 高：性能、手势、着色器 |
 | `src/views/`、`src/components/` | 业务页面与通用组件 | 中 |
 | `src/platform/`、`src/provisioning.ts` | 相机、扫码、BLE、设备协议 | 高：安全、加密 |
 | `src/nav.ts`、`src/storage.ts`、`src/auth.ts` 等 | 路由类型、本地存储、账号 | 中 |
@@ -60,8 +61,8 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 
 ## 5. 硬性规则
 
-1. 不手改生成物：`dist/`、`ios/App/App/public/`。改完 `src/` 用 `npm run sync`。
-2. 不手改 `public/planet-preview/` 里的 GLB 和 `world.json`。世界布局只能用 `npm run build:planet-layout` 重建。脚本不清理旧文件，重建后检查是否留下未被 `world.json` 引用的文件。
+1. 不手改生成物：`dist/`、`ios/App/App/public/`。交付 iOS 壳时按第 7 节同步。
+2. 不手改 `public/planet-preview/` 里的 GLB 和 `world.json`。世界布局只能用 `npm run build:planet-layout` 重建。脚本不清理旧文件，重建后对照 world.json、manifest.json 和源码直接引用核查遗留文件。
 3. 不提交密钥、证书、私钥、描述文件、API 密钥、设备密钥。`firmware/**/include/device_config.h` 是本地文件，保持忽略。
 4. 不在日志、报错文案、测试快照里写入设备令牌、WiFi 密码或密钥。
 5. 不删除文件而不查引用。先搜索引用，再删。
@@ -69,7 +70,7 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 7. 不自行合并到集成分支，不推送 `v*-ios.*` 标签（会触发 GitHub Actions 建立 Release 草稿）。合并与打标签由用户决定。
 8. 不把没跑过的检查写成"已验证"。文档里的状态用 docs/STATUS.md 的口径：真实 / 模拟 / 占位 / 缺失。
 9. 不新增或升级依赖，不改 `package.json` 的脚本和版本号，除非任务卡明确要求。
-10. 不遍历 `public/planet-preview/`、`素材/`、`output/`、`.build/`、`node_modules/`。按路径读文件。
+10. 不遍历 `public/planet-preview/`、`素材/`、`output/`、`.build/`、`node_modules/`。按路径读文件。资产核查允许浅层列出本次重建目标目录的文件名。
 
 ## 6. 代码与文档约定
 
@@ -84,31 +85,32 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 
 ## 7. 验收门禁
 
-按改动范围跑命令，全部通过才算完成。没跑的写"未运行"，不要省略。
+按本卡实际改动取下表各行的并集。一次 `npm run build:ios` 已包含 sync 和 build，一次 `npm run sync` 已包含 build。先完成当前工作树的构建再跑完整 Web 套件。多工作树共用主机时，串行独占 4173 并核实服务来自本工作树。
 
-| 改动范围 | 必跑 |
+| 改动范围 | 验收 |
 |---|---|
-| `src/`、`tests/` | `npm run lint`、`npm run build`、`npm run test:web` |
-| `public/planet-preview/`、资产脚本 | 上面三项，加 `npm run sync`、`npm run verify:parity`，并检查未引用文件 |
-| `ios/`、Swift、Capacitor 配置 | `npm run build:ios`；涉及界面再加 `npm run test:ios` |
-| `protocol/`、`src/platform/deviceProtocol.ts` | 加 `npm run verify:water-protocol` |
-| `firmware/` | 报告编译结果；未编译就写"未编译" |
-| 文档 | 检查文中提到的路径和命令真实存在 |
+| Web 源码、Web 用例或测试配置 | `npm run lint`、`npm run build`、`npm run test:web` |
+| 星球运行时资产或其生成器 | 生成器改动先运行对应生成命令（世界布局用 `npm run build:planet-layout`），核查引用与产物差异。执行 Web 门禁、`npm run sync`、`npm run verify:parity`。画面变化按同机位真机截图对照，性能变化记录目标机帧时间 |
+| iOS 壳、Swift 或 Capacitor 配置 | `npm run build:ios`；涉及原生界面或交互时加 `npm run test:ios` |
+| tests/ios/ 用例或工程描述 | `npm run build:ios` 后运行 `npm run test:ios`。安装与测试须命中同一模拟器；记录目标设备、失败和跳过项 |
+| BLE 配网实现 | 执行 Web 门禁，核对 tests/web/device-protocol.spec.ts 的身份校验、加密与分片用例结果；涉及水消息 Schema、样例或固件时叠加相应门禁 |
+| 水设备消息 Schema 或样例 | `npm run verify:water-protocol` |
+| 固件源码或构建配置 | 按 [固件指南](docs/hardware/ESP32_S3_FIRMWARE_GUIDE.md) 编译 ESP32-S3 目标；烧录和实机联调结果单列 |
+| 文档 | 核对实际文件路径、命令和相对链接；模板须用生成后的卡再验一次 |
+
+适用门禁全部通过方可验收。“阻塞”是验收结果，任务卡保留当前流程状态。缺环境、目标设备或已有故障导致无法完成时，记录“阻塞”、原因和未运行项；无关检查标明“不适用”。
 
 ## 8. 多模型协作
 
-- 角色有六种：调度、架构与裁决、高风险攻坚、主力实现、批量机械、独立评审。具体型号由任务卡指定，本文件不绑定型号。
-- 一张任务卡 = 一个分支 = 一个实现者。实现者只改任务卡"允许修改"里的路径。
-- 评审者必须是另一个模型，不能自己评审自己。
-- 命中以下任一条，任务卡标记"需要裁决"，交给架构与裁决角色：
-  - 涉及安全：BLE、加密、认证、密钥。
-  - 改跨模块接口或数据结构。
-  - 动渲染管线、性能指标或画质降档。
-  - 改动超过约 300 行，或触及 `src/planet-preview/controller.ts`、`src/provisioning.ts`、`src/platform/deviceProtocol.ts`。
-  - 主力实现两次没通过验收。
-  - 两个模型结论冲突。
-- 同一时间，一个大文件只允许一个实现者修改。
-- 交接时贴命令输出作为证据，不接受"已验证"三个字。
+- 每卡一个分支、一个实现者和一个不同模型的独立评审者。GPT 负责架构与裁决，免费模型负责业务实现和独立评审。用户明确指定 GPT 执行的架构治理卡，在卡上记录指派及独立架构评审模型。卡上记录实际模型名，可另附会话标识。
+- 实现者只改本卡白名单及本卡交接区，评审者填写评审区，GPT 填写裁决区。同一时间一个大文件只派一个实现者。
+- 下列情况在实施前提交 GPT，卡中填写条件名称和待决定的问题：
+  - **安全边界**。改变身份校验、密钥处理、权限或账号数据隔离。
+  - **兼容与迁移**。改变跨模块契约、持久化格式、旧数据归属或迁移方式。
+  - **渲染与性能**。改变渲染管线、性能预算或画质降档策略。
+- 超过约 300 行或涉及 controller.ts、provisioning.ts、deviceProtocol.ts，由评审者重点检查行为影响；生成物、注释和机械改名分开统计。
+- 同一阻塞项经两次修复仍可复现，或评审双方核对证据后仍有影响验收的分歧，记录复现条件、备选方案和证据，交 GPT 裁决。环境或基线故障单列。裁决后由原实现者继续交付。
+- 交接附命令、退出结果和脱敏输出摘要；评审记录阻塞问题和结论。
 
 ## 9. 已知坑
 
@@ -116,7 +118,7 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 - `src/views/Home.tsx` 导出的是星球首页的导航浮层，不是旧首页。
 - `public/planet-preview/world.json` 有 5 万多行，不要整文件读入，需要哪一段就只读那一段。
 
-## 10. 待确认
+## 10. 派卡基线与归档
 
-- 集成分支：当前工作分支 `codex/unified-capacitor` 比 `main` 多 11 个提交（2026-12-10）。任务分支从哪个分支切，待用户确认。
-- 任务卡合并后是否保留。
+- 派卡前获取 GitHub 远端集成分支 codex/unified-capacitor 的最新提交，从该提交切任务分支，在卡上记录目标分支和完整起始 SHA。
+- 用户决定合并。已合并卡永久保留在 docs/tasks/，记录终态、验证摘要、评审与裁决结论，并关联 PR 或合并提交。
