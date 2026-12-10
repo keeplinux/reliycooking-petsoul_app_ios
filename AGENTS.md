@@ -39,7 +39,7 @@ Blender 脚本的调用方式仓库里没有记录，运行前先确认命令。
 | 真机安装 | `npm run install:ios`（还需要 `IOS_DEVICE_ID`） |
 
 - `npm run test:web` 串行运行，会复用或启动 `127.0.0.1:4173` 的开发服务器。
-- `npm run test:ios` 需要先 `npm run build:ios` 并启动模拟器；模拟器名用 `IOS_SIMULATOR_NAME` 指定，默认 iPhone 17 Pro。
+- `npm run test:ios` 需要先 `npm run build:ios` 并安装 xcodegen。脚本自动启动目标模拟器，把安装与 XCUITest 固定到同一台（`IOS_SIMULATOR_UDID` 优先，其次 `IOS_SIMULATOR_NAME`，默认 iPhone 17 Pro）；每次重装 App，保证用例从干净数据开始。草原小样用例（`PlanetPreviewUITests`）需要 `VITE_PLANET_PREVIEW=1 npm run build:ios` 的包，否则跳过。
 - 星球真机截图包用 `node scripts/verify-planet-review.mjs <目录> [对比目录]` 校验，截图必须来自真机 iPhone。
 
 ## 4. 目录

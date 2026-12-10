@@ -1,6 +1,6 @@
 # 项目现状
 
-更新日期：2026-12-09。本文是当前状态的入口。`素材/星球/技术规划/` 下的规划与审阅文档是当时的验收记录，其中"当前"字样不代表现状。
+更新日期：2026-12-10。本文是当前状态的入口。`素材/星球/技术规划/` 下的规划与审阅文档是当时的验收记录，其中"当前"字样不代表现状。
 
 ## 1. 平台范围
 
@@ -8,15 +8,16 @@
 - Android 与 HarmonyOS 暂停，工程保留为复刻模板；iOS 完成后用同一份 `src/` 直接复刻。
 - `npm run sync` 和 `npm run verify:parity` 只覆盖 iOS。
 
-## 2. 本次核查结果（2026-12-09）
+## 2. 本次核查结果（2026-12-10）
 
 | 检查 | 结果 |
 | --- | --- |
 | `npm run lint` | 通过 |
 | `npm run build`（tsc + vite） | 通过 |
-| `npm run test:web`（Playwright iOS WebKit） | 38 项通过 |
-| `npm run verify:parity` | 通过：iOS 壳内 Web 资源与 dist 逐文件一致 |
-| iOS 模拟器构建、XCUITest | 本次未运行 |
+| `npm run test:web`（Playwright iOS WebKit） | 40 项通过 |
+| `npm run verify:parity` | 通过：iOS 壳内 Web 资源与 dist 逐文件一致（147 个文件） |
+| `npm run build:ios` | 通过 |
+| `npm run test:ios`（XCUITest） | 未运行：本机 macOS 27.2.1 的 AMFI 拒绝执行 Xcode 26.6 的 `DTServiceHub`，测试运行器连不上，与仓库代码无关，见 `docs/verification/ios/NATIVE_ACCEPTANCE_T-20261210-03.md` |
 
 ## 3. 功能现状
 
@@ -38,7 +39,7 @@
 - 内容：大陆、火山、两极、海洋、云、树洞猫窝、猫爬架、攀爬山、木桥、爪爪溪、1 只行程猫加 3 只 NPC 猫、饮水舱。
 - 交互：拖动旋转、双指 24 倍缩放、双击复位、点击猫或饮水舱进入档案/设备页、猫的行程自动播放、低画质与减少动态。
 - 全部 GLB 无贴图、动画与骨骼；毛绒质感由运行时材质与着色器生成。
-- 开发期另有"草原小样"布局（`?preview=planet`，使用 `manifest.json` 和阶段 0 基线资产），用于阶段 1 美术审阅；正式包不暴露入口。
+- 开发期另有"草原小样"布局（`?preview=planet`，使用 `manifest.json` 和阶段 0 基线资产），用于阶段 1 美术审阅；正式包不暴露入口。原生壳里进入草原小样需要带构建开关的包：`VITE_PLANET_PREVIEW=1 npm run build:ios`，然后 母舰 → 星球预览 → 返回草原小样；对应 XCUITest 用例（`tests/ios/UITests/PlanetPreviewUITests.swift`）在默认包下自动跳过。
 
 ## 5. 星球路线图进度
 
@@ -63,6 +64,7 @@
 3. 资产：猫骨骼与动画、贴图、KTX2 链路；`grassland_a`、`cat_a` 不在阶段 2 导出中。
 4. 硬件：固件未烧录，无实机联调。
 5. 其他平台：鸿蒙 HAP 未签名；Android 未重新编译。
+6. 本机 XCUITest 无法运行：macOS 27.2.1 的 AMFI 拒绝执行 Xcode 26.6 携带旧私有授权的 `DTServiceHub`（详见 `docs/verification/ios/NATIVE_ACCEPTANCE_T-20261210-03.md`）。安装与 macOS 27.2.1 匹配的 Xcode 27.x 后解除。
 
 ## 7. 已知问题
 

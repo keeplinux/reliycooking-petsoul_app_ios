@@ -36,7 +36,7 @@ npm run sync            # 构建并同步到 iOS 壳；不要直接修改 ios/Ap
 npm run verify:parity   # iOS 壳内 Web 资源与 dist 逐文件一致
 npm run build:ios       # 模拟器构建
 npm run test:web        # Playwright iOS WebKit；首次需 npx playwright install chromium webkit
-npm run test:ios        # XCUITest；需先 build:ios、启动模拟器，并安装 xcodegen
+npm run test:ios        # XCUITest；需先 build:ios 并安装 xcodegen。脚本自动启动目标模拟器，安装与测试固定同一台（IOS_SIMULATOR_UDID 优先，其次 IOS_SIMULATOR_NAME，默认 iPhone 17 Pro），并重装 App 保证用例从干净数据开始
 ```
 
 签名打包与真机安装见 [iOS 发布说明](docs/IOS_RELEASE.md)：`npm run release:ios`、`npm run install:ios`。GitHub 下载 IPA 仍需有效的苹果签名与设备授权。
@@ -48,7 +48,7 @@ npm run test:ios        # XCUITest；需先 build:ios、启动模拟器，并安
 - `npm run build:planet-layout`：由已确认白模 `output/planets/cat-planet-whitebox.glb` 和阶段 2 导出资产重建 `world.json` 与世界 GLB。输出按内容哈希命名，脚本不清理旧文件，重建后请检查 `public/planet-preview/` 是否留下未引用文件。
 - `python3 scripts/build-home-turf.py <源图>`：重新烘焙首页草坪贴图；源图在 `素材/星球/材质源/首页草坪/`。
 - 真机画面核验：Debug 包支持 `--capture-planet-review` 启动参数（见 `ios/App/App/AppDelegate.swift`），截图包用 `node scripts/verify-planet-review.mjs <目录> [对比目录]` 校验。
-- 开发期可在地址后加 `?preview=planet` 打开"草原小样"布局，用于阶段 1 美术审阅；正式包不暴露入口。
+- 开发期可在地址后加 `?preview=planet` 打开"草原小样"布局，用于阶段 1 美术审阅；正式包不暴露入口。原生壳里看草原小样需要带构建开关的包：`VITE_PLANET_PREVIEW=1 npm run build:ios`，然后 母舰 → 星球预览 → 返回草原小样；对应 XCUITest 用例 `tests/ios/UITests/PlanetPreviewUITests.swift` 在默认构建下会跳过。
 
 ## 暂停的平台
 
