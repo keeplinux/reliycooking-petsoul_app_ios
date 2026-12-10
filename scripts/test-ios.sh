@@ -20,7 +20,7 @@ fi
 
 if [ -n "${IOS_SIMULATOR_UDID:-}" ]; then
   UDID=$IOS_SIMULATOR_UDID
-  LINE=$(xcrun simctl list devices | grep -F "($UDID)" | head -n 1 || true)
+  LINE=$(xcrun simctl list devices available | grep -F "($UDID)" | head -n 1 || true)
   if [ -z "$LINE" ]; then
     echo "test-ios: IOS_SIMULATOR_UDID=$UDID is not in 'simctl list devices'" >&2
     exit 1

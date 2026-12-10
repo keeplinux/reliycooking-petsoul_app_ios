@@ -15,6 +15,48 @@
 | `npm run build:ios` | 通过 | 模拟器包构建成功 |
 | `npm run test:ios` | **未运行（环境阻塞）** | 本机无法建立 XCUITest 运行器连接，见第 4 节；脚本与用例已按验收标准就绪 |
 
+### 1.1 命令输出摘录
+
+```
+$ npm run lint
+> eslint .
+（无输出）
+lint exit=0
+
+$ npm run build          # tsc -b && vite build
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+build exit=0             # 仅 chunk 大小提示
+
+$ npm run test:web       # Playwright iOS WebKit
+  40 passed (1.7m)
+test:web exit=0
+
+$ npm run verify:parity
+PASS ios/App/App/public: 147 web files match dist byte-for-byte (SHA-256)
+verify:parity exit=0
+
+$ npm run build:ios
+** BUILD SUCCEEDED **
+build:ios exit=0
+```
+
+`test:web` 的 40 项完整列表在 `.build/log-test-web.txt`（本地运行日志，未提交）。最终版 XCUITest 工程另用
+`xcodegen generate --spec tests/ios/project.yml && xcodebuild -scheme ParityUITests build-for-testing`
+验证过编译（只编译不运行，不需要 DTServiceHub）；输出见 1.2 节。
+
+### 1.2 最终版测试工程的编译输出
+
+```
+$ xcodegen generate --spec tests/ios/project.yml
+Created project at /Users/fiyhong/Project/petsoul/petsoul_app_ios/tests/ios/ParityTests.xcodeproj
+$ xcodebuild -project tests/ios/ParityTests.xcodeproj -scheme ParityUITests \
+    -destination "platform=iOS Simulator,id=BD8BEFB4-D581-4CC4-8648-456CB75B2777" \
+    -derivedDataPath .build/ios-tests CODE_SIGNING_ALLOWED=NO build-for-testing
+** TEST BUILD SUCCEEDED **
+build-for-testing exit=0
+```
+
 ## 2. 交接计数（④）
 
 已运行检查：通过 5 项、失败 0 项、跳过 0 项（lint、build、test:web 40 项、verify:parity、build:ios）。
@@ -109,6 +151,6 @@ VITE_PLANET_PREVIEW=1 npm run build:ios && npm run test:ios   # 预览包：4 �
 
 - `scripts/test-ios.sh`：安装与 XCUITest 固定同一 UDID；自动启动目标模拟器；安装后校验落点；重装 App 保证用例从干净数据开始；日志打印 UDID 供核对。
 - `tests/ios/UITests/ParityUITests.swift`：新增默认包验收用例（登录 → 星球首页 → 拖动旋转 → 点猫进入宠物录入表单并返回）；点猫改用最大色块定位并带旋转重试；保留导航/持久化与键盘用例。
-- `tests/ios/UITests/PlanetPreviewUITests.swift`：改为跳过式门控（无"星球预览"入口即 `XCTSkip` 并写明原因），并按真实路径进入草原小样：设置 → 星球预览 → 返回草原小样。
+- `tests/ios/UITests/PlanetPreviewUITests.swift`：改为跳过式门控（无"星球预览"入口即 `XCTSkip` 并写明原因），并按真实路径进入草原小样：母舰 → 星球预览 → 返回草原小样。
 - `tests/ios/UITests/TestSupport.swift`：打印用例运行设备 UDID，与安装日志核对同一台。
 - `README.md`、`AGENTS.md`、`docs/STATUS.md`：命令说明与状态更新；文档新增本记录与任务卡 `docs/tasks/T-20261210-03-ios-native-acceptance.md`。

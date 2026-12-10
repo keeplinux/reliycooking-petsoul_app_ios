@@ -2,8 +2,9 @@ import XCTest
 import UIKit
 
 final class ParityUITests: XCTestCase {
-    // 默认包验收：登录 → 星球首页 → 一项实际交互。
-    // 交互链路按用户操作：旋转星球，然后点猫进入宠物录入表单再返回首页。
+    // Default-package acceptance: login, enter the planet home, one real
+    // interaction. The interaction chain follows the owner: rotate the planet,
+    // then tap the cat to reach the pet capture form and go back home.
     func testDefaultPlanetHomeLoginAndInteraction() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")
@@ -13,11 +14,11 @@ final class ParityUITests: XCTestCase {
         try assertPlanetHome(in: app)
         snapshot("acceptance-01-planet-home")
 
-        // 实际交互 1：单指拖动旋转星球。
+        // Real interaction 1: one-finger drag rotates the planet.
         rotatePlanet(in: app)
         XCTAssertTrue(planetHomeVisible(app), "旋转星球后应停留在星球首页")
 
-        // 实际交互 2：点击星球上的猫咪，进入宠物录入表单。
+        // Real interaction 2: tap the cat on the planet, reach the pet capture form.
         try openPetCaptureForm(in: app, allowSkip: false)
         XCTAssertTrue(app.textFields["比如：咪咪"].waitForExistence(timeout: 8), "点猫后应能进入宠物录入表单")
         snapshot("acceptance-02-pet-form")
@@ -106,7 +107,7 @@ final class ParityUITests: XCTestCase {
         app.buttons["返回"].tap()
     }
 
-    // MARK: - 星球首页与录入链路
+    // MARK: - Planet home and capture flow
 
     private func loginIfNeeded(in app: XCUIApplication) throws {
         let login = app.buttons["登录"]
@@ -144,8 +145,12 @@ final class ParityUITests: XCTestCase {
         var catSeen = false
         for _ in 0..<8 {
             if app.textFields["比如：咪咪"].waitForExistence(timeout: 1) { return }
+            // Normalize whatever opened to the capture form: the partner panel
+            // on clean data shows 录入宠物, a pet profile shows 添加新宠物.
             if app.buttons["录入宠物"].exists { app.buttons["录入宠物"].tap(); continue }
             if app.buttons["添加新宠物"].exists { app.buttons["添加新宠物"].tap(); continue }
+            // A signed-in account that already has pets opens the panel with pet
+            // rows and no 录入宠物 button; close it and pick the cat again.
             if app.buttons["关闭伙伴面板"].exists { app.buttons["关闭伙伴面板"].tap(); continue }
             if !planetHomeVisible(app) {
                 if app.buttons["返回"].exists { app.buttons["返回"].tap() }
