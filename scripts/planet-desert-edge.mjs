@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { publishModel } from './planet-model-file.mjs'
+import { publishDetailedTree } from './planet-trees.mjs'
 
 // Normalized local distribution on the front continent, relative to the approved sand basin.
 export function desertWeight(n) {
@@ -39,7 +40,7 @@ export async function buildDesertEdge(output,radius,inWaterway,occupied) {
   for(const [index,[x,y]] of palms.entries()) {
     const nearest=candidates.filter(c=>c.sand>.48).sort((a,b)=>
       ((a.n.x-x)**2+(a.n.y-y)**2)-((b.n.x-x)**2+(b.n.y-y)**2))
-    nearest.some(c=>place(index%2?'palm_b':'palm_a',c,.18,.90+.06*(index%3)))
+    nearest.some(c=>place('palm_b',c,.18,.90+.06*(index%3)))
   }
   const tiles=candidates.filter(c=>c.sand>.015 && c.sand<.94)
   for(const site of tiles) {
@@ -54,7 +55,9 @@ export async function buildDesertEdge(output,radius,inWaterway,occupied) {
   for(const [asset,instances] of groups){
     const height=asset.startsWith('palm')?.41:asset.startsWith('shrub')?.096:.09
     for(const lod of [0,1,2]) {
-      models.push({...await publishModel(output,asset,lod),role:'vegetation',height,instances})
+      const publish=asset==='palm_b'?publishDetailedTree:publishModel
+      const model=await publish(output,asset,lod)
+      models.push({...model,role:'vegetation',height:model.height ?? height,instances})
     }
   }
   const focus=new T.Vector3(.38,-.31,Math.sqrt(1-.38**2-.31**2))

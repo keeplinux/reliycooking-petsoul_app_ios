@@ -4,6 +4,7 @@ import { applyHomeMaterial, type HomeMaterialSample } from './homeLook'
 import { applyHomeContact, type HomeContactField } from './homeContact'
 import { applyCreekSurface } from './homeWater'
 import { applyHomeRiverbed } from './homeRiverbed'
+import { applyTreeFinish } from './treeFinish'
 
 export type FeltTextures = { color: T.Texture; normal: T.Texture; roughness: T.Texture }
 export type MotionUniforms = {
@@ -70,6 +71,7 @@ function vertexMotion(shader: T.WebGLProgramParametersWithUniforms) {
 
 export function createFeltMaterials(
   textures: FeltTextures, motion: MotionUniforms, sample?: HomeMaterialSample, contact?: HomeContactField,
+  treeSwatches?: ReadonlyMap<string, T.Texture>,
 ) {
   const cached = new Map<string, T.MeshPhysicalMaterial>()
   const depthCached = new Map<string, T.MeshDepthMaterial>()
@@ -90,6 +92,8 @@ export function createFeltMaterials(
     const homeBed = name === 'home_riverbed' || name === 'home_estuary_bed' || name === 'home_riverbank'
     const face = name === 'cat_face'
     const planetSurface = name === 'planet_surface'
+    const treeCanopy = name.startsWith('foliage_tree')
+    const treeMaterial = treeCanopy || name.startsWith('tree_bark')
     const mat = new T.MeshPhysicalMaterial({
       name, transparent: name === 'estuary_flow' || homeCreek || name === 'home_estuary_bed', depthWrite: name !== 'estuary_flow' && !homeCreek && name !== 'home_estuary_bed', vertexColors: name !== 'cloud_felt', color: name === 'cloud_felt' ? 0xfff4df : 0xffffff, roughness: water ? .30 : face ? .65 : .9, metalness: 0,
       sheen: homeBed ? 0 : water ? .08 : .45, sheenColor: new T.Color(name.includes('foliage') || name.includes('grass') || name.includes('ground') ? '#c8daa8' : '#f2eadc'), sheenRoughness: .9,
@@ -175,6 +179,19 @@ export function createFeltMaterials(
       }
       mat.customProgramCacheKey = () => 'planet-preview-v1-' + name + (homeCreek ? '-home-shallows' : '')
     }
+    if (treeMaterial) {
+      mat.map = mat.normalMap = mat.roughnessMap = null
+      mat.roughness = treeCanopy ? .82 : .87
+      mat.sheen = treeCanopy ? .66 : .12
+      if (treeCanopy) mat.side = T.DoubleSide
+      const compile = mat.onBeforeCompile
+      const swatch = treeSwatches?.get(name)
+      mat.onBeforeCompile = function (shader, renderer) {
+        compile.call(this, shader, renderer)
+        applyTreeFinish(shader, name, swatch)
+      }
+      mat.customProgramCacheKey = () => 'planet-tree-finish:' + name + (swatch ? ':swatch' : '')
+    }
     if (sample) applyHomeMaterial(mat, name, sample)
     if (contact && planetSurface) {
       const compile = mat.onBeforeCompile
@@ -189,10 +206,10 @@ export function createFeltMaterials(
     return mat
   }
   const depth = (name: string) => {
-    if (name !== 'foliage_plush' && name !== 'grass_plush') return undefined
+    if (name !== 'foliage_plush' && name !== 'grass_plush' && !name.startsWith('foliage_tree')) return undefined
     let mat = depthCached.get(name)
     if (!mat) {
-      mat = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: name === 'grass_plush' ? T.DoubleSide : T.FrontSide })
+      mat = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: name === 'grass_plush' || name.startsWith('foliage_tree') ? T.DoubleSide : T.FrontSide })
       mat.onBeforeCompile = shader => attach(shader, name)
       mat.customProgramCacheKey = () => 'planet-preview-depth-v1-' + name
       depthCached.set(name, mat)

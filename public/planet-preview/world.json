@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "version": "world-d0174a5d",
+  "version": "world-6a490f4e",
   "seed": 20261125,
   "activePlatform": "iOS",
   "assetStatus": "phase2_library_integrated_candidate_pending_review",
@@ -321,12 +321,13 @@
     {
       "id": "broadleaf_a",
       "lod": 0,
+      "height": 0.5052889119833708,
       "placement": null,
-      "url": "broadleaf_a-61a335d3e2.glb",
-      "sha256": "61a335d3e2c8e4ad3affc59eaba94d05255f024c1e70b0ff63ad37a0ab45d825",
-      "bytes": 146980,
-      "triangles": 2350,
-      "meshes": 1,
+      "url": "broadleaf_a-f722389916.glb",
+      "sha256": "f7223899165b179e420c0c765c0aa487946090ee176550415fe9d90ff1fb7f5e",
+      "bytes": 727792,
+      "triangles": 20592,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -702,12 +703,13 @@
     {
       "id": "broadleaf_a_lod1",
       "lod": 1,
+      "height": 0.498358853161335,
       "placement": null,
-      "url": "broadleaf_a_lod1-5461f9201a.glb",
-      "sha256": "5461f9201a67ebd71231dbcf5c1b39915b447b94fd894bd87f0413160930cb40",
-      "bytes": 63280,
-      "triangles": 824,
-      "meshes": 1,
+      "url": "broadleaf_a_lod1-0de88aa534.glb",
+      "sha256": "0de88aa5347e95c01d0e1e7d704df1766a1f9e313b385e73595cffe6595644aa",
+      "bytes": 148004,
+      "triangles": 3728,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -1083,12 +1085,13 @@
     {
       "id": "broadleaf_a_lod2",
       "lod": 2,
+      "height": 0.49609873350709677,
       "placement": null,
-      "url": "broadleaf_a_lod2-dbbf8eedfd.glb",
-      "sha256": "dbbf8eedfda225f6af4b721226b1beec36c719539a9d9f12711cec26093fdd86",
-      "bytes": 32568,
-      "triangles": 322,
-      "meshes": 1,
+      "url": "broadleaf_a_lod2-c137530b59.glb",
+      "sha256": "c137530b5905b9b5539771f64cb72d2db973bdcd198f580fa75e91070f710c49",
+      "bytes": 43408,
+      "triangles": 1016,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -1464,12 +1467,13 @@
     {
       "id": "broadleaf_b",
       "lod": 0,
+      "height": 0.4544147765263915,
       "placement": null,
-      "url": "broadleaf_b-98edf0a9e3.glb",
-      "sha256": "98edf0a9e3f2c08bc022a567561e3e3f8a8a5c0a36432237d04fbae691d8ac48",
-      "bytes": 147288,
-      "triangles": 2350,
-      "meshes": 1,
+      "url": "broadleaf_b-32530f3d0d.glb",
+      "sha256": "32530f3d0d0693720fedf29c2d05b1c40457d1a93632fe671d64de028648c0fa",
+      "bytes": 730676,
+      "triangles": 21224,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -1797,12 +1801,13 @@
     {
       "id": "broadleaf_b_lod1",
       "lod": 1,
+      "height": 0.4495133012533188,
       "placement": null,
-      "url": "broadleaf_b_lod1-997b173dc5.glb",
-      "sha256": "997b173dc5b3ea2dcc9acd987c293663db0c3283c218a1ae5d049b2719312439",
-      "bytes": 65028,
-      "triangles": 829,
-      "meshes": 1,
+      "url": "broadleaf_b_lod1-dbcc04e425.glb",
+      "sha256": "dbcc04e42581d315e3dc1e3e4620f0cec31fa1f50fe60c35cb5cc0e97abbafb0",
+      "bytes": 147656,
+      "triangles": 3756,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -2130,12 +2135,13 @@
     {
       "id": "broadleaf_b_lod2",
       "lod": 2,
+      "height": 0.4478687569499016,
       "placement": null,
-      "url": "broadleaf_b_lod2-597140b632.glb",
-      "sha256": "597140b632f786e7a115a44f9cc8eb1d2e706ce830d5ef8a006877e33c2c64d6",
-      "bytes": 32372,
-      "triangles": 317,
-      "meshes": 1,
+      "url": "broadleaf_b_lod2-d1a40f413b.glb",
+      "sha256": "d1a40f413bd4d8507c77ef2e5d4da4808636e3392b34a61d34a08a461643657c",
+      "bytes": 50128,
+      "triangles": 1184,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -2463,12 +2469,13 @@
     {
       "id": "broadleaf_c",
       "lod": 0,
+      "height": 0.3843794856220484,
       "placement": null,
-      "url": "broadleaf_c-d1c0e2c3fe.glb",
-      "sha256": "d1c0e2c3fec3063137c14d3241442536b2cc578848ad74e6136d3578d1129b5e",
-      "bytes": 134752,
-      "triangles": 2350,
-      "meshes": 1,
+      "url": "broadleaf_c-76d7a881ab.glb",
+      "sha256": "76d7a881abc0fe684866e05d4006bc2310cf679007aa93f1bae9fd9017ca254a",
+      "bytes": 858360,
+      "triangles": 24264,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -2844,12 +2851,13 @@
     {
       "id": "broadleaf_c_lod1",
       "lod": 1,
+      "height": 0.37535302620381117,
       "placement": null,
-      "url": "broadleaf_c_lod1-3c86404cb9.glb",
-      "sha256": "3c86404cb9cc514572cdbba0395d51b39a4988544ee2e7074907f753f070237b",
-      "bytes": 61556,
-      "triangles": 830,
-      "meshes": 1,
+      "url": "broadleaf_c_lod1-9c4924d66b.glb",
+      "sha256": "9c4924d66b2f6ee0e85de67e47e975c3088a475defa0e1d0d0d8de14c53c7252",
+      "bytes": 173196,
+      "triangles": 4364,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -3225,12 +3233,13 @@
     {
       "id": "broadleaf_c_lod2",
       "lod": 2,
+      "height": 0.3759189108386636,
       "placement": null,
-      "url": "broadleaf_c_lod2-56bdc15b30.glb",
-      "sha256": "56bdc15b303994540a9056801ba76d725528c749268d9cfd961f13ec858263fe",
-      "bytes": 30696,
-      "triangles": 317,
-      "meshes": 1,
+      "url": "broadleaf_c_lod2-69a545debb.glb",
+      "sha256": "69a545debb6f4e038a4452ad708a668dc814d13e9e484209708030f8ff277877",
+      "bytes": 50128,
+      "triangles": 1184,
+      "meshes": 2,
       "role": "tree",
       "instances": [
         {
@@ -3765,205 +3774,35 @@
       }
     },
     {
-      "id": "palm_a",
-      "lod": 0,
-      "placement": null,
-      "url": "palm_a-924aa3cc8f.glb",
-      "sha256": "924aa3cc8fc804235f6f05448278afa370e7038ab139804d73699f450d0f77f2",
-      "bytes": 89204,
-      "triangles": 1750,
-      "meshes": 1,
-      "role": "vegetation",
-      "height": 0.41,
-      "instances": [
-        {
-          "id": "palm_a-edge-1",
-          "region": "desert-edge",
-          "position": [
-            0.5738753538427559,
-            -0.7613601117510629,
-            2.8925685113174016
-          ],
-          "quaternion": [
-            0.7803417544343949,
-            0.021347024446810678,
-            -0.12672151528173276,
-            0.6120071146630728
-          ],
-          "scale": 0.9
-        },
-        {
-          "id": "palm_a-edge-2",
-          "region": "desert-edge",
-          "position": [
-            1.8401149766924019,
-            -1.4787932348842554,
-            1.922092760069539
-          ],
-          "quaternion": [
-            -0.4121413201307893,
-            0.15401359206388293,
-            0.7569839550105928,
-            -0.48310934327225613
-          ],
-          "scale": 1.02
-        },
-        {
-          "id": "palm_a-edge-3",
-          "region": "desert-edge",
-          "position": [
-            0.422265552425493,
-            -1.8006004263161302,
-            2.417184306588358
-          ],
-          "quaternion": [
-            -0.23614536433068495,
-            0.40867388548219724,
-            0.8602560478801917,
-            -0.19282259804173715
-          ],
-          "scale": 0.96
-        }
-      ]
-    },
-    {
-      "id": "palm_a_lod1",
-      "lod": 1,
-      "placement": null,
-      "url": "palm_a_lod1-5d072a2478.glb",
-      "sha256": "5d072a24787a3e522fb469ced3d804f65dcc1b2a8d4905a6b23996ac5b01a07f",
-      "bytes": 49172,
-      "triangles": 770,
-      "meshes": 1,
-      "role": "vegetation",
-      "height": 0.41,
-      "instances": [
-        {
-          "id": "palm_a-edge-1",
-          "region": "desert-edge",
-          "position": [
-            0.5738753538427559,
-            -0.7613601117510629,
-            2.8925685113174016
-          ],
-          "quaternion": [
-            0.7803417544343949,
-            0.021347024446810678,
-            -0.12672151528173276,
-            0.6120071146630728
-          ],
-          "scale": 0.9
-        },
-        {
-          "id": "palm_a-edge-2",
-          "region": "desert-edge",
-          "position": [
-            1.8401149766924019,
-            -1.4787932348842554,
-            1.922092760069539
-          ],
-          "quaternion": [
-            -0.4121413201307893,
-            0.15401359206388293,
-            0.7569839550105928,
-            -0.48310934327225613
-          ],
-          "scale": 1.02
-        },
-        {
-          "id": "palm_a-edge-3",
-          "region": "desert-edge",
-          "position": [
-            0.422265552425493,
-            -1.8006004263161302,
-            2.417184306588358
-          ],
-          "quaternion": [
-            -0.23614536433068495,
-            0.40867388548219724,
-            0.8602560478801917,
-            -0.19282259804173715
-          ],
-          "scale": 0.96
-        }
-      ]
-    },
-    {
-      "id": "palm_a_lod2",
-      "lod": 2,
-      "placement": null,
-      "url": "palm_a_lod2-7e65d1ad52.glb",
-      "sha256": "7e65d1ad52d39e34b6bec63834c24bfd3dfe1bfaeadb31d4f38ea83f122aefd9",
-      "bytes": 30100,
-      "triangles": 350,
-      "meshes": 1,
-      "role": "vegetation",
-      "height": 0.41,
-      "instances": [
-        {
-          "id": "palm_a-edge-1",
-          "region": "desert-edge",
-          "position": [
-            0.5738753538427559,
-            -0.7613601117510629,
-            2.8925685113174016
-          ],
-          "quaternion": [
-            0.7803417544343949,
-            0.021347024446810678,
-            -0.12672151528173276,
-            0.6120071146630728
-          ],
-          "scale": 0.9
-        },
-        {
-          "id": "palm_a-edge-2",
-          "region": "desert-edge",
-          "position": [
-            1.8401149766924019,
-            -1.4787932348842554,
-            1.922092760069539
-          ],
-          "quaternion": [
-            -0.4121413201307893,
-            0.15401359206388293,
-            0.7569839550105928,
-            -0.48310934327225613
-          ],
-          "scale": 1.02
-        },
-        {
-          "id": "palm_a-edge-3",
-          "region": "desert-edge",
-          "position": [
-            0.422265552425493,
-            -1.8006004263161302,
-            2.417184306588358
-          ],
-          "quaternion": [
-            -0.23614536433068495,
-            0.40867388548219724,
-            0.8602560478801917,
-            -0.19282259804173715
-          ],
-          "scale": 0.96
-        }
-      ]
-    },
-    {
       "id": "palm_b",
       "lod": 0,
+      "height": 0.3942792108282447,
       "placement": null,
-      "url": "palm_b-38796f3457.glb",
-      "sha256": "38796f34579f8fde15543a5d93dfd6ba4de59b2622105f15663ea6cf4f437a54",
-      "bytes": 89208,
-      "triangles": 1750,
-      "meshes": 1,
+      "url": "palm_b-418b05a16e.glb",
+      "sha256": "418b05a16e204f8ab0dc4a1e291d799f0a6db3541a55f59fc2e33becb5a4e118",
+      "bytes": 136928,
+      "triangles": 5016,
+      "meshes": 2,
       "role": "vegetation",
-      "height": 0.41,
       "instances": [
         {
           "id": "palm_b-edge-1",
+          "region": "desert-edge",
+          "position": [
+            0.5738753538427559,
+            -0.7613601117510629,
+            2.8925685113174016
+          ],
+          "quaternion": [
+            0.7803417544343949,
+            0.021347024446810678,
+            -0.12672151528173276,
+            0.6120071146630728
+          ],
+          "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-2",
           "region": "desert-edge",
           "position": [
             1.4395465427937484,
@@ -3979,7 +3818,23 @@
           "scale": 0.96
         },
         {
-          "id": "palm_b-edge-2",
+          "id": "palm_b-edge-3",
+          "region": "desert-edge",
+          "position": [
+            1.8401149766924019,
+            -1.4787932348842554,
+            1.922092760069539
+          ],
+          "quaternion": [
+            -0.4121413201307893,
+            0.15401359206388293,
+            0.7569839550105928,
+            -0.48310934327225613
+          ],
+          "scale": 1.02
+        },
+        {
+          "id": "palm_b-edge-4",
           "region": "desert-edge",
           "position": [
             0.9910014103842225,
@@ -3993,23 +3848,55 @@
             0.056277033979028605
           ],
           "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-5",
+          "region": "desert-edge",
+          "position": [
+            0.422265552425493,
+            -1.8006004263161302,
+            2.417184306588358
+          ],
+          "quaternion": [
+            -0.23614536433068495,
+            0.40867388548219724,
+            0.8602560478801917,
+            -0.19282259804173715
+          ],
+          "scale": 0.96
         }
       ]
     },
     {
       "id": "palm_b_lod1",
       "lod": 1,
+      "height": 0.3938049962744117,
       "placement": null,
-      "url": "palm_b_lod1-a165b7a81c.glb",
-      "sha256": "a165b7a81c447aa1f19fe6c29dff143ad514d6f7d90d692ca6213225baffa613",
-      "bytes": 48952,
-      "triangles": 770,
-      "meshes": 1,
+      "url": "palm_b_lod1-3ee17934af.glb",
+      "sha256": "3ee17934afc0615c5d17c8736e72f454dc3b8edc7ed85973ae1f5944eb35b37b",
+      "bytes": 54332,
+      "triangles": 1800,
+      "meshes": 2,
       "role": "vegetation",
-      "height": 0.41,
       "instances": [
         {
           "id": "palm_b-edge-1",
+          "region": "desert-edge",
+          "position": [
+            0.5738753538427559,
+            -0.7613601117510629,
+            2.8925685113174016
+          ],
+          "quaternion": [
+            0.7803417544343949,
+            0.021347024446810678,
+            -0.12672151528173276,
+            0.6120071146630728
+          ],
+          "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-2",
           "region": "desert-edge",
           "position": [
             1.4395465427937484,
@@ -4025,7 +3912,23 @@
           "scale": 0.96
         },
         {
-          "id": "palm_b-edge-2",
+          "id": "palm_b-edge-3",
+          "region": "desert-edge",
+          "position": [
+            1.8401149766924019,
+            -1.4787932348842554,
+            1.922092760069539
+          ],
+          "quaternion": [
+            -0.4121413201307893,
+            0.15401359206388293,
+            0.7569839550105928,
+            -0.48310934327225613
+          ],
+          "scale": 1.02
+        },
+        {
+          "id": "palm_b-edge-4",
           "region": "desert-edge",
           "position": [
             0.9910014103842225,
@@ -4039,23 +3942,55 @@
             0.056277033979028605
           ],
           "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-5",
+          "region": "desert-edge",
+          "position": [
+            0.422265552425493,
+            -1.8006004263161302,
+            2.417184306588358
+          ],
+          "quaternion": [
+            -0.23614536433068495,
+            0.40867388548219724,
+            0.8602560478801917,
+            -0.19282259804173715
+          ],
+          "scale": 0.96
         }
       ]
     },
     {
       "id": "palm_b_lod2",
       "lod": 2,
+      "height": 0.38996157329529524,
       "placement": null,
-      "url": "palm_b_lod2-ffe958b9f2.glb",
-      "sha256": "ffe958b9f2eb4f8a4123d6426856a28565803be752b4f1ecbd4fd3178a383ade",
-      "bytes": 29928,
-      "triangles": 350,
-      "meshes": 1,
+      "url": "palm_b_lod2-cc53d02743.glb",
+      "sha256": "cc53d02743612bcdae03288ad4a5586ab422d8c0362346fce758987889103b33",
+      "bytes": 22852,
+      "triangles": 620,
+      "meshes": 2,
       "role": "vegetation",
-      "height": 0.41,
       "instances": [
         {
           "id": "palm_b-edge-1",
+          "region": "desert-edge",
+          "position": [
+            0.5738753538427559,
+            -0.7613601117510629,
+            2.8925685113174016
+          ],
+          "quaternion": [
+            0.7803417544343949,
+            0.021347024446810678,
+            -0.12672151528173276,
+            0.6120071146630728
+          ],
+          "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-2",
           "region": "desert-edge",
           "position": [
             1.4395465427937484,
@@ -4071,7 +4006,23 @@
           "scale": 0.96
         },
         {
-          "id": "palm_b-edge-2",
+          "id": "palm_b-edge-3",
+          "region": "desert-edge",
+          "position": [
+            1.8401149766924019,
+            -1.4787932348842554,
+            1.922092760069539
+          ],
+          "quaternion": [
+            -0.4121413201307893,
+            0.15401359206388293,
+            0.7569839550105928,
+            -0.48310934327225613
+          ],
+          "scale": 1.02
+        },
+        {
+          "id": "palm_b-edge-4",
           "region": "desert-edge",
           "position": [
             0.9910014103842225,
@@ -4085,6 +4036,22 @@
             0.056277033979028605
           ],
           "scale": 0.9
+        },
+        {
+          "id": "palm_b-edge-5",
+          "region": "desert-edge",
+          "position": [
+            0.422265552425493,
+            -1.8006004263161302,
+            2.417184306588358
+          ],
+          "quaternion": [
+            -0.23614536433068495,
+            0.40867388548219724,
+            0.8602560478801917,
+            -0.19282259804173715
+          ],
+          "scale": 0.96
         }
       ]
     },

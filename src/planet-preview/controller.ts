@@ -16,6 +16,7 @@ import { applyHomeRiverCut, createHomeRiverCut, shapeHomeRiverbed } from './home
 import { createHomeFountainFinish } from './homeFountain'
 import { createTurfTile, homeTurfAssets, type HomeTurf } from './homeTurf'
 import type { HomeMaterialSample } from './homeLook'
+import { treeFoliageAssets } from './treeFinish'
 import { configureMeadowRockTextures, createMeadowRockMaterial, meadowRockAssets, type MeadowRockTextures } from './meadowRockMaterial'
 import type { FeltTextures, MotionUniforms } from './materials'
 import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
@@ -84,6 +85,10 @@ export function createPlanetPreview(
   const requestedReview = reviewParams.get('planetReview')
   const review = home && (requestedReview === 'opening' || requestedReview === 'close' || requestedReview === 'river' || requestedReview === 'bank' || requestedReview === 'mouth' || requestedReview === 'fish')
     ? requestedReview : null
+  const treeReviewAssets: Record<string, string> = {
+    'tree-birch': 'broadleaf_a', 'tree-oak': 'broadleaf_b', 'tree-camphor': 'broadleaf_c', 'tree-palm': 'palm_b',
+  }
+  const treeReviewAsset = review === 'close' && look && Object.hasOwn(treeReviewAssets, look) ? treeReviewAssets[look] : undefined
   const grassReview = review === 'close' && (look === 'grass-hide' || look === 'grass-hide-next')
   const rockReview = review === 'close' && (look === 'rock-baseline' || look === 'rock-textured' || look === 'rock-back')
   let reviewSeed = 2563
@@ -155,7 +160,7 @@ export function createPlanetPreview(
   let homeRiverCut: ReturnType<typeof createHomeRiverCut> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
   const images: ImageBitmap[] = [], instancedMeshes: T.InstancedMesh[] = []
-  type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; meshes: T.InstancedMesh[][] }
+  type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; tree: boolean; meshes: T.InstancedMesh[][] }
   const lodBatches = new Map<string, LodBatch>()
   const localEye = new T.Vector3()
   const clouds: { mesh: T.InstancedMesh; lod: number; phase: number }[] = []
@@ -286,6 +291,15 @@ export function createPlanetPreview(
     configureMeadowRockTextures(textures)
     return textures
   }
+  const loadTreeSwatches = async () => {
+    if (!world) return
+    return new Map(await Promise.all(Object.entries(treeFoliageAssets).map(async ([name, asset]) => {
+      const texture = await loadTextureBytes(asset.file, asset.sha256, 'image/png')
+      texture.wrapS = texture.wrapT = T.MirroredRepeatWrapping
+      texture.repeat.set(1, 1)
+      return [name, texture] as const
+    })))
+  }
   const prepare = (root: T.Object3D, spec: ModelSpec) => {
     root.traverse(object => {
       if (!(object instanceof T.Mesh)) return
@@ -317,7 +331,9 @@ export function createPlanetPreview(
       object.receiveShadow = name !== 'foliage_fuzz'
     })
   }
-  const buildInstances = (source: T.Object3D, spec: ModelSpec, sites = spec.instances!, rocks?: MeadowRockTextures) => {
+  const buildInstances = (
+    source: T.Object3D, spec: ModelSpec, sites = spec.instances!, rocks?: MeadowRockTextures, treeTile?: string,
+  ) => {
     source.updateMatrixWorld(true)
     source.traverse(object => {
       if (!(object instanceof T.Mesh)) return
@@ -329,14 +345,14 @@ export function createPlanetPreview(
       }
       batch.name = spec.id + ':' + object.name
       if (world && spec.role !== 'cloud' && spec.lod !== undefined) {
-        const family = spec.id.replace(/_lod[12]$/, '')
+        const family = spec.id.replace(/_lod[12]$/, '') + (treeTile ? ':' + treeTile : '')
         let batchLod = lodBatches.get(family)
         if (!batchLod) {
-          const sites = spec.instances!
+          const lodSites = treeTile ? sites : spec.instances!
           const height = spec.height ?? (family === 'broadleaf_a' ? .47 : family === 'broadleaf_b' ? .39 : .315)
           const coarsest = spec.role === 'tree' || spec.role === 'vegetation' ? 2 : 1
-          batchLod = {level:coarsest, coarsest, height:height*Math.max(...sites.map(site=>site.scale)),
-            centers:sites.map(site=>new T.Vector3().fromArray(site.position)), meshes:[[], [], []]}
+          batchLod = {level:coarsest, coarsest, tree:!!treeTile, height:height*Math.max(...lodSites.map(site=>site.scale)),
+            centers:lodSites.map(site=>new T.Vector3().fromArray(site.position)), meshes:[[], [], []]}
           lodBatches.set(family, batchLod)
         }
         batch.userData.pickKind = worldLabels[sites[0].region!]
@@ -380,9 +396,9 @@ export function createPlanetPreview(
       }
     } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
-    const [[color, normal, roughness], turf, rocks] = await Promise.all([
+    const [[color, normal, roughness], turf, rocks, treeSwatches] = await Promise.all([
       Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture)), loadHomeTurf(),
-      loadMeadowRocks(),
+      loadMeadowRocks(), loadTreeSwatches(),
     ])
     if (homeSample && manifest.waterStation) {
       homeSample.center.value.fromArray(manifest.waterStation.position)
@@ -398,8 +414,14 @@ export function createPlanetPreview(
       }) ?? []
     const contact = newLighting && homeSample ? createHomeContactField(manifest) : undefined
     if (contact) textures.add(contact.texture)
-    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact)
-    const specs = [...manifest.models]
+    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact, treeSwatches)
+    const treeReviewModel = treeReviewAsset ? manifest.models.find(spec => spec.id === treeReviewAsset) : undefined
+    const treeReviewSite = treeReviewModel?.instances?.reduce((front, candidate) =>
+      candidate.position[2] > front.position[2] ? candidate : front)
+    const isTree = (spec: ModelSpec) => spec.role === 'tree' || spec.id.startsWith('palm_b')
+    const specs = treeReviewSite
+      ? manifest.models.filter(spec => spec.id === treeReviewAsset || spec.role === 'ground' || spec.role === 'water')
+      : [...manifest.models]
     if (manifest.demoCat) specs.push(manifest.demoCat)
     if (world && manifest.waterStationModel) specs.push(manifest.waterStationModel)
     const loaded = await Promise.all(specs.map(async spec => {
@@ -433,7 +455,18 @@ export function createPlanetPreview(
         planet.add(root)
         continue
       }
-      if (spec.instances) {
+      if (treeReviewSite && spec.id === treeReviewAsset) {
+        buildInstances(root, { ...spec, lod: undefined }, [treeReviewSite])
+      } else if (world && spec.instances && isTree(spec)) {
+        const tiles = new Map<string, NonNullable<ModelSpec['instances']>>()
+        for (const site of spec.instances) {
+          const tile = site.position.map(axis => Math.floor(axis / 1.25)).join(',')
+          const sites = tiles.get(tile)
+          if (sites) sites.push(site)
+          else tiles.set(tile, [site])
+        }
+        for (const [tile, sites] of tiles) buildInstances(root, spec, sites, undefined, tile)
+      } else if (spec.instances) {
         const grassSites = rocks ? spec.instances.filter(site => site.region === 'meadow-stones') : []
         if (grassSites.length) {
           buildInstances(root, spec, grassSites, rocks)
@@ -500,7 +533,32 @@ export function createPlanetPreview(
     }
     if (home) updateCamera(0, true)
     const shelterReview = grassReview ? grassShelters[look === 'grass-hide-next' ? 1 : 0] : undefined
-    if (shelterReview && manifest.waterStationCat) {
+    if (treeReviewSite && treeReviewModel) {
+      const site = treeReviewSite
+      const tree = treeReviewModel
+      reviewingRiver = true
+      const base = new T.Vector3().fromArray(site.position)
+      const radial = base.clone().normalize()
+      const right = new T.Vector3().crossVectors(UP, radial).normalize()
+      const forward = new T.Vector3().crossVectors(radial, right)
+      const height = (tree.height ?? (treeReviewAsset === 'broadleaf_a' ? .50 : treeReviewAsset === 'broadleaf_b' ? .43 : .35)) * site.scale
+      const center = base.clone().addScaledVector(radial, height * .51)
+      const orientation = new T.Quaternion().fromArray(site.quaternion)
+      const palm = treeReviewAsset === 'palm_b'
+      if (palm) center.add(new T.Vector3(.043 * site.scale, 0, 0).applyQuaternion(orientation))
+      const view = palm
+        ? new T.Vector3(.25, 0, 1).applyQuaternion(orientation).projectOnPlane(radial)
+        : right.clone().addScaledVector(forward, .25)
+      const framing = treeReviewAsset === 'broadleaf_c' ? 4.20 : palm ? 3.56 : 3.07
+      const eye = center.clone().addScaledVector(view.normalize(), height * framing)
+        .addScaledVector(radial, height * .37)
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, radial))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      distanceTarget = eye.length()
+      aimTarget.copy(center).applyQuaternion(targetRotation)
+      zoomTarget = 1
+      updateCamera(0, true)
+    } else if (shelterReview && manifest.waterStationCat) {
       const { step, point: shelterPoint, forward: shelterForward } = shelterReview
       const steps = manifest.waterStationCat.steps
       grassReviewTime = elapsedAt(steps, steps.indexOf(step), .8)
@@ -1303,8 +1361,8 @@ export function createPlanetPreview(
         let nearest = Infinity
         for (const center of batchLod.centers) nearest = Math.min(nearest, center.distanceToSquared(localEye))
         const pixels = focalPixels * batchLod.height / Math.max(.1, Math.sqrt(nearest)-batchLod.height)
-        const near = batchLod.level === 0 ? 153 : 180
-        const middle = batchLod.level < 2 ? 51 : 60
+        const near = batchLod.tree ? (batchLod.level === 0 ? 223 : 262) : (batchLod.level === 0 ? 153 : 180)
+        const middle = batchLod.tree ? (batchLod.level < 2 ? 63 : 75) : (batchLod.level < 2 ? 51 : 60)
         const level = options.lowQuality ? batchLod.coarsest : pixels >= near ? 0 : pixels >= middle ? 1 : batchLod.coarsest
         if (batchLod.level !== level) {
           batchLod.meshes[batchLod.level].forEach(mesh => { mesh.visible = false })

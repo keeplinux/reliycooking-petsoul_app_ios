@@ -54,6 +54,10 @@ const hardcoded = [
   { file: 'home-turf-relief-v1.webp', source: 'src/planet-preview/homeTurf.ts:10' },
   { file: 'home-rock-surface-color.png', source: 'src/planet-preview/meadowRockMaterial.ts:5' },
   { file: 'home-rock-review-color.png', source: 'src/planet-preview/meadowRockMaterial.ts:9' },
+  { file: 'tree-oak-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:4' },
+  { file: 'tree-birch-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:5' },
+  { file: 'tree-camphor-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:6' },
+  { file: 'tree-palm-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:7' },
 ]
 const codeRefs = new Map()
 const missingCode = new Map()

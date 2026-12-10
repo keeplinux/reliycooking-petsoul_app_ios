@@ -13,7 +13,7 @@ import { surveyCoast, refineCoast, shoreTint, coastalRocks, exportCoastAssets } 
 import { bindOceanData, exportOceanShell } from './planet-ocean.mjs'
 import { buildWaterway } from './build-waterway.mjs'
 import { buildWaterStationModel } from './build-water-station-model.mjs'
-import { publishModel } from './planet-model-file.mjs'
+import { publishDetailedTree } from './planet-trees.mjs'
 import { buildCloudModels } from './planet-clouds.mjs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -160,7 +160,7 @@ for (let slot=1; slot<=66; slot++) {
 const treeModels = []
 for (const [asset,instances] of Object.entries(forests)) {
   for (const lod of [0,1,2]) {
-    treeModels.push({...await publishModel(path,asset,lod),role:'tree',instances})
+    treeModels.push({...await publishDetailedTree(path,asset,lod),role:'tree',instances})
   }
 }
 const catSlots = parts.slice(78,84)
