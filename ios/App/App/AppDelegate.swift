@@ -51,7 +51,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let look = argument("--planet-review-look") ?? "lit"
         guard id.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression) != nil,
               ["original", "material", "lit", "legacy-turf", "rock-baseline", "rock-textured", "rock-back", "grass-hide", "grass-hide-next",
-               "tree-oak", "tree-birch", "tree-camphor", "tree-palm"].contains(look) else {
+               "tree-oak", "tree-birch", "tree-camphor", "tree-palm", "bridge-north", "bridge-south"].contains(look) else {
             NSLog("Planet review arguments are invalid")
             return
         }

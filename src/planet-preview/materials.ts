@@ -5,6 +5,7 @@ import { applyHomeContact, type HomeContactField } from './homeContact'
 import { applyCreekSurface } from './homeWater'
 import { applyHomeRiverbed } from './homeRiverbed'
 import { applyTreeFinish } from './treeFinish'
+import { applyBridgeFinish } from './bridgeFinish'
 
 export type FeltTextures = { color: T.Texture; normal: T.Texture; roughness: T.Texture }
 export type MotionUniforms = {
@@ -71,7 +72,7 @@ function vertexMotion(shader: T.WebGLProgramParametersWithUniforms) {
 
 export function createFeltMaterials(
   textures: FeltTextures, motion: MotionUniforms, sample?: HomeMaterialSample, contact?: HomeContactField,
-  treeSwatches?: ReadonlyMap<string, T.Texture>,
+  materialSwatches?: ReadonlyMap<string, T.Texture>,
 ) {
   const cached = new Map<string, T.MeshPhysicalMaterial>()
   const depthCached = new Map<string, T.MeshDepthMaterial>()
@@ -185,12 +186,20 @@ export function createFeltMaterials(
       mat.sheen = treeCanopy ? .66 : .12
       if (treeCanopy) mat.side = T.DoubleSide
       const compile = mat.onBeforeCompile
-      const swatch = treeSwatches?.get(name)
+      const swatch = materialSwatches?.get(name)
       mat.onBeforeCompile = function (shader, renderer) {
         compile.call(this, shader, renderer)
         applyTreeFinish(shader, name, swatch)
       }
       mat.customProgramCacheKey = () => 'planet-tree-finish:' + name + (swatch ? ':swatch' : '')
+    }
+    if (name.startsWith('bridge_')) {
+      mat.map = mat.normalMap = mat.roughnessMap = null
+      mat.roughness = name === 'bridge_sisal' ? .91 : .62
+      mat.sheen = name === 'bridge_sisal' ? .70 : .14
+      const swatch = materialSwatches?.get(name)
+      mat.onBeforeCompile = shader => applyBridgeFinish(shader, name, swatch)
+      mat.customProgramCacheKey = () => 'planet-bridge-finish:' + name + (swatch ? ':swatch' : '')
     }
     if (sample) applyHomeMaterial(mat, name, sample)
     if (contact && planetSurface) {

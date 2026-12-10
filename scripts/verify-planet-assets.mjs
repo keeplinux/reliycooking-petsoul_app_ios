@@ -58,6 +58,9 @@ const hardcoded = [
   { file: 'tree-birch-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:5' },
   { file: 'tree-camphor-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:6' },
   { file: 'tree-palm-foliage-color.png', source: 'src/planet-preview/treeFinish.ts:7' },
+  { file: 'bridge-oak-color.png', source: 'src/planet-preview/bridgeFinish.ts:4' },
+  { file: 'bridge-walnut-color.png', source: 'src/planet-preview/bridgeFinish.ts:5' },
+  { file: 'bridge-sisal-color.png', source: 'src/planet-preview/bridgeFinish.ts:6' },
 ]
 const codeRefs = new Map()
 const missingCode = new Map()

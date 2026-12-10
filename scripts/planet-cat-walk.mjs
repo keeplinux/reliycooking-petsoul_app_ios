@@ -1,9 +1,8 @@
-import { MathUtils, Raycaster, Vector3 } from 'three'
+import { MathUtils, Vector3 } from 'three'
 
 const SAMPLE = .014
 const GRID = .045
 const CLEARANCE = .003
-const UP = new Vector3(0, 1, 0)
 
 function sampleLine(a, b, project) {
   const count = Math.max(1, Math.ceil(a.distanceTo(b) / SAMPLE))
@@ -92,7 +91,7 @@ export function sampledWalk(kind,points,crossing,pace=.27) {
   return {kind,crossing,points:samples,facing,followPath:true,duration:length/pace}
 }
 
-export function buildCatWalk(bridge, crossingFrames, radiusAt, inWaterway, wetChannel, obstacles) {
+export function buildCatWalk(bridges, crossingFrames, radiusAt, inWaterway, wetChannel, obstacles) {
   const ground = p => {
     const n = p.normalize()
     return n.multiplyScalar(radiusAt(n)+CLEARANCE)
@@ -102,20 +101,10 @@ export function buildCatWalk(bridge, crossingFrames, radiusAt, inWaterway, wetCh
     const n = p.clone().normalize()
     return radiusAt(n)>=3.02 && !inWaterway(n,.026) && free(p)
   }
-  const ray = new Raycaster()
-  function deckHeight(z) {
-    // Tiny decorative gaps between planks are narrower than a paw.
-    for (const shift of [0,-.0009,.0009]) {
-      ray.set(new Vector3(0,.25,z+shift),UP.clone().negate())
-      const hit = ray.intersectObject(bridge,true)[0]
-      if (hit) return hit.point.y
-    }
-    throw Error('Bridge deck missing under a cat footfall')
-  }
-  function crossing(frame) {
+  function crossing(frame, { deckHeight, footfall }) {
     const {matrix} = frame
     const local = (z,y=0) => new Vector3(0,y,z).applyMatrix4(matrix)
-    const edges = [-.092,.092]
+    const edges = [-footfall,footfall]
     const [first, last] = edges.map(z=>local(z,deckHeight(z)+CLEARANCE))
     const inverse = matrix.clone().invert()
     const deck = sampleLine(first,last,p=>{
@@ -141,8 +130,8 @@ export function buildCatWalk(bridge, crossingFrames, radiusAt, inWaterway, wetCh
     const east=points.at(-1).x>points[0].x
     return east ? points : points.reverse()
   }
-  const north=crossing(crossingFrames[0])
-  const south=crossing(crossingFrames[1]).reverse()
+  const north=crossing(crossingFrames[0],bridges[0])
+  const south=crossing(crossingFrames[1],bridges[1]).reverse()
   const link=routeOnLand(north.at(-1),south[0],ground,safe)
   function extension(point,id) {
     for(const dx of [-.18,-.12,-.26,-.05,0,.15]) for(const dy of [.10,-.13,.18,-.22,.26]) {

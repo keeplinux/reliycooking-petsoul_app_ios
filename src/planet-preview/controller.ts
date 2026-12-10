@@ -17,6 +17,7 @@ import { createHomeFountainFinish } from './homeFountain'
 import { createTurfTile, homeTurfAssets, type HomeTurf } from './homeTurf'
 import type { HomeMaterialSample } from './homeLook'
 import { treeFoliageAssets } from './treeFinish'
+import { bridgeFinishAssets } from './bridgeFinish'
 import { configureMeadowRockTextures, createMeadowRockMaterial, meadowRockAssets, type MeadowRockTextures } from './meadowRockMaterial'
 import type { FeltTextures, MotionUniforms } from './materials'
 import type { CatActivity, CatActivityStatus, CatStep, Facility, ModelSpec, PartnerTarget, Placement, PreviewManifest, PreviewMetrics, PreviewOptions, RoutineCheckpoint, ShoreView, LandscapeView } from './types'
@@ -89,6 +90,7 @@ export function createPlanetPreview(
     'tree-birch': 'broadleaf_a', 'tree-oak': 'broadleaf_b', 'tree-camphor': 'broadleaf_c', 'tree-palm': 'palm_b',
   }
   const treeReviewAsset = review === 'close' && look && Object.hasOwn(treeReviewAssets, look) ? treeReviewAssets[look] : undefined
+  const bridgeReview = review === 'close' && (look === 'bridge-north' || look === 'bridge-south') ? (look === 'bridge-north' ? 'north' : 'south') : undefined
   const grassReview = review === 'close' && (look === 'grass-hide' || look === 'grass-hide-next')
   const rockReview = review === 'close' && (look === 'rock-baseline' || look === 'rock-textured' || look === 'rock-back')
   let reviewSeed = 2563
@@ -170,6 +172,7 @@ export function createPlanetPreview(
   let waterStation: T.Object3D | undefined, showWaterStation = false, waterStationFocused = false
   let stationCatDuration = 0
   let grassReviewTime: number | undefined
+  let bridgeReviewCat: { track: CatActivity; index: number } | undefined
   let activity: CatActivity | undefined
   let activityStatus: CatActivityStatus | undefined
   let activityStart = 0, activityIndex = 0, activityFraction = 0, returning = false, followCat = false
@@ -291,9 +294,9 @@ export function createPlanetPreview(
     configureMeadowRockTextures(textures)
     return textures
   }
-  const loadTreeSwatches = async () => {
+  const loadMaterialSwatches = async () => {
     if (!world) return
-    return new Map(await Promise.all(Object.entries(treeFoliageAssets).map(async ([name, asset]) => {
+    return new Map(await Promise.all(Object.entries({ ...treeFoliageAssets, ...bridgeFinishAssets }).map(async ([name, asset]) => {
       const texture = await loadTextureBytes(asset.file, asset.sha256, 'image/png')
       texture.wrapS = texture.wrapT = T.MirroredRepeatWrapping
       texture.repeat.set(1, 1)
@@ -396,9 +399,9 @@ export function createPlanetPreview(
       }
     } else if (world) baseRotation = worldRotation('front', cameraDirection)
     planet.quaternion.copy(baseRotation)
-    const [[color, normal, roughness], turf, rocks, treeSwatches] = await Promise.all([
+    const [[color, normal, roughness], turf, rocks, materialSwatches] = await Promise.all([
       Promise.all(['felt-color.png', 'felt-normal.png', 'felt-roughness.png'].map(loadTexture)), loadHomeTurf(),
-      loadMeadowRocks(), loadTreeSwatches(),
+      loadMeadowRocks(), loadMaterialSwatches(),
     ])
     if (homeSample && manifest.waterStation) {
       homeSample.center.value.fromArray(manifest.waterStation.position)
@@ -414,14 +417,14 @@ export function createPlanetPreview(
       }) ?? []
     const contact = newLighting && homeSample ? createHomeContactField(manifest) : undefined
     if (contact) textures.add(contact.texture)
-    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact, treeSwatches)
+    materialLibrary = createFeltMaterials({ color, normal, roughness } satisfies FeltTextures, motion, homeSample, contact, materialSwatches)
     const treeReviewModel = treeReviewAsset ? manifest.models.find(spec => spec.id === treeReviewAsset) : undefined
     const treeReviewSite = treeReviewModel?.instances?.reduce((front, candidate) =>
       candidate.position[2] > front.position[2] ? candidate : front)
     const isTree = (spec: ModelSpec) => spec.role === 'tree' || spec.id.startsWith('palm_b')
     const specs = treeReviewSite
       ? manifest.models.filter(spec => spec.id === treeReviewAsset || spec.role === 'ground' || spec.role === 'water')
-      : [...manifest.models]
+      : bridgeReview ? manifest.models.filter(spec => !isTree(spec)) : [...manifest.models]
     if (manifest.demoCat) specs.push(manifest.demoCat)
     if (world && manifest.waterStationModel) specs.push(manifest.waterStationModel)
     const loaded = await Promise.all(specs.map(async spec => {
@@ -533,7 +536,29 @@ export function createPlanetPreview(
     }
     if (home) updateCamera(0, true)
     const shelterReview = grassReview ? grassShelters[look === 'grass-hide-next' ? 1 : 0] : undefined
-    if (treeReviewSite && treeReviewModel) {
+    if (bridgeReview && manifest.crossings) {
+      const crossing = manifest.crossings[bridgeReview === 'north' ? 0 : 1]
+      if (!crossing || crossing.connections.length !== 2) throw new Error('找不到桥梁审核落点')
+      reviewingRiver = true
+      const [a, b] = crossing.connections.map(point => new T.Vector3().fromArray(point))
+      const center = a.clone().lerp(b, .5)
+      const radial = center.clone().normalize()
+      const along = b.clone().sub(a).projectOnPlane(radial).normalize()
+      const side = new T.Vector3().crossVectors(radial, along).normalize()
+      const span = a.distanceTo(b)
+      center.addScaledVector(radial, .048)
+      const eye = center.clone().addScaledVector(side, span * 3.15).addScaledVector(along, span * 1.02)
+        .addScaledVector(radial, span * 1.28)
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, radial))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      distanceTarget = eye.length()
+      aimTarget.copy(center).applyQuaternion(targetRotation)
+      zoomTarget = 1
+      const track = manifest.catActivities?.find(candidate => candidate.facilityId === 'creek-walk')
+      const index = track?.steps.findIndex(step => step.crossing === bridgeReview) ?? -1
+      if (track && index >= 0) bridgeReviewCat = { track, index }
+      updateCamera(0, true)
+    } else if (treeReviewSite && treeReviewModel) {
       const site = treeReviewSite
       const tree = treeReviewModel
       reviewingRiver = true
@@ -699,6 +724,11 @@ export function createPlanetPreview(
   }
 
   function updateStationCat() {
+    if (activityCat && bridgeReviewCat) {
+      const { track, index } = bridgeReviewCat
+      activityCat.pose(track.steps, track.scale * catScale.factor, index, .54)
+      return
+    }
     const route = manifest?.waterStationCat
     if (!world || !activityCat || !route || !stationCatDuration || (activity && activityStatus?.phase !== 'ready')) return
     const progress = activityProgress(route.steps, grassReviewTime ?? simulationTime % stationCatDuration)

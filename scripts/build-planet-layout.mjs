@@ -14,6 +14,7 @@ import { bindOceanData, exportOceanShell } from './planet-ocean.mjs'
 import { buildWaterway } from './build-waterway.mjs'
 import { buildWaterStationModel } from './build-water-station-model.mjs'
 import { publishDetailedTree } from './planet-trees.mjs'
+import { buildBridge } from './planet-bridges.mjs'
 import { buildCloudModels } from './planet-clouds.mjs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -171,24 +172,24 @@ const catActivities = buildCatActivities(facilities,radius,inWaterway,treePositi
 
 const {models:edgeModels,focus:desertFocus}=await buildDesertEdge(path,radius,inWaterway,
   [...treePositions,...parts.slice(76,84).map(part=>part.position)])
-const bridgeBytes = await readFile('素材/星球/技术规划/阶段2交付/export/bridge/bridge_a_lod1.glb')
-const {scene: bridge} = await new GLTFLoader().parseAsync(
-  bridgeBytes.buffer.slice(bridgeBytes.byteOffset, bridgeBytes.byteOffset+bridgeBytes.length), '')
-bridge.updateMatrixWorld(true)
+const bridges = ['north','south'].map(buildBridge)
 const crossings = []
 for (const [index, entityId] of ['creek-north-bridge','creek-south-bridge'].entries()) {
   const {matrix:pose,focus, ...alignment}=crossingFrames[index]
-  bridge.traverse(part=>{
-    if (part.isMesh) add('bridges',part.geometry.clone(),part.material.color,pose.clone().multiply(part.matrixWorld))
-  })
+  const {bridge,deckHeight,footfall,width,id}=bridges[index]
+  for(const part of [...bridge.children]) {
+    part.geometry.applyMatrix4(pose)
+    scene.add(part)
+  }
   const worldPoint = (x,y,z) => new T.Vector3(x,y,z).applyMatrix4(pose).toArray()
-  const deck = [-.088,-.044,0,.044,.088].map(z=>{
-    const height = .0195+.023*(1-(z/.092)**2)
-    return [worldPoint(-.08,height,z),worldPoint(.08,height,z)]
+  const deck = [-footfall,-.044,0,.044,footfall].map(z=>{
+    const height=deckHeight(z)
+    return [worldPoint(-width*.49,height,z),worldPoint(width*.49,height,z)]
   })
-  crossings.push({entityId, assetId:'bridge_a',...alignment,center:focus,deck,connections:[worldPoint(0,.0215,-.088),worldPoint(0,.0215,.088)]})
+  crossings.push({entityId,assetId:id,...alignment,center:focus,deck,
+    connections:[worldPoint(0,deckHeight(-footfall),-footfall),worldPoint(0,deckHeight(footfall),footfall)]})
 }
-catActivities.push(buildCatWalk(bridge,crossingFrames,radius,inWaterway,wetChannel,[
+catActivities.push(buildCatWalk(bridges,crossingFrames,radius,inWaterway,wetChannel,[
   ...treePositions.map(position=>({position,radius:.05})),
   ...catRoots.map(position=>({position,radius:.14})),
   ...facilities.map(site=>({position:new T.Vector3().fromArray(site.position),radius:site.footprint})),
