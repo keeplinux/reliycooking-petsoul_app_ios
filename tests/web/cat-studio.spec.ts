@@ -125,7 +125,7 @@ test('双指转动不留笔迹，双击回正也不留笔迹', async ({ page }) 
   await expect(undo).toBeDisabled()
 })
 
-for (const breed of ['英短蓝白', '暹罗猫']) test(breed + '从星球进入毛色工坊，确定后档案和星球恢复同一份笔迹', async ({ page }) => {
+for (const breed of ['英短蓝白', '暹罗猫', '橘猫', '布偶猫', '美短银虎斑', '三花猫', '纯白猫', '黑猫']) test(breed + '从星球进入毛色工坊，确定后档案和星球恢复同一份笔迹', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.getByLabel('手机号', { exact: true }).fill('13800138000')
@@ -163,7 +163,7 @@ for (const breed of ['英短蓝白', '暹罗猫']) test(breed + '从星球进入
   await page.touchscreen.tap(box.x + box.width * .55, box.y + box.height * .55)
   await expect(page.getByRole('button', { name: '撤销上一笔' })).toBeEnabled()
   await page.getByRole('button', { name: '调整造型' }).click()
-  await page.getByRole('button', { name: '橘猫' }).click()
+  await page.getByRole('button', { name: breed === '橘猫' ? '三花猫' : '橘猫' }).click()
   await begin.click()
   await paint.click()
   await page.getByRole('button', { name: '撤销上一笔' }).click()
@@ -192,7 +192,7 @@ for (const breed of ['英短蓝白', '暹罗猫']) test(breed + '从星球进入
   })
   const record = await saved()
   expect(record.coat.shape).toMatchObject({ body: '修长', breed, values: { 脸宽: 100, 尾巴长度: 51 } })
-  if (breed === '英短蓝白') expect(record.coat.asset).toBe('bluewhite-v1')
+  expect(record.coat.asset).toBe('bluewhite-v1')
   expect(record.coat.vertices.length).toBeGreaterThan(0)
   expect(record).not.toHaveProperty('media')
   await page.getByRole('button', { name: '编辑猫咪 3D 形象' }).click()

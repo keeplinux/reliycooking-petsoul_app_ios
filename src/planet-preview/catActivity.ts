@@ -1,4 +1,4 @@
-import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
+import { MathUtils, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three'
 import catScale from './cat-scale.json' with { type: 'json' }
 import type { CatStep } from './types'
 
@@ -9,6 +9,7 @@ export function createActivityCat(root: Object3D) {
   const head = root.getObjectByName('head_pivot')
   const tail = root.getObjectByName('tail_pivot')
   const legs = PAWS.map(name => root.getObjectByName('leg_' + name))
+  const paws = legs.map(leg => leg?.children.find(child => child instanceof Mesh))
   const position = new Vector3(), normal = new Vector3(), forward = new Vector3(), side = new Vector3()
   const previousHeading = new Vector3(), rotation = new Matrix4(), destination = new Quaternion()
 
@@ -61,14 +62,25 @@ export function createActivityCat(root: Object3D) {
     if (step.kind === 'exit') crouch = MathUtils.smoothstep(1 - t, 0, .35) * .42
     if (reclining) crouch = .42 + (step.grassShelter ? .15 : .08) * tucking
     root.scale.set(scale, scale * (1 - crouch), scale)
-    root.position.copy(position).addScaledVector(normal, .002 + .006 * catScale.factor * Math.abs(walk))
+    const studio = paws.every(paw => paw?.geometry.morphAttributes.position?.length === 2)
+    const swing = walking ? Math.cos(2 * Math.PI * pace * (priorTime + t * step.duration)) * envelopes : 0
+    root.position.copy(position).addScaledVector(normal, studio ? .002 : .002 + .006 * catScale.factor * Math.abs(walk))
     legs.forEach((leg, k) => {
       if (!leg) return
+      if (studio) {
+        leg.rotation.set(0, 0, 0)
+        const weights = paws[k]!.morphTargetInfluences!
+        const diagonal = k === 0 || k === 3 ? 1 : -1
+        const outward = k < 2 ? 1 : -1
+        weights[0] = diagonal * walk + outward * (.95 * jump + .55 * tucking)
+        weights[1] = Math.max(0, diagonal * swing) ** 2 + .6 * jump + .85 * tucking
+        return
+      }
       leg.rotation.x = (k === 0 || k === 3 ? 1 : -1) * walk * .50
         + (k < 2 ? -.46 : .40) * jump + (k < 2 ? -.78 : .90) * tucking
       leg.rotation.z = (k % 2 ? .30 : -.30) * tucking
     })
-    if (body) body.position.y = -.024 * tucking
+    if (body) body.position.y = (studio ? -.009 : -.024) * tucking
     if (head) {
       head.position.y = .187 - .016 * crouch - (step.grassShelter ? .051 : .033) * tucking
       head.rotation.x = .09 * walk - .23 * jump + .12 * crouch + .09 * tucking

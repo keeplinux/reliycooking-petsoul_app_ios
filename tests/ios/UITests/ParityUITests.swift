@@ -12,6 +12,10 @@ final class ParityUITests: XCTestCase {
         signInFromLoginScreen(in: app)
         try assertPlanetHome(in: app)
         snapshot("acceptance-01-planet-home")
+        for frame in 0..<8 {
+            Thread.sleep(forTimeInterval: 0.45)
+            snapshot("gait-\(frame)")
+        }
 
         // Canvas-internal pixel scanning cannot reliably identify the cat;
         // this task accepts planet rotation as the required real interaction.
@@ -103,6 +107,18 @@ final class ParityUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         Thread.sleep(forTimeInterval: 1.2)
         snapshot("resume-sculpt-base")
+        // Select a fully offscreen item first so WebKit scrolls the next group
+        // into view before tapping the item previously clipped at the edge.
+        let breeds = ["英短蓝白", "暹罗猫", "橘猫", "布偶猫", "美短银虎斑", "三花猫", "纯白猫", "黑猫"]
+        for index in [1, 2, 4, 3, 5, 7, 6] {
+            let breed = breeds[index]
+            let choice = app.descendants(matching: .any).matching(identifier: breed).firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            choice.tap()
+            Thread.sleep(forTimeInterval: 0.35)
+            XCTAssertTrue(choice.isSelected || (choice.value as? String) == "1", "未选中\(breed)，值为\(String(describing: choice.value))")
+            snapshot("breed-\(index)")
+        }
         app.descendants(matching: .any).matching(identifier: "暹罗猫").firstMatch.tap()
         begin.tap()
         let width = app.sliders["脸宽"]

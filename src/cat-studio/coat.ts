@@ -1,4 +1,5 @@
-import { blueAsset, bluePart, loadBlue } from '../cat-studio/bluewhite'
+import { studioPart } from '../cat-studio/studioMesh'
+import { blueAsset, loadBlue } from '../cat-studio/bluewhite'
 import { validShape, type Shape } from './shape'
 import { sculptFace, sculptPart } from './sculpt'
 import * as T from 'three'
@@ -50,18 +51,20 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
       })
     })
     signal.throwIfAborted()
-    function usesBlue(candidate?: Shape) {
-      return candidate?.breed === '英短蓝白' && (candidate.blueVersion === 1 || !(saved?.asset === asset && saved.vertices))
+    // blueVersion identifies the shared Blender vertex layout. An old coat
+    // stays on its original indices until the owner explicitly picks a preset.
+    function usesStudio(candidate?: Shape) {
+      return !!candidate && (candidate.blueVersion === 1 || saved?.asset !== asset)
     }
     let shape = validShape(saved?.shape)
     let materials = createMaterials(shape)
     function build(shape?: Shape, paint?: CatCoat) {
       const parts: T.BufferGeometry[] = []
       let face: T.BufferGeometry | undefined
-      const useBlue = usesBlue(shape)
+      const useStudio = usesStudio(shape)
       for (const [slot, { name, mesh, matrix }] of templates.entries()) {
-        if (useBlue && shape) {
-          const part = bluePart(blue, slot, shape).applyMatrix4(matrix)
+        if (useStudio && shape) {
+          const part = studioPart(blue, slot, shape).applyMatrix4(matrix)
           if (name === 'face') face = part
           else parts.push(part)
           continue
@@ -75,7 +78,7 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
       const geometry = mergeGeometries(parts)
       parts.forEach(part => part.dispose())
       if (!geometry || !face) throw Error('猫咪模型缺少可编辑的网格')
-      return createCoat(face, geometry, useBlue ? blueAsset : asset, paint, shape, materials)
+      return createCoat(face, geometry, useStudio ? blueAsset : asset, paint, shape, materials)
     }
     let current = build(shape, saved)
     const model = new T.Group()
@@ -94,7 +97,7 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
         current.undo(stroke)
       },
       reshape(next?: Shape) {
-        if (next === shape) return
+        if (next === shape) return false
         if (Boolean(next) !== Boolean(shape)) {
           materials.coatMaterial.dispose()
           materials.faceMaterial.dispose()
@@ -102,7 +105,8 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
         }
         lastPaint ??= current.save()
         paints.set(lastPaint.asset, lastPaint)
-        const target = usesBlue(next) ? blueAsset : asset
+        const target = usesStudio(next) ? blueAsset : asset
+        const layoutChanged = target !== lastPaint.asset
         lastPaint = paints.get(target)
         const replacement = build(next, lastPaint)
         model.remove(current.model)
@@ -110,6 +114,7 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
         shape = next
         current = replacement
         model.add(current.model)
+        return layoutChanged
       },
       dispose() {
         current.dispose()

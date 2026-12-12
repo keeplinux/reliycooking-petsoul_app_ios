@@ -92,12 +92,23 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
     }
   }, [attempt, pet?.coat, entry, account])
 
+  // Separate undo buffers for the legacy and Blender mesh indices.
+  const alternateStrokes = useRef<PaintStroke[]>([])
+  function applyShape(next: Shape) {
+    setShape(next)
+    if (stage.current?.reshape(next)) {
+      const prior = strokes.current
+      strokes.current = alternateStrokes.current
+      alternateStrokes.current = prior
+      setStrokeCount(strokes.current.length)
+    }
+  }
+
   function changeShape(next: Shape, sliding = false) {
     if (status !== 'ready') return
     if (!sliding || slideStart.current) setHistory(previous => [...previous.slice(-19), shape])
     slideStart.current = !sliding
-    setShape(next)
-    stage.current?.reshape(next)
+    applyShape(next)
   }
 
   function showSection(next: Section) {
@@ -231,8 +242,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
             undo={history.length ? () => {
               const prior = history[history.length - 1]
               setHistory(history.slice(0, -1))
-              setShape(prior)
-              stage.current?.reshape(prior)
+              applyShape(prior)
               slideStart.current = true
             } : undefined}
           />

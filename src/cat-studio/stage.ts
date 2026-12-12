@@ -105,9 +105,10 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
   return {
     save: cat.save,
     reshape(shape?: Shape) {
-      cat.reshape(shape)
+      const changed = cat.reshape(shape)
       renderer.shadowMap.needsUpdate = true
       draw()
+      return changed
     },
     focus(section?: Section) {
       const portrait = section && section !== '身材' && section !== '尾巴'

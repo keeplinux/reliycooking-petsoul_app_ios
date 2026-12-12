@@ -33,7 +33,7 @@ export function SculptPanel({ shape, disabled, section, onSection, onChange, onS
           <div className="grid grid-flow-col grid-rows-1 gap-2 overflow-x-auto pb-2">
             {(Object.keys(breeds) as Shape['breed'][]).map((breed, index) => {
               return <button key={breed} aria-pressed={shape.breed === breed} className="sculpt-choice grid w-24 justify-items-center gap-1 py-2"
-                onClick={() => onChange({ body: shape.body, breed, values: {}, blueVersion: breed === '英短蓝白' ? 1 : undefined })}>
+                onClick={() => onChange({ body: shape.body, breed, values: {}, blueVersion: 1 })}>
                 <img alt="" className="size-16" src={import.meta.env.BASE_URL + 'cat-templates/' + (index + bodies.length) + '.png'} />
                 {breed}
               </button>

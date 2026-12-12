@@ -1,4 +1,6 @@
-import { blueAsset, bluePart, loadBlue } from '../cat-studio/bluewhite'
+import { studioPart } from '../cat-studio/studioMesh'
+import { bindStudioLegs } from './catGait'
+import { blueAsset, loadBlue } from '../cat-studio/bluewhite'
 import { sculptFace, sculptPart } from '../cat-studio/sculpt'
 import { validShape } from '../cat-studio/shape'
 import { decodeCatCoat, refineCatMesh } from '../cat-studio/coatGeometry'
@@ -474,11 +476,12 @@ export function createPlanetPreview(
         }
         for (const part of meshes) part.defaultGeometry = part.mesh.geometry
         refreshRoutineCoat = () => {
-          const useBlue = routineCoat?.asset === blueAsset && !!blue && validShape(routineCoat.shape)?.breed === '英短蓝白'
-          const custom = useBlue || routineCoat?.asset === spec.url
+          const useStudio = routineCoat?.asset === blueAsset && !!blue && !!validShape(routineCoat.shape)
+          const custom = useStudio || routineCoat?.asset === spec.url
           routineCoatApplied = custom
           const shape = custom && validShape(routineCoat?.shape)
-          const colors = decodeCatCoat(routineCoat, useBlue ? blueAsset : spec.url)
+          const colors = decodeCatCoat(routineCoat, useStudio ? blueAsset : spec.url)
+          const studioLegs: T.Mesh[] = []
           let offset = 0
           for (const [slot, { mesh, source, defaultGeometry }] of meshes.entries()) {
             if (mesh.geometry !== source && mesh.geometry !== defaultGeometry) {
@@ -487,13 +490,13 @@ export function createPlanetPreview(
             }
             mesh.geometry = custom ? source : defaultGeometry!
             if (shape && mesh.name === 'face') {
-              mesh.geometry = useBlue && blue ? bluePart(blue, slot, shape) : sculptFace(shape)
+              mesh.geometry = useStudio && blue ? studioPart(blue, slot, shape) : sculptFace(shape)
               geometries.add(mesh.geometry)
             } else if (custom && (shape || colors.size) && mesh.name !== 'face') {
-              const refined = useBlue && blue && shape ? bluePart(blue, slot, shape) : refineCatMesh(mesh, colors, offset)
-              mesh.geometry = shape && !useBlue ? sculptPart(mesh.name, refined, shape) : refined
+              const refined = useStudio && blue && shape ? studioPart(blue, slot, shape) : refineCatMesh(mesh, colors, offset)
+              mesh.geometry = shape && !useStudio ? sculptPart(mesh.name, refined, shape) : refined
               if (shape) {
-                if (!useBlue) refined.dispose()
+                if (!useStudio) refined.dispose()
                 const attribute = mesh.geometry.attributes.color
                 const tint = new T.Color()
                 for (let i = 0; i < attribute.count; i++) {
@@ -503,10 +506,12 @@ export function createPlanetPreview(
                   attribute.setXYZ(i, tint.r, tint.g, tint.b)
                 }
               }
+              if (useStudio && slot >= 1 && slot <= 4) studioLegs.push(mesh)
               offset += mesh.geometry.getAttribute('color').count
               geometries.add(mesh.geometry)
             }
           }
+          if (useStudio) bindStudioLegs(studioLegs)
         }
         refreshRoutineCoat()
         activityCat = createActivityCat(root)
