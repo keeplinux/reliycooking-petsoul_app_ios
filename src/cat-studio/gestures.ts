@@ -13,6 +13,7 @@ export function createCatStudioGestures(stage: CatStudioStage, record: (stroke: 
   const pointers = new Map<number, Pointer>()
   let single: SingleGesture | undefined
   let touchGesture = false
+  let orbitTap: { point: Point; time: number } | undefined
   let pendingTap: { point: Point; brush: Brush; timer: number } | undefined
 
   function takeTap() {
@@ -35,7 +36,7 @@ export function createCatStudioGestures(stage: CatStudioStage, record: (stroke: 
   }
 
   return {
-    down(pointer: Pointer, brush: Brush) {
+    down(pointer: Pointer, brush: Brush, rotate = false) {
       const mouseOrbit = pointer.type === 'mouse' && pointer.button === 2
       if (!mouseOrbit && pointer.button !== 0) return false
       const first = pointers.values().next().value
@@ -43,7 +44,7 @@ export function createCatStudioGestures(stage: CatStudioStage, record: (stroke: 
       pointers.set(pointer.id, pointer)
       if (pointers.size === 1) {
         if (mouseOrbit) flushTap()
-        single = { start: pointer, brush, colors: new Map(), dragged: false, orbit: mouseOrbit }
+        single = { start: pointer, brush, colors: new Map(), dragged: false, orbit: mouseOrbit || rotate }
       } else {
         touchGesture = true
         // Balance a stroke that already began while the second finger was landing.
@@ -89,7 +90,16 @@ export function createCatStudioGestures(stage: CatStudioStage, record: (stroke: 
       if (pointers.size === 0) touchGesture = false
       const gesture = single
       single = undefined
-      if (!gesture || gesture.orbit) return
+      if (!gesture) return
+      if (gesture.orbit) {
+        const time = performance.now()
+        if (cancelled || gesture.dragged) orbitTap = undefined
+        else if (orbitTap && time - orbitTap.time < doubleTapDelay && distance(orbitTap.point, pointer) <= 24) {
+          orbitTap = undefined
+          stage.resetView()
+        } else orbitTap = { point: pointer, time }
+        return
+      }
       if (cancelled) {
         if (gesture.colors.size) stage.undo(gesture.colors)
         return

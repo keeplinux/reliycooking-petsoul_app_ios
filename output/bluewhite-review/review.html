@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>英短蓝白 · 模型审稿</title>
+<style>
+body{background:#faf4ed;color:#55372b;margin:0 auto;padding:2.4vw;max-width:1440px;font:16px system-ui}h1{font:600 clamp(24px,3.5vw,46px) serif;margin:0 0 12px}button,a{font:inherit;border:none;border-radius:36px;padding:.55em 1em;color:inherit;background:#eee1d6;cursor:pointer;text-decoration:none}nav{display:flex;flex-wrap:wrap;gap:.48em;margin:1.3em 0}button[aria-pressed=true]{color:white;background:#67432d}main{display:grid;grid-template-columns:1fr 1fr;gap:20px}figure{margin:0}img{display:block;width:100%;border-radius:14px;cursor:zoom-in}figcaption{margin:10px 0 16px}aside{display:flex;flex-direction:column;justify-content:center}small{line-height:2}dialog{border:none;padding:0;background:transparent;max-width:98vw;max-height:98vh}dialog img{width:auto;max-width:98vw;max-height:98vh;cursor:zoom-out}dialog::backdrop{background:#251810e8}@media(max-width:750px){main{display:block}body{font-size:14px}}
+</style>
+<h1>英短蓝白 · 首轮模型审稿</h1><small>Blender Cycles　/　1280 × 1280　/　点图放大，按左右方向键切换机位</small>
+<nav></nav>
+<main><figure><img id="render" alt="猫咪模型"><figcaption id="caption"></figcaption></figure>
+<aside><figure><img src="../../素材/星球/画质目标/猫咪捏脸.png" alt="捏脸目标图"><figcaption>原始目标图</figcaption></figure><small>主视图和回头使用同一只猫的不同头部姿势。其余机位保持头部朝前，可对照蓝白分界、腿长和尾巴轮廓。</small></aside></main>
+<dialog><img alt="大图"></dialog>
+<script>
+const views={portrait:'主视图',face:'五官',turn:'回头',front:'正面',three:'右前方',profile:'正侧面',rear:'右后方',back:'背面',left:'左前方',top:'俯视'}
+const names=Object.keys(views),dialog=document.querySelector('dialog'),big=dialog.querySelector('img'),photo=document.querySelector('#render')
+let index=0
+function show(i){
+ index=(i+names.length)%names.length
+ const key=names[index]
+ photo.src=key+'.png'
+ if(dialog.open)big.src=photo.src
+ document.querySelector('#caption').textContent=views[key]+'　·　'+(index+1)+' / 10'
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===index))
+}
+names.forEach((key,i)=>{const b=document.createElement('button');b.textContent=views[key];b.onclick=()=>show(i);document.querySelector('nav').append(b)})
+document.querySelectorAll('figure img').forEach(el=>el.onclick=()=>{big.src=el.src;dialog.showModal()})
+dialog.onclick=()=>dialog.close()
+document.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}
+show(0)
+</script></html>

@@ -1,3 +1,4 @@
+import type { Section, Shape } from './shape'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildPaintableCat } from './coat'
@@ -79,7 +80,14 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
   const pigment = new T.Color()
   const cameraArm = new T.Vector3()
 
+  let transition = 0
+  function stopFocus() {
+    cancelAnimationFrame(transition)
+    transition = 0
+  }
+
   function zoom(factor: number) {
+    stopFocus()
     cameraArm.copy(camera.position).sub(orbit.target)
     cameraArm.setLength(T.MathUtils.clamp(cameraArm.length() * factor, orbit.minDistance, orbit.maxDistance))
     camera.position.copy(orbit.target).add(cameraArm)
@@ -89,8 +97,35 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
 
   return {
     save: cat.save,
+    reshape(shape?: Shape) {
+      cat.reshape(shape)
+      renderer.shadowMap.needsUpdate = true
+      draw()
+    },
+    focus(section?: Section) {
+      const portrait = section && section !== '身材' && section !== '尾巴'
+      stopFocus()
+      const target = new T.Vector3(0, portrait ? 1.02 : .72, portrait ? .4 : 0)
+      const end = startCamera.clone()
+      if (portrait) end.set(0, 1.1, 2.62)
+      if (section === '尾巴') end.set(3, 1.48, -2.4)
+      const from = camera.position.clone()
+      const pivot = orbit.target.clone()
+      const start = performance.now()
+      const duration = section && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 230 : 0
+      function move(now: number) {
+        const progress = duration ? T.MathUtils.smoothstep(now - start, 0, duration) : 1
+        orbit.target.lerpVectors(pivot, target, progress)
+        camera.position.lerpVectors(from, end, progress)
+        orbit.update()
+        draw()
+        if (progress < 1) transition = requestAnimationFrame(move)
+      }
+      move(start)
+    },
     zoom,
     orbitBy(dx: number, dy: number, scale = 1) {
+      stopFocus()
       const radiansPerPixel = 2 * Math.PI / Math.max(1, canvas.clientHeight)
       if (dx) orbit.rotateLeft(dx * radiansPerPixel)
       if (dy) orbit.rotateUp(dy * radiansPerPixel)
@@ -101,6 +136,8 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       return Math.max(6, radius * canvas.clientHeight / (depth * Math.tan(T.MathUtils.degToRad(camera.fov / 2))))
     },
     resetView() {
+      stopFocus()
+      orbit.target.set(0, .72, 0)
       camera.position.set(0, orbit.target.y, startCamera.distanceTo(orbit.target))
       orbit.update()
       draw()
@@ -118,6 +155,7 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       draw()
     },
     dispose() {
+      stopFocus()
       cancelAnimationFrame(frame)
       observer.disconnect()
       orbit.dispose()

@@ -34,3 +34,16 @@
 .cat-studio-exit::backdrop {
   background: rgb(44 30 21 / 34%);
 }
+
+.sculpt-choice {
+  min-height: 44px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 40%);
+}
+
+.sculpt-choice[aria-pressed="true"] {
+  background: #fff3de;
+  box-shadow: inset 0 0 0 1.5px #b67435;
+  color: #71350e;
+  font-weight: 600;
+}

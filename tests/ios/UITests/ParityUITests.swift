@@ -83,6 +83,24 @@ final class ParityUITests: XCTestCase {
         let studio = app.buttons["毛色工坊"]
         guard studio.waitForExistence(timeout: 4) else { throw XCTSkip("当前构建没有开启毛色工作室预览") }
         studio.tap()
+        let begin = app.buttons["开始捏脸"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 20))
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: begin)], timeout: 20), .completed)
+        app.descendants(matching: .any).matching(identifier: "英短蓝白").firstMatch.tap()
+        snapshot("sculpt-base")
+        app.descendants(matching: .any).matching(identifier: "暹罗猫").firstMatch.tap()
+        begin.tap()
+        let width = app.sliders["脸宽"]
+        XCTAssertTrue(width.waitForExistence(timeout: 5))
+        let oldWidth = width.value as? String
+        width.coordinate(withNormalizedOffset: CGVector(dx: 0.33, dy: 0.5))
+            .press(forDuration: 0.08, thenDragTo: width.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)))
+        XCTAssertNotEqual(width.value as? String, oldWidth)
+        snapshot("sculpt-face")
+        app.descendants(matching: .any).matching(identifier: "尾巴").firstMatch.tap()
+        XCTAssertTrue(app.sliders["尾巴长度"].waitForExistence(timeout: 5))
+        snapshot("sculpt-tail")
+        app.buttons["进入毛色工坊"].tap()
         let model = app.descendants(matching: .any).matching(identifier: "可操作的 3D 猫咪模型").firstMatch
         let zoom = app.buttons["放大模型"]
         XCTAssertTrue(zoom.waitForExistence(timeout: 20))

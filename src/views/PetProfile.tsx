@@ -38,7 +38,7 @@ export function PetProfileView({ petId, returnTo }: { petId: string; returnTo?: 
           }}
           className="relative flex aspect-square w-full max-w-sm flex-col overflow-hidden self-center rounded-2xl border border-[#5c4530]/15 bg-[#eee6d8]">
           <PetModelStage pet={pet} />
-          <span className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#fffaf1] px-3 py-1 text-sm">点击形象进入毛色工坊</span>
+          <span className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#fffaf1] px-3 py-1 text-sm">点击形象调整造型和毛色</span>
         </button>
 
         {/* 录入资料 */}
@@ -48,7 +48,7 @@ export function PetProfileView({ petId, returnTo }: { petId: string; returnTo?: 
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-[#171717]/55">
             <span>性别：{pet.gender === 'male' ? '弟弟 ♂' : '妹妹 ♀'}</span>
-            <span>品种：{pet.breed} · 待确认</span>
+            <span>模板：{pet.breed}</span>
             <span>模型编号：{pet.id.slice(-6).toUpperCase()}</span>
             <span>{pet.coat ? '毛色：工坊定制' : '毛色：待设计'}</span>
           </div>

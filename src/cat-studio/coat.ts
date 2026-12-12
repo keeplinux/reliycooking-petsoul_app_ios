@@ -1,3 +1,6 @@
+import { blueAsset, bluePart, loadBlue } from '../cat-studio/bluewhite'
+import { validShape, type Shape } from './shape'
+import { sculptFace, sculptPart } from './sculpt'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -9,7 +12,7 @@ import type { CatCoat } from './coatData'
 const assetBase = import.meta.env.BASE_URL + 'planet-preview/'
 const paintCell = 0.08
 
-type Stroke = Map<number, [number, number, number]>
+type Stroke = Map<number, [number, number, number] | null>
 const cellKey = (x: number, y: number, z: number) => x + ',' + y + ',' + z
 
 async function readCatModel(signal: AbortSignal) {
@@ -23,15 +26,10 @@ async function readCatModel(signal: AbortSignal) {
 }
 
 export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
-  const { source, asset } = await readCatModel(signal)
+  const [{ source, asset }, blue] = await Promise.all([readCatModel(signal), loadBlue()])
   const sourceGeometries = new Set<T.BufferGeometry>()
   const sourceMaterials = new Set<T.Material>()
-  const parts: T.BufferGeometry[] = []
-  const refinedParts: T.BufferGeometry[] = []
-  const facialParts: T.BufferGeometry[] = []
-  let pickGeometry: T.BufferGeometry | null = null
-  let faceGeometry: T.BufferGeometry | null = null
-  let denseGeometry: T.BufferGeometry | null = null
+  const templates: { name: string; mesh: T.BufferGeometry; matrix: T.Matrix4 }[] = []
   try {
     source.updateMatrixWorld(true)
     const bounds = new T.Box3().setFromObject(source)
@@ -45,35 +43,114 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
       const mats: T.Material[] = Array.isArray(object.material) ? object.material : [object.material]
       mats.forEach(material => sourceMaterials.add(material))
       if (signal.aborted) return
-      const geometry = object.geometry.clone().applyMatrix4(modelToStage.clone().multiply(object.matrixWorld))
-      if (object.name === 'face') {
-        facialParts.push(geometry)
-      } else {
-        parts.push(geometry)
-        refinedParts.push(refineCatMesh(object, new Map(), 0).applyMatrix4(modelToStage.clone().multiply(object.matrixWorld)))
-      }
+      templates.push({
+        name: object.name,
+        mesh: object.name === 'face' ? object.geometry.clone() : refineCatMesh(object, new Map(), 0),
+        matrix: modelToStage.clone().multiply(object.matrixWorld),
+      })
     })
     signal.throwIfAborted()
-    pickGeometry = mergeGeometries(parts)
-    faceGeometry = mergeGeometries(facialParts)
-    denseGeometry = mergeGeometries(refinedParts)
-    if (!pickGeometry || !faceGeometry || !denseGeometry) throw Error('猫咪模型缺少可编辑的网格')
-    return createCoat(pickGeometry, faceGeometry, denseGeometry, asset, saved)
+    function usesBlue(candidate?: Shape) {
+      return candidate?.breed === '英短蓝白' && (candidate.blueVersion === 1 || !(saved?.asset === asset && saved.vertices))
+    }
+    let shape = validShape(saved?.shape)
+    let materials = createMaterials(shape)
+    function build(shape?: Shape, paint?: CatCoat) {
+      const parts: T.BufferGeometry[] = []
+      let face: T.BufferGeometry | undefined
+      const useBlue = usesBlue(shape)
+      for (const [slot, { name, mesh, matrix }] of templates.entries()) {
+        if (useBlue && shape) {
+          const part = bluePart(blue, slot, shape).applyMatrix4(matrix)
+          if (name === 'face') face = part
+          else parts.push(part)
+          continue
+        }
+        if (name === 'face') {
+          face = (shape ? sculptFace(shape) : mesh.clone()).applyMatrix4(matrix)
+        } else {
+          parts.push((shape ? sculptPart(name, mesh, shape) : mesh.clone()).applyMatrix4(matrix))
+        }
+      }
+      const geometry = mergeGeometries(parts)
+      parts.forEach(part => part.dispose())
+      if (!geometry || !face) throw Error('猫咪模型缺少可编辑的网格')
+      return createCoat(face, geometry, useBlue ? blueAsset : asset, paint, shape, materials)
+    }
+    let current = build(shape, saved)
+    const model = new T.Group()
+    let lastPaint: CatCoat | undefined
+    const paints = new Map<string, CatCoat>()
+    model.add(current.model)
+    return {
+      model,
+      save: () => current.save(),
+      stamp(...args: Parameters<typeof current.stamp>) {
+        lastPaint = undefined
+        return current.stamp(...args)
+      },
+      undo(stroke: Stroke) {
+        lastPaint = undefined
+        current.undo(stroke)
+      },
+      reshape(next?: Shape) {
+        if (next === shape) return
+        if (Boolean(next) !== Boolean(shape)) {
+          materials.coatMaterial.dispose()
+          materials.faceMaterial.dispose()
+          materials = createMaterials(next)
+        }
+        lastPaint ??= current.save()
+        paints.set(lastPaint.asset, lastPaint)
+        const target = usesBlue(next) ? blueAsset : asset
+        lastPaint = paints.get(target)
+        const replacement = build(next, lastPaint)
+        model.remove(current.model)
+        current.dispose()
+        shape = next
+        current = replacement
+        model.add(current.model)
+      },
+      dispose() {
+        current.dispose()
+        materials.coatMaterial.dispose()
+        materials.faceMaterial.dispose()
+        templates.forEach(part => part.mesh.dispose())
+      },
+    }
   } catch (error) {
-    pickGeometry?.dispose()
-    faceGeometry?.dispose()
-    denseGeometry?.dispose()
+    templates.forEach(part => part.mesh.dispose())
     throw error
   } finally {
-    parts.forEach(geometry => geometry.dispose())
-    refinedParts.forEach(geometry => geometry.dispose())
-    facialParts.forEach(geometry => geometry.dispose())
     sourceGeometries.forEach(geometry => geometry.dispose())
     sourceMaterials.forEach(material => material.dispose())
   }
 }
 
-function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeometry, geometry: T.BufferGeometry, asset: string, saved?: CatCoat) {
+function createMaterials(shape?: Shape) {
+  const coatMaterial = new T.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.86, sheen: 0.58, sheenColor: new T.Color('#e5cab0'), sheenRoughness: 0.82,
+  })
+  if (shape) {
+    coatMaterial.onBeforeCompile = shader => {
+      shader.vertexShader = 'varying vec3 coatPoint;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\ncoatPoint = position;')
+      shader.fragmentShader = 'varying vec3 coatPoint;\n' + shader.fragmentShader.replace(
+        '#include <color_fragment>', `
+          #include <color_fragment>
+          vec3 strands = vec3(coatPoint.x + 0.13 * sin(coatPoint.y * 7.0), coatPoint.y * 0.28, coatPoint.z);
+          vec3 seed = fract(floor(strands * 440.0) * vec3(0.1561, 0.1137, 0.1399));
+          seed += dot(seed, seed.yzx + 31.32);
+          diffuseColor.rgb *= 0.82 + 0.36 * fract((seed.x + seed.y) * seed.z);
+        `)
+    }
+  }
+  // Keep the model's muzzle, nose and eyes clear when painting the coat.
+  const faceMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58 })
+  return { coatMaterial, faceMaterial }
+}
+
+function createCoat(faceGeometry: T.BufferGeometry, geometry: T.BufferGeometry, asset: string, saved: CatCoat | undefined, shape: Shape | undefined, materials: ReturnType<typeof createMaterials>) {
   const positions = geometry.getAttribute('position') as T.BufferAttribute
   const normals = geometry.getAttribute('normal') as T.BufferAttribute
   const colors = geometry.getAttribute('color') as T.BufferAttribute
@@ -85,11 +162,7 @@ function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeomet
     colors.setXYZ(index, tint.r, tint.g, tint.b)
   }
   colors.setUsage(T.DynamicDrawUsage)
-  const coatMaterial = new T.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.86, sheen: 0.58, sheenColor: new T.Color('#e5cab0'), sheenRoughness: 0.82,
-  })
-  // Keep the model's muzzle, nose and eyes clear when painting the coat.
-  const faceMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58 })
+  const { coatMaterial, faceMaterial } = materials
   const coat = new T.Mesh(geometry, coatMaterial)
   const face = new T.Mesh(faceGeometry, faceMaterial)
   coat.castShadow = face.castShadow = true
@@ -97,15 +170,17 @@ function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeomet
   const model = new T.Group()
   model.add(coat, face)
 
-  const paintTarget = new T.Mesh(pickGeometry, coatMaterial)
+  const paintTarget = new T.Mesh(geometry, coatMaterial)
   paintTarget.updateMatrixWorld()
   const hitTargets = [paintTarget, face]
   const cells = new Map<string, number[]>()
-  for (let i = 0; i < positions.count; i++) {
-    const key = cellKey(Math.floor(positions.getX(i) / paintCell), Math.floor(positions.getY(i) / paintCell), Math.floor(positions.getZ(i) / paintCell))
-    const vertices = cells.get(key)
-    if (vertices) vertices.push(i)
-    else cells.set(key, [i])
+  function indexCells() {
+    for (let i = 0; i < positions.count; i++) {
+      const key = cellKey(Math.floor(positions.getX(i) / paintCell), Math.floor(positions.getY(i) / paintCell), Math.floor(positions.getZ(i) / paintCell))
+      const vertices = cells.get(key)
+      if (vertices) vertices.push(i)
+      else cells.set(key, [i])
+    }
   }
   const ray = new T.Raycaster()
   const point = new T.Vector3()
@@ -116,6 +191,7 @@ function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeomet
     ray.setFromCamera(pointer, camera)
     const hit = ray.intersectObjects(hitTargets, false)[0]
     if (!hit || hit.object !== paintTarget) return false
+    if (!cells.size) indexCells()
     const { x, y, z } = hit.point
     const radiusSquared = radius * radius
     let changed = false
@@ -137,7 +213,11 @@ function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeomet
             const targetGreen = color?.g ?? originalColors[index * 3 + 1]
             const targetBlue = color?.b ?? originalColors[index * 3 + 2]
             if (red === targetRed && green === targetGreen && blue === targetBlue) continue
-            if (!stroke.has(index)) stroke.set(index, [red, green, blue])
+            if (!stroke.has(index)) {
+              const base = index * 3
+              const pristine = red === originalColors[base] && green === originalColors[base + 1] && blue === originalColors[base + 2]
+              stroke.set(index, pristine ? null : [red, green, blue])
+            }
             colors.setXYZ(index, T.MathUtils.lerp(red, targetRed, blend), T.MathUtils.lerp(green, targetGreen, blend), T.MathUtils.lerp(blue, targetBlue, blend))
             changed = true
           }
@@ -151,17 +231,17 @@ function createCoat(pickGeometry: T.BufferGeometry, faceGeometry: T.BufferGeomet
   return {
     model,
     stamp,
-    save: () => encodeCatCoat(asset, originalColors, colors),
+    save: () => ({ ...encodeCatCoat(asset, originalColors, colors), shape }),
     undo(stroke: Stroke) {
-      for (const [index, color] of stroke) colors.setXYZ(index, ...color)
+      for (const [index, color] of stroke) {
+        if (color) colors.setXYZ(index, ...color)
+        else colors.setXYZ(index, originalColors[index * 3], originalColors[index * 3 + 1], originalColors[index * 3 + 2])
+      }
       colors.needsUpdate = true
     },
     dispose() {
       geometry.dispose()
-      pickGeometry.dispose()
       faceGeometry.dispose()
-      coatMaterial.dispose()
-      faceMaterial.dispose()
     },
   }
 }
