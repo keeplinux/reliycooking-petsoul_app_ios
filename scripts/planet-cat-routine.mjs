@@ -47,5 +47,5 @@ export function buildCatRoutine(activities,scale,radiusAt,inWaterway,obstacles) 
     if(vector(endOf(steps[i-1])).distanceTo(vector(startOf(steps[i])))>1e-6)
       throw Error('Discontinuous cat routine at step '+i)
   }
-  return {facilityId:'cat-routine',kind:'routine',scale,steps}
+  return {facilityId:'cat-routine',kind:'routine',scale:Math.min(scale,perch.scale,den.scale,creek.scale),steps}
 }

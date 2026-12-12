@@ -1,4 +1,4 @@
-/** Large media and capture drafts stay out of localStorage. No external upload. */
+/** Remove the media left by the retired pet capture flow. */
 let opening: Promise<IDBDatabase> | undefined
 function database(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
@@ -10,30 +10,18 @@ function database(): Promise<IDBDatabase> {
   })
   return opening
 }
-export async function readMedia<T>(key: string): Promise<T | undefined> {
-  const db = await database()
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction('records', 'readonly')
-    const request = transaction.objectStore('records').get(key)
-    request.onsuccess = () => resolve(request.result as T | undefined)
-    request.onerror = () => reject(request.error)
-  })
-}
-export async function writeMedia(key: string, value: unknown): Promise<void> {
+export async function deletePetCaptureMedia(accountId: string): Promise<void> {
+  const prefix = `pet:${accountId}:`
   const db = await database()
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('records', 'readwrite')
-    transaction.objectStore('records').put(value, key)
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
-    transaction.onabort = () => reject(transaction.error ?? new Error('本地保存失败'))
-  })
-}
-export async function deleteMedia(key: string): Promise<void> {
-  const db = await database()
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction('records', 'readwrite')
-    transaction.objectStore('records').delete(key)
+    const cursor = transaction.objectStore('records').openKeyCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'))
+    cursor.onsuccess = () => {
+      if (!cursor.result) return
+      const key = cursor.result.primaryKey as string
+      if (!key.slice(prefix.length).includes(':')) transaction.objectStore('records').delete(key)
+      cursor.result.continue()
+    }
     transaction.oncomplete = () => resolve()
     transaction.onerror = () => reject(transaction.error)
     transaction.onabort = () => reject(transaction.error)

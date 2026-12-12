@@ -1,0 +1,36 @@
+.cat-studio {
+  background:
+    radial-gradient(ellipse 72% 39% at 50% 32%, #fffaf0, transparent),
+    linear-gradient(165deg, #f3ecdf, #eae0d0 58%, #f7f1e6);
+}
+
+.cat-studio > header {
+  border-color: transparent;
+  background: transparent;
+}
+
+.cat-studio-glass {
+  border: 1px solid rgb(255 255 255 / 68%);
+  background: rgb(255 252 246 / 47%);
+  box-shadow: 0 2px 8px rgb(86 58 36 / 7%), inset 0 1px rgb(255 255 255 / 50%);
+}
+
+.cat-studio-tools {
+  background: linear-gradient(148deg, rgb(255 252 246 / 59%), rgb(255 249 237 / 34%));
+  backdrop-filter: blur(3px);
+}
+
+.cat-studio-footer {
+  background: rgb(248 242 232 / 84%);
+}
+
+.cat-studio-exit {
+  width: min(calc(100% - 2rem), 22rem);
+  border: 1px solid rgb(255 255 255 / 82%);
+  background: #fff9ef;
+  box-shadow: 0 12px 48px rgb(54 37 24 / 18%);
+}
+
+.cat-studio-exit::backdrop {
+  background: rgb(44 30 21 / 34%);
+}

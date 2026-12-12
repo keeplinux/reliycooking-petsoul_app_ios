@@ -1,11 +1,25 @@
 import type { DeviceKind, Product } from './nav'
 
+export const waterStationProduct: Product = {
+  id: 'smart-water',
+  name: '宠物饮水舱',
+  category: '饮水',
+  description: '内嵌式饮水盘防飞溅，全天超清监控记录猫咪饮水状态，采集猫咪外观信息以构建数字孪生体。',
+  image: '/products/smart-water.svg',
+  variants: [
+    { model: '标准版', color: '星海蓝', bg: '#E4EAF2' },
+    { model: '标准版', color: '星舰白', bg: '#EEF0F2' },
+    { model: '无线版', color: '极光青', bg: '#E0F0ED' },
+    { model: '无线版', color: '月尘米', bg: '#F0EAE0' },
+  ],
+}
+
 export const products: Product[] = [
   {
     id: 'smart-feeder',
-    name: '智能投食机',
+    name: '宠物投食机',
     category: '喂食',
-    description: '定时定量投喂、远程控制',
+    description: '按餐设置投喂时间和份量，外出时可远程加餐。',
     image: '/products/smart-feeder.svg',
     variants: [
       { model: '标准版', color: '星舰白', bg: '#EEF0F2' },
@@ -27,19 +41,7 @@ export const products: Product[] = [
       { model: '双猫版', color: '星云紫', bg: '#ECE6F4' },
     ],
   },
-  {
-    id: 'smart-water',
-    name: '饮水舱',
-    category: '饮水',
-    description: '流动活水、滤芯提醒',
-    image: '/products/smart-water.svg',
-    variants: [
-      { model: '标准版', color: '星海蓝', bg: '#E4EAF2' },
-      { model: '标准版', color: '星舰白', bg: '#EEF0F2' },
-      { model: '无线版', color: '极光青', bg: '#E0F0ED' },
-      { model: '无线版', color: '月尘米', bg: '#F0EAE0' },
-    ],
-  },
+  waterStationProduct,
   {
     id: 'pet-camera',
     name: '宠物摄像头',

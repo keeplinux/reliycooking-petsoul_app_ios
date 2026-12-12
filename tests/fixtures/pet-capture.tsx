@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { AppContext } from '../../src/appContext'
 import type { AppApi } from '../../src/appContext'
-import { PetCapture } from '../../src/views/PetCapture'
+import CatStudio from '../../src/views/CatStudio'
 import '../../src/index.css'
 
 const noop = () => {}
@@ -13,6 +13,6 @@ const api: AppApi = {
 }
 createRoot(document.getElementById('root')!).render(
   <AppContext.Provider value={api}>
-    <div className="app-shell relative flex flex-col"><PetCapture /></div>
+    <div className="app-shell relative flex flex-col"><CatStudio entry={{ name: 'petCapture' }} /></div>
   </AppContext.Provider>,
 )

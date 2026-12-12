@@ -1,5 +1,5 @@
 import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
-import catScale from './cat-scale.json'
+import catScale from './cat-scale.json' with { type: 'json' }
 import type { CatStep } from './types'
 
 const PAWS = ['front_left', 'front_right', 'back_left', 'back_right']

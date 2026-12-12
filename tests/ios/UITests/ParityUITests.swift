@@ -18,6 +18,8 @@ final class ParityUITests: XCTestCase {
         rotatePlanet(in: app)
         XCTAssertTrue(planetHomeVisible(app), "旋转星球后应停留在星球首页")
         snapshot("acceptance-02-rotated-home")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52)).doubleTap()
+        snapshot("acceptance-03-reset-home")
     }
 
     func testSharedAppNavigationAndPersistence() throws {
@@ -26,18 +28,36 @@ final class ParityUITests: XCTestCase {
         app.launch()
         logRunningDevice()
         try loginIfNeeded(in: app)
-        XCTAssertTrue(app.buttons["母舰"].waitForExistence(timeout: 20))
+        try assertPlanetHome(in: app)
+        let planet = app.descendants(matching: .any).matching(identifier: "可旋转的毛绒星球，拖动转球，双指缩放").firstMatch
         snapshot("01-home")
         app.buttons["母舰"].tap()
         XCTAssertTrue(app.staticTexts["设置"].waitForExistence(timeout: 5))
         snapshot("02-settings")
         app.buttons["返回"].tap()
+        XCTAssertTrue(planet.exists, "从设置返回时，应直接显示已就绪的星球画布")
+        snapshot("02-home-return")
         app.buttons["探针"].tap()
-        XCTAssertTrue(app.buttons.matching(identifier: "下一个型号").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["宠物饮水舱"].waitForExistence(timeout: 10))
+        let dispenser = app.buttons["饮水舱模型，轻点回正"]
+        XCTAssertTrue(dispenser.waitForExistence(timeout: 15), "饮水舱 3D 模型应完成加载")
         snapshot("03-mall")
-        app.buttons.matching(identifier: "下一个型号").firstMatch.tap()
-        snapshot("04-next-product")
+        let center = dispenser.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.08, thenDragTo: dispenser.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        center.press(forDuration: 0.08, thenDragTo: dispenser.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+        snapshot("04-rotated-dispenser")
+        dispenser.tap()
+        snapshot("04-reset-dispenser")
+        let catHouse = app.staticTexts["智能猫窝"]
+        let bottomEdge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.91, dy: 0.84))
+        let topEdge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.91, dy: 0.28))
+        for _ in 0..<3 where !catHouse.isHittable { bottomEdge.press(forDuration: 0.08, thenDragTo: topEdge) }
+        XCTAssertTrue(app.staticTexts["宠物投食机"].exists)
+        XCTAssertTrue(catHouse.isHittable)
+        snapshot("04-companion-products")
         app.buttons["返回"].tap()
+        XCTAssertTrue(planet.exists, "从探针返回时，应直接显示已就绪的星球画布")
+        snapshot("04-home-from-mall")
         app.buttons["扫码"].tap()
         XCTAssertTrue(app.staticTexts["扫码配网"].waitForExistence(timeout: 5))
         snapshot("05-scan")
@@ -50,6 +70,81 @@ final class ParityUITests: XCTestCase {
 
     func testPetNameKeyboardDoesNotZoom() throws {
         throw XCTSkip("本卡验收只要求星球页真实交互；键盘用例需要先手动打开宠物录入页，待 Cat Pick 提供稳定入口后回归")
+    }
+
+    func testCatStudioPreviewOrbitAndPaint() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")
+        app.launch()
+        try loginIfNeeded(in: app)
+        let settings = app.buttons["母舰"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        settings.tap()
+        let studio = app.buttons["毛色工坊"]
+        guard studio.waitForExistence(timeout: 4) else { throw XCTSkip("当前构建没有开启毛色工作室预览") }
+        studio.tap()
+        let model = app.descendants(matching: .any).matching(identifier: "可操作的 3D 猫咪模型").firstMatch
+        let zoom = app.buttons["放大模型"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 20))
+        let undo = app.buttons["撤销上一笔"]
+        app.buttons["复位视角"].tap()
+        let front = model.screenshot().pngRepresentation
+        model.pinch(withScale: 1.3, velocity: 1)
+        XCTAssertNotEqual(model.screenshot().pngRepresentation, front)
+        zoom.tap()
+        snapshot("cat-studio-rotate-zoom")
+        model.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.5)).doubleTap()
+        XCTAssertEqual(model.screenshot().pngRepresentation, front)
+        XCTAssertFalse(undo.isEnabled, "缩放和双击回正不应留下笔迹")
+        snapshot("cat-studio-front")
+        let brush = app.descendants(matching: .any).matching(identifier: "画笔").firstMatch
+        XCTAssertTrue(brush.waitForExistence(timeout: 5))
+        brush.tap()
+        let wheel = app.sliders["旋转色盘"]
+        XCTAssertTrue(wheel.waitForExistence(timeout: 5))
+        let top = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        let right = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5))
+        let initialHue = wheel.value as? String
+        top.press(forDuration: 0.08, thenDragTo: right)
+        XCTAssertNotEqual(wheel.value as? String, initialHue)
+        let tone = app.sliders["色调深浅"]
+        let initialTone = tone.value as? String
+        tone.coordinate(withNormalizedOffset: CGVector(dx: 0.47, dy: 0.5))
+            .press(forDuration: 0.08, thenDragTo: tone.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.5)))
+        XCTAssertNotEqual(tone.value as? String, initialTone)
+        let diameter = app.sliders["画笔粗细"]
+        let initialDiameter = diameter.value as? String
+        diameter.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5))
+            .press(forDuration: 0.08, thenDragTo: diameter.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.5)))
+        XCTAssertNotEqual(diameter.value as? String, initialDiameter)
+        snapshot("cat-studio-brush-size")
+        let paintStart = model.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.52))
+        let paintEnd = model.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.58))
+        paintStart.press(forDuration: 0.08, thenDragTo: paintEnd)
+        XCTAssertTrue(undo.isEnabled, "触摸猫咪毛发表面后应生成可撤销的笔迹")
+        snapshot("cat-studio-after-paint")
+        app.buttons["返回"].tap()
+        let reminder = app.staticTexts["还有修改未保存"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+        snapshot("cat-studio-unsaved")
+        app.buttons["取消"].tap()
+        XCTAssertFalse(reminder.exists)
+        XCTAssertTrue(undo.isEnabled, "取消退出后应保留当前笔迹")
+        app.descendants(matching: .any).matching(identifier: "橡皮擦").firstMatch.tap()
+        let eraser = app.sliders["橡皮擦大小"]
+        XCTAssertTrue(eraser.exists)
+        let initialEraser = eraser.value as? String
+        eraser.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5))
+            .press(forDuration: 0.08, thenDragTo: eraser.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
+        XCTAssertNotEqual(eraser.value as? String, initialEraser)
+        snapshot("cat-studio-eraser-size")
+        paintStart.press(forDuration: 0.08, thenDragTo: paintEnd)
+        snapshot("cat-studio-after-erase")
+        undo.tap()
+        XCTAssertTrue(undo.isEnabled, "撤销擦除后仍能撤销原笔迹")
+        undo.tap()
+        XCTAssertFalse(undo.isEnabled)
+        snapshot("cat-studio-after-undo")
     }
 
     // MARK: - Planet home flow
@@ -83,10 +178,9 @@ final class ParityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["母舰"].waitForExistence(timeout: 20), "登录后应进入星球首页")
         XCTAssertTrue(app.buttons["探针"].waitForExistence(timeout: 5), "星球首页应有主导航")
         XCTAssertTrue(app.buttons["扫码"].waitForExistence(timeout: 5), "星球首页应有主导航")
-        let loading = app.staticTexts["星球正在醒来"]
-        if loading.waitForExistence(timeout: 20) {
-            XCTAssertTrue(loading.waitForNonExistence(timeout: 60), "3D 星球场景应在 60 秒内就绪")
-        }
+        let planet = app.descendants(matching: .any).matching(identifier: "可旋转的毛绒星球，拖动转球，双指缩放").firstMatch
+        XCTAssertTrue(planet.waitForExistence(timeout: 60), "3D 星球首帧应在 60 秒内就绪")
+        XCTAssertFalse(app.staticTexts["星球正在醒来"].exists, "首页应使用开场画面过渡")
         XCTAssertFalse(app.staticTexts["暂时没能打开星球"].exists, "星球场景不应处于错误态")
     }
 

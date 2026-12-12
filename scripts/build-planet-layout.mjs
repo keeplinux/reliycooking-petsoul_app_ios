@@ -248,12 +248,18 @@ const stationBack = sampledWalk('walk',[...stationCatPath].reverse(),undefined,.
 const waterStationCat = {scale:sceneCatScale,steps:[stationOut,
   {kind:'turn',points:[stationOut.points.at(-1)],facing:stationBack.facing,duration:.6},
   stationBack,{kind:'turn',points:[stationBack.points.at(-1)],facing:stationOut.facing,duration:.6}]}
-const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],sceneCatScale,radius,coastline,inWaterway,[
-  ...treePositions.map(position=>({position,radius:.07})),
+const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],sceneCatScale,globe,radius,coastline,inWaterway,[
+  ...Object.values(forests).flatMap(instances=>instances.map(site=>({
+    position:new T.Vector3().fromArray(site.position),radius:Math.max(.055,site.scale*.13),
+  }))),
+  ...edgeModels.filter(model=>model.lod===0).flatMap(model=>model.instances.map(site=>({
+    position:new T.Vector3().fromArray(site.position),radius:model.id.startsWith('palm') ? .10 : .06,
+  }))),
   ...facilities.map(site=>({position:new T.Vector3().fromArray(site.position),radius:site.footprint})),
+  ...crossings.map(site=>({position:new T.Vector3().fromArray(site.center),radius:.17})),
   ...landscape.occupied,
-  {position:stationPosition,radius:.30},
-])
+  {position:stationPosition,radius:.17},
+],[...catActivities,waterStationCat])
 // Project the local relief onto the existing terrain so its edges meet the ground.
 const shelters = new Map(['grass_slope_a','grass_slope_b'].map(asset=>{
   const site=landscape.landforms.find(landform=>landform.asset===asset).instances[0]

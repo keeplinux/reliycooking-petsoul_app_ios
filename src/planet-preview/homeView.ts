@@ -4,7 +4,8 @@ const VIEW_STORAGE_KEY = 'pet-smart-app:home-view-v2'
 export const STATION_HOME_VIEW_KEY = 'pet-smart-app:home-view-v6'
 export const HOME_OPENING_DISTANCE = 5.751596427215171
 export const HOME_OPENING_OFFSET = .3893194693772899
-export const HOME_OPENING_ROTATION = [-.4813079813293759, -.02613798519623557, .0338765743388343, .8755066022307251]
+// 首页默认朝向取自 iPhone 上保存的机位。
+export const HOME_OPENING_ROTATION = [-.4031076127700203, -.022001758452270148, .032969171531877665, .9142938307132846]
 // Move the captured camera halfway toward the playing scene's drinking station.
 export const HOME_OPENING_DOLLY = [-.007200167525482137, -.46863165296382325, -1.857261353515662]
 

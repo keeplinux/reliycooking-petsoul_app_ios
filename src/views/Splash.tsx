@@ -61,15 +61,15 @@ export function Splash() {
   }
 
   return (
-    <main className="flex flex-1 flex-col overflow-y-auto bg-white safe-top">
+    <main className="flex flex-1 flex-col overflow-y-auto bg-[#faf7f0] safe-top">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 px-6 py-10">
         <section className="space-y-4 text-center">
           <div className="flex justify-center">
             <LogoMark size="lg" />
           </div>
           <div className="space-y-1">
-            <h1 className="m-0 text-2xl font-semibold tracking-wide">硅宠场域</h1>
-            <p className="m-0 text-xs uppercase tracking-[0.25em] text-[#171717]/45">silifield</p>
+            <h1 className="m-0 text-2xl font-semibold tracking-wide text-[#321f14]">硅宠场域</h1>
+            <p className="m-0 text-xs uppercase tracking-[0.25em] text-[#321f14]/65">silifield</p>
           </div>
         </section>
 

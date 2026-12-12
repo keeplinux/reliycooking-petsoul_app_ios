@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChartNoAxesCombined, Leaf, Pause, Play, RotateCcw, Waves } from 'lucide-react'
 import { useApp } from '../appContext'
 import type { PlanetRoute } from '../nav'
 import { createPlanetPreview } from '../planet-preview/controller'
 import type { PreviewController } from '../planet-preview/controller'
 import type { PartnerTarget, PreviewMetrics, PreviewOptions } from '../planet-preview/types'
-import { readPartnerBindings, savePartnerBindings, type PartnerBindings } from '../planet-preview/partners'
+import { readPartnerBindings, savePartnerBindings } from '../planet-preview/partners'
 import { directions, forestRegions, worldLabels } from '../planet-preview/world'
 import { PlanetPartners, type PartnerMode } from './PlanetPartners'
 import { PlanetHomeNavigation } from './Home'
@@ -18,11 +18,13 @@ const initialMetrics: PreviewMetrics = {
   canResumeRoutine: false, zoom: 1, viewAxis: [0, 0, 1],
 }
 
-export default function PlanetPreview({ route }: { route: PlanetRoute }) {
+export default function PlanetPreview({ route, visible = true }: { route: PlanetRoute; visible?: boolean }) {
   const { navigate, account, pets, devices } = useApp()
   const home = route.name === 'home'
   const mount = useRef<HTMLDivElement>(null)
   const controller = useRef<PreviewController | null>(null)
+  const visibleRef = useRef(visible)
+  const previousRoute = useRef(route)
   const partnerPick = useRef<(target: PartnerTarget) => void>(() => {})
   const returnState = useRef<Pick<PlanetRoute, 'layout' | 'routine'>>(route)
   const [metrics, setMetrics] = useState(initialMetrics)
@@ -32,10 +34,10 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
     (route.partners || (!home && !route.layout && new URLSearchParams(location.search).get('focus') === 'partners')) ? 'all' : null,
   )
   const [partnerError, setPartnerError] = useState('')
-  const [editedBindings, setEditedBindings] = useState<{ owner: string; values: PartnerBindings }>()
+  const [, setBindingRevision] = useState(0)
   const owner = account?.id
-  const storedBindings = useMemo(() => owner ? readPartnerBindings(owner) : {}, [owner])
-  const bindings = editedBindings && editedBindings.owner === owner ? editedBindings.values : storedBindings
+  const bindings = owner ? readPartnerBindings(owner) : {}
+  const linkedCoat = pets.find(pet => pet.id === bindings.petId)?.coat
   const waterDevices = devices.filter(device => device.productId === 'smart-water')
   const stationVisible = !!owner && (waterDevices.length > 0 || !!bindings.deviceId)
   const [view, setView] = useState('overview')
@@ -53,6 +55,17 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
     return () => media.removeEventListener('change', change)
   }, [])
 
+  useLayoutEffect(() => {
+    visibleRef.current = visible
+    if (home && previousRoute.current !== route) {
+      previousRoute.current = route
+      setPartnerMode(route.partners && !route.routine ? 'all' : null)
+      setPartnerError('')
+      if (route.routine) controller.current?.pauseCatRoutine()
+    }
+    controller.current?.setActive(visible)
+  }, [home, route, visible])
+
   useEffect(() => {
     const element = mount.current
     if (!element) return
@@ -65,6 +78,7 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
         skipLinkFocus: home || !!firstRoute.layout,
         home,
       })
+      controller.current.setActive(visibleRef.current)
     } catch (cause) {
       queueMicrotask(() => { if (active) setMetrics({ ...initialMetrics, state: 'error', error: cause instanceof Error ? cause.message : '无法开启三维预览' }) })
     }
@@ -73,6 +87,7 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
 
   useEffect(() => { controller.current?.setOptions({ ...options, reducedMotion: options.reducedMotion || systemReduced }) }, [options, systemReduced, retry, world])
   useEffect(() => { controller.current?.setWaterStationVisible(stationVisible) }, [stationVisible, retry, world])
+  useEffect(() => { controller.current?.setRoutineCoat(linkedCoat) }, [linkedCoat, retry, world])
   useEffect(() => { partnerPick.current = openPartner })
 
   function showPartners(mode: PartnerMode) {
@@ -87,12 +102,12 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
     return { name: route.name, layout: 'world', partners: toPartners && !routine, routine }
   }
 
-  function bindPartner(key: keyof PartnerBindings, id: string) {
+  function bindPartner(key: 'petId' | 'deviceId', id: string) {
     if (!owner) return false
-    const values = { ...bindings, [key]: id }
+    const values = { ...readPartnerBindings(owner), [key]: id }
     try {
       savePartnerBindings(owner, values)
-      setEditedBindings({ owner, values })
+      setBindingRevision(value => value + 1)
       return true
     } catch {
       setPartnerError('关联未能保存，请检查本机存储后再试。')
@@ -117,7 +132,10 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
     }
     if (target === 'routine-cat') {
       const pet = pets.find(pet => pet.id === bindings.petId)
-      if (pet) openPet(pet.id)
+      if (home && (pet || pets.length <= 1)) {
+        const target = pet ?? pets[0]
+        navigate({ name: 'petCapture', petId: target?.id, returnTo: planetReturn(false), bindToPlanet: !pet })
+      } else if (pet) openPet(pet.id)
       else {
         showPartners('pet')
         if (!bindings.petId && pets.length === 1) openPet(pets[0].id, true)
@@ -176,7 +194,7 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
 
   return (
     <main className={home ? 'planet-lab planet-lab--home' : 'planet-lab'} data-testid="planet-preview" data-state={metrics.state}>
-      <div ref={mount} className="planet-lab__canvas" />
+      <div ref={mount} className={`planet-lab__canvas${home && !ready ? ' pointer-events-none' : ''}`} aria-hidden={!ready} />
       {!home && <header className="planet-lab__header">
         <button type="button" className="planet-lab__round" aria-label="返回" onClick={() => navigate({ name: 'settings' })}><ArrowLeft size={19} /></button>
         <div className="planet-lab__heading"><span className="planet-lab__eyebrow">CAT PARADISE</span><h1>猫咪的星球</h1><p>{world ? '猫咪大陆 · 火山大陆 · 两极冰盖' : '草原 · 森林 · 弯曲溪流'}</p></div>
@@ -203,7 +221,7 @@ export default function PlanetPreview({ route }: { route: PlanetRoute }) {
           onClick={() => toggle('reducedMotion')}>{systemReduced ? '系统减少动态' : '减少动态'}</button>
       </div>}
 
-      {metrics.state === 'loading' && <div className="planet-lab__loading" role="status"><span className="planet-lab__spinner" /><strong>星球正在醒来</strong><small>正在载入模型与毛绒材质</small></div>}
+      {!home && metrics.state === 'loading' && <div className="planet-lab__loading" role="status"><span className="planet-lab__spinner" /><strong>星球正在醒来</strong><small>正在载入模型与毛绒材质</small></div>}
       {metrics.state === 'context-lost' && <div className="planet-lab__loading" role="status"><strong>正在恢复星球画面</strong><small>模型与镜头会在恢复后继续显示</small></div>}
       {metrics.state === 'error' && <div className="planet-lab__loading" role="alert"><strong>暂时没能打开星球</strong><small>{metrics.error}</small><button type="button" onClick={() => { setMetrics(initialMetrics); setRetry(x => x + 1) }}>重新载入</button></div>}
 

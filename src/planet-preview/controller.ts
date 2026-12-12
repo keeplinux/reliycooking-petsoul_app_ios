@@ -1,3 +1,5 @@
+import { decodeCatCoat, refineCatMesh } from '../cat-studio/coatGeometry'
+import type { CatCoat } from '../cat-studio/coatData'
 import * as T from 'three'
 import catScale from './cat-scale.json'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -35,6 +37,8 @@ const TWIST_START = T.MathUtils.degToRad(1)
 const defaults: PreviewOptions = { wind: true, water: true, paused: false, reducedMotion: false, lowQuality: false }
 
 export interface PreviewController {
+  setActive(active: boolean): void
+  setRoutineCoat(coat?: CatCoat): void
   setOptions(options: PreviewOptions): void
   setView(view: 'overview' | 'close' | 'center' | 'side' | 'edge' | 'reset'): void
   face(direction: Direction): void
@@ -67,6 +71,11 @@ export function createPlanetPreview(
   let options = { ...defaults }, disposed = false, simulationTime = 0, lastTime = 0, lastRender = 0, lastMetrics = 0
   let windFrozen = 0, waterTime = 0, raf = 0, state: PreviewMetrics['state'] = 'loading', error: string | undefined
   let manifest: PreviewManifest | undefined, assetsReady = false, contextLost = false, loadedBytes = 0, clickCount = 0, dragCount = 0, contextRestoreCount = 0
+  let hasPaintedReadyFrame = false
+  let routineCoat: CatCoat | undefined
+  let routineCoatApplied = false
+  let refreshRoutineCoat = () => {}
+  let routeActive = true
   const abort = new AbortController()
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' })
   renderer.outputColorSpace = T.SRGBColorSpace
@@ -208,17 +217,19 @@ export function createPlanetPreview(
       const up = UP.clone().applyQuaternion(new T.Quaternion().fromArray(i.quaternion))
       return Math.max(max, T.MathUtils.radToDeg(Math.acos(T.MathUtils.clamp(radial.dot(up), -1, 1))))
     }, 0) ?? 0
-    onMetrics({ state, version: manifest?.version ?? '正在载入', fps: sorted.length ? Math.round(1000 / (sorted.reduce((a, b) => a + b, 0) / sorted.length)) : 0,
+    const visibleState = state === 'ready' && !hasPaintedReadyFrame ? 'loading' : state
+    onMetrics({ state: visibleState, version: manifest?.version ?? '正在载入', fps: sorted.length ? Math.round(1000 / (sorted.reduce((a, b) => a + b, 0) / sorted.length)) : 0,
       frameP95Ms: Math.round(p95 * 10) / 10, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, loadedBytes,
       waterTime: Math.round(waterTime * 1000) / 1000, simulationTime: Math.round(simulationTime * 1000) / 1000, rootQuaternion: planet.quaternion.toArray(), radialErrorDeg: radialError,
       riverSeamErrorPU: manifest?.river.seamMaxPositionErrorPU ?? 0, clickCount, dragCount, twistCount, pointerCount: pointers.size,
-      contextRestoreCount, reducedMotion: options.reducedMotion, paused: options.paused, hidden: document.hidden, error,
+      contextRestoreCount, reducedMotion: options.reducedMotion, paused: options.paused, hidden: document.hidden || !routeActive, error,
       activity: activityStatus,
       activityPosition: activity && activityStatus?.phase !== 'ready' && activityCat?.root.visible ? activityCat.root.position.toArray() : undefined,
       canResumeRoutine: !!routineBookmark,
       catScreen: cat ? project(cat, .09) : null,
       routineCatScreen: activity?.kind === 'routine' && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
+      routineCoatApplied,
       waterStationCatScreen: home && !activity && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
       roamingCatPositions: roamingCats?.positions(),
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
@@ -444,6 +455,8 @@ export function createPlanetPreview(
       prepare(root, spec)
       if (spec === manifest.demoCat) {
         root.visible = false
+        const meshes: { mesh: T.Mesh; source: T.BufferGeometry; defaultGeometry?: T.BufferGeometry }[] = []
+        root.traverse(part => { if (part instanceof T.Mesh) meshes.push({ mesh: part, source: part.geometry }) })
         if (world && manifest.roamingCats) {
           roamingCats = createRoamingCats(root, manifest.roamingCats, reviewRandom)
           roamingCats.update(simulationTime)
@@ -454,6 +467,26 @@ export function createPlanetPreview(
           applyCatBreed(root, ROUTINE_CAT_BREED)
           root.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
         }
+        for (const part of meshes) part.defaultGeometry = part.mesh.geometry
+        refreshRoutineCoat = () => {
+          const custom = routineCoat?.asset === spec.url
+          routineCoatApplied = custom
+          const colors = decodeCatCoat(routineCoat, spec.url)
+          let offset = 0
+          for (const { mesh, source, defaultGeometry } of meshes) {
+            if (mesh.geometry !== source && mesh.geometry !== defaultGeometry) {
+              geometries.delete(mesh.geometry)
+              mesh.geometry.dispose()
+            }
+            mesh.geometry = custom ? source : defaultGeometry!
+            if (custom && colors.size && mesh.name !== 'face') {
+              mesh.geometry = refineCatMesh(mesh, colors, offset)
+              offset += mesh.geometry.getAttribute('color').count
+              geometries.add(mesh.geometry)
+            }
+          }
+        }
+        refreshRoutineCoat()
         activityCat = createActivityCat(root)
         planet.add(root)
         continue
@@ -1267,7 +1300,7 @@ export function createPlanetPreview(
       saveView(cameraDirection.clone().multiplyScalar(distanceTarget / homeScale), planet.quaternion, STATION_HOME_VIEW_KEY, zoomTarget)
     }, 800)
   }
-  const lost = (event: Event) => { event.preventDefault(); contextLost = true; state = 'context-lost'; emit() }
+  const lost = (event: Event) => { event.preventDefault(); contextLost = true; hasPaintedReadyFrame = false; state = 'context-lost'; emit() }
   const restored = () => { contextLost = false; contextRestoreCount++; state = error ? 'error' : assetsReady ? 'ready' : 'loading'; lastTime = 0; emit() }
   const resize = () => {
     const width = mount.clientWidth || 320, height = mount.clientHeight || 640
@@ -1287,14 +1320,23 @@ export function createPlanetPreview(
   const observer = new ResizeObserver(resize)
   observer.observe(mount)
   resize()
+  function requestFrame() {
+    if (!raf && !disposed && routeActive && !document.hidden) raf = requestAnimationFrame(frame)
+  }
   const visibility = () => {
     cancelHomeTap()
+    cancelAnimationFrame(raf)
+    raf = 0
     lastTime = 0; lastRender = 0
+    for (const id of pointers.keys()) {
+      if (renderer.domElement.hasPointerCapture(id)) renderer.domElement.releasePointerCapture(id)
+    }
     pointers.clear(); gesture = null
+    pinching = false
     twistAngle = null; twistAccum = 0; twisting = false
     inertiaX = inertiaY = 0
-    if (document.hidden) cancelAnimationFrame(raf)
-    else if (!disposed) raf = requestAnimationFrame(frame)
+    requestFrame()
+    emit()
   }
   function updateCamera(dt: number, immediate = options.reducedMotion) {
     if (targetRotation) {
@@ -1333,8 +1375,9 @@ export function createPlanetPreview(
   }
 
   function frame(now: number) {
-    if (disposed || document.hidden) return
-    raf = requestAnimationFrame(frame)
+    raf = 0
+    if (disposed || !routeActive || document.hidden) return
+    requestFrame()
     if (lastRender && now - lastRender < 1000 / 30 - .6) return
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
@@ -1409,7 +1452,11 @@ export function createPlanetPreview(
     }
     renderer.info.reset()
     renderer.render(scene, camera)
-    if (now - lastMetrics > 500) { lastMetrics = now; emit() }
+    if (state === 'ready' && !hasPaintedReadyFrame) {
+      hasPaintedReadyFrame = true
+      lastMetrics = now
+      emit()
+    } else if (now - lastMetrics > 500) { lastMetrics = now; emit() }
   }
   const canvas = renderer.domElement
   canvas.addEventListener('pointerdown', down)
@@ -1420,9 +1467,19 @@ export function createPlanetPreview(
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
   document.addEventListener('visibilitychange', visibility)
-  raf = requestAnimationFrame(frame)
+  requestFrame()
 
   return {
+    setActive(active) {
+      if (routeActive === active || disposed) return
+      routeActive = active
+      visibility()
+    },
+    setRoutineCoat(coat) {
+      if (routineCoat === coat) return
+      routineCoat = coat
+      refreshRoutineCoat()
+    },
     setOptions(next) {
       if (options.wind && !next.wind) windFrozen = simulationTime
       if (options.lowQuality !== next.lowQuality) {

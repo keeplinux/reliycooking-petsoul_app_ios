@@ -1,4 +1,4 @@
-.planet-lab{position:relative;flex:1;min-height:0;overflow:hidden;background:#ece6d9;color:#4f493b;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+.planet-lab{position:relative;flex:1;min-height:0;overflow:hidden;background:#ece6d9;color:#4f493b}
 .planet-lab button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .planet-lab button:disabled{opacity:.5;cursor:default}
 .planet-lab button:focus-visible{outline:2px solid #6c8658;outline-offset:3px}

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { Group } from 'three'
+import { createRoamingCats, roamingGraph } from '../../src/planet-preview/roamingCats'
 import type { Page } from '@playwright/test'
 import type { PreviewManifest, PreviewMetrics } from '../../src/planet-preview/types'
 import type { Account, Device, Pet } from '../../src/nav'
@@ -430,15 +432,15 @@ test('一只行程猫和三只不同品种的NPC猫在大陆上活动', async ({
   const target = url + '&layout=world'
   const response = await page.request.get('/planet-preview/world.json')
   const manifest: PreviewManifest = await response.json()
-  const areas = manifest.roamingCats!.areas
+  const graph = roamingGraph(manifest.roamingCats!)
   await open(page, target)
   const initial = (await metrics(page)).roamingCatPositions!
   expect(initial).toHaveLength(3)
   expect((await metrics(page)).sceneCatBreeds).toEqual(['tabby', 'siamese', 'shorthair', 'cow'])
   await expect.poll(async () => (await metrics(page)).roamingCatPositions).not.toEqual(initial)
   const moved = (await metrics(page)).roamingCatPositions!
-  moved.forEach((position, index) => {
-    const samples = areas[index].flatMap(node => node.flatMap(link => link.points))
+  moved.forEach(position => {
+    const samples = graph.flatMap(node => node.flatMap(link => link.points))
     expect(samples.some(sample => Math.hypot(...sample.map((axis, i) => axis - position[i])) < .012)).toBe(true)
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -448,4 +450,50 @@ test('一只行程猫和三只不同品种的NPC猫在大陆上活动', async ({
   expect((await metrics(page)).roamingCatPositions).toEqual(frozen)
   await open(page, target)
   expect((await metrics(page)).roamingCatPositions).not.toEqual(frozen)
+})
+
+test('共享巡游网络跨大陆分区，连续换路线时三只猫保持安全距离', async ({ request }) => {
+  const manifest: PreviewManifest = await (await request.get('/planet-preview/world.json')).json()
+  const config = manifest.roamingCats!
+  const graph = roamingGraph(config)
+  expect(graph.length).toBeGreaterThan(125)
+  const regions = new Map<number, number>()
+  for (let node = 0; node < graph.length; node++) {
+    if (regions.has(node)) continue
+    const queue = [node]
+    regions.set(node, node)
+    for (const id of queue) {
+      for (const edge of graph[id]) {
+        if (regions.has(edge.to)) continue
+        regions.set(edge.to, node)
+        queue.push(edge.to)
+      }
+    }
+  }
+  expect(new Set(config.starts.map(group => regions.get(group[0]))).size).toBe(3)
+
+  let closest = Infinity
+  for (let run = 1; run <= 12; run++) {
+    let seed = run
+    const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+    const scenario = run <= 6 ? config : { ...config, starts: Array.from({ length: 3 }, () => config.starts[0]) }
+    const cats = createRoamingCats(new Group(), scenario, random)
+    cats.update(0)
+    let previous = cats.positions()
+    const traveled = [0, 0, 0]
+    for (let frame = 1; frame <= 3600; frame++) {
+      cats.update(frame / 10)
+      const positions = cats.positions()
+      for (let i = 0; i < positions.length; i++) {
+        const p = positions[i]
+        traveled[i] += Math.hypot(...p.map((axis, j) => axis - previous[i][j]))
+        for (let j = i + 1; j < positions.length; j++) {
+          closest = Math.min(closest, Math.hypot(...p.map((axis, k) => axis - positions[j][k])))
+        }
+      }
+      previous = positions
+    }
+    expect(Math.min(...traveled)).toBeGreaterThan(8)
+  }
+  expect(closest).toBeGreaterThan(.24)
 })

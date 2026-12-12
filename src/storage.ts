@@ -1,4 +1,5 @@
-import { writeMedia } from './mediaStore'
+import { deletePetCaptureMedia } from './mediaStore'
+import { isCatCoat } from './cat-studio/coatData'
 import type { Device, Pet } from './nav'
 import { products } from './catalog'
 
@@ -65,13 +66,30 @@ function isPet(value: unknown): value is Pet {
     typeof item.birthday === 'string' &&
     (item.gender === 'male' || item.gender === 'female') &&
     typeof item.breed === 'string' &&
-    typeof item.model === 'object' &&
-    item.model !== null &&
-    (item.media === null || item.media === undefined || typeof item.media === 'object')
+    ((typeof item.model === 'object' && item.model !== null) || isCatCoat(item.coat))
   )
 }
 
-/** 读取已持久化的宠物列表；视频（blobURL）重启后失效，读取时降级为 null */
+function stripCaptureMedia(pet: Pet): Pet {
+  const updated = { ...pet } as Pet & { media?: unknown }
+  delete updated.media
+  return updated
+}
+
+export async function removeLegacyPetMedia(accountId: string) {
+  const keys = [scopedKey(petStorageKey, accountId)]
+  if (localStorage.getItem('pet-smart-app:legacy-owner') === accountId) keys.push(petStorageKey)
+  for (const key of keys) {
+    const value = localStorage.getItem(key)
+    if (!value) continue
+    const records: unknown = JSON.parse(value)
+    if (!Array.isArray(records) || !records.some(record => record && typeof record === 'object' && 'media' in record)) continue
+    localStorage.setItem(key, JSON.stringify(records.map(record => record && typeof record === 'object' ? stripCaptureMedia(record) : record)))
+  }
+  await deletePetCaptureMedia(accountId)
+}
+
+/** 旧档案仍可读取，已停用的照片及视频不会被回填。 */
 export function readStoredPets(accountId?: string): Pet[] {
   try {
     const raw = window.localStorage.getItem(scopedKey(petStorageKey, accountId))
@@ -82,9 +100,7 @@ export function readStoredPets(accountId?: string): Pet[] {
     if (!Array.isArray(parsed)) {
       return []
     }
-    return parsed.filter(isPet).map((pet) =>
-      pet.media?.kind === 'video' ? { ...pet, media: null } : pet,
-    )
+    return parsed.filter(isPet).map(stripCaptureMedia)
   } catch {
     return []
   }
@@ -95,11 +111,7 @@ export async function storePets(pets: Pet[], accountId: string): Promise<void> {
   const snapshot = pets.map((pet) => ({ ...pet }))
   const previous = petWrites.get(accountId) ?? Promise.resolve()
   const job = previous.catch(() => {}).then(async () => {
-    for (const pet of snapshot) {
-      if (pet.media) await writeMedia(`pet:${accountId}:${pet.id}`, pet.media)
-    }
-    window.localStorage.setItem(scopedKey(petStorageKey, accountId),
-      JSON.stringify(snapshot.map((pet) => ({ ...pet, media: null }))))
+    window.localStorage.setItem(scopedKey(petStorageKey, accountId), JSON.stringify(snapshot.map(stripCaptureMedia)))
   })
   petWrites.set(accountId, job)
   try { await job } finally { if (petWrites.get(accountId) === job) petWrites.delete(accountId) }

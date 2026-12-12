@@ -1,13 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { buildDevice, mergeDevice } from '../../src/provisioning'
 import type { DeviceInput } from '../../src/nav'
-import { STATION_HOME_VIEW_KEY } from '../../src/planet-preview/homeView'
+import { HOME_OPENING_ROTATION, STATION_HOME_VIEW_KEY } from '../../src/planet-preview/homeView'
 
 test('共享页面导航、商城、模拟配网与登录持久化', async ({ page, baseURL }, testInfo) => {
   const origin = baseURL!
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const errors: string[] = []
+  let worldRequests = 0
   page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/planet-preview/world.json') worldRequests++
+  })
   // Bundled fonts and assets must work without any external network.
   await page.route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort())
   await page.goto('/')
@@ -16,25 +20,68 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   await expect(page.locator('input').first()).toHaveValue('13800138000')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('button', { name: '母舰' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '硅宠场域', exact: true })).toHaveCSS('font-family', /^"?Huiwen Mincho"?,/)
+  await expect(page.getByRole('button', { name: '母舰', exact: true })).toHaveCSS('font-family', /^"?Huiwen Mincho"?,/)
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   const readScene = () => page.getByTestId('planet-preview-metrics').textContent().then(value => JSON.parse(value || '{}'))
   const { width, height } = page.viewportSize()!
-  const { waterStationScreen: station, waterStationCatScreen: cat } = await readScene()
-  expect(Math.abs(station[0] - width / 2)).toBeLessThan(10)
-  expect(station[1] / height).toBeCloseTo(.16864, 2)
-  expect(Math.hypot(cat[0] - station[0], cat[1] - station[1])).toBeLessThan(width * .35)
+  const { waterStationScreen: station, waterStationCatScreen: cat, rootQuaternion } = await readScene()
+  expect(station[0] / width).toBeCloseTo(.53046, 2)
+  expect(station[1] / height).toBeCloseTo(.41176, 2)
+  expect(rootQuaternion).toEqual(HOME_OPENING_ROTATION)
+  expect(Math.hypot(cat[0] - station[0], cat[1] - station[1])).toBeLessThan(width * .45)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect.poll(async () => (await readScene()).waterStationCatScreen).not.toEqual(cat)
   await page.screenshot({ path: testInfo.outputPath('01-home.png') })
+  const homeCanvas = page.getByTestId('planet-preview-canvas')
+  const originalCanvas = await homeCanvas.elementHandle()
+  const worldRequestsBefore = worldRequests
   await page.getByRole('button', { name: '母舰' }).click()
   await expect(page.getByRole('heading', { name: '设置', exact: true })).toBeVisible()
+  await expect(homeCanvas).toBeHidden()
+  await expect.poll(async () => (await readScene()).hidden).toBe(true)
+  const parkedScene = await readScene()
   await page.screenshot({ path: testInfo.outputPath('02-settings.png') })
+  expect((await readScene()).simulationTime).toBe(parkedScene.simulationTime)
   await page.getByRole('button', { name: '返回', exact: true }).click()
+  await expect(homeCanvas).toBeVisible()
+  expect(await homeCanvas.evaluate((canvas, oldCanvas) => canvas === oldCanvas, originalCanvas)).toBe(true)
+  await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
+  expect((await readScene()).rootQuaternion).toEqual(parkedScene.rootQuaternion)
+  await expect.poll(async () => (await readScene()).simulationTime).toBeGreaterThan(parkedScene.simulationTime)
+  expect(worldRequests).toBe(worldRequestsBefore)
+  await expect(page.getByText('星球正在醒来', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: '探针', exact: true }).click()
-  await expect(page.getByRole('button', { name: '下一个型号' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: '宠物饮水舱', exact: true })).toBeVisible()
+  await expect(page.getByTestId('water-station-preview')).toHaveAttribute('data-state', 'ready')
+  await expect(page.getByRole('heading', { name: '猫咪数字孪生' })).toBeVisible()
+  const model = page.getByRole('button', { name: '饮水舱模型，轻点回正' })
+  const canvas = page.getByTestId('water-station-preview').locator('canvas')
+  const front = await canvas.screenshot()
   await page.screenshot({ path: testInfo.outputPath('03-mall.png') })
-  await page.getByRole('button', { name: '下一个型号' }).first().click()
+  const { x, y, width: modelWidth, height: modelHeight } = (await model.boundingBox())!
+  const center = { x: x + modelWidth / 2, y: y + modelHeight / 2 }
+  const dragModel = async (dx: number, dy: number) => {
+    await page.mouse.move(center.x, center.y)
+    await page.mouse.down()
+    await page.mouse.move(center.x + dx, center.y + dy, { steps: 4 })
+    await page.mouse.up()
+    return canvas.screenshot()
+  }
+  const side = await dragModel(45, 0)
+  expect(side.equals(front)).toBe(false)
+  const tilted = await dragModel(0, 45)
+  expect(tilted.equals(side)).toBe(false)
+  await page.touchscreen.tap(center.x, center.y)
+  await expect.poll(async () => (await canvas.screenshot()).equals(front)).toBe(true)
+  await page.getByRole('combobox', { name: '宠物投食机型号与配色' }).selectOption('1')
+  await expect(page.getByRole('heading', { name: '智能猫窝' })).toBeVisible()
+  await page.getByRole('button', { name: '查看宠物投食机购买渠道' }).click()
+  await expect(page.getByRole('link', { name: '淘宝 购买' })).toBeVisible()
   await page.getByRole('button', { name: '返回', exact: true }).click()
+  await page.getByRole('button', { name: '返回', exact: true }).click()
+  await expect(homeCanvas).toBeVisible()
+  expect(await homeCanvas.evaluate((canvas, oldCanvas) => canvas === oldCanvas, originalCanvas)).toBe(true)
   await page.getByRole('button', { name: '扫码', exact: true }).click()
   await expect(page.getByRole('heading', { name: '扫码配网', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '扫描产品机身二维码' }).click()

@@ -22,7 +22,7 @@ export type CatActivity = {
   facilityId: string; kind?: 'walk' | 'routine'; scale: number; steps: CatStep[]; returnSteps?: CatStep[]
 }
 export type RoamingCatLink = { to: number; points: number[][]; duration: number }
-export type RoamingCats = { scale: number; areas: RoamingCatLink[][][] }
+export type RoamingCats = { scale: number; nodes: number; edges: (RoamingCatLink & { from: number })[]; starts: number[][] }
 export type CatActivityStatus = {
   facilityId: string; kind: 'rest' | 'climb' | 'walk' | 'routine'; phase: 'ready' | 'playing' | 'paused' | 'step' | 'arrived' | 'done'
 }
@@ -60,6 +60,7 @@ export type PreviewMetrics = {
   activityPosition?: number[]
   canResumeRoutine: boolean
   routineCatScreen?: number[]
+  routineCoatApplied?: boolean
   waterStationScreen?: number[]
   planetCenterScreen?: number[]
   homeGround?: { blades: number; pebbles: number; bedStones: number }

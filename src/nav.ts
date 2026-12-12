@@ -1,3 +1,4 @@
+import type { CatCoat } from './cat-studio/coatData'
 import type { RoutineCheckpoint } from './planet-preview/types'
 
 export type PlanetRoute = {
@@ -15,10 +16,11 @@ export type View =
   | { name: 'hotspot'; returnTo?: PlanetRoute }
   | { name: 'provision'; payload: QrPayload; source: ProvisionSource; returnTo?: PlanetRoute }
   | { name: 'settings' }
+  | { name: 'catStudio' }
   | PlanetRoute
   | { name: 'avatarPicker' }
   | { name: 'device'; deviceId: string; returnTo?: PlanetRoute }
-  | { name: 'petCapture'; petId?: string; returnTo?: PlanetRoute }
+  | { name: 'petCapture'; petId?: string; returnTo?: PlanetRoute; bindToPlanet?: boolean }
   | { name: 'petProfile'; petId: string; returnTo?: PlanetRoute }
 
 export type AccountMethod = 'phone' | 'wechat'
@@ -116,11 +118,6 @@ export type PetModelSeed = {
   pattern: 'solid' | 'socks' | 'patch'
 }
 
-/** 录入媒体：四视图照片（正/左/右/背，dataURL 持久化）或环绕视频（会话内 blobURL） */
-export type PetMedia =
-  | { kind: 'photos'; front: string; left: string; right: string; back: string }
-  | { kind: 'video'; url: string }
-
 export type Pet = {
   id: string
   name: string
@@ -129,8 +126,7 @@ export type Pet = {
   gender: PetGender
   /** 品种：云服务器按录入媒体自动识别回传（demo 阶段为模拟识别） */
   breed: string
-  /** 录入的照片/视频（确保全面收集宠物外表信息） */
-  media: PetMedia | null
-  /** 模型构建参数（上传后服务器回传） */
-  model: PetModelSeed
+  /** 历史档案参数，允许旧版记录继续读取。 */
+  model?: PetModelSeed
+  coat?: CatCoat
 }
