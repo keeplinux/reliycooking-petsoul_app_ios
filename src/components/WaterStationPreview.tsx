@@ -1,3 +1,4 @@
+import { watchModelVisibility } from './modelVisibility'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -77,7 +78,7 @@ export function WaterStationPreview() {
       }
       resetFrame = requestAnimationFrame(step)
     }
-    const resize = new ResizeObserver(() => {
+    const fit = () => {
       if (!renderer) return
       const { clientWidth: width, clientHeight: height } = canvas
       if (!width || !height) return
@@ -89,7 +90,8 @@ export function WaterStationPreview() {
       camera.updateProjectionMatrix()
       renderer.setSize(width, height, false)
       render()
-    })
+    }
+    const resize = new ResizeObserver(fit)
 
     const showFallback = () => {
       controls.current = null
@@ -97,7 +99,15 @@ export function WaterStationPreview() {
       resize.disconnect()
       setState('fallback')
     }
-    canvas.addEventListener('webglcontextlost', showFallback)
+    const unwatch = watchModelVisibility(canvas, () => {
+      if (!renderer || renderer.getContext().isContextLost()) return
+      fit()
+      setState('ready')
+    }, () => {
+      cancelReset()
+      drag.current = null
+      setState('fallback')
+    })
 
     loadWaterStation(abort.signal).then(result => {
       if (abort.signal.aborted) {
@@ -114,7 +124,7 @@ export function WaterStationPreview() {
       centered.scale.setScalar(scale)
       turntable.add(centered)
 
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
+      renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, alpha: true, antialias: true })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       renderer.toneMapping = THREE.ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.25
@@ -138,7 +148,7 @@ export function WaterStationPreview() {
       controls.current = null
       cancelReset()
       resize.disconnect()
-      canvas.removeEventListener('webglcontextlost', showFallback)
+      unwatch()
       if (model) disposeModel(model)
       renderer?.dispose()
       renderer?.forceContextLoss()

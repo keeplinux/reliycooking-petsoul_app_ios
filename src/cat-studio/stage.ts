@@ -1,3 +1,4 @@
+import { watchModelVisibility } from '../components/modelVisibility'
 import type { Section, Shape } from './shape'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -10,7 +11,7 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
   let renderer: T.WebGLRenderer
   try {
     signal.throwIfAborted()
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: transparent })
+    renderer = new T.WebGLRenderer({ canvas, preserveDrawingBuffer: true, antialias: true, alpha: transparent })
   } catch (error) {
     cat.dispose()
     throw error
@@ -73,6 +74,12 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
   }
   orbit.addEventListener('change', draw)
   const observer = new ResizeObserver(resize)
+  const unwatch = watchModelVisibility(canvas, () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+    renderer.shadowMap.needsUpdate = true
+    resize()
+  })
   observer.observe(canvas)
   resize()
 
@@ -157,6 +164,7 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
     dispose() {
       stopFocus()
       cancelAnimationFrame(frame)
+      unwatch()
       observer.disconnect()
       orbit.dispose()
       floor.geometry.dispose()

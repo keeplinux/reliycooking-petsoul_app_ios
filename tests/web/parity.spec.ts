@@ -1,3 +1,4 @@
+import { verifyModelRecovery } from './restoreModel'
 import { expect, test } from '@playwright/test'
 import { buildDevice, mergeDevice } from '../../src/provisioning'
 import type { DeviceInput } from '../../src/nav'
@@ -57,6 +58,7 @@ test('共享页面导航、商城、模拟配网与登录持久化', async ({ pa
   await expect(page.getByRole('heading', { name: '猫咪数字孪生' })).toBeVisible()
   const model = page.getByRole('button', { name: '饮水舱模型，轻点回正' })
   const canvas = page.getByTestId('water-station-preview').locator('canvas')
+  await verifyModelRecovery(canvas)
   const front = await canvas.screenshot()
   await page.screenshot({ path: testInfo.outputPath('03-mall.png') })
   const { x, y, width: modelWidth, height: modelHeight } = (await model.boundingBox())!

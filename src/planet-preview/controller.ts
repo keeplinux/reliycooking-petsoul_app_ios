@@ -1323,7 +1323,14 @@ export function createPlanetPreview(
     }, 800)
   }
   const lost = (event: Event) => { event.preventDefault(); contextLost = true; hasPaintedReadyFrame = false; state = 'context-lost'; emit() }
-  const restored = () => { contextLost = false; contextRestoreCount++; state = error ? 'error' : assetsReady ? 'ready' : 'loading'; lastTime = 0; emit() }
+  const restored = () => {
+    contextLost = false
+    contextRestoreCount++
+    state = error ? 'error' : assetsReady ? 'ready' : 'loading'
+    renderer.shadowMap.needsUpdate = true
+    resize()
+    visibility()
+  }
   const resize = () => {
     const width = mount.clientWidth || 320, height = mount.clientHeight || 640
     const maximumRatio = options.lowQuality ? 1 : newLighting ? 2.5 : 1.5
@@ -1343,7 +1350,7 @@ export function createPlanetPreview(
   observer.observe(mount)
   resize()
   function requestFrame() {
-    if (!raf && !disposed && routeActive && !document.hidden) raf = requestAnimationFrame(frame)
+    if (!raf && !disposed && !contextLost && routeActive && !document.hidden) raf = requestAnimationFrame(frame)
   }
   const visibility = () => {
     cancelHomeTap()
@@ -1398,7 +1405,7 @@ export function createPlanetPreview(
 
   function frame(now: number) {
     raf = 0
-    if (disposed || !routeActive || document.hidden) return
+    if (disposed || contextLost || !routeActive || document.hidden) return
     requestFrame()
     if (lastRender && now - lastRender < 1000 / 30 - .6) return
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
@@ -1489,6 +1496,7 @@ export function createPlanetPreview(
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
   document.addEventListener('visibilitychange', visibility)
+  window.addEventListener('pageshow', visibility)
   requestFrame()
 
   return {
@@ -1593,6 +1601,7 @@ export function createPlanetPreview(
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel)
       canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', restored)
       document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pageshow', visibility)
       riverFish?.dispose()
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
       textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()

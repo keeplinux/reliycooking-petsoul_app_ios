@@ -1,3 +1,4 @@
+import { verifyModelRecovery } from './restoreModel'
 import { expect, test } from '@playwright/test'
 import { coatPalette } from '../../src/cat-studio/palette'
 
@@ -7,6 +8,7 @@ test('猫咪工作室可转动、缩放、在表面上色和撤销', async ({ pa
   const stage = page.getByTestId('cat-studio-stage')
   await expect(stage).toHaveAttribute('data-state', 'ready')
   const canvas = stage.locator('canvas')
+  await verifyModelRecovery(canvas)
   const box = (await canvas.boundingBox())!
   const tools = page.getByRole('group', { name: '模型工具' })
   await expect(stage).toHaveCSS('border-top-width', '0px')
