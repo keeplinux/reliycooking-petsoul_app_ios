@@ -3,6 +3,10 @@ export const SERVICE = '28a00001-8c31-4a3b-9d61-425350455431'
 export const INFO = '28a00002-8c31-4a3b-9d61-425350455431'
 export const CONFIG = '28a00003-8c31-4a3b-9d61-425350455431'
 export const STATUS = '28a00004-8c31-4a3b-9d61-425350455431'
+/** 远程控制指令（写），与固件 ble.rs 的 CONTROL 特征一致 */
+export const CONTROL = '28a00005-8c31-4a3b-9d61-425350455431'
+/** 设备状态（通知），与固件 ble.rs 的 STATE 特征一致 */
+export const STATE = '28a00006-8c31-4a3b-9d61-425350455431'
 export const hex = (bytes: Uint8Array) => Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('')
 export function unhex(text: string): Uint8Array<ArrayBuffer> {
   if (!/^(?:[a-f0-9]{2})+$/i.test(text)) throw new Error('设备密钥或报文格式错误')
@@ -35,15 +39,19 @@ export function frames(text: string): DataView[] {
 export class FrameReader {
   private bytes: number[] = []
   private next = 0
+  private reset() { this.bytes = []; this.next = 0 }
   push(packet: DataView): string | undefined {
-    if (packet.byteLength < 3 || packet.byteLength > 20) throw new Error('设备分片长度错误')
-    if (packet.getUint8(0) === 0) { this.bytes = []; this.next = 0 }
-    if (packet.getUint8(0) !== this.next++ || packet.getUint8(1) > 1) throw new Error('设备分片顺序错误')
+    // 任何坏帧都先复位，避免半包残留让后续分片错位；与固件 proto.rs 的处理一致。
+    if (packet.byteLength < 3 || packet.byteLength > 20) { this.reset(); throw new Error('设备分片长度错误') }
+    if (packet.getUint8(0) === 0) this.reset()
+    if (packet.getUint8(0) !== this.next || packet.getUint8(1) > 1) { this.reset(); throw new Error('设备分片顺序错误') }
+    this.next++
     for (let i = 2; i < packet.byteLength; i++) this.bytes.push(packet.getUint8(i))
-    if (this.bytes.length > 2048) throw new Error('设备报文过长')
+    if (this.bytes.length > 2048) { this.reset(); throw new Error('设备报文过长') }
     if (packet.getUint8(1) === 1) {
-      const text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(this.bytes))
-      this.next = 0; this.bytes = []; return text
+      const bytes = Uint8Array.from(this.bytes)
+      this.reset()
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
     }
   }
 }

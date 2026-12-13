@@ -8,7 +8,12 @@ export function configureScannerAdapter(next: ScannerAdapter): void { adapter = 
 export async function scanDeviceQr(): Promise<string> {
   if (adapter) return adapter.scanDeviceQr()
   if (!Capacitor.isNativePlatform()) throw new Error('请在手机 App 中打开相机扫码，或从相册选择二维码')
-  const result = await CapacitorBarcodeScanner.scanBarcode({ hint: CapacitorBarcodeScannerTypeHint.QR_CODE, scanInstructions: '扫描设备机身二维码', scanButton: false })
+  const result = await CapacitorBarcodeScanner.scanBarcode({ hint: CapacitorBarcodeScannerTypeHint.QR_CODE, scanInstructions: '扫描设备机身二维码', scanButton: false }).catch((error: unknown) => {
+    const detail = error instanceof Error ? error.message : ''
+    if (/cancel|取消/i.test(detail)) throw new Error('已取消扫码，可重新扫描或从相册选择')
+    if (/permission|denied|权限/i.test(detail)) throw new Error('请在系统设置中允许使用相机，或从相册选择二维码')
+    throw new Error('相机未能完成扫码，请重试或从相册选择二维码')
+  })
   if (!result.ScanResult) throw new Error('未识别到二维码')
   return result.ScanResult
 }
@@ -18,7 +23,7 @@ export async function readQrImage(file: File): Promise<string> {
   try {
     const image = new Image()
     image.src = url
-    await image.decode()
+    await image.decode().catch(() => { throw new Error('无法读取图片，请选择清晰的二维码原图') })
     const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight))
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale)

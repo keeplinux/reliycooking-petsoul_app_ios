@@ -133,6 +133,38 @@ final class ParityUITests: XCTestCase {
         snapshot("06-relaunch")
     }
 
+    func testWaterPairingDemo() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")
+        app.launch()
+        if app.buttons["登录"].waitForExistence(timeout: 3) { app.buttons["登录"].tap() }
+        try assertPlanetHome(in: app)
+        app.buttons["扫码"].tap()
+        let demo = app.buttons["模拟连接饮水舱"]
+        guard demo.waitForExistence(timeout: 5) else {
+            throw XCTSkip("普通构建未启用饮水舱模拟体验")
+        }
+        snapshot("water-01-scan")
+        demo.tap()
+        let failure = app.buttons["模拟 WiFi 连接失败"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 12))
+        XCTAssertFalse(app.secureTextFields.firstMatch.exists)
+        snapshot("water-02-test-network")
+        failure.tap()
+        let retry = app.buttons["重新连接并配网"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 10))
+        snapshot("water-03-retry")
+        retry.tap()
+        let start = app.buttons["开始模拟配网"]
+        XCTAssertTrue(start.waitForExistence(timeout: 12))
+        start.tap()
+        XCTAssertTrue(app.staticTexts["模拟配网成功"].waitForExistence(timeout: 12))
+        XCTAssertFalse(app.staticTexts["配网并绑定成功"].exists)
+        snapshot("water-04-confirmed")
+        app.buttons["完成"].tap()
+        try assertPlanetHome(in: app)
+    }
+
     func testPetNameKeyboardDoesNotZoom() throws {
         throw XCTSkip("本卡验收只要求星球页真实交互；键盘用例需要先手动打开宠物录入页，待 Cat Pick 提供稳定入口后回归")
     }

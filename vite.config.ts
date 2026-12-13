@@ -6,6 +6,8 @@ import pkg from './package.json' with { type: 'json' }
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // 首次进入模拟配网时不因按需发现二维码生成器而整页刷新。
+  optimizeDeps: { include: ['qrcode'] },
   define: {
     // 构建期注入 APP 版本号（package.json），设置页「关于」展示 + 更新流程使用
     __APP_VERSION__: JSON.stringify(pkg.version),

@@ -117,7 +117,8 @@ export async function storePets(pets: Pet[], accountId: string): Promise<void> {
   try { await job } finally { if (petWrites.get(accountId) === job) petWrites.delete(accountId) }
 }
 
-function scopedKey(key: string, accountId?: string): string {
+/** 账号隔离的存储键：操作记录等按账号分开存放 */
+export function scopedKey(key: string, accountId?: string): string {
   return accountId ? `${key}:${encodeURIComponent(accountId)}` : key
 }
 

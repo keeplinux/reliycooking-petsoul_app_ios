@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appId: 'com.pawlink.petwater',
   appName: 'silifield',
   webDir: 'dist',
+  loggingBehavior: 'none',
   plugins: {
     Keyboard: { resize: KeyboardResize.Native },
   },

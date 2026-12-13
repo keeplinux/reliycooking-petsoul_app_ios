@@ -35,6 +35,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 #if DEBUG
     private var planetReviewStarted = false
 
+    /// 采用 UIScene 后 AppDelegate 不再持有窗口，星球截图改从当前场景的窗口取。
+    private var activeWindow: UIWindow? {
+        if let window = self.window { return window }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+    }
+
     private enum PlanetReviewView: String, CaseIterable {
         case opening, close, river, bank, mouth, fish
     }
@@ -77,7 +86,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             guard let self else { return }
             let retry = { self.capturePlanetReview(view, look: look, directory: directory, attempts: attempts - 1) }
             guard UIApplication.shared.applicationState == .active else { retry(); return }
-            guard let window = self.window,
+            guard let window = activeWindow,
                   let webView = (window.rootViewController as? CAPBridgeViewController)?.webView else {
                 retry()
                 return
@@ -211,4 +220,42 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+// MARK: - Scene lifecycle
+
+/// UIKit requires UIScene adoption. The window lives on the scene; the storyboard still
+/// supplies CAPBridgeViewController, so nothing about the Capacitor bridge changes.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        // UIKit already creates the window when UIMainStoryboardFile is set; only build one when it did not.
+        if window == nil {
+            let sceneWindow = UIWindow(windowScene: windowScene)
+            sceneWindow.rootViewController = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+            window = sceneWindow
+        }
+        window?.makeKeyAndVisible()
+
+        // URLs and Universal Links that cold-started the scene still have to reach the Capacitor plugins.
+        for context in connectionOptions.urlContexts {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
+        }
+        for activity in connectionOptions.userActivities {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: activity, restorationHandler: { _ in })
+        }
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for context in URLContexts {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
+        }
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    }
 }

@@ -1,3 +1,5 @@
+import { ScanView } from './Scan'
+import { supportsLan } from '../platform/waterLan'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Camera, ChevronLeft, Pause, Play, QrCode, Video, Wifi } from 'lucide-react'
@@ -135,6 +137,11 @@ export function DeviceView({ deviceId, returnTo }: { deviceId: string; returnTo?
     )
   }
 
+  if (device.status === 'bound' && device.kind === 'water' && supportsLan()) {
+    const { productId, sn, mac } = device
+    return <ScanView startLan initialPayload={{ productId, sn, mac, token: '' }} returnTo={returnTo} />
+  }
+
   return (
     <>
       <TopBar title={device.name} onBack={goBack} />
@@ -219,8 +226,15 @@ export function DeviceView({ deviceId, returnTo }: { deviceId: string; returnTo?
             </div>
 
             <section className="py-1">
-              <ToggleRow label="流动水" value={flowOn} onChange={() => window.alert('当前固件尚未接入水泵控制，未向设备发送指令。')} />
-              <ToggleRow label="氛围灯" value={lightOn} onChange={() => window.alert('当前固件尚未接入灯光控制，未向设备发送指令。')} />
+              <ToggleRow label="流动水" value={flowOn} onChange={() => window.alert('远程控制需要扫描机身二维码建立加密连接。')} />
+              <ToggleRow label="氛围灯" value={lightOn} onChange={() => window.alert('远程控制需要扫描机身二维码建立加密连接。')} />
+              <button
+                type="button"
+                onClick={() => navigate({ name: 'scan', expectProductId: device.productId, returnTo })}
+                className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#171717]/15 text-sm font-medium hover:bg-[#171717]/3"
+              >
+                <QrCode size={15} /> 扫码连接并控制
+              </button>
             </section>
 
             <CameraSection recordDays={recordDays} />

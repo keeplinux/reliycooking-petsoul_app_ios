@@ -54,6 +54,9 @@ export function createHarmonyTransport(proxy: { invoke(request: string): string 
     initialize: () => call<void>('ble.initialize'),
     isEnabled: () => call<boolean>('ble.isEnabled'),
     requestDevice: options => call('ble.requestDevice', { services: options?.services ?? [] }, 60000),
+    // 鸿蒙原生侧尚未提供扫描能力：自动发现不可用时，硬件层回退到系统选择器。
+    requestLEScan: async () => { throw new Error('鸿蒙原生能力尚未提供蓝牙扫描') },
+    stopLEScan: async () => {},
     connect: async (deviceId, onDisconnect, options) => {
       if (onDisconnect) disconnections.set(deviceId, () => onDisconnect(deviceId))
       try { await call('ble.connect', { deviceId, timeout: options?.timeout ?? 15000 }) }

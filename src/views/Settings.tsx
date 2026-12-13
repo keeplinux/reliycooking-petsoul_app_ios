@@ -1,3 +1,4 @@
+import { forgetWater, supportsLan } from '../platform/waterLan'
 import { useState } from 'react'
 import { Bell, Brush, Cat, MapPin, Plus, ChevronRight, Globe, Info, LogOut, QrCode, Radar, Trash2, TriangleAlert, Wifi } from 'lucide-react'
 import { useApp } from '../appContext'
@@ -80,7 +81,7 @@ export function SettingsView() {
                     <span className="text-xs text-[#536545]">星球定位</span>
                   </button>
                   <div className="flex shrink-0 items-center gap-1">
-                    <button type="button" className="min-h-11 px-1 text-xs font-medium text-[#536545]" aria-label={'设备详情 ' + device.name} onClick={() => navigate({ name: 'device', deviceId: device.id })}>详情</button>
+                    <button type="button" className="min-h-11 px-1 text-xs font-medium text-[#536545]" aria-label={'设备详情 ' + device.name} onClick={() => navigate({ name: 'device', deviceId: device.id })}>{device.status === 'bound' && device.kind === 'water' && supportsLan() ? 'Wi-Fi 控制' : '详情'}</button>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                         device.status === 'bound'
@@ -243,7 +244,15 @@ export function SettingsView() {
 
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                if (account && deviceToRemove.kind === 'water' && deviceToRemove.status === 'bound' && supportsLan()) {
+                  try {
+                    await forgetWater({ account: account.id, sn: deviceToRemove.sn })
+                  } catch {
+                    window.alert('无法移除局域网凭据，请解锁手机后重试')
+                    return
+                  }
+                }
                 removeDevice(deviceToRemove.id)
                 setDeviceToRemove(null)
               }}

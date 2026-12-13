@@ -48,6 +48,7 @@ test('完整蓝牙传输在设备身份匹配且加密联网回执有效后才�
   const ble={
     initialize:async()=>{}, isEnabled:async()=>true,
     requestDevice:async()=>({deviceId:'ios-device-uuid',name:'SF-TEST0001'}),
+    requestLEScan:async()=>{},stopLEScan:async()=>{},
     connect:async()=>{},disconnect:async()=>{},readRssi:async()=>-47,
     read:async()=>{const bytes=new TextEncoder().encode(JSON.stringify(info));return new DataView(bytes.buffer)},
     startNotifications:async(_id:string,_service:string,_char:string,cb:(v:DataView)=>void)=>{receive=cb},
