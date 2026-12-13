@@ -144,6 +144,11 @@ test('登录前直达链接不加载星球，登录后首页使用整球并预�
   await expect.poll(async () => (await metrics()).rootQuaternion).not.toEqual(start.rootQuaternion)
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), STATION_HOME_VIEW_KEY)).not.toBeNull()
   const rotated = (await metrics()).rootQuaternion as number[]
+  const dot = Math.abs(rotated.reduce((sum, n, index) => sum + n * start.rootQuaternion[index], 0))
+  const angle = 2 * Math.acos(Math.min(1, dot))
+  const oldAngle = Math.PI * .70 * canvas.width * .13 / canvas.height
+  // WebKit may round the endpoints of the drag to whole CSS pixels.
+  expect(Math.abs(angle - oldAngle * .70)).toBeLessThan(Math.PI * .49 / canvas.height)
   await page.goto('/')
   await expect(page.getByTestId('planet-preview')).toHaveAttribute('data-state', 'ready')
   const restored = (await metrics()).rootQuaternion as number[]

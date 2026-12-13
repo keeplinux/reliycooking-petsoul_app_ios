@@ -94,3 +94,17 @@
 .planet-lab__pending p{margin:0;font-size:12px;font-weight:600}
 .planet-lab__pending small{display:block;font-size:10px;color:#716856}
 .planet-lab__pending button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:6px 8px;border:1px solid #e9e4d6;border-radius:8px;background:#fffdf7;text-align:left;color:#4f493b;font-size:11px}
+
+.planet-lab__ward {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: clamp(14px, 4vw, 17px);
+  font-weight: 700;
+  letter-spacing: .035em;
+  color: #ffdf79;
+  -webkit-text-stroke: .28px #8c5011;
+  text-shadow: 0 -1px 0 #fff3b8, 0 1px 1px #6f3805, 0 2px 5px #402409, 0 0 12px #ffc033;
+}

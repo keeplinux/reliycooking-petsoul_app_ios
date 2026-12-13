@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Cake, Plus } from 'lucide-react'
+import { Cake, MapPin, Plus } from 'lucide-react'
 import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { openCatStudio } from '../cat-studio/stage'
@@ -41,7 +41,10 @@ export function PetProfileView({ petId, returnTo }: { petId: string; returnTo?: 
           <span className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#fffaf1] px-3 py-1 text-sm">点击形象调整造型和毛色</span>
         </button>
 
-        {/* 录入资料 */}
+        <button type="button" className="flex min-h-11 w-full max-w-sm items-center justify-center gap-2 self-center rounded-xl bg-[#805535] text-sm font-semibold text-white"
+          onClick={() => navigate({ name: 'home', locate: { kind: 'pet', id: pet.id } })}>
+          <MapPin size={16} /> 在星球找到它
+        </button>
         <section className="flex w-full max-w-sm flex-col self-center rounded-lg bg-[#171717]/3 p-4">
           <p className="m-0 flex items-center gap-2 text-sm font-medium">
             <Cake size={16} /> {pet.birthday || '生日未填写'}

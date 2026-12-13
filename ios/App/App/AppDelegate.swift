@@ -51,7 +51,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let look = argument("--planet-review-look") ?? "lit"
         guard id.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression) != nil,
               ["original", "material", "lit", "legacy-turf", "rock-baseline", "rock-textured", "rock-back", "grass-hide", "grass-hide-next",
-               "tree-oak", "tree-birch", "tree-camphor", "tree-palm", "bridge-north", "bridge-south"].contains(look) else {
+               "volcano", "volcano-before", "volcano-live", "tree-oak", "tree-birch", "tree-camphor", "tree-palm", "bridge-north", "bridge-south"].contains(look) else {
             NSLog("Planet review arguments are invalid")
             return
         }
@@ -98,12 +98,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                     const metrics = home?.querySelector('[data-testid="planet-preview-metrics"]');
                     if (!canvas || !metrics) return null;
                     const frame = JSON.parse(metrics.textContent);
+                    if (url.searchParams.get('planetLook') === 'volcano-live' && url.searchParams.get('planetReview') === 'close' && !frame.reducedMotion && frame.simulationTime < 5) return null;
                     const rect = canvas.getBoundingClientRect();
                     if (frame.state !== 'ready' || frame.triangles < 1000 || !rect.width ||
                         !rect.height || !canvas.width || !canvas.height) return null;
                     const entry = [...document.querySelectorAll('script[type="module"][src]')].map(script => new URL(script.src).pathname);
                     return JSON.stringify({
-                        scene: frame.version, position: frame.waterStationScreen, rootRotation: frame.rootQuaternion,
+                        scene: frame.version, reducedMotion: frame.reducedMotion, simulationTime: frame.simulationTime, position: frame.waterStationScreen, rootRotation: frame.rootQuaternion,
                         triangles: frame.triangles, drawCalls: frame.calls, fps: frame.fps, frameP95Ms: frame.frameP95Ms, grass: frame.homeGround, entry,
                         canvas: { width: canvas.width, height: canvas.height, cssWidth: rect.width, cssHeight: rect.height,
                             pixelRatio: canvas.width / rect.width, devicePixelRatio }

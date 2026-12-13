@@ -1,3 +1,4 @@
+import type { Groom } from './fur'
 import { watchModelVisibility } from '../components/modelVisibility'
 import type { Section, Shape } from './shape'
 import * as T from 'three'
@@ -111,7 +112,7 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       return changed
     },
     focus(section?: Section) {
-      const portrait = section && section !== '身材' && section !== '尾巴'
+      const portrait = section && section !== '毛发' && section !== '身材' && section !== '尾巴'
       stopFocus()
       const target = new T.Vector3(0, portrait ? 1.02 : .72, portrait ? .4 : 0)
       const end = startCamera.clone()
@@ -150,13 +151,13 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       orbit.update()
       draw()
     },
-    paint(x: number, y: number, radius: number, hex: string | null, stroke: PaintStroke) {
+    paint(x: number, y: number, radius: number, hex: string | null, stroke: PaintStroke, groom?: Groom) {
       const rect = canvas.getBoundingClientRect()
       if (!rect.width || !rect.height) return
       pointer.set((x - rect.left) * 2 / rect.width - 1, 1 - (y - rect.top) * 2 / rect.height)
       if (hex !== null) pigment.set(hex)
       camera.updateMatrixWorld()
-      if (cat.stamp(pointer, camera, radius, hex === null ? null : pigment, stroke)) draw()
+      if (cat.stamp(pointer, camera, radius, hex === null ? null : pigment, stroke, groom)) draw()
     },
     undo(stroke: PaintStroke) {
       cat.undo(stroke)

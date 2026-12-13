@@ -4,6 +4,7 @@ export const sections = {
   耳朵: ['耳朵大小', '耳距', '耳朵高度', '耳朵倾斜'],
   鼻口: ['鼻子大小', '鼻梁高度', '嘴巴宽度', '口鼻突出度'],
   身材: ['身长', '胖瘦', '腿长', '爪子大小', '毛发蓬松度'],
+  毛发: ['毛发长度', '毛发密度'],
   尾巴: ['尾巴长度', '尾巴粗细', '弯曲程度', '尾巴蓬松度'],
 } as const
 
@@ -26,7 +27,7 @@ export const breeds = {
 export const initialShape: Shape = { body: '圆润', breed: '英短蓝白', values: {} }
 export function valueOf(shape: Shape, key: Field) {
   const breed: Breed = breeds[shape.breed]
-  return shape.values[key] ?? breed.values[key] ?? 50
+  return shape.values[key] ?? breed.values[key] ?? (key === '毛发长度' ? (shape.breed === '布偶猫' ? 78 : 18) : key === '毛发密度' ? 62 : 50)
 }
 
 export function validShape(shape?: Shape) {

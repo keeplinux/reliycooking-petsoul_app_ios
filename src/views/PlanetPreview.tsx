@@ -37,9 +37,13 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
   const [, setBindingRevision] = useState(0)
   const owner = account?.id
   const bindings = owner ? readPartnerBindings(owner) : {}
-  const linkedCoat = pets.find(pet => pet.id === bindings.petId)?.coat
+  const primary = pets.find(pet => pet.id === bindings.petId) ?? (home ? pets[0] : undefined)
+  const linkedCoat = primary?.coat
   const waterDevices = devices.filter(device => device.productId === 'smart-water')
-  const stationVisible = !!owner && (waterDevices.length > 0 || !!bindings.deviceId)
+  const station = waterDevices.find(device => device.id === bindings.deviceId || 'dev-' + device.sn === bindings.deviceId) ?? waterDevices[0]
+  const stationVisible = !!owner && (waterDevices.length > 0 || (!home && !!bindings.deviceId))
+  const located = metrics.located
+  const selected = (located?.kind === 'pet' ? pets : devices).find(item => item.id === located?.id)
   const [view, setView] = useState('overview')
   const [showMetrics, setShowMetrics] = useState(false)
   const [showEnvironment, setShowEnvironment] = useState(false)
@@ -88,6 +92,12 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
   useEffect(() => { controller.current?.setOptions({ ...options, reducedMotion: options.reducedMotion || systemReduced }) }, [options, systemReduced, retry, world])
   useEffect(() => { controller.current?.setWaterStationVisible(stationVisible) }, [stationVisible, retry, world])
   useEffect(() => { controller.current?.setRoutineCoat(linkedCoat) }, [linkedCoat, retry, world])
+  useEffect(() => {
+    if (home && metrics.state === 'ready') controller.current?.setResidents(pets, devices, primary?.id, station?.id)
+  }, [home, metrics.state, pets, devices, primary?.id, station?.id])
+  useEffect(() => {
+    if (home && visible && metrics.state === 'ready') controller.current?.locate(route.locate)
+  }, [home, visible, metrics.state, route])
   useEffect(() => { partnerPick.current = openPartner })
 
   function showPartners(mode: PartnerMode) {
@@ -130,8 +140,13 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
       showPartners('all')
       return
     }
+    if (typeof target !== 'string') {
+      if (target.kind === 'device') openDevice(target.id)
+      else if (pets.some(p => p.id === target.id)) navigate({ name: 'petCapture', petId: target.id, returnTo: planetReturn(false) })
+      return
+    }
     if (target === 'routine-cat') {
-      const pet = pets.find(pet => pet.id === bindings.petId)
+      const pet = primary
       if (home && (pet || pets.length <= 1)) {
         const target = pet ?? pets[0]
         navigate({ name: 'petCapture', petId: target?.id, returnTo: planetReturn(false), bindToPlanet: !pet })
@@ -142,6 +157,7 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
       }
       return
     }
+    if (home && station) return openDevice(station.id)
     const device = waterDevices.find(device => device.id === bindings.deviceId)
       ?? waterDevices.find(device => 'dev-' + device.sn === bindings.deviceId)
     if (device) openDevice(device.id)
@@ -288,7 +304,13 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
           <small>球面小样 · {metrics.version} · 实机表现待验证</small>
         </div>}
       </section>}
-      {home && <PlanetHomeNavigation getReturnRoute={() => planetReturn(false)} showPending={!showEnvironment && !partnerMode} />}
+      {home && located && selected && <div data-testid="planet-located" className="absolute left-1/2 z-20 flex max-w-[90%] -translate-x-1/2 items-center rounded-full bg-[#fff9ed]/90 px-2 text-sm text-[#543c27] shadow-md backdrop-blur-md" style={{ top: 'calc(env(safe-area-inset-top) + 68px)' }}>
+        <button type="button" className="h-11 min-w-0 truncate px-3" onClick={() => located.kind === 'pet' ? openPet(located.id) : openDevice(located.id)}>
+          {selected.name} · {located.kind === 'pet' ? '查看档案' : '设备详情'}
+        </button>
+        <button type="button" aria-label="结束定位" className="size-11 shrink-0 text-xl" onClick={() => controller.current?.locate()}>×</button>
+      </div>}
+      {home && <PlanetHomeNavigation getReturnRoute={() => planetReturn(false)} showPending={!showEnvironment && !partnerMode && !located} />}
       <output hidden aria-hidden="true" data-testid="planet-preview-metrics">{JSON.stringify(metrics)}</output>
     </main>
   )

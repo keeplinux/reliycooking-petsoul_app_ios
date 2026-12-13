@@ -8,6 +8,7 @@ import { TopBar } from '../components/TopBar'
 import { openCatStudio } from '../cat-studio/stage'
 import type { CatStudioStage } from '../cat-studio/stage'
 import type { PaintStroke } from '../cat-studio/coat'
+import type { Groom } from '../cat-studio/fur'
 import type { CatCoat } from '../cat-studio/coatData'
 import { createCatStudioGestures } from '../cat-studio/gestures'
 import { SculptPanel } from '../cat-studio/SculptPanel'
@@ -17,6 +18,7 @@ import { coatPalette } from '../cat-studio/palette'
 import '../cat-studio/palette.css'
 import '../cat-studio/workshop.css'
 
+const isFurStroke = (stroke: PaintStroke) => typeof stroke.values().next().value === 'number'
 const toolButton = 'cat-studio-glass grid size-11 place-items-center rounded-xl text-[#503322] disabled:opacity-40'
 const brushRadius = (size: number) => 0.035 + size * 0.0022
 const readPointer = (event: PointerEvent<HTMLCanvasElement>) => ({
@@ -54,12 +56,33 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
   const [diameter, setDiameter] = useState(45)
   const [eraserDiameter, setEraserDiameter] = useState(45)
   const [strokeCount, setStrokeCount] = useState(0)
+  const [furCount, setFurCount] = useState(0)
+  const [groomTool, setGroomTool] = useState<Groom['field']>()
+  const [furSize, setFurSize] = useState(45)
+  const [targetLength, setTargetLength] = useState(90)
+  const [targetDensity, setTargetDensity] = useState(95)
+  const grooming = step === 'sculpt' && section === '毛发' && groomTool
+  const groom = grooming ? { field: grooming, value: grooming === 'length' ? targetLength : targetDensity } : undefined
+  function syncStrokes() {
+    const count = strokes.current.filter(isFurStroke).length
+    setFurCount(count)
+    setStrokeCount(strokes.current.length - count)
+  }
+  function undoBrush(fur: boolean) {
+    gestures.current?.flushTap()
+    for (let i = strokes.current.length - 1; i >= 0; i--) {
+      if (isFurStroke(strokes.current[i]) !== fur) continue
+      stage.current?.undo(strokes.current.splice(i, 1)[0])
+      break
+    }
+    syncStrokes()
+  }
   const [sizePreview, setSizePreview] = useState<number>()
   const sliderHeld = useRef(false)
   const sizeTimer = useRef<number>(undefined)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
-  const toolSize = mode === 'erase' ? eraserDiameter : diameter
+  const toolSize = grooming ? furSize : mode === 'erase' ? eraserDiameter : diameter
   const radius = brushRadius(toolSize)
   const color = mode === 'erase' ? null : coatPalette[hue][tone]
 
@@ -76,7 +99,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
         if (!stroke.size) return
         strokes.current.push(stroke)
         if (strokes.current.length > 20) strokes.current.shift()
-        setStrokeCount(strokes.current.length)
+        syncStrokes()
       })
       setStatus('ready')
     }).catch(() => {
@@ -100,18 +123,21 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
       const prior = strokes.current
       strokes.current = alternateStrokes.current
       alternateStrokes.current = prior
-      setStrokeCount(strokes.current.length)
+      syncStrokes()
     }
   }
 
   function changeShape(next: Shape, sliding = false) {
     if (status !== 'ready') return
+    gestures.current?.flushTap()
     if (!sliding || slideStart.current) setHistory(previous => [...previous.slice(-19), shape])
     slideStart.current = !sliding
     applyShape(next)
   }
 
   function showSection(next: Section) {
+    gestures.current?.flushTap()
+    setGroomTool(undefined)
     setSection(next)
     stage.current?.focus(next)
   }
@@ -147,7 +173,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
     if (saveLock.current) return
     gestures.current?.prepareSave()
     const coatChanged = JSON.stringify(stage.current?.save()) !== JSON.stringify(initialCoat.current)
-    const detailsChanged = !pet && Boolean(name.trim() || birthday || gender !== 'male')
+    const detailsChanged = name.trim() !== (pet?.name ?? '') || birthday !== (pet?.birthday ?? '') || gender !== (pet?.gender ?? 'male')
     if (step === 'sculpt') {
       setStep('base')
       stage.current?.focus()
@@ -171,14 +197,17 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
       const coat = stage.current.save()
       const breed = coat.shape?.breed ?? previous?.breed ?? '待填写'
       const next: Pet = previous
-        ? { ...previous, breed, coat }
+        ? { ...previous, name: name.trim(), birthday, gender, breed, coat }
         : { id: 'pet-' + crypto.randomUUID(), name: name.trim(), birthday, gender, breed, coat }
       await (previous ? updatePet(next) : addPet(next))
       savedPet.current = next
       if (entry.bindToPlanet) {
         savePartnerBindings(account.id, { ...readPartnerBindings(account.id), petId: next.id })
       }
-      navigate({ name: 'petProfile', petId: next.id, returnTo: entry.returnTo })
+      const back = !pet && entry.returnTo?.name !== 'planetPreview'
+        ? { name: 'home' as const, locate: { kind: 'pet' as const, id: next.id } }
+        : entry.returnTo
+      navigate({ name: 'petProfile', petId: next.id, returnTo: back })
     } catch {
       setSaveError(savedPet.current ? '毛色已保存，关联星球失败，请再次确定。' : '毛色未能保存，请释放本机存储空间后重试。')
     } finally {
@@ -191,14 +220,14 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
     <div className="cat-studio flex min-h-0 flex-1 flex-col text-[#39291f]">
       <TopBar title={step === 'paint' ? '毛色工坊' : '猫咪捏脸'} onBack={goBack} />
       <main className="mx-auto flex w-full max-w-lg min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto px-4 safe-bottom">
-        <div className={`relative -mx-4 min-h-[230px] shrink-0 ${entry ? 'h-[min(42dvh,366px)]' : 'h-[min(47dvh,400px)]'}`} data-testid="cat-studio-stage" data-state={status}>
+        <div className={`relative -mx-4 min-h-[230px] shrink-0 ${step === 'sculpt' && section === '毛发' ? 'h-[min(35dvh,310px)]' : entry ? 'h-[min(42dvh,366px)]' : 'h-[min(47dvh,400px)]'}`} data-testid="cat-studio-stage" data-state={status}>
           <canvas
             key={attempt}
             ref={canvas}
             aria-label="可操作的 3D 猫咪模型"
             className="block size-full touch-none cursor-crosshair select-none"
             onPointerDown={event => {
-              if (!gestures.current?.down(readPointer(event), { radius, color }, step !== 'paint')) return
+              if (!gestures.current?.down(readPointer(event), { radius, color, groom }, step !== 'paint' && !groom)) return
               event.currentTarget.setPointerCapture(event.pointerId)
             }}
             onPointerMove={event => gestures.current?.move(readPointer(event))}
@@ -225,7 +254,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
           )}
           {status === 'ready' && (
             <>
-              <p className="pointer-events-none absolute top-3 left-5 m-0 text-xs text-[#685343]">{step === 'paint' ? '双指旋转/缩放 · 双击回正' : '滑动旋转 · 双指缩放'}</p>
+              <p className="pointer-events-none absolute top-3 left-5 m-0 text-xs text-[#685343]">{grooming ? '单指修毛 · 双指旋转或缩放 · 双击回正' : step === 'paint' ? '双指旋转/缩放 · 双击回正' : '滑动旋转 · 双指缩放'}</p>
               <div className="absolute right-4 bottom-11 flex gap-1.5" aria-label="视角操作" role="group">
                 <button className={toolButton} type="button" aria-label="缩小模型" onClick={() => { gestures.current?.flushTap(); stage.current?.zoom(1.23) }}><ZoomOut size={18} /></button>
                 <button className={toolButton} type="button" aria-label="放大模型" onClick={() => { gestures.current?.flushTap(); stage.current?.zoom(0.81) }}><ZoomIn size={18} /></button>
@@ -236,7 +265,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
         </div>
 
         {step !== 'paint' ? (
-          <SculptPanel shape={shape} disabled={status !== 'ready'} section={step === 'sculpt' ? section : undefined}
+          <SculptPanel grooming={!!grooming} shape={shape} disabled={status !== 'ready'} section={step === 'sculpt' ? section : undefined}
             onSection={showSection} onChange={changeShape} onSlideStart={() => { slideStart.current = true }}
             reset={() => changeShape(validShape(pet?.coat?.shape) ?? initialShape)}
             undo={history.length ? () => {
@@ -245,7 +274,38 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
               applyShape(prior)
               slideStart.current = true
             } : undefined}
-          />
+          >
+            {step === 'sculpt' && section === '毛发' && (
+              <section aria-label="局部修毛" className="mt-1 border-t border-[#946f49]/20 pt-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-sm">局部修毛</strong>
+                  <button type="button" className="flex min-h-10 items-center gap-1 text-xs disabled:opacity-40" disabled={!furCount}
+                    onClick={() => undoBrush(true)}><Undo2 size={15} /> 撤销修毛</button>
+                </div>
+                <div className="grid grid-cols-4 gap-1">
+                  {([['全局调整', undefined], ['毛长笔', 'length'], ['密度笔', 'density'], ['还原笔', 'reset']] as const).map(([label, field]) =>
+                    <button key={label} type="button" className="sculpt-choice text-xs" aria-pressed={field === groomTool}
+                      onClick={() => { gestures.current?.flushTap(); setGroomTool(field) }}>{label}</button>)}
+                </div>
+                {groom && <>
+                  {groom.field !== 'reset' && <label className="flex min-h-10 items-center gap-2 text-xs">
+                    <span className="w-20">{groom.field === 'length' ? '目标毛长' : '目标密度'}</span>
+                    <input type="range" min="0" max="100" aria-label={groom.field === 'length' ? '目标毛长' : '目标密度'} value={groom.value}
+                      className="min-w-0 flex-1 touch-none accent-[#996035]"
+                      onChange={e => (groom.field === 'length' ? setTargetLength : setTargetDensity)(+e.target.value)} />
+                    <span className="w-7 text-right tabular-nums">{groom.value}</span>
+                  </label>}
+                  <label className="flex min-h-10 items-center gap-2 text-xs">
+                    <span className="w-20">修毛笔大小</span>
+                    <input type="range" aria-label="修毛笔大小" value={furSize} min="1" max="100"
+                      className="min-w-0 flex-1 touch-none accent-[#996035]"
+                      onChange={e => { setFurSize(+e.target.value); previewSize(+e.target.value, false) }} />
+                    <span className="w-7 text-right tabular-nums">{furSize}</span>
+                  </label>
+                </>}
+              </section>
+            )}
+          </SculptPanel>
         ) : (
           <>
             <div className="cat-studio-glass cat-studio-tools relative -mt-12 shrink-0 rounded-[1.4rem] px-3 pt-2 pb-1">
@@ -265,12 +325,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
               <section aria-label="画笔设置" className="shrink-0 pb-1">
                 <div className="flex items-center justify-between">
                   <h2 className="m-0 text-sm font-semibold">{mode === 'paint' ? '256 色盘' : '擦除涂色'} <span className="ml-1 text-xs font-normal text-[#685343]">{mode === 'paint' ? '拖动选色' : '恢复底色'}</span></h2>
-                  <button className={toolButton} type="button" aria-label="撤销上一笔" disabled={!strokeCount} onClick={() => {
-                    gestures.current?.flushTap()
-                    const stroke = strokes.current.pop()
-                    if (stroke) stage.current?.undo(stroke)
-                    setStrokeCount(strokes.current.length)
-                  }}><Undo2 size={18} /></button>
+                  <button className={toolButton} type="button" aria-label="撤销上一笔" disabled={!strokeCount} onClick={() => undoBrush(false)}><Undo2 size={18} /></button>
                 </div>
                 {mode === 'paint' && <CoatPalette hue={hue} tone={tone} onHueChange={setHue} onToneChange={setTone} />}
                 <label className="mt-2 flex min-h-10 items-center gap-3 text-sm font-semibold">
@@ -292,7 +347,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
                 </label>
               </section>
             </div>
-            {entry && !pet && (
+            {entry && (
               <section aria-label="猫咪资料" className="cat-studio-glass grid shrink-0 gap-3 rounded-xl p-3 text-sm">
                 <label className="grid min-w-0 gap-1">昵称
                   <input value={name} maxLength={30} placeholder="比如：咪咪" onChange={event => setName(event.target.value)}
@@ -326,6 +381,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
                   setStep('sculpt')
                   showSection(section)
                 } else {
+                  gestures.current?.prepareSave()
                   setStep('paint')
                   stage.current?.focus()
                 }

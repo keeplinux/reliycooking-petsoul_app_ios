@@ -1,6 +1,7 @@
+import type { PlanetTarget } from '../nav'
 export type Placement = { position: number[]; quaternion: number[]; scale: number }
 export type RoutineCheckpoint = { index: number; fraction: number }
-export type PartnerTarget = 'routine-cat' | 'water-station' | 'scenic-cats'
+export type PartnerTarget = PlanetTarget | 'routine-cat' | 'water-station' | 'scenic-cats'
 export type ModelSpec = {
   id: string; role: 'proxy' | 'ground' | 'tree' | 'grass' | 'cat' | 'water' | 'bank' | 'cloud' | 'vegetation' | 'volcanic' | 'polar' | 'facility' | 'landscape' | 'device'
   height?: number
@@ -61,10 +62,17 @@ export type PreviewMetrics = {
   canResumeRoutine: boolean
   routineCatScreen?: number[]
   routineCoatApplied?: boolean
+  residentCount?: number
+  located?: PlanetTarget
+  locatedScreen?: number[]
   waterStationScreen?: number[]
   planetCenterScreen?: number[]
+  volcano?: { visible: boolean; blades: number; flowers: number }
   homeGround?: { blades: number; pebbles: number; bedStones: number }
   waterStationCatScreen?: number[]
+  catsPlaying?: boolean
+  pawPrints?: number
+  riverWard?: 'finger' | 'cat'
   roamingCatPositions?: number[][]
   sceneCatBreeds?: string[]
   waterStationFocused?: boolean

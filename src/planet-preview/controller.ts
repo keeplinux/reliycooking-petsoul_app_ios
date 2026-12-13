@@ -1,9 +1,10 @@
-import { studioPart } from '../cat-studio/studioMesh'
-import { bindStudioLegs } from './catGait'
-import { blueAsset, loadBlue } from '../cat-studio/bluewhite'
-import { sculptFace, sculptPart } from '../cat-studio/sculpt'
-import { validShape } from '../cat-studio/shape'
-import { decodeCatCoat, refineCatMesh } from '../cat-studio/coatGeometry'
+import { createHomeSpin, homeDragAngle } from './homeSpin'
+import { createRiverWard } from './riverWard'
+import { paddedFoot } from '../cat-studio/pads'
+import { loadBlue } from '../cat-studio/bluewhite'
+import { companionModel } from './companionModel'
+import { createResidentDevice } from './residentDevice'
+import type { Pet, Device, PlanetTarget } from '../nav'
 import type { CatCoat } from '../cat-studio/coatData'
 import * as T from 'three'
 import catScale from './cat-scale.json'
@@ -15,6 +16,7 @@ import { createRoamingCats } from './roamingCats'
 import { applyCatBreed, NPC_CAT_BREEDS, ROUTINE_CAT_BREED } from './catBreeds'
 import { createFeltMaterials } from './materials'
 import { createRiverFish } from './riverFish'
+import { createVolcano } from './volcano'
 import { createHomeGround } from './homeGround'
 import { prepareHomeSurfaceDetail } from './homeSurfaceDetail'
 import { createHomeEnvironment } from './homeEnvironment'
@@ -44,6 +46,8 @@ const defaults: PreviewOptions = { wind: true, water: true, paused: false, reduc
 export interface PreviewController {
   setActive(active: boolean): void
   setRoutineCoat(coat?: CatCoat): void
+  setResidents(pets: Pet[], devices: Device[], primary?: string, station?: string): void
+  locate(target?: PlanetTarget): void
   setOptions(options: PreviewOptions): void
   setView(view: 'overview' | 'close' | 'center' | 'side' | 'edge' | 'reset'): void
   face(direction: Direction): void
@@ -79,6 +83,15 @@ export function createPlanetPreview(
   let hasPaintedReadyFrame = false
   let routineCoat: CatCoat | undefined
   let routineCoatApplied = false
+  let createPet: ((coat?: CatCoat) => ReturnType<typeof companionModel>) | undefined
+  let disposeRoutine = () => {}
+  const extras = new Map<string, { root: T.Object3D; dispose(): void; coat?: CatCoat }>()
+  const residents = new Map<string, T.Object3D>()
+  let occupants: T.Object3D[] = []
+  let located: PlanetTarget | undefined
+  const bearing = new T.Vector3()
+  let beforeLocate: { rotation: T.Quaternion; distance: number; zoom: number } | undefined
+  const keyOf = (target: PlanetTarget) => target.kind + ':' + target.id
   let refreshRoutineCoat = () => {}
   let routeActive = true
   const abort = new AbortController()
@@ -106,6 +119,7 @@ export function createPlanetPreview(
   const treeReviewAsset = review === 'close' && look && Object.hasOwn(treeReviewAssets, look) ? treeReviewAssets[look] : undefined
   const bridgeReview = review === 'close' && (look === 'bridge-north' || look === 'bridge-south') ? (look === 'bridge-north' ? 'north' : 'south') : undefined
   const grassReview = review === 'close' && (look === 'grass-hide' || look === 'grass-hide-next')
+  const volcanoReview = review === 'close' && (look === 'volcano' || look === 'volcano-before' || look === 'volcano-live')
   const rockReview = review === 'close' && (look === 'rock-baseline' || look === 'rock-textured' || look === 'rock-back')
   let reviewSeed = 2563
   const reviewRandom = review ? () => {
@@ -154,7 +168,8 @@ export function createPlanetPreview(
   let distance = home ? savedDistance : 10.4, distanceTarget = distance
   const minZoom = home ? .06 : .5
   let zoom = T.MathUtils.clamp(homeView?.zoom ?? 1, minZoom, MAX_ZOOM), zoomTarget = zoom
-  let homeSaveTimer = 0, inertiaX = 0, inertiaY = 0
+  const spin = createHomeSpin(storeHomeCamera)
+  let homeSaveTimer = 0
   let homeTap: { x: number; y: number; at: number; timer: number } | undefined
   const cameraAim = new T.Vector3(), aimTarget = new T.Vector3()
   const homeDolly = new T.Vector3().fromArray(HOME_OPENING_DOLLY)
@@ -172,6 +187,7 @@ export function createPlanetPreview(
   }
   let materialLibrary: ReturnType<typeof createFeltMaterials> | undefined
   let riverFish: ReturnType<typeof createRiverFish>
+  let volcano: ReturnType<typeof createVolcano> | undefined
   let homeGround: ReturnType<typeof createHomeGround>
   let homeRiverCut: ReturnType<typeof createHomeRiverCut> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
@@ -200,14 +216,7 @@ export function createPlanetPreview(
   let twistAngle: number | null = null, twistAccum = 0, twisting = false, twistCount = 0
   const raycaster = new T.Raycaster()
   const pointer = new T.Vector2()
-  const ringMaterial = new T.MeshBasicMaterial({ color: '#f5efd8', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })
-  const ringGeometry = new T.RingGeometry(.075, .081, 48)
-  const ring = new T.Mesh(ringGeometry, ringMaterial)
-  ring.raycast = () => {}
-  ring.visible = false
-  planet.add(ring)
-  geometries.add(ringGeometry)
-  let rippleAt = -Infinity
+  let ward: ReturnType<typeof createRiverWard> | undefined
 
   const emit = () => {
     const rect = renderer.domElement.getBoundingClientRect()
@@ -234,11 +243,14 @@ export function createPlanetPreview(
       canResumeRoutine: !!routineBookmark,
       catScreen: cat ? project(cat, .09) : null,
       routineCatScreen: activity?.kind === 'routine' && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
-      routineCoatApplied,
+      routineCoatApplied, residentCount: residents.size, located,
+      locatedScreen: located && residents.has(keyOf(located))
+        ? project(residents.get(keyOf(located))!, located.kind === 'pet' ? .13 : residents.get(keyOf(located)) === waterStation ? .27 : .085) : undefined,
       waterStationCatScreen: home && !activity && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
-      roamingCatPositions: roamingCats?.positions(),
+      roamingCatPositions: roamingCats?.positions(), catsPlaying: roamingCats?.playing(), ...ward?.stats(),
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
       planetCenterScreen: project(planet, 0),
+      volcano: volcano?.stats,
       homeGround: homeGround && { blades: homeGround.blades, pebbles: homeGround.pebbles, bedStones: homeGround.bedStones },
       waterStationScreen: waterStation?.visible ? project(waterStation, .27) : undefined, waterStationFocused,
       cloudDriftDeg: clouds.length ? Math.round(T.MathUtils.radToDeg(simulationTime * CLOUD_DRIFT) * 1000) / 1000 : undefined,
@@ -438,9 +450,10 @@ export function createPlanetPreview(
     const treeReviewSite = treeReviewModel?.instances?.reduce((front, candidate) =>
       candidate.position[2] > front.position[2] ? candidate : front)
     const isTree = (spec: ModelSpec) => spec.role === 'tree' || spec.id.startsWith('palm_b')
+    const detailedVolcano = world && !treeReviewSite && !(volcanoReview && look === 'volcano-before')
     const specs = treeReviewSite
       ? manifest.models.filter(spec => spec.id === treeReviewAsset || spec.role === 'ground' || spec.role === 'water')
-      : bridgeReview ? manifest.models.filter(spec => !isTree(spec)) : [...manifest.models]
+      : manifest.models.filter(spec => !(bridgeReview && isTree(spec)) && !(detailedVolcano && spec.role === 'volcanic'))
     if (manifest.demoCat) specs.push(manifest.demoCat)
     if (world && manifest.waterStationModel) specs.push(manifest.waterStationModel)
     const loaded = await Promise.all(specs.map(async spec => {
@@ -462,57 +475,35 @@ export function createPlanetPreview(
         const blue = await loadBlue().catch(() => undefined)
         if (disposed) return
         root.visible = false
-        const meshes: { mesh: T.Mesh; source: T.BufferGeometry; defaultGeometry?: T.BufferGeometry }[] = []
-        root.traverse(part => { if (part instanceof T.Mesh) meshes.push({ mesh: part, source: part.geometry }) })
+        const sources: T.BufferGeometry[] = []
+        root.traverse(part => { if (part instanceof T.Mesh) sources.push(part.geometry) })
         if (world && manifest.roamingCats) {
           roamingCats = createRoamingCats(root, manifest.roamingCats, reviewRandom)
           roamingCats.update(simulationTime)
           for (const npc of roamingCats.roots) {
-            npc.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
+            npc.traverse(part => {
+              if (!(part instanceof T.Mesh)) return
+              if (part.name.startsWith('paw')) {
+                const old = part.geometry
+                part.geometry = paddedFoot(old)
+                old.dispose()
+              }
+              geometries.add(part.geometry)
+            })
             planet.add(npc)
           }
           applyCatBreed(root, ROUTINE_CAT_BREED)
           root.traverse(part => { if (part instanceof T.Mesh) geometries.add(part.geometry) })
         }
-        for (const part of meshes) part.defaultGeometry = part.mesh.geometry
-        refreshRoutineCoat = () => {
-          const useStudio = routineCoat?.asset === blueAsset && !!blue && !!validShape(routineCoat.shape)
-          const custom = useStudio || routineCoat?.asset === spec.url
-          routineCoatApplied = custom
-          const shape = custom && validShape(routineCoat?.shape)
-          const colors = decodeCatCoat(routineCoat, useStudio ? blueAsset : spec.url)
-          const studioLegs: T.Mesh[] = []
-          let offset = 0
-          for (const [slot, { mesh, source, defaultGeometry }] of meshes.entries()) {
-            if (mesh.geometry !== source && mesh.geometry !== defaultGeometry) {
-              geometries.delete(mesh.geometry)
-              mesh.geometry.dispose()
-            }
-            mesh.geometry = custom ? source : defaultGeometry!
-            if (shape && mesh.name === 'face') {
-              mesh.geometry = useStudio && blue ? studioPart(blue, slot, shape) : sculptFace(shape)
-              geometries.add(mesh.geometry)
-            } else if (custom && (shape || colors.size) && mesh.name !== 'face') {
-              const refined = useStudio && blue && shape ? studioPart(blue, slot, shape) : refineCatMesh(mesh, colors, offset)
-              mesh.geometry = shape && !useStudio ? sculptPart(mesh.name, refined, shape) : refined
-              if (shape) {
-                if (!useStudio) refined.dispose()
-                const attribute = mesh.geometry.attributes.color
-                const tint = new T.Color()
-                for (let i = 0; i < attribute.count; i++) {
-                  const hex = colors.get(i + offset)
-                  if (hex === undefined) continue
-                  tint.setHex(hex)
-                  attribute.setXYZ(i, tint.r, tint.g, tint.b)
-                }
-              }
-              if (useStudio && slot >= 1 && slot <= 4) studioLegs.push(mesh)
-              offset += mesh.geometry.getAttribute('color').count
-              geometries.add(mesh.geometry)
-            }
-          }
-          if (useStudio) bindStudioLegs(studioLegs)
+        const template = root.clone(true)
+        const routine = companionModel(root, sources, spec.url, blue)
+        createPet = coat => {
+          const model = companionModel(template.clone(true), sources, spec.url, blue)
+          model.apply(coat)
+          return model
         }
+        disposeRoutine = routine.dispose
+        refreshRoutineCoat = () => { routineCoatApplied = routine.apply(routineCoat) }
         refreshRoutineCoat()
         activityCat = createActivityCat(root)
         planet.add(root)
@@ -594,6 +585,7 @@ export function createPlanetPreview(
         }
       }
     }
+    if (detailedVolcano) volcano = createVolcano(planet, motion)
     if (home) updateCamera(0, true)
     const shelterReview = grassReview ? grassShelters[look === 'grass-hide-next' ? 1 : 0] : undefined
     if (bridgeReview && manifest.crossings) {
@@ -673,11 +665,22 @@ export function createPlanetPreview(
       aimTarget.copy(center).applyQuaternion(targetRotation)
       zoomTarget = 1
       updateCamera(0, true)
+    } else if (volcanoReview) {
+      reviewingRiver = true
+      const eye = new T.Vector3(0, -2.6, -5.63)
+      const basis = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye, walkOrigin, new T.Vector3(0, 0, -1)))
+      targetRotation = cameraFacing.clone().multiply(basis.invert())
+      distanceTarget = eye.length()
+      aimTarget.set(0, 0, -3.19).applyQuaternion(targetRotation)
+      zoomTarget = 1
+      updateCamera(0, true)
     } else if (review === 'close') {
       rotatePlanet(0, .14)
       zoomTarget = 1.82
       updateCamera(0, true)
     }
+    ward = createRiverWard(planet, mount)
+    roamingCats?.setWaterProbe(ward.shore)
     stationCatDuration = manifest.waterStationCat?.steps.reduce((seconds, step) => seconds + step.duration, 0) ?? 0
     updateStationCat()
     assetsReady = true
@@ -922,6 +925,110 @@ export function createPlanetPreview(
     aimTarget.set(0, 0, 0)
   }
 
+  function setResidents(pets: Pet[], devices: Device[], primary?: string, station?: string) {
+    if (!home || !createPet || !roamingCats || !waterStation || !activityCat) return
+    const cats: T.Object3D[] = [], units: T.Object3D[] = []
+    residents.clear()
+    function add(target: PlanetTarget, build: () => { root: T.Object3D; dispose(): void }, coat?: CatCoat) {
+      const key = keyOf(target)
+      let model = extras.get(key)
+      if (!model || model.coat !== coat) {
+        model?.root.removeFromParent()
+        model?.dispose()
+        model = { ...build(), coat }
+        extras.set(key, model)
+        model.root.traverse(part => {
+          part.userData.pickKind = 'resident'
+          part.userData.target = target
+        })
+        planet.add(model.root)
+      }
+      residents.set(key, model.root)
+      return model.root
+    }
+    for (const pet of pets) {
+      if (pet.id === primary) residents.set('pet:' + pet.id, activityCat.root)
+      else cats.push(add({ kind: 'pet', id: pet.id }, () => createPet!(pet.coat), pet.coat))
+    }
+    for (const device of devices) {
+      if (device.id === station) residents.set('device:' + device.id, waterStation)
+      else units.push(add({ kind: 'device', id: device.id }, () => createResidentDevice(device.kind, waterStation!)))
+    }
+    for (const [key, model] of extras) {
+      if (residents.get(key) === model.root) continue
+      model.root.removeFromParent()
+      model.dispose()
+      extras.delete(key)
+    }
+    const models = [...cats, ...units]
+    if (models.length !== occupants.length || models.some((model, i) => model !== occupants[i])) {
+      occupants = models
+      roamingCats.setResidents(cats, units, manifest?.waterStationCat?.steps.flatMap(step => step.points) ?? [], waterStation.position)
+    }
+    if (located && !residents.has(keyOf(located))) locate()
+    emit()
+  }
+
+  // Keep a stable viewing bearing while following the model, even as it turns.
+  const eye = new T.Vector3(), radial = new T.Vector3()
+  function trackTarget() {
+    const root = located && residents.get(keyOf(located))
+    if (!root) return
+    radial.copy(root.position).normalize()
+    const pet = located?.kind === 'pet'
+    const size = pet ? .13 * root.scale.x : root === waterStation ? .13 : .085
+    aimTarget.copy(root.position).addScaledVector(radial, size)
+    eye.copy(bearing).projectOnPlane(radial).normalize().multiplyScalar(size * (pet ? 9.3 : 6))
+      .addScaledVector(radial, size * (pet ? 8 : 5.3)).add(aimTarget)
+    distanceTarget = eye.length()
+    targetRotation = walkRotation.setFromRotationMatrix(walkBasis.lookAt(eye, walkOrigin, radial)).invert().premultiply(cameraFacing)
+    aimTarget.applyQuaternion(targetRotation)
+  }
+  function locate(target?: PlanetTarget) {
+    if (!home) return
+    const object = target && residents.get(keyOf(target))
+    if (!object && !beforeLocate) return
+    spin.reset()
+    cancelHomeTap()
+    window.clearTimeout(homeSaveTimer)
+    if (!object) {
+      located = undefined
+      reviewingRiver = false
+      targetRotation = beforeLocate!.rotation
+      distanceTarget = beforeLocate!.distance
+      zoomTarget = beforeLocate!.zoom
+      beforeLocate = undefined
+      clearAim()
+    } else {
+      beforeLocate ??= { rotation: planet.quaternion.clone(), distance, zoom }
+      clearActivity()
+      updateStationCat()
+      located = target
+      reviewingRiver = true
+      bearing.set(.48, 0, 1).applyQuaternion(object.quaternion)
+      trackTarget()
+      if (target?.kind === 'device' && object !== waterStation) {
+        // 设备落点随巡游分区变化。只在定位时检查一次，不依赖上一帧的树木细节档位。
+        planet.updateMatrixWorld(true)
+        const trees = Array.from(lodBatches.values()).filter(batch => batch.tree).flatMap(batch => batch.meshes[0])
+        const sight = new T.Raycaster()
+        const center = planet.localToWorld(object.position.clone().addScaledVector(radial, .085))
+        const origin = new T.Vector3()
+        const preferred = bearing.clone()
+        for (const angle of [0, .85, -.85, 1.6, -1.6, Math.PI]) {
+          bearing.copy(preferred).applyAxisAngle(radial, angle)
+          trackTarget()
+          planet.localToWorld(origin.copy(eye))
+          sight.set(origin, center.clone().sub(origin).normalize())
+          sight.far = origin.distanceTo(center)
+          if (!sight.intersectObjects(trees, false).length) break
+        }
+      }
+    }
+    updateCamera(0, true)
+    emit()
+  }
+
   function frameWalk(position: T.Vector3) {
     zoomTarget = 1
     walkView.copy(position).normalize().addScaledVector(UP, .135)
@@ -1117,7 +1224,6 @@ export function createPlanetPreview(
     planet.updateMatrixWorld(true)
     const hits = raycaster.intersectObjects(planet.children, true)
     const hit = hits.find(h => {
-      if (h.object === ring) return false
       if (h.object.name === 'continents' && homeRiverCut?.contains(planet.worldToLocal(h.point.clone()))) return false
       for (let object: T.Object3D | null = h.object; object && object !== planet; object = object.parent) {
         if (!object.visible) return false
@@ -1130,7 +1236,7 @@ export function createPlanetPreview(
       if (object.userData.pickKind) {
         const kind = object.userData.pickKind as string
         const sceneKind = kind === 'activity-cat' && world ? 'routine-cat' : kind
-        return { kind: sceneKind, point: hit.point }
+        return { kind: sceneKind, point: hit.point, target: object.userData.target as PlanetTarget | undefined }
       }
       object = object.parent
     }
@@ -1143,12 +1249,15 @@ export function createPlanetPreview(
     onMessage('喵～小猫向你打了个招呼。')
     emit()
   }
+  function pickIdentity(hit: ReturnType<typeof pick>) {
+    return hit?.target ? keyOf(hit.target) : hit?.kind ?? null
+  }
   function down(event: PointerEvent) {
     if (event.button !== 0 && event.pointerType === 'mouse') return
-    inertiaX = inertiaY = 0
+    spin.reset(event.timeStamp)
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     renderer.domElement.setPointerCapture(event.pointerId)
-    if (pointers.size === 1) gesture = { x: event.clientX, y: event.clientY, id: event.pointerId, cancelled: false, dragged: false, downKind: pick(event.clientX, event.clientY)?.kind ?? null }
+    if (pointers.size === 1) gesture = { x: event.clientX, y: event.clientY, id: event.pointerId, cancelled: false, dragged: false, downKind: pickIdentity(pick(event.clientX, event.clientY)) }
     else {
       if (gesture) gesture.cancelled = true
       cancelHomeTap()
@@ -1173,6 +1282,7 @@ export function createPlanetPreview(
   }
 
   function stopCameraFraming() {
+    if (located) locate()
     targetRotation = null
     yieldActivityCamera()
     distanceTarget = distance
@@ -1206,7 +1316,7 @@ export function createPlanetPreview(
       } else twistAngle = angle
       if (!pinching) {
         if (Math.abs(pinchDistance - spread) < 4) return
-        stopCameraFraming()
+        if (!located) stopCameraFraming()
         pinching = true
       }
       scaleView(spread / pinchDistance)
@@ -1221,13 +1331,10 @@ export function createPlanetPreview(
         dragCount++
         stopCameraFraming()
       }
-      const factor = Math.PI * .70 / (Math.max(home ? 1 : 200, mount.clientHeight) * Math.max(1, zoom))
+      const factor = (home ? homeDragAngle : Math.PI * .70) / (Math.max(home ? 1 : 200, mount.clientHeight) * Math.max(1, zoom))
       const dx = (event.clientX - previous.x) * factor, dy = (event.clientY - previous.y) * factor
       rotatePlanet(dx, dy)
-      if (home && !options.reducedMotion) {
-        inertiaX = (inertiaX + dx) / 2
-        inertiaY = (inertiaY + dy) / 2
-      }
+      if (home && !options.reducedMotion) spin.sample(dx, dy, event.timeStamp)
     }
   }
   function rotatePlanet(dx: number, dy: number) {
@@ -1242,17 +1349,16 @@ export function createPlanetPreview(
     planet.rotateOnWorldAxis(camera.position.clone().sub(planet.position).normalize(), -angle)
   }
   function activateHit(hit: NonNullable<ReturnType<typeof pick>>) {
-  if (hit.kind === 'cat') greet()
+  if (partners && hit.target) {
+    clickCount++
+    partners.onPick(hit.target)
+  } else if (hit.kind === 'cat') greet()
   else if (partners && (hit.kind === 'routine-cat' || hit.kind === 'water-station' || hit.kind === 'scenic-cats')) {
     clickCount++
     partners.onPick(hit.kind)
   } else if (hit.kind === 'water') {
-    clickCount++; rippleAt = simulationTime
-    const local = planet.worldToLocal(hit.point.clone()), n = local.clone().normalize()
-    ring.position.copy(local).addScaledVector(n, .013)
-    ring.quaternion.setFromUnitVectors(Z, n)
-    ring.visible = true
-    onMessage('溪水泛起一圈小小的涟漪。')
+    clickCount++
+    ward?.tap(planet.worldToLocal(hit.point.clone()))
   } else if (world) {
     const point = planet.worldToLocal(hit.point.clone())
     const island = manifest?.shoreline?.island
@@ -1267,12 +1373,17 @@ export function createPlanetPreview(
     if (!pointers.delete(event.pointerId)) return
     if (pointers.size > 1) pinchDistance = pointerSpread()
     else { twistAngle = null; twistAccum = 0; twisting = false }
-    if (home && (candidate?.dragged || !wasSingle)) storeHomeCameraSoon()
+    if (home && (candidate?.dragged || !wasSingle)) {
+      if (candidate?.dragged && !candidate.cancelled && wasSingle && event.type === 'pointerup' && !options.reducedMotion) {
+        spin.release(event.timeStamp, zoom)
+      } else spin.reset()
+      storeHomeCameraSoon()
+    }
     if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId)
     if (candidate?.id === event.pointerId && !candidate.cancelled && !candidate.dragged && wasSingle && event.type === 'pointerup'
       && Math.hypot(event.clientX - candidate.x, event.clientY - candidate.y) <= 8) {
       const hit = pick(event.clientX, event.clientY)
-      const selection = hit?.kind === candidate.downKind ? hit : null
+      const selection = pickIdentity(hit) === candidate.downKind ? hit : null
       if (home) handleHomeTap(event, selection)
       else if (selection) activateHit(selection)
     }
@@ -1292,7 +1403,8 @@ export function createPlanetPreview(
     const doubleTap = homeTap && at - homeTap.at <= 320 && Math.hypot(x - homeTap.x, y - homeTap.y) <= 32
     cancelHomeTap()
     if (doubleTap) {
-      inertiaX = inertiaY = 0
+      located = beforeLocate = undefined
+      spin.reset()
       clearAim()
       const origin = new T.Quaternion().fromArray(HOME_OPENING_ROTATION)
       targetRotation = origin
@@ -1315,19 +1427,24 @@ export function createPlanetPreview(
     event.preventDefault()
     cancelHomeTap()
     if (!event.deltaY) return
-    inertiaX = inertiaY = 0
+    spin.reset()
     stopCameraFraming()
     scaleView(Math.exp(-event.deltaY * (home ? -Math.log(.95) * .006 : .0013)))
     if (home) storeHomeCameraSoon()
   }
-  function storeHomeCameraSoon() {
-    if (review) return
+  function storeHomeCamera() {
+    if (review || beforeLocate) return
     window.clearTimeout(homeSaveTimer)
-    homeSaveTimer = window.setTimeout(() => {
-      saveView(cameraDirection.clone().multiplyScalar(distanceTarget / homeScale), planet.quaternion, STATION_HOME_VIEW_KEY, zoomTarget)
-    }, 800)
+    saveView(cameraDirection.clone().multiplyScalar(distanceTarget / homeScale), planet.quaternion, STATION_HOME_VIEW_KEY, zoomTarget)
   }
-  const lost = (event: Event) => { event.preventDefault(); contextLost = true; hasPaintedReadyFrame = false; state = 'context-lost'; emit() }
+  function storeHomeCameraSoon() {
+    if (review || beforeLocate) return
+    window.clearTimeout(homeSaveTimer)
+    // Keep the original checkpoint even during longer glides. The stop
+    // callback records the exact final pose on completion or interruption.
+    homeSaveTimer = window.setTimeout(storeHomeCamera, 800)
+  }
+  const lost = (event: Event) => { event.preventDefault(); spin.reset(); contextLost = true; hasPaintedReadyFrame = false; state = 'context-lost'; emit() }
   const restored = () => {
     contextLost = false
     contextRestoreCount++
@@ -1368,7 +1485,7 @@ export function createPlanetPreview(
     pointers.clear(); gesture = null
     pinching = false
     twistAngle = null; twistAccum = 0; twisting = false
-    inertiaX = inertiaY = 0
+    spin.reset()
     requestFrame()
     emit()
   }
@@ -1416,7 +1533,7 @@ export function createPlanetPreview(
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
     lastTime = now; lastRender = now
-    if (!contextLost && !options.paused && !options.reducedMotion && !review) {
+    if (!contextLost && !options.paused && !options.reducedMotion && (!review || (volcanoReview && look === 'volcano-live'))) {
       simulationTime += dt
       if (options.water) waterTime += dt
     }
@@ -1424,21 +1541,17 @@ export function createPlanetPreview(
     motion.windTime.value = options.wind ? simulationTime : windFrozen
     motion.waterTime.value = waterTime
     motion.reduced.value = options.reducedMotion ? 1 : 0
-    updateCamera(dt)
-    if (home && !options.reducedMotion && !pointers.size && Math.hypot(inertiaX, inertiaY) > 1e-5) {
-      const decay = Math.pow(.92, dt * 60)
-      const travel = (1 - decay) / .08
-      rotatePlanet(inertiaX * travel, inertiaY * travel)
-      inertiaX *= decay
-      inertiaY *= decay
-    }
+    updateStationCat()
+    roamingCats?.update(simulationTime)
+    if (located) trackTarget()
+    updateCamera(dt, !!located || options.reducedMotion)
+    if (home && !options.reducedMotion && !pointers.size) spin.advance(dt, rotatePlanet)
     motion.windWorld.value.set(1, 0, .25).normalize().applyQuaternion(planet.quaternion)
     if (homeSample) homeSample.toPlanet.value.setFromMatrix4(planetBasis.makeRotationFromQuaternion(planet.quaternion)).transpose()
+    volcano?.update(camera, options.lowQuality)
     homeGround?.update(camera, mount.clientHeight * camera.projectionMatrix.elements[5] / 2, options.lowQuality)
     const track = activeTrack()
-    updateStationCat()
     riverFish?.update(simulationTime)
-    roamingCats?.update(simulationTime)
     if (track && activityStatus?.phase === 'playing') {
       const progress = activityProgress(track, simulationTime - activityStart)
       if (pauseRoutineOnLanding && (activityIndex !== progress.index || progress.done)) {
@@ -1455,11 +1568,7 @@ export function createPlanetPreview(
     }
     if (head) head.rotation.x = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.5) * .035 + (simulationTime < greetUntil ? Math.sin(simulationTime * 7) * .12 : 0)
     if (tail) tail.rotation.z = options.reducedMotion ? 0 : Math.sin(simulationTime * 1.7) * .12
-    if (ring.visible) {
-      const t = (simulationTime - rippleAt) / 1.4
-      ring.scale.setScalar(.5 + t * 1.6); ringMaterial.opacity = Math.max(0, (1 - t) * .65)
-      if (t > 1) ring.visible = false
-    }
+    ward?.update(camera, simulationTime, activityCat, roamingCats?.cats ?? [], options.reducedMotion)
     if (lodBatches.size) {
       localEye.copy(camera.position)
       planet.worldToLocal(localEye)
@@ -1510,12 +1619,14 @@ export function createPlanetPreview(
       routeActive = active
       visibility()
     },
+    setResidents, locate,
     setRoutineCoat(coat) {
       if (routineCoat === coat) return
       routineCoat = coat
       refreshRoutineCoat()
     },
     setOptions(next) {
+      if (next.reducedMotion) spin.reset()
       if (options.wind && !next.wind) windFrozen = simulationTime
       if (options.lowQuality !== next.lowQuality) {
         for (const mesh of instancedMeshes) if (mesh.name.startsWith('grass_clump')) mesh.count = next.lowQuality ? Math.floor(mesh.instanceMatrix.count * .45) : mesh.instanceMatrix.count
@@ -1607,9 +1718,12 @@ export function createPlanetPreview(
       canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', restored)
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pageshow', visibility)
+      extras.forEach(model => model.dispose())
+      disposeRoutine()
+      volcano?.dispose()
       riverFish?.dispose()
       materialLibrary?.dispose(); sourceMaterials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose())
-      textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ringMaterial.dispose()
+      textures.forEach(t => t.dispose()); images.forEach(image => image.close()); ward?.dispose()
       skyEnvironment?.dispose()
       sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
     },

@@ -1,7 +1,10 @@
 import type { CatCoat } from './cat-studio/coatData'
 import type { RoutineCheckpoint } from './planet-preview/types'
 
+export type PlanetTarget = { kind: 'pet' | 'device'; id: string }
+
 export type PlanetRoute = {
+  locate?: PlanetTarget
   name: 'home' | 'planetPreview'
   layout?: 'world' | 'sample'
   partners?: boolean

@@ -5,6 +5,9 @@ const gridSpacing = .16
 const sampleSpacing = .018
 const catClearance = .119
 const clipMargin = .012
+// Allow for body and tail, rounded turns, play steps and interpolation.
+// The exported surfaces and off-graph bank approaches are checked in tests.
+const iceMargin = .28
 
 function collisionGrid(obstacles) {
   const cells = new Map()
@@ -55,7 +58,7 @@ function surfaceSampler(terrain) {
   }
 }
 
-export function buildRoamingCats(roots, scale, terrain, radiusAt, coast, inWaterway, obstacles, scriptedTracks) {
+export function buildRoamingCats(roots, scale, terrain, radiusAt, coast, inWaterway, obstacles, scriptedTracks, nearIce) {
   const reserved = scriptedTracks.flatMap(track => [...track.steps,...(track.returnSteps??[])].flatMap(step=>
     step.points.flatMap((point,index)=>{
       const position=new Vector3().fromArray(point)
@@ -77,7 +80,7 @@ export function buildRoamingCats(roots, scale, terrain, radiusAt, coast, inWater
   const walkable = point => {
     const normal=point.clone().normalize()
     return normal.z>.09 && normal.dot(coast.island)<.973 && coast.shape(normal).distance>.098 &&
-      !inWaterway(normal,.064) && point.length()>=surfaceHeight(normal)+.001 && clear(point)
+      !inWaterway(normal,.064) && point.length()>=surfaceHeight(normal)+.001 && clear(point) && !nearIce(point,iceMargin)
   }
   for (let row=-18;row<=18;row++) for(let col=-18;col<=18;col++) {
     const x=col*gridSpacing,y=row*gridSpacing,z2=9-x*x-y*y

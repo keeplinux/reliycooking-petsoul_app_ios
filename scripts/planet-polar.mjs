@@ -132,13 +132,35 @@ function block(asset, lod) {
   })
 }
 
+// Project both LODs onto the walking sphere. A raised shelf must block the
+// ground underneath as well as its lip, even on the low side of a cliff.
+function iceFootprint(geometry, site) {
+  const rotation = new T.Quaternion().fromArray(site.quaternion)
+  const center = new T.Vector3().fromArray(site.position)
+  const vertices = geometry.attributes.position
+  const points = Array.from({length:vertices.count}, (_,i) => new T.Vector3()
+    .fromBufferAttribute(vertices,i).multiplyScalar(site.scale).applyQuaternion(rotation).add(center).setLength(3))
+  const box = new T.Box3().setFromPoints(points)
+  const faces = []
+  const indices = geometry.index.array
+  for (let i=0; i<indices.length; i+=3) {
+    const triangle = new T.Triangle(points[indices[i]],points[indices[i+1]],points[indices[i+2]])
+    if (triangle.getArea() > 1e-10) faces.push(triangle)
+  }
+  const hit = new T.Vector3()
+  return (p,margin) => box.distanceToPoint(p) <= margin && faces.some(face =>
+    face.closestPointToPoint(p,hit).distanceToSquared(p) <= margin*margin)
+}
+
 export async function buildPolar(output, shelves, radiusAt, inWaterway) {
   const specs = []
+  const footprints = []
   const sites = Object.fromEntries(['ice_floe_a','ice_floe_b','ice_floe_c','glacier_detail_a','glacier_detail_b'].map(id=>[id,[]]))
   const placement = (id,region,p,rotation,scale=1) => ({id,region,position:p.toArray(),quaternion:rotation.toArray(),scale})
   const radial = (n,a) => new T.Quaternion().setFromUnitVectors(UP,n)
     .multiply(new T.Quaternion().setFromAxisAngle(UP,a))
   async function save(asset, lod, mesh, instances, height) {
+    for (const site of instances) footprints.push(iceFootprint(mesh.geometry,site))
     const name = asset+(lod ? '_lod1' : '')
     const binary = Buffer.from(await new GLTFExporter().parseAsync(mesh,{binary:true}))
     const sha256 = createHash('sha256').update(binary).digest('hex')
@@ -200,5 +222,10 @@ export async function buildPolar(output, shelves, radiusAt, inWaterway) {
     if (!instances.length) throw Error('No polar site for '+id)
     for(const lod of [0,1]) await save(id,lod,block(id,lod),instances,.22)
   }
-  return specs
+  const probe = new T.Vector3()
+  function nearIce(point,margin) {
+    probe.copy(point).setLength(3)
+    return footprints.some(contains => contains(probe,margin))
+  }
+  return {specs,nearIce}
 }

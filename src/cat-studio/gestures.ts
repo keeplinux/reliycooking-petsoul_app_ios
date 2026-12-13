@@ -1,8 +1,9 @@
+import type { Groom } from './fur'
 import type { PaintStroke } from './coat'
 import type { CatStudioStage } from './stage'
 
 type Point = { x: number; y: number }
-type Brush = { radius: number; color: string | null }
+type Brush = { radius: number; color: string | null; groom?: Groom }
 type Pointer = Point & { id: number; type: string; button: number }
 type SingleGesture = { start: Point; brush: Brush; colors: PaintStroke; dragged: boolean; orbit: boolean }
 
@@ -24,7 +25,7 @@ export function createCatStudioGestures(stage: CatStudioStage, record: (stroke: 
   }
 
   function stamp(point: Point, brush: Brush, colors: PaintStroke) {
-    stage.paint(point.x, point.y, brush.radius, brush.color, colors)
+    stage.paint(point.x, point.y, brush.radius, brush.color, colors, brush.groom)
   }
 
   function flushTap() {

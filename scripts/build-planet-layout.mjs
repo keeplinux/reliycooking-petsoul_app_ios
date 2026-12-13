@@ -248,6 +248,7 @@ const stationBack = sampledWalk('walk',[...stationCatPath].reverse(),undefined,.
 const waterStationCat = {scale:sceneCatScale,steps:[stationOut,
   {kind:'turn',points:[stationOut.points.at(-1)],facing:stationBack.facing,duration:.6},
   stationBack,{kind:'turn',points:[stationBack.points.at(-1)],facing:stationOut.facing,duration:.6}]}
+const {specs:polarModels,nearIce} = await buildPolar(path,[parts[2834],parts[2844]],radius,inWaterway)
 const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],sceneCatScale,globe,radius,coastline,inWaterway,[
   ...Object.values(forests).flatMap(instances=>instances.map(site=>({
     position:new T.Vector3().fromArray(site.position),radius:Math.max(.055,site.scale*.13),
@@ -259,7 +260,7 @@ const roamingCats = buildRoamingCats([catRoots[3],catRoots[0],catRoots[4]],scene
   ...crossings.map(site=>({position:new T.Vector3().fromArray(site.center),radius:.17})),
   ...landscape.occupied,
   {position:stationPosition,radius:.17},
-],[...catActivities,waterStationCat])
+],[...catActivities,waterStationCat],nearIce)
 // Project the local relief onto the existing terrain so its edges meet the ground.
 const shelters = new Map(['grass_slope_a','grass_slope_b'].map(asset=>{
   const site=landscape.landforms.find(landform=>landform.asset===asset).instances[0]
@@ -299,7 +300,6 @@ for (const {asset,instances} of landscape.landforms) {
 }
 const catSpec = manifest.models.find(model=>model.id==='cat_a')
 const volcanoModels = await buildVolcano(path,radius)
-const polarModels = await buildPolar(path,[parts[2834],parts[2844]],radius,inWaterway)
 
 // Let the station cat follow each hill's actual surface into the grass and back.
 const blooms=landscape.models.filter(spec=>spec.id.startsWith('flower_')&&spec.lod===0)

@@ -307,7 +307,13 @@ export function createHomeGround(
     update(camera: T.PerspectiveCamera, pixels: number, lowQuality: boolean) {
       fade.value = 1
       view.copy(camera.position).applyQuaternion(inverseRotation.copy(planet.quaternion).invert())
+      const viewLength = view.length()
       for (const { blades, count, center } of batches) {
+        // 转到火山一面时，剔除完全藏在球体背后的首页草簇。
+        if (center.dot(view) < -blades.boundingSphere!.radius * viewLength) {
+          blades.visible = false
+          continue
+        }
         const apparent = pixels * .02 / Math.max(.2, view.distanceTo(center))
         const fraction = T.MathUtils.smoothstep(apparent, 1.35, 3.3)
         blades.count = Math.floor(count * fraction * (lowQuality ? .53 : 1))

@@ -1,7 +1,9 @@
 import { RotateCcw, Undo2 } from 'lucide-react'
 import { bodies, breeds, sections, valueOf, type Section, type Shape } from './shape'
 
-export function SculptPanel({ shape, disabled, section, onSection, onChange, onSlideStart, undo, reset }: {
+export function SculptPanel({ shape, disabled, section, onSection, onChange, onSlideStart, undo, reset, grooming, children }: {
+  grooming?: boolean
+  children?: import('react').ReactNode
   shape: Shape
   disabled: boolean
   section?: Section
@@ -42,11 +44,18 @@ export function SculptPanel({ shape, disabled, section, onSection, onChange, onS
         </>
       ) : (
         <>
-          <div className="mb-1 grid grid-cols-6 gap-0.5">
+          <div className="mb-1 grid grid-cols-7 gap-0.5">
             {(Object.keys(sections) as Section[]).map(key => <button key={key} className="sculpt-choice text-xs"
               aria-pressed={section === key} onClick={() => onSection(key)}>{key}</button>)}
           </div>
-          {sections[section].map(key => (
+          {section === '毛发' && !grooming && (
+            <div className="my-2 flex gap-2" role="group" aria-label="毛长预设">
+              {[18, 85].map((length, i) => <button key={length} type="button" className="sculpt-choice min-h-10 flex-1"
+                aria-pressed={valueOf(shape, '毛发长度') === length}
+                onClick={() => onChange({ ...shape, values: { ...shape.values, 毛发长度: length } })}>{i ? '长毛猫' : '短毛猫'}</button>)}
+            </div>
+          )}
+          {!grooming && sections[section].map(key => (
             <label key={key} className="flex min-h-11 items-center gap-2">
               <span className="w-20 shrink-0 text-xs">{key}</span>
               <input type="range" onDoubleClick={() => {
@@ -61,6 +70,7 @@ export function SculptPanel({ shape, disabled, section, onSection, onChange, onS
               <span className="w-7 text-right text-xs tabular-nums">{valueOf(shape, key)}</span>
             </label>
           ))}
+          {children}
         </>
       )}
     </fieldset>

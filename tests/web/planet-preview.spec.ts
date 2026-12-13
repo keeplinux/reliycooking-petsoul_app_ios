@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { Group } from 'three'
+import { Group, Mesh, Vector3 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { paddedFoot } from '../../src/cat-studio/pads'
+import { pawSurface } from '../../src/planet-preview/pawSurface'
 import { createRoamingCats, roamingGraph } from '../../src/planet-preview/roamingCats'
 import type { Page } from '@playwright/test'
 import type { PreviewManifest, PreviewMetrics } from '../../src/planet-preview/types'
@@ -438,11 +441,18 @@ test('一只行程猫和三只不同品种的NPC猫在大陆上活动', async ({
   expect(initial).toHaveLength(3)
   expect((await metrics(page)).sceneCatBreeds).toEqual(['tabby', 'siamese', 'shorthair', 'cow'])
   await expect.poll(async () => (await metrics(page)).roamingCatPositions).not.toEqual(initial)
-  const moved = (await metrics(page)).roamingCatPositions!
-  moved.forEach(position => {
-    const samples = graph.flatMap(node => node.flatMap(link => link.points))
-    expect(samples.some(sample => Math.hypot(...sample.map((axis, i) => axis - position[i])) < .012)).toBe(true)
-  })
+  // A rounded turn can leave the centreline temporarily. Each cat must
+  // independently reach another authored path sample after it starts moving.
+  const samples = graph.flatMap(node => node.flatMap(link => link.points))
+  const reached = new Set<number>()
+  await expect.poll(async () => {
+    const moved = (await metrics(page)).roamingCatPositions!
+    moved.forEach((position, index) => {
+      if (Math.hypot(...initial[index].map((axis, i) => axis - position[i])) < .012) return
+      if (samples.some(sample => Math.hypot(...sample.map((axis, i) => axis - position[i])) < .012)) reached.add(index)
+    })
+    return reached.size
+  }, { timeout: 12000, intervals: [100, 200, 300] }).toBe(3)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(async () => (await metrics(page)).reducedMotion).toBe(true)
   const frozen = (await metrics(page)).roamingCatPositions
@@ -473,27 +483,150 @@ test('共享巡游网络跨大陆分区，连续换路线时三只猫保持安�
   expect(new Set(config.starts.map(group => regions.get(group[0]))).size).toBe(3)
 
   let closest = Infinity
-  for (let run = 1; run <= 12; run++) {
+  // The last four seeds cover staggered arrivals while a playmate pounces.
+  for (const run of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 185, 364, 708, 816]) {
     let seed = run
     const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
-    const scenario = run <= 6 ? config : { ...config, starts: Array.from({ length: 3 }, () => config.starts[0]) }
+    const scenario = { ...config, starts: [config.starts[run % config.starts.length]] }
     const cats = createRoamingCats(new Group(), scenario, random)
     cats.update(0)
     let previous = cats.positions()
     const traveled = [0, 0, 0]
+    let games = 0, farthest = 0
     for (let frame = 1; frame <= 3600; frame++) {
+      const wasPlaying = cats.playing()
       cats.update(frame / 10)
+      if (!wasPlaying && cats.playing()) games++
       const positions = cats.positions()
       for (let i = 0; i < positions.length; i++) {
         const p = positions[i]
         traveled[i] += Math.hypot(...p.map((axis, j) => axis - previous[i][j]))
         for (let j = i + 1; j < positions.length; j++) {
-          closest = Math.min(closest, Math.hypot(...p.map((axis, k) => axis - positions[j][k])))
+          const distance = Math.hypot(...p.map((axis, k) => axis - positions[j][k]))
+          closest = Math.min(closest, distance)
+          farthest = Math.max(farthest, distance)
         }
       }
       previous = positions
     }
+    expect(games).toBeGreaterThanOrEqual(3)
+    expect(farthest).toBeLessThan(.9)
     expect(Math.min(...traveled)).toBeGreaterThan(8)
   }
   expect(closest).toBeGreaterThan(.24)
+})
+
+test('伙伴独立起停和迈步，转向时脚下持续移动', async ({ request }) => {
+  const manifest: PreviewManifest = await (await request.get('/planet-preview/world.json')).json()
+  const config = manifest.roamingCats!
+  let seed = 41
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+  for (const starts of config.starts) {
+    const group = createRoamingCats(new Group(), { ...config, starts: [starts] }, random)
+    group.update(0)
+    const previous = group.roots.map(root => root.clone())
+    const phases = group.cats.map(cat => cat.contact.phase)
+    const startsAt = group.cats.map(() => -1)
+    let mixed = 0, differentCadence = 0, turns = 0, pivots = 0
+    for (let frame = 1; frame <= 2700; frame++) {
+      group.update(frame / 30)
+      const walking = group.cats.filter(cat => cat.contact.walking).length
+      if (walking > 0 && walking < 3) mixed++
+      const increments: number[] = []
+      group.cats.forEach(({ root, contact }, i) => {
+        const angle = root.quaternion.angleTo(previous[i].quaternion)
+        if (contact.walking) {
+          if (startsAt[i] < 0) startsAt[i] = frame
+          const delta = contact.phase - phases[i]
+          if (delta > 0 && delta < .6) increments.push(delta)
+        }
+        if (!group.playing() && angle > .05) {
+          turns++
+          if (root.position.distanceTo(previous[i].position) < .0001) pivots++
+        }
+        phases[i] = contact.phase
+        previous[i].position.copy(root.position)
+        previous[i].quaternion.copy(root.quaternion)
+      })
+      if (increments.length > 1 && Math.max(...increments) - Math.min(...increments) > .018) differentCadence++
+    }
+    expect(new Set(startsAt).size).toBe(3)
+    expect(Math.min(...startsAt)).toBeGreaterThan(0)
+    expect(mixed).toBeGreaterThan(300)
+    expect(differentCadence).toBeGreaterThan(500)
+    expect(turns).toBeGreaterThan(100)
+    expect(pivots).toBe(0)
+  }
+})
+
+test('轻触河面后显示法阵金字，片刻后自动消退', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, url + '&layout=world&focus=mouth')
+  const label = page.getByTestId('river-ward')
+  await expect(label).toBeHidden()
+  const box = (await page.locator('.planet-lab__canvas canvas').first().boundingBox())!
+  await page.touchscreen.tap(box.x + box.width * .5, box.y + box.height * .5)
+  await expect(label).toBeVisible({ timeout: 1400 })
+  await expect(label).toHaveText('法阵保护中，防止饮用户外水')
+  await expect(label).toBeHidden({ timeout: 4000 })
+})
+
+test('巡游猫的粉色肉垫跟随脚掌落在沙地，探水后退回岸上', async ({ request }) => {
+  const manifest: PreviewManifest = await (await request.get('/planet-preview/world.json')).json()
+  const planet = new Group()
+  const load = async (asset: string) => {
+    const bytes = await (await request.get('/planet-preview/' + asset)).body()
+    return (await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')).scene
+  }
+  for (const spec of manifest.models.filter(s => s.role === 'water' || s.role === 'ground')) {
+    const scene = await load(spec.url)
+    if (spec.placement) {
+      scene.position.fromArray(spec.placement.position)
+      scene.quaternion.fromArray(spec.placement.quaternion)
+      scene.scale.setScalar(spec.placement.scale)
+    }
+    scene.traverse(part => {
+      if (part instanceof Mesh && ['creek_flow', 'estuary_flow'].includes(part.material.name)) {
+        part.userData.pickKind = 'water'
+      }
+    })
+    planet.add(scene)
+  }
+  const surface = pawSurface(planet)
+  const config = manifest.roamingCats!
+  let seed = 133
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+  const cats = createRoamingCats(await load(manifest.demoCat!.url), { ...config, starts: [config.starts[1]] }, random)
+  cats.setWaterProbe(p => {
+    const hit = new Vector3()
+    return surface(p, true, .181, hit) ? hit : undefined
+  })
+  for (const cat of cats.cats) {
+    planet.add(cat.root)
+    for (const paw of cat.contact.paws) {
+      const original = paw!.geometry
+      const geometry = paddedFoot(original)
+      const { color } = geometry.attributes
+      expect(geometry.userData.padIndex).toBeGreaterThanOrEqual(original.attributes.position.count)
+      expect(color.getX(geometry.userData.padIndex)).toBeGreaterThan(color.getY(geometry.userData.padIndex))
+      paw!.geometry = geometry
+    }
+  }
+  let onSand = false, touched = false, withdrew = false
+  const toe = new Vector3(), hit = new Vector3()
+  for (let frame = 0; frame < 600 && !withdrew; frame++) {
+    cats.update(frame / 10)
+    let wet = false
+    for (const cat of cats.cats) {
+      for (const paw of cat.contact.paws) {
+        paw!.getVertexPosition(paw!.geometry.userData.toeIndex, toe)
+        paw!.localToWorld(toe)
+        if (surface(toe, true, .024, hit)) wet = true
+        if (cat.contact.walking && surface(toe, false, .037, hit)) onSand = true
+      }
+    }
+    if (wet) touched = true
+    else if (touched) withdrew = true
+  }
+  expect({ onSand, touched, withdrew }).toEqual({ onSand: true, touched: true, withdrew: true })
 })

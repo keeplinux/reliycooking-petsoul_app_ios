@@ -26,6 +26,57 @@ final class ParityUITests: XCTestCase {
         snapshot("acceptance-03-reset-home")
     }
 
+    func testCompanionManagementAndGrooming() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")
+        app.launch()
+        if app.buttons["登录"].waitForExistence(timeout: 3) { app.buttons["登录"].tap() }
+        try assertPlanetHome(in: app)
+        app.buttons["母舰"].tap()
+        XCTAssertTrue(app.buttons["添加猫咪"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["添加设备"].exists)
+        // Only inspect existing records. Never replace a saved coat in this test.
+        let targets = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "在星球找到"))
+        let cats = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "查看档案 ")).count
+        for index in 0..<min(cats + 1, targets.count) {
+            targets.element(boundBy: index).tap()
+            XCTAssertTrue(app.buttons["结束定位"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1.0)
+            snapshot("resident-\(index)")
+            app.buttons["结束定位"].tap()
+            app.buttons["母舰"].tap()
+            XCTAssertTrue(app.buttons["添加猫咪"].waitForExistence(timeout: 8))
+        }
+        app.buttons["添加猫咪"].tap()
+        let begin = app.buttons["开始捏脸"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 10))
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: begin)], timeout: 20), .completed)
+        begin.tap()
+        func choose(_ label: String) {
+            let choice = app.descendants(matching: .any).matching(identifier: label).firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            choice.tap()
+        }
+        choose("毛发")
+        choose("短毛猫")
+        snapshot("fur-short")
+        choose("长毛猫")
+        snapshot("fur-long")
+        let undo = app.buttons["撤销修毛"]
+        for label in ["毛长笔", "密度笔"] {
+            choose(label)
+            XCTAssertTrue(app.sliders["修毛笔大小"].exists)
+            let model = app.descendants(matching: .any).matching(identifier: "可操作的 3D 猫咪模型").firstMatch
+            model.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.53)).tap()
+            Thread.sleep(forTimeInterval: 0.7)
+            XCTAssertTrue(undo.isEnabled)
+            snapshot(label == "毛长笔" ? "fur-length" : "fur-density")
+            undo.tap()
+            XCTAssertFalse(undo.isEnabled)
+        }
+        app.terminate()
+    }
+
     func testSharedAppNavigationAndPersistence() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.pawlink.petwater")

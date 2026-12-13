@@ -1,24 +1,35 @@
 import { useState } from 'react'
-import { Bell, Brush, ChevronRight, Globe, Info, LogOut, QrCode, Radar, Trash2, TriangleAlert, Wifi } from 'lucide-react'
+import { Bell, Brush, Cat, MapPin, Plus, ChevronRight, Globe, Info, LogOut, QrCode, Radar, Trash2, TriangleAlert, Wifi } from 'lucide-react'
 import { useApp } from '../appContext'
 import { TopBar } from '../components/TopBar'
 import { AvatarBadge } from '../components/AvatarBadge'
 import { payloadFromDevice, statusLabel } from '../provisioning'
-import type { Device } from '../nav'
-import { readPartnerBindings } from '../planet-preview/partners'
+import type { Device, Pet } from '../nav'
+import { readPartnerBindings, savePartnerBindings } from '../planet-preview/partners'
 
 export function SettingsView() {
-  const { navigate, devices, removeDevice, pets, account, updateAccount, signOut } = useApp()
+  const { navigate, devices, removeDevice, pets, removePet, account, updateAccount, signOut } = useApp()
   const notifications = account?.notifications ?? true
   const [deviceToRemove, setDeviceToRemove] = useState<Device | null>(null)
 
-  const version = __APP_VERSION__
-  const openCoatWorkshop = () => {
-    const linked = account && readPartnerBindings(account.id).petId
-    const pet = pets.find(item => item.id === linked) ?? (pets.length === 1 ? pets[0] : undefined)
-    if (pets.length > 1 && !pet) navigate({ name: 'home', partners: true })
-    else navigate({ name: 'petCapture', petId: pet?.id, bindToPlanet: true })
+  const [deleting, setDeleting] = useState<Pet>()
+  const [error, setError] = useState('')
+  const linked = account && readPartnerBindings(account.id).petId
+  const primary = pets.find(p => p.id === linked) ?? pets[0]
+  async function deleteCat(pet: Pet) {
+    try {
+      await removePet(pet.id)
+      if (account && linked === pet.id) {
+        const others = pets.filter(p => p.id !== pet.id)
+        savePartnerBindings(account.id, { ...readPartnerBindings(account.id), petId: others[0]?.id })
+      }
+      setDeleting(undefined)
+    } catch {
+      setError('未能更新档案，请检查本机存储。')
+    }
   }
+  const version = __APP_VERSION__
+  const openCoatWorkshop = () => navigate({ name: 'petCapture', petId: primary?.id, bindToPlanet: !primary })
 
   return (
     <>
@@ -27,6 +38,97 @@ export function SettingsView() {
         <button type="button" onClick={openCoatWorkshop} className="flex w-full items-center gap-3 rounded-lg bg-[#f0e7d7] px-4 py-3 text-left text-sm">
             <Brush size={19} className="text-[#75513b]" /><span className="flex-1">毛色工坊</span><ChevronRight size={17} />
         </button>
+        <section aria-label="猫咪管理" className="rounded-2xl bg-[#f7f2e9] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="m-0 flex items-center gap-2 text-sm font-semibold"><Cat size={18} /> 猫咪管理 <span className="text-xs text-[#8c755e]">{pets.length}</span></h2>
+            <button type="button" className="flex min-h-10 items-center gap-1 text-xs font-semibold text-[#744b2b]"
+              onClick={() => navigate({ name: 'petCapture', bindToPlanet: !pets.length, returnTo: { name: 'home' } })}><Plus size={15} /> 添加猫咪</button>
+          </div>
+          {!pets.length && <p className="mb-1 text-xs text-[#867059]">捏一只猫咪，让它住进星球。</p>}
+          {pets.map(pet => <div key={pet.id} className="flex items-center gap-1 border-t border-[#75513b]/10 py-1">
+            <button type="button" aria-label={'在星球找到' + pet.name} className="flex min-h-14 min-w-0 flex-1 items-center gap-2 text-left"
+              onClick={() => navigate({ name: 'home', locate: { kind: 'pet', id: pet.id } })}>
+              <MapPin size={17} className="shrink-0 text-[#956135]" />
+              <span className="min-w-0"><strong className="block truncate text-sm">{pet.name}</strong>
+                <span className="block truncate text-xs text-[#806c57]">{pet.breed}{primary?.id === pet.id && ' · 行程猫'} · 星球定位</span>
+              </span>
+            </button>
+            <button type="button" aria-label={'查看档案 ' + pet.name} className="min-h-11 px-2 text-xs font-semibold text-[#744b2b]"
+              onClick={() => navigate({ name: 'petProfile', petId: pet.id })}>档案</button>
+            <button type="button" onClick={() => { setDeleting(pet); setError('') }} aria-label={'删除猫咪 ' + pet.name}
+              className="grid size-10 place-items-center text-[#8a7663]"><Trash2 size={16} /></button>
+          </div>)}
+        </section>
+        <section aria-label="设备管理" className="rounded-2xl bg-[#f3f4ee] p-3">
+          <div className="flex items-center justify-between">
+            <h2 className="m-0 flex items-center gap-2 text-sm font-semibold"><Radar size={18} /> 设备管理 <span className="text-xs text-[#69785d]">{devices.length}</span></h2>
+            <button type="button" onClick={() => navigate({ name: 'scan' })} className="flex min-h-10 items-center gap-1 text-xs font-semibold text-[#536545]"><Plus size={15} /> 添加设备</button>
+          </div>
+          {devices.length === 0 ? (
+            <p className="px-3 pb-3 text-sm text-[#171717]/45">暂无设备</p>
+          ) : (
+            devices.map((device) => (
+              <div key={device.id} className="rounded-lg px-3 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button type="button" className="min-w-0 text-left" aria-label={'在星球找到' + device.name + ' ' + device.sn}
+                    onClick={() => navigate({ name: 'home', locate: { kind: 'device', id: device.id } })}>
+                    <span className="flex items-center gap-1 text-sm font-medium"><MapPin size={16} className="shrink-0 text-[#536545]" />{device.name}</span>
+                    <p className="m-0 mt-0.5 text-[11px] text-[#171717]/45">
+                      {device.sn}
+                      {device.wifiSsid ? ` · ${device.wifiSsid}` : ''}
+                    </p>
+                    <span className="text-xs text-[#536545]">星球定位</span>
+                  </button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" className="min-h-11 px-1 text-xs font-medium text-[#536545]" aria-label={'设备详情 ' + device.name} onClick={() => navigate({ name: 'device', deviceId: device.id })}>详情</button>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        device.status === 'bound'
+                          ? 'bg-[#171717]/5 text-[#171717]/55'
+                          : 'bg-amber-100 text-amber-700'
+                      }`}
+                    >
+                      {statusLabel[device.status]}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDeviceToRemove(device)}
+                      aria-label={`解绑 ${device.name}`}
+                      className="grid h-8 w-8 place-items-center rounded-full text-[#171717]/50 hover:bg-[#171717]/8 hover:text-[#171717]"
+                    >
+                      <Trash2 size={17} />
+                    </button>
+                  </div>
+                </div>
+                {device.status === 'unbound' && (
+                  <button
+                    type="button"
+                    onClick={() => navigate({ name: 'scan', expectProductId: device.productId })}
+                    className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#171717]/5 text-xs font-medium hover:bg-[#171717]/10"
+                  >
+                    <QrCode size={14} /> 扫码绑定
+                  </button>
+                )}
+                {device.status === 'pending' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate({
+                        name: 'provision',
+                        payload: payloadFromDevice(device),
+                        source: 'hotspot',
+                      })
+                    }
+                    className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#171717]/5 text-xs font-medium hover:bg-[#171717]/10"
+                  >
+                    <Wifi size={14} /> 手动配网
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </section>
+
         {(import.meta.env.DEV || import.meta.env.VITE_PLANET_PREVIEW === '1') && <section className="rounded-lg bg-[#eef1e6] p-2"><button type="button" onClick={() => navigate({ name: 'planetPreview', layout: 'world' })} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left"><Globe size={19} className="text-[#73825d]" /><span className="flex-1"><span className="block text-sm font-medium">星球预览</span><span className="text-xs text-[#96917e]">看看草原、树林与流动的溪水</span></span><ChevronRight size={17} /></button></section>}
         <section className="rounded-lg p-0">
           <button
@@ -79,72 +181,6 @@ export function SettingsView() {
         </section>
 
         <section className="rounded-lg p-2">
-          <p className="m-0 flex items-center gap-3 px-3 pt-2 pb-1 text-sm font-medium">
-            <Radar size={18} className="shrink-0" /> 探针状态
-          </p>
-          {devices.length === 0 ? (
-            <p className="px-3 pb-3 text-sm text-[#171717]/45">暂无设备</p>
-          ) : (
-            devices.map((device) => (
-              <div key={device.id} className="rounded-lg px-3 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="m-0 text-sm font-medium">{device.name}</p>
-                    <p className="m-0 mt-0.5 text-[11px] text-[#171717]/45">
-                      {device.sn}
-                      {device.wifiSsid ? ` · ${device.wifiSsid}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        device.status === 'bound'
-                          ? 'bg-[#171717]/5 text-[#171717]/55'
-                          : 'bg-amber-100 text-amber-700'
-                      }`}
-                    >
-                      {statusLabel[device.status]}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setDeviceToRemove(device)}
-                      aria-label={`解绑 ${device.name}`}
-                      className="grid h-8 w-8 place-items-center rounded-full text-[#171717]/50 hover:bg-[#171717]/8 hover:text-[#171717]"
-                    >
-                      <Trash2 size={17} />
-                    </button>
-                  </div>
-                </div>
-                {device.status === 'unbound' && (
-                  <button
-                    type="button"
-                    onClick={() => navigate({ name: 'scan', expectProductId: device.productId })}
-                    className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#171717]/5 text-xs font-medium hover:bg-[#171717]/10"
-                  >
-                    <QrCode size={14} /> 扫码绑定
-                  </button>
-                )}
-                {device.status === 'pending' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate({
-                        name: 'provision',
-                        payload: payloadFromDevice(device),
-                        source: 'hotspot',
-                      })
-                    }
-                    className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#171717]/5 text-xs font-medium hover:bg-[#171717]/10"
-                  >
-                    <Wifi size={14} /> 手动配网
-                  </button>
-                )}
-              </div>
-            ))
-          )}
-        </section>
-
-        <section className="rounded-lg p-2">
           <p className="m-0 flex items-center gap-3 px-3 py-3 text-sm font-medium">
             <Info size={18} className="shrink-0" /> 关于
           </p>
@@ -171,6 +207,17 @@ export function SettingsView() {
         </button>
       </main>
 
+      {deleting && <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-6">
+        <section role="alertdialog" aria-label="删除猫咪" className="w-full max-w-sm rounded-3xl bg-[#fffaf2] p-6">
+          <strong>删除「{deleting.name}」？</strong>
+          <p className="my-3 text-sm">档案、捏脸和毛色记录将被永久删除，星球上的这只猫也会移除。</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="flex gap-3">
+            <button className="h-11 flex-1 rounded-xl bg-black/5" onClick={() => setDeleting(undefined)}>取消</button>
+            <button className="h-11 flex-1 rounded-xl bg-[#a63027] text-white" onClick={() => void deleteCat(deleting)}>确认删除</button>
+          </div>
+        </section>
+      </div>}
       {deviceToRemove && (
         <div className="fixed inset-0 z-50 flex flex-col justify-end">
           <button
