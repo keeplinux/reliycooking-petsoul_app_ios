@@ -4,6 +4,7 @@ React + TypeScript + Three.js 统一前端，Capacitor 8 封装原生壳。登�
 
 - 当前只开发 iOS（用户决定 D07，2026-11-25）。Android 与 HarmonyOS 暂停，等 iOS 完成后用同一份 `src/` 直接复刻。
 - 功能现状、待验收项和已知问题见 [项目现状](docs/STATUS.md)。
+- [项目架构图与源码索引](docs/architecture/README.md) · [三页演示 PDF](docs/architecture/Silifield.pdf)
 
 ## 目录
 
@@ -75,7 +76,7 @@ npm run build:harmony     # 需要 DevEco Studio 与 HarmonyOS SDK
 
 - 设备二维码、UUID、AES-GCM 会话和报文分片已定义，BLE 配网在 App 内是真实实现。
 - [饮水舱 Rust 工程与真机联调](firmware/esp32_s3/README.md)已纳入本仓库。已绑定的 iPhone 可关闭蓝牙后在同一 Wi-Fi 控制 ESP32-S3。旧 Arduino 配网参考仍独立保留。
-- [饮水舱 OTA 方案](docs/hardware/WATER_OTA_PLAN.md)包含首次 USB 迁移和后续无线升级设计，尚未部署。
+- [饮水舱 OTA 方案](docs/hardware/WATER_OTA_PLAN.md)记录首次 USB 迁移和局域网无线升级。已在无水路开发板和 iPhone 13 实测，云端发布尚未接入。
 - 协议与待完成边界见 [通信协议](docs/HARDWARE_PROTOCOL_V1.md) 和 [硬件开发资料](docs/hardware/README.md)；`npm run verify:water-protocol` 校验协议样例。
 
 ## 业务边界

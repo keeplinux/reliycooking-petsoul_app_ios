@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>硅宠场域 · 项目架构图</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Huiwen;src:url(../../public/fonts/huiwen-mincho.woff2)}
+*{box-sizing:border-box}body{background:#d4dedc;margin:0;color:#182e30;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:auto}svg.page{display:block;width:100%;margin:22px auto;box-shadow:0 7px 36px #142e3020}
+nav{background:#102f32;position:sticky;top:0;display:flex;justify-content:center;gap:3vw;padding:14px;z-index:1}a{color:#f9e3ae;text-decoration:none;font-size:16px}
+a:hover{text-decoration:underline}svg{scroll-margin-top:64px}text{font-variant-numeric:tabular-nums}
+@media(max-width:760px){main{width:1024px}nav{width:100vw;left:0}}
+@page{size:1440px 900px;margin:0}
+@media print{nav{display:none}body{background:white}svg.page{margin:0;box-shadow:none;break-after:page}svg.page:last-child{break-after:auto}}
+</style>
+<nav><a href="#p1">01　功能</a><a href="#p2">02　数据流</a><a href="#p3">03　UI 设计</a></nav>
+<main></main><script>
+const ink='#143638',paper='#faf8ef',mint='#acf0d3',gold='#f3ca83',teal='#087365',blue='#a6d8ff',muted='#506965',coral='#ffae91',white='#fff'
+const r=(x,y,w,h,c,rx=20,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${rx}" stroke="${s}"/>`
+const t=(x,y,v,size=22,c=ink,b=500,a='start',font='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" font-weight="${b}" text-anchor="${a}" font-family="${font||'inherit'}">${v}</text>`
+const mid=(x,y,v,size,c,b)=>t(x,y,v,size,c,b,'middle')
+const path=(d,c,w=2,extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`
+const circ=(x,y,s,c)=>`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`
+const arrow=(x,y,x2,c)=>path('M'+x+' '+y+'H'+x2+'m-9 -7 9 7 -9 7',c,3)
+const group=(x,y,k,body)=>`<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`
+const pill=(x,y,w,label,bg,fg=ink)=>r(x,y,w,36,bg,18)+mid(x+w/2,y+25,label,18,fg,600)
+function globe(n){
+return `<defs>
+<radialGradient id="o${n}" cx=".32" cy=".21" r=".8"><stop stop-color="#8de4da"/><stop offset=".7" stop-color="#3388a1"/><stop offset="1" stop-color="#135073"/></radialGradient>
+<clipPath id="clip${n}"><circle r="140"/></clipPath></defs>
+<ellipse rx="188" ry="57" transform="rotate(-20)" stroke="#aacfc8" stroke-width="2" fill="none" opacity=".58"/>
+<circle r="140" fill="url(#o${n})"/>
+<g clip-path="url(#clip${n})">
+<path fill="#619d6a" d="M-150 -85 Q-34 -195 100 -116L136 -46Q85 -14 83 10T36 47Q8 49 -5 102L-45 132Q-54 80 -88 58T-145 29Z"/>
+<path fill="#b3d980" d="M-150 -94 Q-34 -200 100 -117L133 -58Q79 -32 79 0T30 35Q0 40 -14 92L-44 116Q-48 66 -84 47T-145 14Z"/>
+<path fill="#fff9da" d="M-120 -91Q-40 -51 -16 -90T85 -105L45 -173H-100Z"/>
+<path d="M-95 -80Q-130 -23 -63 1T-26 53T25 87" stroke="#5bb9cc" stroke-width="13" fill="none"/>
+<path fill="#f4e9bd" d="M54 113Q75 64 149 53L122 101Z"/>
+</g>
+<g stroke="#644831" stroke-width="6"><path d="M-86 -13v32M77 -50v41M44 0v27"/></g>
+${circ(-86,-24,23,'#28836a')+circ(-92,-31,15,'#50b17a')+circ(77,-53,26,'#2b8361')+circ(68,-65,15,'#6ec085')+circ(44,-4,17,'#38845a')}
+<path d="M-177 64Q-93 126 146 -14" fill="none" stroke="#fbe5ad" stroke-width="3"/>
+${circ(144,-13,6,gold)+circ(-166,-82,4,gold)+circ(126,-122,3,white)+circ(174,32,4,mint)}
+<g transform="translate(-21,-43)"><ellipse cx="0" cy="28" rx="35" ry="31" fill="#ede9d8"/>
+<path fill="#576475" d="M-38 -4L-44 -49L-14 -32Q0 -36 14 -32L44 -49L38 -4Q38 32 0 32T-38 -4"/>
+<path fill="#fff9eb" d="M0 -16Q5 5 35 8Q22 33 0 32T-35 8Q-6 6 0 -16"/>
+${[-18,18].map(x=>circ(x,-5,7,gold)+circ(x,-5,4,ink)+circ(x-1,-7,1.4,white)+circ(x,50,10,'#fff9ec')).join('')}
+<path fill="#dd837a" d="M-6 7H6L0 13Z"/></g>`
+}
+function page(n,title,lead,body,foot,dark=false){
+ const fg=dark?paper:ink,sub=dark?'#bdd8d1':muted
+ document.querySelector('main').insertAdjacentHTML('beforeend',`<svg class="page" id="p${n}" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title}">
+ ${r(0,0,1440,900,dark?'#102e33':paper,0)+r(54,34,42,42,ink,11)}
+ <image x="59" y="39" width="32" height="32" href="../../public/brand/gold.png"/>
+ ${t(110,63,'硅宠场域    /    项目架构',21,fg,600)+t(1382,63,'0'+n+'    /    03      ·      2026.12.14',18,sub,500,'end')}
+ ${t(54,145,title,52,fg,500,'start','Huiwen,Songti SC,serif')+t(56,190,lead,23,sub)}
+ ${body}
+ ${path('M56 821H1384',dark?'#395258':'#cfdbd4',1)+t(56,864,foot,19,sub)+t(1384,864,'SILIFIELD    /    iOS',17,sub,600,'end')}
+ </svg>`)
+}
+function block(x,y,k,name,lines,c){
+ return r(x,y,393,158,'#1b4145',23,'#345659')+t(x+23,y+39,k,18,c,700)+t(x+67,y+42,name,26,white,600)+lines.map((v,i)=>t(x+23,y+87+i*34,v,21,'#d5e7df')).join('')
+}
+page(1,'功能  /  一颗星球，四个入口','点猫看档案，点饮水舱看设备。找不到它们时，母舰里的名单可以把视角带回目标。',
+ path('M449 317L565 394M449 524L560 471M991 317L875 394M991 524L880 471','#729997',2,'stroke-dasharray="6 8"')+
+ group(720,409,1.07,globe(1))+mid(720,595,'3D 星球首页',27,paper,600)+mid(720,627,'旋转 · 缩放 · 点选 · 定位',19,mint)+
+ block(56,245,'01','猫咪伙伴',['8 种模板，捏脸、涂色和修毛','档案和星球共用保存的形象'],mint)+
+ block(56,455,'02','探针 · 产品展示',['旋转查看饮水舱，浏览其他产品','购买入口跳转淘宝或京东'],gold)+
+ block(991,245,'03','扫码 · 连接设备',['核对机身码，蓝牙配网','同一 Wi-Fi 下控制和升级'],blue)+
+ block(991,455,'04','母舰 · 集中管理',['管理本机账号下的猫咪和设备','点名称定位，点详情查看或控制'],coral)+
+ r(56,671,1328,118,'#0b2428',22)+
+ [['界面','React + TypeScript'],['三维场景','Three.js + GLB'],['iPhone 原生能力','Capacitor 8 + Swift'],['饮水舱开发板','ESP32-S3 · Rust + ESP-IDF']].map(([a,b],i)=>t(83+i*327,713,a,19,mint,600)+t(83+i*327,755,b,22,paper,600)+(i<3?path('M'+(364+i*327)+' 697v66','#446064',1):'')).join(''),
+ '当前开发平台为 iOS 16 及以上。登录使用演示账号，其他设备以产品展示或占位为主。',true)
+const rows=[
+ ['猫咪造型','保存时','工坊点「确定」','体型、五官、笔迹与毛长','按账号写入本机','localStorage 保存档案','两处读取同一形象','档案预览和星球模型','#c7efdd'],
+ ['首次配网','绑定时','扫码核对设备','板端搜索 2.4 GHz 网络','加密蓝牙下发','手机确认网络并输入密码','联网成功才登记','板端 NVS 保存加密配置','#ffe3b4'],
+ ['日常控制','同一 Wi-Fi','用户点灯光「蓝」','Swift 从钥匙串取绑定信息','加密指令 → 设备','TCP 42831  ·  板端执行','设备回执 → 手机','收到状态后更新按钮','#bedff7'],
+ ['无线升级','手动确认','选择签名固件包','检查型号、版本、签名','加密分块 → 备用区','TCP 42832  ·  板端验签验摘要','重启后回读版本','自检通过才显示升级成功','#ffd6c8']
+]
+page(2,'数据流  /  按下按钮后，谁来确认结果？','从左向右读每一行。猫咪造型保存在手机，设备动作需要开发板回话，升级还要等重启确认。',
+ ['场景','①  用户操作','②  处理与传输','③  最终结果'].map((v,i)=>t([65,280,666,1050][i],248,v,20,muted,600)).join('')+
+ rows.map((a,i)=>{
+ const y=269+112*i
+ return r(56,y,1328,99,white,18,'#e3e6dd')+r(56,y,190,99,a[8],18)+t(77,y+41,a[0],24,ink,600)+t(77,y+75,a[1],18,muted)+
+ [0,1,2].map(j=>t(280+j*384,y+41,a[2+j*2],23,ink,600)+t(280+j*384,y+74,a[3+j*2],19,muted)+(j<2?arrow(598+j*384,y+51,636+j*384,teal):'')).join('')
+ }).join('')+
+ r(56,729,1328,73,ink,18)+t(79,774,'异常时',21,gold,600)+t(184,774,'签名错误拒收',21,white)+t(416,774,'／',21,mint)+t(473,774,'传输中断沿用旧版',21,white)+t(763,774,'／',21,mint)+t(819,774,'新版本确认前复位，自动回到已验证版本',21,white),
+ '前台约每 2 秒查询状态。灯光与 Wi-Fi 通信已实测，液位、流量、饮水统计和抓拍图由固件模拟。')
+function phone(x,content,dark=false){
+ return group(x,236,1,r(0,0,276,526,ink,42)+r(7,7,262,512,dark?'#183e49':white,36)+r(94,16,88,19,ink,10)+
+ content+r(93,500,90,5,dark?white:ink,3))
+}
+const home=phone(581, t(22,73,'硅宠场域',18,gold,600)+r(186,50,66,32,'#355a62',11)+mid(219,72,'扫码',17,white)+
+ group(138,234,.7,globe(3))+mid(138,371,'点猫咪或饮水舱',18,mint)+
+ path('M26 413H250','#5c7980',1)+mid(73,463,'探针',21,white,600)+mid(203,463,'母舰',21,white,600),true)
+const note=(x,y,k,title,lines,c)=>r(x,y,440,144,white,20,'#dde5df')+circ(x+39,y+40,19,c)+mid(x+39,y+47,k,18,ink,700)+t(x+72,y+47,title,24,ink,600)+lines.map((v,i)=>t(x+23,y+89+31*i,v,20,muted)).join('')
+page(3,'UI 设计  /  星球是首页，也是导航','首页保留 3D 场景，功能页按任务展开。回到首页时复用场景，减少重复加载。',
+ path('M496 316H536V433H604M276 389V426m-7 -10 7 10 7 -10M496 681H644M944 316H908V301H834M944 682H904V699H785M944 498H913V472H838','#70a99a',2)+
+ home+path('M581 697H628M857 699H810','#70a99a',2)+
+ note(56,245,'1','点猫咪 → 宠物档案',['查看已保存的形象和资料。','点 3D 形象进入毛色工坊。'],'#c7efdd')+
+ note(56,426,'2','毛色工坊 → 确定',['单指画毛色，双指转动，双击归位。','支持撤销和修毛，离开前提醒保存。'],'#c7efdd')+
+ note(56,607,'3','底部探针 → 产品展示',['滑动转动饮水舱，轻点回正。','选产品和配色，再去外部平台。'],'#ffe3b4')+
+ note(944,245,'4','右上扫码 → 配网',['扫码或从相册识别，核对网络。','成功后登记设备，失败可重试。'],'#bedff7')+
+ note(944,607,'6','底部母舰 → 管理名单',['点猫咪或设备名称，星球转向它。','点详情可以查看档案或设备状态。'],'#ffd6c8')+
+ note(944,426,'5','点饮水舱 → 控制页',['已绑定设备可查状态、控灯和升级。','升级前展示版本，重启后核对结果。'],'#bedff7')+
+ mid(720,795,'首页交互示意 · 非真机截图',17,muted),
+ '视觉语言采用金色标志、汇文明朝体和半透明浮层。三维区域留给手势，重要操作用文字和状态反馈。')
+</script></html>
