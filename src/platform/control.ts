@@ -26,6 +26,7 @@ export type WaterState = {
   lightOverride: string | null
   wifi: string | null
   uptime: number
+  ota?: { board: string; build: number; confirmed: boolean; ready: boolean }
   /** 一键换水阶段：排水中 / 加水中；旧固件不上报 */
   exchange?: 'draining' | 'filling' | null
   /** 设备累计计数；旧固件不上报 */
@@ -205,6 +206,9 @@ function parsePhotoChunk(value: unknown) {
 
 export function readState(raw: WaterState, current: { hourly?: number[]; counters?: WaterCounters }) {
   const state = { ...raw } as WaterState
+  const ota = raw.ota
+  if (!ota || ota.board !== 'water-s3-16-v1' || !Number.isInteger(ota.build) || ota.build < 1 ||
+    ota.build > 2147483647 || typeof ota.ready !== 'boolean' || typeof ota.confirmed !== 'boolean') delete state.ota
   // 仿真关闭时固件不再上报这两段，界面要跟着收起，不能沿用旧值
   const sensors = parseSensors(raw.sensors)
   const intake = parseIntake(raw.intake)

@@ -1,6 +1,18 @@
 mod ble;
 mod lan;
+#[cfg(not(feature = "ota"))]
+mod device_config {
+    include!("device_config.rs");
+    pub fn sn() -> &'static str { DEVICE_SN }
+    pub fn key_hex() -> &'static str { DEVICE_KEY_HEX }
+}
+#[cfg(feature = "ota")]
+#[path = "identity.rs"]
 mod device_config;
+#[cfg(feature = "ota")]
+include!(concat!(env!("OUT_DIR"), "/ota_build.rs"));
+#[cfg(feature = "ota")]
+mod ota;
 mod led;
 mod photo;
 mod proto;
@@ -410,7 +422,7 @@ const WIFI_PROFILE: &str = "wifiProfile";
 const RETRY_INTERVAL: Duration = Duration::from_secs(35);
 
 fn profile_aad() -> String {
-    format!("{}:wifi-profile", device_config::DEVICE_SN)
+    format!("{}:wifi-profile", device_config::sn())
 }
 
 #[inline(never)]
@@ -447,8 +459,16 @@ fn save_profile(profile: &str) -> bool {
 }
 
 #[inline(never)]
-fn reconnect(wifi: &mut EspWifi, started: &mut bool, profile: &str) -> Option<()> {
+fn open_profile(profile: &str) -> Option<Value> {
     let value = proto::open(&ble::load_key()?, &profile_aad(), profile).ok()?;
+    value.get("ssid")?.as_str()?;
+    value.get("password")?.as_str()?;
+    Some(value)
+}
+
+#[inline(never)]
+fn reconnect(wifi: &mut EspWifi, started: &mut bool, profile: &str) -> Option<()> {
+    let value = open_profile(profile)?;
     let ssid = value.get("ssid")?.as_str()?;
     let password = value.get("password")?.as_str()?;
     start_join(wifi, started, ssid, password)
@@ -495,12 +515,18 @@ fn current_ip(wifi: &mut EspWifi, joining: Option<&Joining>) -> Option<String> {
 
 fn main() -> ! {
     esp_idf_svc::sys::link_patches();
+    #[cfg(feature = "ota")]
+    {
+        std::hint::black_box(OTA_MARKER);
+        ota::watch_boot();
+        if !device_config::init() { unsafe { esp_idf_svc::sys::esp_restart() } }
+    }
 
     let peripherals = Peripherals::take().expect("failed to take ESP-IDF peripherals");
 
     // 蓝牙先启动，扫码后立即可被发现；外设初始化在后面。
     let (sender, receiver) = mpsc::channel::<Command>();
-    ble::start(sender.clone());
+    let _ble_ok = ble::start(sender.clone());
 
     // ---- WS2812B LED on GPIO48 ----
     let mut led = Led::new(peripherals.rmt.channel0, peripherals.pins.gpio48)
@@ -652,7 +678,11 @@ fn main() -> ! {
     };
     let mut profile = load_profile(counter_store.as_ref());
     let mut next_retry = Instant::now();
-    lan::start(sender);
+    #[cfg(feature = "ota")]
+    let ota_ok = ota::start(sender.clone());
+    let _lan_ok = lan::start(sender);
+    #[cfg(feature = "ota")]
+    let mut gate = ota::Gate::default();
     let mut wifi_started = false;
     let mut counters = load_counters(counter_store.as_ref());
     let mut sim = sim::Sim::new();
@@ -682,6 +712,16 @@ fn main() -> ! {
     let mut photo_tick: Option<u32> = None;
 
     loop {
+        #[cfg(feature = "ota")]
+        if uptime_ticks == 0 {
+            let safe = pump.stop().is_ok() && bowl_pump.stop().is_ok() && servo.stop().is_ok();
+            ota::confirm(
+                safe && _ble_ok && _lan_ok && ota_ok && ram_only && counter_store.is_some()
+                    && (xl8574_ok || (cfg!(feature = "ota-lab") && simulated)),
+                || profile.as_deref().and_then(open_profile).is_some(),
+            );
+        }
+
         // 每轮按截止时间补足睡眠，外设读写耗时不再把 tick 计时整体拉长。
         let tick_started = Instant::now();
         uptime_ticks += 1;
@@ -714,9 +754,17 @@ fn main() -> ! {
             };
         }
         let alarm = tank_low || dirty_full;
+        #[cfg(feature = "ota")]
+        if alarm || !simulated || state.wifi_ip.is_none() {
+            gate.cancel();
+        }
+        #[cfg(feature = "ota")]
+        let mut locked = gate.locked();
+        #[cfg(not(feature = "ota"))]
+        let locked = false;
 
         // 仿真：净水箱水位低时自动补水，真实设备也是这么做的。
-        if simulated && sim.needs_refill() && !alarm && state.pump_ticks == 0 && state.exchange.is_none() {
+        if !locked && simulated && sim.needs_refill() && !alarm && state.pump_ticks == 0 && state.exchange.is_none() {
             state.pump_ticks = PUMP_DEFAULT_SECONDS * TICKS_PER_SEC;
             pump.start().ok();
             counters.pump_runs += 1;
@@ -745,7 +793,7 @@ fn main() -> ! {
             let key1 = xl8574.read_pin(PIN_KEY_USER1).unwrap_or(false);
             let key2 = xl8574.read_pin(PIN_KEY_USER2).unwrap_or(false);
 
-            if key1 && !key1_prev {
+            if !locked && key1 && !key1_prev {
                 if alarm {
                     println!("[ALARM] 水位告警，禁止供水！");
                     beep(&mut xl8574);
@@ -758,7 +806,7 @@ fn main() -> ! {
                 }
             }
 
-            if key2 && !key2_prev {
+            if !locked && key2 && !key2_prev {
                 let error = apply_action(
                     Action::Drain { open: !state.drain_open },
                     &mut state,
@@ -777,7 +825,7 @@ fn main() -> ! {
             key2_prev = key2;
         } else {
             let pressed = boot_btn.is_low();
-            if pressed && !boot_prev && state.pump_ticks == 0 {
+            if !locked && pressed && !boot_prev && state.pump_ticks == 0 {
                 println!("[INFO] BOOT 按键触发供水，清水泵启动 {PUMP_DEFAULT_SECONDS} 秒");
                 state.pump_ticks = PUMP_DEFAULT_SECONDS * TICKS_PER_SEC;
                 pump.start().ok();
@@ -792,13 +840,28 @@ fn main() -> ! {
         // =====================================================
         while let Ok(command) = receiver.try_recv() {
             match command {
+                #[cfg(feature = "ota")]
+                Command::Upgrade(request) => {
+                    if joining.is_some() || !gate.ready(&state, simulated, alarm) {
+                        let _ = request.send(Err("BUSY"));
+                        continue;
+                    }
+                    if bowl_pump.stop().is_err() || pump.stop().is_err() || servo.stop().is_err() {
+                        let _ = request.send(Err("UNAVAILABLE"));
+                        continue;
+                    }
+                    state.flow_ticks = 0;
+                    save_counters(counter_store.as_ref(), &mut counters);
+                    gate.grant(request);
+                    locked = gate.locked();
+                }
                 Command::Provision {
                     request_id,
                     ssid,
                     password,
                 } => {
                     let sealed = seal_profile(&ssid, &password);
-                    if joining.is_some() || !ram_only || sealed.is_none() ||
+                    if locked || joining.is_some() || !ram_only || sealed.is_none() ||
                         start_join(&mut wifi, &mut wifi_started, &ssid, &password).is_none()
                     {
                         ble::respond_provision(&request_id, &ssid, false, None, Some("设备暂时无法配网，请稍后重试"));
@@ -814,6 +877,10 @@ fn main() -> ! {
                 }
                 Command::Control { request_id, action, reply } => {
                     if reply.as_ref().is_some_and(lan::Reply::expired) {
+                        continue;
+                    }
+                    if locked && !matches!(action, Action::Status) {
+                        acks.push((request_id, Some("正在升级固件，请稍后再试".into()), reply));
                         continue;
                     }
                     if matches!(action, Action::WifiScan) {
@@ -1109,6 +1176,12 @@ fn main() -> ! {
             light,
             uptime_ticks,
         );
+        #[cfg(feature = "ota")]
+        let snapshot = {
+            let mut snapshot = snapshot;
+            snapshot["ota"] = gate.status(&state, simulated, alarm);
+            snapshot
+        };
         let text = snapshot.to_string();
         let changed = last_published.as_deref() != Some(text.as_str());
         heartbeat += 1;

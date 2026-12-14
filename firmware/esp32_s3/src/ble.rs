@@ -4,7 +4,7 @@
 //! CONTROL / STATE 特征，沿用同一套二维码密钥、每次连接重新生成的 challenge 与
 //! AES-256-GCM 信封。密钥与凭据不写日志。
 
-use crate::device_config::{DEVICE_KEY_HEX, DEVICE_PRODUCT, DEVICE_SN};
+use crate::device_config::{key_hex, DEVICE_PRODUCT, sn};
 use crate::proto::{frames, from_hex, open, random_bytes, seal, to_hex, FrameBuffer};
 use esp32_nimble::utilities::mutex::Mutex as NimbleMutex;
 use esp32_nimble::{uuid128, BLEAdvertisementData, BLECharacteristic, BLEDevice, NimbleProperties};
@@ -35,6 +35,8 @@ pub enum Action {
 
 /// 交给主循环的命令；外设只由主循环操作，BLE 回调只入队。
 pub enum Command {
+    #[cfg(feature = "ota")]
+    Upgrade(crate::ota::Request),
     Provision {
         request_id: String,
         ssid: String,
@@ -74,7 +76,7 @@ const ENQUEUE_RETRY_MS: u64 = 20;
 
 /// 解析设备密钥；格式不对时返回 None，由 start() 停用蓝牙，而不是在回调里 panic 造成重启循环。
 pub(crate) fn load_key() -> Option<[u8; 32]> {
-    let bytes = from_hex(DEVICE_KEY_HEX)?;
+    let bytes = from_hex(key_hex())?;
     if bytes.len() != 32 {
         return None;
     }
@@ -165,7 +167,7 @@ fn notify_worker(receiver: Receiver<Outbound>) {
                 ip,
                 error,
             } => {
-                let aad = format!("{}:{}:response", DEVICE_SN, challenge);
+                let aad = format!("{}:{}:response", sn(), challenge);
                 let mut payload = json!({
                     "requestId": request_id,
                     "status": if ok { "connected" } else { "failed" },
@@ -187,7 +189,7 @@ fn notify_worker(receiver: Receiver<Outbound>) {
                 ack,
                 error,
             } => {
-                let aad = format!("{}:{}:state", DEVICE_SN, challenge);
+                let aad = format!("{}:{}:state", sn(), challenge);
                 let payload = json!({ "v": 1, "state": state, "ack": ack, "error": error });
                 if let Ok(raw) = seal(key(), &aad, &payload) {
                     notify(&STATE, &raw);
@@ -199,7 +201,7 @@ fn notify_worker(receiver: Receiver<Outbound>) {
                 networks,
                 error,
             } => {
-                let aad = format!("{}:{}:state", DEVICE_SN, challenge);
+                let aad = format!("{}:{}:state", sn(), challenge);
                 let payload = json!({
                     "v": 1,
                     "scan": { "requestId": request_id, "networks": networks, "error": error },
@@ -215,7 +217,7 @@ fn notify_worker(receiver: Receiver<Outbound>) {
                 value,
                 error,
             } => {
-                let aad = format!("{}:{}:state", DEVICE_SN, challenge);
+                let aad = format!("{}:{}:state", sn(), challenge);
                 let mut payload = json!({ "v": 1, "ack": request_id, "error": error });
                 payload[field] = value;
                 if let Ok(raw) = seal(key(), &aad, &payload) {
@@ -237,7 +239,7 @@ fn new_session() {
     let challenge = to_hex(&random_bytes(16));
     let info = json!({
         "v": 1,
-        "sn": DEVICE_SN,
+        "sn": sn(),
         "productId": DEVICE_PRODUCT,
         "challenge": challenge,
     });
@@ -266,7 +268,7 @@ fn on_config_write(packet: &[u8]) {
         Ok(Some(raw)) => raw,
         _ => return,
     };
-    let aad = format!("{}:{}:request", DEVICE_SN, session.challenge);
+    let aad = format!("{}:{}:request", sn(), session.challenge);
     let Ok(value) = open(key(), &aad, &raw) else {
         return;
     };
@@ -352,7 +354,7 @@ fn on_control_write(packet: &[u8]) {
         Ok(Some(raw)) => raw,
         _ => return,
     };
-    let aad = format!("{}:{}:control", DEVICE_SN, session.challenge);
+    let aad = format!("{}:{}:control", sn(), session.challenge);
     let Ok(value) = open(key(), &aad, &raw) else {
         return;
     };
@@ -463,18 +465,19 @@ pub fn publish_reply(request_id: &str, field: &'static str, value: Value, error:
 }
 
 /// 启动 GATT 服务并开始广播。设备名格式 SF-<SN>，供 App 扫码后自动匹配。
-pub fn start(sender: Sender<Command>) {
+pub fn start(sender: Sender<Command>) -> bool {
     match load_key() {
         Some(bytes) => {
             let _ = KEY.set(bytes);
         }
         None => {
             println!("[ERROR] 设备密钥格式错误（需 64 位十六进制），蓝牙已停用");
-            return;
+            return false;
         }
     }
     *SENDER.lock().unwrap() = Some(sender);
 
+    let mut healthy = true;
     let (outbox, receiver) = mpsc::sync_channel::<Outbound>(OUTBOX_CAPACITY);
     *OUTBOX.lock().unwrap() = Some(outbox);
     if let Err(error) = std::thread::Builder::new()
@@ -482,11 +485,12 @@ pub fn start(sender: Sender<Command>) {
         .stack_size(8192)
         .spawn(move || notify_worker(receiver))
     {
+        healthy = false;
         println!("[ERROR] 蓝牙通知线程启动失败: {error:?}");
     }
 
     let device = BLEDevice::take();
-    let name = format!("SF-{DEVICE_SN}");
+    let name = format!("SF-{}", sn());
     let _ = BLEDevice::set_device_name(&name);
 
     let server = device.get_server();
@@ -523,6 +527,7 @@ pub fn start(sender: Sender<Command>) {
     new_session();
 
     if let Err(error) = server.start() {
+        healthy = false;
         println!("[ERROR] BLE 服务启动失败: {error:?}");
     }
 
@@ -533,12 +538,15 @@ pub fn start(sender: Sender<Command>) {
     let advertising = device.get_advertising();
     let mut guard = advertising.lock();
     if let Err(error) = guard.set_data(&mut advertisement) {
+        healthy = false;
         println!("[ERROR] 广播数据设置失败: {error:?}");
     }
     if let Err(error) = guard.start() {
+        healthy = false;
         println!("[ERROR] 广播启动失败: {error:?}");
     }
     drop(guard);
 
     println!("[INFO] 蓝牙配网与控制已启动：{name}");
+    healthy
 }

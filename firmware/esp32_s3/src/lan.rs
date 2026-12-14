@@ -1,6 +1,6 @@
 //! 一条 TCP 连接只处理一条经过认证的控制命令，配网仍走 BLE。
 use crate::ble::{self, Action, Command};
-use crate::device_config::DEVICE_SN;
+use crate::device_config::sn;
 use crate::proto::{open, random_bytes, seal, to_hex, MAX_MESSAGE};
 use serde_json::{json, Value};
 use std::io::{Read, Write};
@@ -75,7 +75,7 @@ fn handle(mut socket: TcpStream, key: &[u8; 32], sender: &Sender<Command>) -> Op
     let challenge = to_hex(&random_bytes(16));
     socket.write_all(format!("{challenge}\n").as_bytes()).ok()?;
     let raw = read_line(&mut socket)?;
-    let aad = format!("{DEVICE_SN}:{challenge}:lan-control");
+    let aad = format!("{}:{challenge}:lan-control", sn());
     let value = open(key, &aad, &raw).ok()?;
     let id = value.get("requestId")?.as_str()?;
     if id.is_empty() || id.len() > 64 {
@@ -97,7 +97,7 @@ fn handle(mut socket: TcpStream, key: &[u8; 32], sender: &Sender<Command>) -> Op
         })
         .ok()?;
     let response = rx.recv_timeout(EXEC_TIMEOUT).ok()?;
-    let aad = format!("{DEVICE_SN}:{challenge}:lan-state");
+    let aad = format!("{}:{challenge}:lan-state", sn());
     let mut raw = seal(key, &aad, &response).ok()?;
     if raw.len() > 8192 {
         return None;
@@ -106,16 +106,20 @@ fn handle(mut socket: TcpStream, key: &[u8; 32], sender: &Sender<Command>) -> Op
     socket.write_all(raw.as_bytes()).ok()
 }
 
-pub fn start(sender: Sender<Command>) {
+pub fn start(sender: Sender<Command>) -> bool {
     let Some(key) = ble::load_key() else {
-        return;
+        return false;
     };
+    #[cfg(feature = "ota")]
+    let (ready, listening) = mpsc::sync_channel(1);
     let worker = thread::Builder::new()
         .name("water-lan".into())
         .stack_size(16384);
     if worker
         .spawn(move || loop {
             if let Ok(listener) = TcpListener::bind(("0.0.0.0", PORT)) {
+                #[cfg(feature = "ota")]
+                let _ = ready.try_send(());
                 while let Ok((socket, _)) = listener.accept() {
                     let _ = handle(socket, &key, &sender);
                 }
@@ -125,5 +129,11 @@ pub fn start(sender: Sender<Command>) {
         .is_err()
     {
         println!("[WARN] 局域网控制线程启动失败");
+        return false;
     }
+    #[cfg(feature = "ota")]
+    if listening.recv_timeout(Duration::from_secs(3)).is_err() {
+        return false;
+    }
+    true
 }

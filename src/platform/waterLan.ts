@@ -3,13 +3,20 @@ import type { QrPayload } from '../nav'
 import { photoReader, readState, type ControlAction, type StateMessage, type WaterCounters, type WaterState } from './control'
 
 type Owner = { account: string; sn: string }
+type Transfer = Owner & { session: string }
+type Progress = { session: string; offset: number; size: number }
+export type Firmware = { board: string; build: number; size: number; sha256: string }
 type Bridge = {
+  pickOTA(options: Transfer): Promise<Firmware>
+  startOTA(options: Transfer): Promise<void>
+  addListener(event: 'otaProgress', listener: (value: Progress) => void): Promise<{ remove(): Promise<void> }>
   remember(options: Owner & { ip: string; token: string }): Promise<{ created: boolean }>
   forget(options: Owner): Promise<void>
   request(options: Owner & { session: string; command: ControlAction }): Promise<StateMessage>
   cancel(options: { session: string }): Promise<void>
 }
 const plugin = registerPlugin<Bridge>('WaterLAN')
+export type UpgradeBridge = Omit<Bridge, 'remember' | 'forget'>
 export const supportsLan = () => Capacitor.getPlatform() === 'ios'
 // 同一时间只有一笔绑定能写入钥匙串，取消清理完成后才处理下一笔。
 let writes = Promise.resolve()
@@ -97,4 +104,46 @@ export function createLanControl(owner: Owner, bridge: Pick<Bridge, 'request' | 
     }, 2000)
   }
   return { connectControl, disconnectControl, sendControl, ...photoReader(sendControl) }
+}
+
+// 文件和进度只属于本次选择。提交后即使应答丢失也只查状态，绝不重发。
+export function createUpgrade(owner: Owner, bridge: UpgradeBridge = plugin) {
+  const transfer = { ...owner, session: crypto.randomUUID() }
+  const statusSession = crypto.randomUUID()
+  let closed = false
+
+  async function status() {
+    const reply = await bridge.request({ ...owner, session: statusSession, command: { action: 'status' } })
+    if (reply.error || !reply.state) throw { code: 'UNREACHABLE' }
+    return readState(reply.state, {}).ota
+  }
+
+  async function start(target: Firmware, progress: (offset: number) => void) {
+    const ota = await status()
+    if (closed) throw { code: 'CANCELLED' }
+    if (!ota || ota.board !== target.board) throw { code: 'UNAVAILABLE' }
+    if (ota.build >= target.build) throw { code: 'VERSION' }
+    if (!ota.confirmed || !ota.ready) throw { code: 'BUSY' }
+    const handle = await bridge.addListener('otaProgress', event => {
+      if (!closed && event.session === transfer.session && event.size === target.size &&
+        Number.isInteger(event.offset) && event.offset >= 0 && event.offset <= target.size) progress(event.offset)
+    })
+    try {
+      if (closed) throw { code: 'CANCELLED' }
+      await bridge.startOTA(transfer)
+    } catch (error) {
+      if ((error as { code?: string })?.code !== 'COMMIT_UNKNOWN') throw error
+    } finally {
+      await handle.remove().catch(() => {})
+    }
+  }
+
+  function close() {
+    if (closed) return
+    closed = true
+    void bridge.cancel({ session: transfer.session }).catch(() => {})
+    void bridge.cancel({ session: statusSession }).catch(() => {})
+  }
+
+  return { pick: () => bridge.pickOTA(transfer), start, status, close }
 }

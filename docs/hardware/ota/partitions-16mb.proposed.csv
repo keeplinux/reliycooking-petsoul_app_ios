@@ -1,4 +1,4 @@
-# 设计验证用，未启用。需搭配经过验证的回滚引导程序及不含设备密钥的恢复固件。
+# 实验板 OTA 布局，仅配合启用回退的引导程序和分离身份的固件。
 # Name,    Type, SubType, Offset,   Size,     Flags
 nvs,       data, nvs,     0x9000,   0x6000,
 phy_init,  data, phy,     0xf000,   0x1000,

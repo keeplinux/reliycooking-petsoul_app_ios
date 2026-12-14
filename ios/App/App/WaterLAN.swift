@@ -3,6 +3,8 @@ import CryptoKit
 import Foundation
 import Network
 import Security
+import UIKit
+import UniformTypeIdentifiers
 
 class WaterBridgeController: CAPBridgeViewController {
     override func capacitorDidLoad() {
@@ -10,10 +12,12 @@ class WaterBridgeController: CAPBridgeViewController {
     }
 }
 
-private extension Data {
+extension Data {
     init?(hex: String) {
         let bytes = Array(hex.utf8)
-        guard bytes.count.isMultiple(of: 2) else { return nil }
+        guard bytes.count.isMultiple(of: 2), bytes.allSatisfy({
+            (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0)
+        }) else { return nil }
         self.init()
         for i in stride(from: 0, to: bytes.count, by: 2) {
             guard let value = UInt8(String(decoding: bytes[i...i+1], as: UTF8.self), radix: 16) else { return nil }
@@ -23,17 +27,40 @@ private extension Data {
     var hex: String { map { String(format: "%02x", $0) }.joined() }
 }
 
+func waterLANParameters() -> NWParameters {
+    let options = NWParameters.tcp
+    options.requiredInterfaceType = .wifi
+    // 局域网地址走直连，避免本机代理将连接重定向到回环接口。
+    options.preferNoProxies = true
+    return options
+}
+
 // 凭据只从已确认的配网会话写入。原生控制接口不向 Web 层返回密钥。
 @objc(WaterLAN)
 public class WaterLAN: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "WaterLAN"
     public let jsName = "WaterLAN"
-    public let pluginMethods = ["remember", "forget", "request", "cancel"].compactMap {
+    public let pluginMethods = ["remember", "forget", "request", "cancel", "pickOTA", "startOTA"].compactMap {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
     private let queue = DispatchQueue(label: "com.pawlink.waterLAN")
     private var pending: [String: WaterExchange] = [:]
+
+    private var selection: OTASelection?
+    private var transfer: WaterOTA?
+    // 逐帧确认可能超过系统自动锁屏时限。仅在传包时保持亮屏，结束后恢复原设置。
+    @MainActor private var previousIdleTimer: Bool?
+    @MainActor private func keepAwake(_ enabled: Bool) {
+        let app = UIApplication.shared
+        if enabled {
+            previousIdleTimer = app.isIdleTimerDisabled
+            app.isIdleTimerDisabled = true
+        } else if let previousIdleTimer {
+            app.isIdleTimerDisabled = previousIdleTimer
+            self.previousIdleTimer = nil
+        }
+    }
 
     private func query(_ call: CAPPluginCall) -> [String: Any]? {
         guard let account = call.getString("account"), !account.isEmpty, account.utf8.count <= 256,
@@ -75,31 +102,173 @@ public class WaterLAN: CAPPlugin, CAPBridgedPlugin {
         guard let id = call.getString("session") else { return call.reject("无效会话") }
         queue.async {
             self.pending[id]?.finish(nil)
+            if let selection = self.selection, selection.session == id {
+                self.selection = nil
+                selection.cancel()
+                self.transfer?.interrupt("CANCELLED")
+            }
             call.resolve()
         }
     }
 
+    private func binding(_ selector: [String: Any]) -> (IPv4Address, SymmetricKey)? {
+        var query = selector
+        query[kSecReturnData as String] = true
+        var value: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &value) == errSecSuccess,
+              let data = value as? Data, data.count == 36, let host = IPv4Address(Data(data.prefix(4)))
+        else { return nil }
+        return (host, SymmetricKey(data: data.suffix(32)))
+    }
+
+    @objc func pickOTA(_ call: CAPPluginCall) {
+        guard let selector = query(call), let identity = selector[kSecAttrAccount as String] as? String,
+              let session = call.getString("session"), UUID(uuidString: session) != nil
+        else { return call.reject("无效升级会话", "INVALID") }
+        queue.async {
+            guard self.transfer == nil, self.selection?.choosing != true else {
+                return call.reject("正在升级或选包", "BUSY")
+            }
+            guard self.binding(selector) != nil else {
+                return call.reject("请重新扫码配网", "NO_BINDING")
+            }
+            let selection = OTASelection(session: session, identity: identity, call: call)
+            self.selection = selection
+            DispatchQueue.main.async { [self, selection] in
+                selection.present(on: self.bridge?.viewController) { [weak self, weak selection] url, error in
+                    guard let self, let selection else { return }
+                    self.queue.async {
+                        guard self.selection === selection else { return }
+                        guard let url else {
+                            self.selection = nil
+                            return selection.reject(error)
+                        }
+                        do {
+                            let package = try WaterPackage.load(url)
+                            selection.accept(package)
+                        } catch {
+                            self.selection = nil
+                            selection.reject("INVALID")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @objc func startOTA(_ call: CAPPluginCall) {
+        guard let selector = query(call), let identity = selector[kSecAttrAccount as String] as? String,
+              let sn = call.getString("sn"), let session = call.getString("session")
+        else { return call.reject("无效升级会话", "INVALID") }
+        queue.async {
+            guard self.transfer == nil else { return call.reject("正在升级", "BUSY") }
+            guard let selection = self.selection, selection.session == session,
+                  selection.identity == identity, let package = selection.package
+            else { return call.reject("请重新选择升级包", "INVALID") }
+            guard let (host, key) = self.binding(selector) else {
+                return call.reject("请重新扫码配网", "NO_BINDING")
+            }
+            let job = WaterOTA(host: host, key: key, sn: sn, queue: self.queue, package: package) { offset in
+                self.notifyListeners("otaProgress", data: [
+                    "session": session, "offset": offset, "size": package.image.count
+                ])
+            }
+            self.transfer = job
+            DispatchQueue.main.async { self.keepAwake(true) }
+            job.run { error in
+                DispatchQueue.main.async { self.keepAwake(false) }
+                self.transfer = nil
+                self.selection = nil
+                if let error { return call.reject("升级传输未确认", error) }
+                call.resolve()
+            }
+        }
+    }
+
     @objc func request(_ call: CAPPluginCall) {
-        guard var selector = query(call), let sn = call.getString("sn"),
+        guard let selector = query(call), let sn = call.getString("sn"),
               let session = call.getString("session"), UUID(uuidString: session) != nil,
               let action = call.getObject("command"), let name = action["action"] as? String,
               ["status", "light", "pump", "drain", "flow", "exchange", "photoList", "photo", "sim"].contains(name)
         else { return call.reject("无效请求") }
-        selector[kSecReturnData as String] = true
         queue.async {
-            var value: CFTypeRef?
-            guard SecItemCopyMatching(selector as CFDictionary, &value) == errSecSuccess,
-                  let data = value as? Data, data.count == 36, let host = IPv4Address(Data(data.prefix(4))) else {
+            guard let (host, key) = self.binding(selector) else {
                 return call.reject("请重新扫码配网，启用局域网控制", "NO_BINDING")
             }
             guard self.pending[session] == nil else { return call.reject("设备忙") }
-            let job = WaterExchange(host: host, key: SymmetricKey(data: data.suffix(32)), sn: sn, queue: self.queue)
+            let job = WaterExchange(host: host, key: key, sn: sn, queue: self.queue)
             self.pending[session] = job
             job.run(action) { response in
                 self.pending[session] = nil
                 guard let response else { return call.reject("未收到局域网设备的有效回执", "UNREACHABLE") }
                 call.resolve(response)
             }
+        }
+    }
+}
+
+private final class OTASelection: NSObject, UIDocumentPickerDelegate {
+    let session: String
+    let identity: String
+    private var call: CAPPluginCall?
+    private(set) var package: WaterPackage?
+    var choosing: Bool { call != nil }
+
+    // 仅主线程访问选择器及其回调。
+    private weak var picker: UIDocumentPickerViewController?
+    private var picked: ((URL?, String) -> Void)?
+
+    init(session: String, identity: String, call: CAPPluginCall) {
+        self.session = session
+        self.identity = identity
+        self.call = call
+    }
+
+    func present(on controller: UIViewController?, completion: @escaping (URL?, String) -> Void) {
+        guard let controller, controller.presentedViewController == nil, controller.view.window != nil
+        else { return completion(nil, "BUSY") }
+        #if DEBUG
+        // 真机联调只替换文件来源，仍需经用户界面的选包、验签、版本检查和确认。
+        if let value = ProcessInfo.processInfo.environment["WATER_OTA_TEST_BUILD"],
+           let build = Int32(value), build > 0 {
+            let file = URL.cachesDirectory.appendingPathComponent("Water-\(build).waterota")
+            return completion(file, "INVALID")
+        }
+        #endif
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
+        self.picker = picker
+        picked = completion
+        picker.delegate = self
+        controller.present(picker, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        picked?(urls.first, "INVALID")
+        picked = nil
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        picked?(nil, "CANCELLED")
+        picked = nil
+    }
+
+    func accept(_ package: WaterPackage) {
+        self.package = package
+        let header = package.header
+        call?.resolve(["board": header.board, "build": header.build, "size": header.size, "sha256": header.sha256])
+        call = nil
+    }
+
+    func reject(_ code: String) {
+        call?.reject("未能选取有效升级包", code)
+        call = nil
+    }
+
+    func cancel() {
+        reject("CANCELLED")
+        DispatchQueue.main.async {
+            self.picked = nil
+            self.picker?.dismiss(animated: true)
         }
     }
 }
@@ -118,11 +287,7 @@ private final class WaterExchange {
         self.key = key
         self.sn = sn
         self.queue = queue
-        let options = NWParameters.tcp
-        options.requiredInterfaceType = .wifi
-        // 局域网地址走直连，避免本机代理将连接重定向到回环接口。
-        options.preferNoProxies = true
-        self.link = NWConnection(host: .ipv4(host), port: 42831, using: options)
+        self.link = NWConnection(host: .ipv4(host), port: 42831, using: waterLANParameters())
     }
 
     func finish(_ response: [String: Any]?) {

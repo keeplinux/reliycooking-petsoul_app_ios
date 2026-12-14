@@ -1,8 +1,40 @@
 # 宠物饮水舱无线固件升级方案
 
-状态为方案评审。现行 [Rust 工程](../../firmware/esp32_s3/README.md)支持扫码配网和局域网控制，尚无升级命令、签名发布服务或 App 升级页面。本文的分区表只用于离线校验。开发板保持现有固件。
+## 已实现的实验板版本
 
-## 先交付什么
+适用范围为无实体水路、开启仿真的 ESP32-S3 16 MiB 开发板。已通过 USB 迁移。手机在「母舰 → 已配网的宠物饮水舱 → 固件升级」导入「文件」里的 .waterota，核对版本和大小后确认。设备需空闲无告警，手机保持同一 Wi-Fi 和 App 前台。传输中可以取消，提交后只查询状态。若重启超过 90 秒，返回控制页核对版本。设备地址变化时仍需重新扫码。当前不提供互联网发布、更新说明或历史回退原因。
+
+在仓库根目录执行下列命令。将 N 换成未使用的更高构建号。仅实验板使用 ota-lab，允许在未接 XL8574 且开启仿真时执行自检。正式硬件需单独分配型号、密钥和自检条件。
+
+```sh
+bash scripts/build-water-ota.sh N
+node scripts/sign-water-ota.mjs N
+node scripts/verify-water-integration.mjs
+```
+
+签名脚本读取仓库外 WATER_SIGNING_KEY 指定的 P-256 私钥，默认路径为 ~/.config/petsoul-ota/lab-p256.pem。仅将 .build/water-ota/N/Water-N.waterota 送到手机。App 与固件固定同一[公钥](../../firmware/esp32_s3/ota-public.hex)。[完整协议](../tasks/T-20261214-01-ota.md)中，42831 保留控制和查询，42832 每帧加密并回执。设备在写入前检查签名，写完回读整包摘要，核验后才切换。保存的配网信息可解密、必要服务和执行器检查通过才确认。路由器暂时离线不会导致回退。
+
+### 仅用于真机调试的文件导入
+
+普通启动使用系统文件选择器。升级包在 Mac 上时，先通过隔空投送存入手机「文件」，App 不会列出电脑上的包。也可以对已授权的无水路实验板，用 Xcode 调试版将签名文件复制到 App 私有缓存，再指定同一构建号启动。以下命令只复制文件，不会发起升级。请先设置 IOS_DEVICE_ID 和 N。
+
+```sh
+xcrun devicectl device copy to --device "$IOS_DEVICE_ID" --domain-type appDataContainer \
+  --domain-identifier com.pawlink.petwater --source ".build/water-ota/$N/Water-$N.waterota" \
+  --destination "Library/Caches/Water-$N.waterota"
+```
+
+Xcode 启动环境变量 WATER_OTA_TEST_BUILD 设置为该数字，或在专用 XCUITest 中传入同名 launchEnvironment。仍需在控制页点「固件升级 → 选择升级包」，核对当前和目标版本，再点「确认升级」。测试期间只替换文件来源，签名、设备互锁及确认流程相同。正式构建不编译此入口。不要将自动点确认的脚本放进日常真机回归套件。
+
+### 旧板迁移和恢复
+
+[迁移准备工具](../../scripts/prepare-water-migration.py)只处理原单区实验板。先逐机确认芯片、容量、加密和安全启动状态、授权、旧分区和完整备份。在 ESP-IDF 5.3 Python 环境中，基线构建号 1 生成后执行 `python3 scripts/prepare-water-migration.py <仓库外私有目录中的整板备份路径>`。每次用新目录。工具对比本地身份、验证备份和加密副本，生成私有身份和启动数据，不烧录。密钥文件在该目录的上一级，须和备份分开保管。可用[离线恢复工具](../../scripts/verify-water-backup.py)执行 `python3 scripts/verify-water-backup.py <备份目录> <恢复密钥文件>`。末尾可追加仓库外私有目录下的新文件路径，输出明文镜像供受控恢复。完成烧录及恢复校验后清理明文原始备份、恢复副本及 identity.bin。恢复密钥和签名私钥用途不同，均需另行离线保管。工具不会操作串口。
+
+本次实验板由 USB 直接初始化 A 为有效基线，factory 保留相同程序，恢复时仍需 USB。保留原 NVS，未启用 Flash 加密，物理访问仍可读取身份。严禁在已迁移板上再刷单区表。
+
+## 后续发布设计与验收目标
+
+下文为完整目标，含尚未实现的发布服务、恢复程序与量产安全要求。
 
 优先支持 **iPhone 选择签名包，在家庭 Wi-Fi 内更新**。联调无需部署云服务或开启蓝牙。正式发布时增加 **饮水机通过 HTTPS 自行下载**。两种模式共用固件包、签名验证、分区写入、开机自检和升级记录。
 
@@ -15,7 +47,7 @@
 
 ## 第一次需用 USB 迁移
 
-当前板为 ESP32-S3、16 MiB Flash、DIO、80 MHz。[现行分区表](../../firmware/esp32_s3/partitions.csv)只有 3 MiB 的 factory 应用区，当前应用镜像约 1.62 MiB。固件还依赖每台设备独有的 `device_config.rs`，直接分享现有二进制会暴露设备凭据。**必须先拆分设备身份，再制作通用升级包。**
+迁移前的开发板为 ESP32-S3、16 MiB Flash、DIO、80 MHz。[旧分区表](../../firmware/esp32_s3/partitions.csv)只有 3 MiB 的 factory 应用区，当前应用镜像约 1.62 MiB。固件还依赖每台设备独有的 `device_config.rs`，直接分享现有二进制会暴露设备凭据。**必须先拆分设备身份，再制作通用升级包。**
 
 1. 先在备用板验证。核对芯片及 Flash 参数、旧版程序、原机身码和 NVS 可恢复性。备份按设备加密保管，不上传到仓库或发布站。现有序列号、配网密钥和 Wi-Fi 配置的解密方式需兼容，避免用户重新绑定。
 2. 经 USB 将原有每机身份写入独立的受保护数据区，运行时按设备读取。保留现有 NVS 地址、命名空间及加密配置。装入不含设备密钥的恢复固件和首个可升级版本。出厂身份分区独立管理，普通 OTA 无权改写。发行前用两个不同身份的设备验证相同镜像、各自的二维码和独立数据。
@@ -36,7 +68,7 @@
 | ota_1 | 0x820000 | 5 MiB | B 应用区 |
 | 未分配 | 0xD20000 | 2.875 MiB | 留给后续功能 |
 
-保留 factory 的开发方案不启用硬件防降级。若量产改用 eFuse 防降级，需按[乐鑫 OTA 限制](https://docs.espressif.com/projects/esp-idf/en/v5.3/esp32s3/api-reference/system/ota.html)重审 factory 分区、恢复流程和安全版本预算。当前候选表仅核验布局，未验证量产安全配置。
+保留 factory 的开发方案不启用硬件防降级。若量产改用 eFuse 防降级，需按[乐鑫 OTA 限制](https://docs.espressif.com/projects/esp-idf/en/v5.3/esp32s3/api-reference/system/ota.html)重审 factory 分区、恢复流程和安全版本预算。该表已用于实验板，未验证量产安全配置。
 
 ## 软件实现边界
 
@@ -59,7 +91,7 @@
 | 故障注入 | 错型号、超长、签名错误、旧包、手机退出、传输中断电、写完未确认复位、故意自检失败。旧版可用或明确回退，泵阀不误动作 |
 | 正式渠道 | 两台不同身份设备共用一个包。无效证书、越权设备、错误灰度范围均被拒绝，手机退出后设备可完成更新，能查询最后结果 |
 
-本轮只做静态校验。工程根目录可执行 `node scripts/verify-water-integration.mjs`。在已初始化的 ESP-IDF 5.3 环境中，可用以下命令独立复核候选布局。命令不连接硬件。
+以下命令只做静态校验。工程根目录可执行 `node scripts/verify-water-integration.mjs`。在已初始化的 ESP-IDF 5.3 环境中，可用以下命令独立复核候选布局。命令不连接硬件。
 
 ```sh
 mkdir -p .build/esp32-s3

@@ -82,3 +82,8 @@ firmware/esp32_s3/*.bin
 firmware/esp32_s3/*.elf
 firmware/esp32_s3/*.pem
 firmware/esp32_s3/*.key
+
+# 局域网升级包与签名材料仅保存在本地
+*.waterota
+*.pem
+*.p8

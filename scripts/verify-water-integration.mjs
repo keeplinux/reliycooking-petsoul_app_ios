@@ -62,4 +62,19 @@ for (const slot of ['ota_0', 'ota_1']) {
   assert.equal(draft.get(slot)?.subtype, slot)
   assert.equal(draft.get(slot)?.bytes, 5 * 1024 * 1024)
 }
-console.log('现行表保留单应用区，候选表两个 5 MiB 升级区对齐且无重叠')
+console.log('旧表保留单应用区，实验板两个 5 MiB 升级区对齐且无重叠')
+
+const ota = read('firmware/esp32_s3/src/ota.rs')
+const client = read('ios/App/App/WaterOTA.swift')
+const signer = read('scripts/sign-water-ota.mjs')
+assert.match(read('firmware/esp32_s3/ota-public.hex').trim(), /^04[a-f0-9]{128}$/)
+for (const source of [ota, client, signer]) {
+  assert.ok(source.includes('water-s3-16-v1') && source.includes('WATER-OTA-1'))
+}
+for (const source of [ota, client]) {
+  assert.ok(source.includes('42832') && source.includes('4096') && source.includes('COMMIT'))
+}
+assert.equal(draft.get('ota_0').offset, 0x320000)
+assert.equal(draft.get('ota_1').offset, 0x820000)
+assert.match(read('firmware/esp32_s3/sdkconfig.ota'), /^CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y$/m)
+console.log('OTA 两端型号、签名域、端口、分块、启动布局与回退配置匹配')

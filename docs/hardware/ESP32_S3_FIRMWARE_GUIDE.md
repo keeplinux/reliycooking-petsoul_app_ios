@@ -2,7 +2,7 @@
 
 ## 日常联合调试基线
 
-当前使用 [Rust + ESP-IDF 5.3 工程](../../firmware/esp32_s3/README.md)。在仓库根目录使用已登记的设备序列号执行 `bash scripts/build-water-firmware.sh SF000001`，再执行 `node scripts/verify-water-integration.mjs` 和 `npm run verify:water-protocol`。本机身份只从被 Git 忽略的记录读取。当前运行版本为单应用分区，[OTA 候选布局](WATER_OTA_PLAN.md)只用于方案评审。
+当前使用 [Rust + ESP-IDF 5.3 工程](../../firmware/esp32_s3/README.md)。本轮 ESP32-S3 已迁移至双区，按[实验板 OTA 流程](WATER_OTA_PLAN.md)编译与签名，禁止再用单区表烧录。仅给旧单区板构建时，在仓库根目录使用已登记的设备序列号执行 `bash scripts/build-water-firmware.sh SF000001`，再执行 `node scripts/verify-water-integration.mjs` 和 `npm run verify:water-protocol`。本机身份只从被 Git 忽略的记录读取。
 
 ## 旧版 Arduino 配网参考
 

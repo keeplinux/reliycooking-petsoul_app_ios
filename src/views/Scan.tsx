@@ -13,6 +13,7 @@ import * as control from '../platform/control'
 import type { WaterState } from '../platform/control'
 import type { createWaterDemo } from '../platform/pairingDemo'
 import type { createSimDevice } from '../platform/simDevice'
+import { WaterUpgrade } from '../components/WaterUpgrade'
 import { ControlDataPanel } from '../components/ControlDataPanel'
 import { ControlIntakePanel } from '../components/ControlIntakePanel'
 import { ControlPhotoPanel, type PhotoEntry } from '../components/ControlPhotoPanel'
@@ -40,6 +41,7 @@ type Phase =
   | { name: 'ble'; session: Session }
   | { name: 'wifi'; session: Session }
   | { name: 'control'; session: Session }
+  | { name: 'upgrade'; session: Session; ota: NonNullable<WaterState['ota']> }
   | { name: 'provision'; session: Session }
   | { name: 'success'; session: Session; result: ProvisionResult }
   | { name: 'error'; session: Session; error: hardware.PairingError }
@@ -454,6 +456,11 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
     }
   }
 
+  if (phase.name === 'upgrade') {
+    return <WaterUpgrade account={account?.id ?? ''} sn={phase.session.payload.sn} current={phase.ota}
+      onBack={() => void openControl(phase.session)} />
+  }
+
   const lan = phase.name !== 'scan' && !!phase.session.lan
   const current = phase.name === 'scan' ? 0 : phase.name === 'ble' || phase.name === 'control' ? 1 :
     phase.name === 'success' ? 3 : phase.name === 'error' && !['profile', 'network', 'timeout', 'invalid', 'send'].includes(phase.error.code) ? 1 : 2
@@ -498,6 +505,12 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
             entries: photos, selectedId: photoSelected, busy: photoBusy,
             error: photoError, unsupported: photoUnsupported,
             onCapture: () => void capturePhoto(), onSelect: (id) => void loadPhoto(id),
+          }}
+          onUpgrade={() => {
+            if (lan && controlState?.ota && account) {
+              cancel()
+              setPhase({ name: 'upgrade', session: phase.session, ota: controlState.ota })
+            }
           }}
           onAction={(action, source) => void act(action, source)}
           onToggleSim={(on) => void act({ action: 'sim', on })}
@@ -1054,6 +1067,7 @@ function ControlPanel({
   operations,
   simSupported,
   photo,
+  onUpgrade,
   onAction,
   onToggleSim,
   onProvision,
@@ -1075,6 +1089,7 @@ function ControlPanel({
     onCapture: () => void
     onSelect: (id: number) => void
   }
+  onUpgrade: () => void
   onAction: (action: control.ControlAction, source?: 'button' | 'voice') => void
   onToggleSim: (on: boolean) => void
   onProvision: () => void
@@ -1110,6 +1125,19 @@ function ControlPanel({
         )}
         {lan && state && <p className="m-0 mt-2 text-xs text-[#536545]">设备已绑定 · 无需蓝牙 · {state.simulated ? 'ESP32 模拟数据' : '设备状态'} · 运行 {state.uptime} 秒</p>}
         {state?.wifi && <p className="m-0 mt-2 text-[11px] text-[#171717]/45">设备 IP {state.wifi}</p>}
+        {lan && state && (
+          <div className="mt-3 border-t border-black/10 pt-2">
+            {state.ota ? <>
+              <button type="button" disabled={busy || !!photo.busy || !state.ota.ready || !state.ota.confirmed}
+                onClick={onUpgrade} className="flex min-h-11 w-full items-center justify-between text-sm font-medium disabled:opacity-60">
+                固件升级 <span className="text-xs text-stone-500">当前版本 {state.ota.build} ›</span>
+              </button>
+              {(!state.ota.ready || !state.ota.confirmed) && <p className="m-0 text-xs leading-5 text-stone-600">
+                {state.ota.confirmed ? '等待设备空闲。请检查告警、排水阀和设备升级条件。' : '设备尚未确认启动，请等待自检或检查 USB 初始化。'}
+              </p>}
+            </> : <p className="m-0 text-xs leading-5 text-stone-600">固件升级需要 USB 初始化，请联系维护人员。</p>}
+          </div>
+        )}
       </section>
 
       <section className="w-full max-w-sm rounded-xl border border-[#171717]/10 bg-white p-4">

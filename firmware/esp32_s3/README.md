@@ -2,7 +2,11 @@
 
 当前联调以本目录的 Rust 工程为准。它来自固件仓库 `software_v1.0.0/esp32_s3` 提交 `b08c1f5a822e38b212f4ff2cdef7c075cd6e51b7`，对应 App 基线 `bd532dfbdbdea74717c28a84c23b5ce0fbaf739a`。源码、Cargo 锁文件和适配后的 [NimBLE](vendor/esp32-nimble/VENDOR.md) 随仓库提供，不需要另一个 Git 仓库。原始硬件 PDF 和历史日志留在原仓库。[引脚资料](hardware.md)仅供核线，实物与原理图需另行核实。
 
-## 在仓库根目录编译
+## 已迁移的开发板
+
+当前联调板使用[局域网 OTA](../../docs/hardware/WATER_OTA_PLAN.md)。按链接中的实验板步骤编译、签名并在手机导入。禁止对该板执行下文单区烧录命令。设备身份存放在独立分区，实验板未启用硬件加密。
+
+## 旧单区设备在仓库根目录编译
 
 本机使用 ESP-IDF 5.3、Xtensa Rust 工具链 `esp`、ldproxy、espflash、Node.js 和 Git。构建脚本默认使用仓库旁的 `../.tools`，也可以用 `PETSOUL_TOOLS_DIR` 指向包含 `esp-idf-v5.3`、`espressif`、`export-esp.sh` 的目录，或提前初始化 ESP-IDF 和 Rust 环境。依赖按 Cargo.lock 锁定，镜像设置见 [.cargo/config.toml](.cargo/config.toml)。
 
@@ -42,4 +46,4 @@ espflash flash --port "$ESP32_PORT" --flash-size 16mb --flash-mode dio --flash-f
 | Wi-Fi 回执 | [会话](../../src/platform/waterLan.ts)、[iOS 桥](../../ios/App/App/WaterLAN.swift) | [局域网服务](src/lan.rs)、[主循环](src/main.rs) |
 | 仿真状态和照片 | [状态解析](../../src/platform/control.ts) | [读数](src/sim.rs)、[照片](src/photo.rs) |
 
-修改跨端指令时同步修改对应两侧并执行上述检查。静态检查只比对常量及分区边界，实际加密、执行和断线恢复仍需真机验收。[OTA 设计](../../docs/hardware/WATER_OTA_PLAN.md)尚未启用。
+修改跨端指令时同步修改对应两侧并执行上述检查。静态检查只比对常量及分区边界，实际加密、执行和断线恢复仍需真机验收。[OTA 设计](../../docs/hardware/WATER_OTA_PLAN.md)已有无水路实验板实现。
