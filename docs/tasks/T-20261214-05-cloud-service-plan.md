@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 状态 | 待合并 |
+| 状态 | 已合并至当前项目分支 codex/water-ota，未合入集成分支 |
 | 集成分支 | codex/unified-capacitor |
 | 起始提交 | 122d182bfea07c786311a72886e0a61491639eb1 |
 | 工作分支 | codex/cloud-service-plan，从集成基线快进至现有项目 codex/water-ota 的 77a476e0313dbed6dbbc9537f992591720a18d32 |
@@ -31,3 +31,5 @@
 已采纳独立评审两项意见。S3 使用独立 HTTPS 任务，A07 核对重复轮询与回执。A11 分开验证固定样本和超容量样本，要求缺口显式标记且禁止补零。评审条件已满足。
 
 [需求](../cloud/README.md)、[计划](../cloud/PLAN.md)、[用例](../cloud/ACCEPTANCE.md)、[记录模板](../cloud/EVIDENCE.md)已接入项目。文档链接、表格与编号检查通过，10 项需求、6 个阶段覆盖 19 条用例。git diff --cached --check 和 npm run verify:water-protocol 退出 0，协议 6 个正例、11 个反例通过。仅修改文档，App、固件及部署门禁不适用，云服务用例尚未执行。
+
+项目分支合并提交 [71b04ca](https://github.com/keeplinux/reliycooking-petsoul_app_ios/commit/71b04ca51755ac28723f7e38341b5d4a86a533d8)。
