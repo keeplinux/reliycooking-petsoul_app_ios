@@ -1,0 +1,9 @@
+[Unit]
+Description=Silifield internal WebSocket bridge
+[Socket]
+ListenStream=/run/silifield-wss.sock
+SocketMode=0600
+SocketUser=www
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

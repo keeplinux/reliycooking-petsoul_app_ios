@@ -25,7 +25,7 @@ ws2812-esp32-rmt-driver = { version = "0.13.1", features = ["smart-leds-trait"] 
 embuild = "0.33"
 
 [package.metadata.esp-idf-sys]
-esp_idf_components = ["main", "pthread", "driver", "bt", "esp_wifi", "esp_event", "esp_netif", "nvs_flash", "lwip", "app_update", "mbedtls"]
+esp_idf_components = ["main", "pthread", "driver", "bt", "esp_wifi", "esp_event", "esp_netif", "nvs_flash", "lwip", "app_update", "mbedtls", "mqtt"]
 
 [profile.dev]
 opt-level = "z"

@@ -1,0 +1,27 @@
+[Unit]
+Description=Private lab presence monitor
+After=silifield-mqtt.service
+PartOf=silifield-mqtt.service
+StartLimitIntervalSec=0
+[Service]
+DynamicUser=yes
+Group=silifield-mqtt
+LoadCredential=monitor:/etc/silifield-mqtt/monitor
+Environment=PYTHONPATH=/opt/silifield-mqtt/usr/lib/python3/dist-packages
+ExecStart=/usr/bin/python3 -Bs /opt/silifield-mqtt/presence.py
+RuntimeDirectory=silifield-presence
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=5
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+CapabilityBoundingSet=
+PrivateDevices=yes
+InaccessiblePaths=/www
+MemoryMax=64M
+LimitCORE=0
+[Install]
+WantedBy=multi-user.target

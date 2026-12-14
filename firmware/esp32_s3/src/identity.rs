@@ -28,3 +28,21 @@ pub fn init() -> bool {
 
 pub fn sn() -> &'static str { &ID.get().expect("identity").0 }
 pub fn key_hex() -> &'static str { &ID.get().expect("identity").1 }
+
+// 缺少独立凭据时只保留局域网服务，绝不回退使用 QR 配网密钥。
+pub fn cloud_password() -> Option<String> {
+    let mut handle = 0;
+    let mut buf = [0u8; 64];
+    let mut len = buf.len();
+    unsafe {
+        if nvs_open_from_partition(c"identity".as_ptr(), c"water".as_ptr(), nvs_open_mode_t_NVS_READONLY, &mut handle) != 0 {
+            return None;
+        }
+        let code = nvs_get_blob(handle, c"cloud".as_ptr(), buf.as_mut_ptr().cast(), &mut len);
+        nvs_close(handle);
+        if code != 0 || len != buf.len() { return None; }
+    }
+    let secret = std::str::from_utf8(&buf).ok()?;
+    (secret.bytes().all(|b| b.is_ascii_hexdigit()) && !secret.bytes().all(|b| b == b'0')
+        && !secret.eq_ignore_ascii_case(key_hex())).then(|| secret.to_owned())
+}

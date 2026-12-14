@@ -38,7 +38,11 @@ if len(out) != 1: sys.exit("无法确认 SDK 配置")
 for path in ("build/config/sdkconfig.h", "build/bootloader/config/sdkconfig.h"):
     cfg = (out[0] / path).read_text().splitlines()
     if "#define CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE 1" not in cfg:
-        sys.exit("未启用回退，停止构建")'
+        sys.exit("未启用回退，停止构建")
+    if path == "build/config/sdkconfig.h":
+        for name in ("MBEDTLS_HAVE_TIME_DATE", "MBEDTLS_CERTIFICATE_BUNDLE", "MQTT_TRANSPORT_WEBSOCKET_SECURE"):
+            if "#define CONFIG_" + name + " 1" not in cfg:
+                sys.exit("缺少云端配置 " + name)'
 
 out="$CARGO_TARGET_DIR/$WATER_OTA_BUILD"
 bin="$CARGO_TARGET_DIR/xtensa-esp32s3-espidf/debug"

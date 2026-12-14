@@ -1,0 +1,31 @@
+[Unit]
+Description=Silifield lab message broker
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/silifield-mqtt
+Environment=LD_LIBRARY_PATH=/opt/silifield-mqtt/usr/lib/x86_64-linux-gnu
+LoadCredential=publish:/etc/silifield-mqtt/publish
+LoadCredential=topics:/etc/silifield-mqtt/topics
+LoadCredential=readers:/etc/silifield-mqtt/readers
+LoadCredential=observe:/etc/silifield-mqtt/observe
+ExecStart=/opt/silifield-mqtt/usr/sbin/mosquitto -c /opt/silifield-mqtt/mosquitto.conf
+Restart=on-failure
+RestartSec=5
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateNetwork=yes
+RuntimeDirectory=silifield-mqtt
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+InaccessiblePaths=/www
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=64M
+LimitCORE=0
+[Install]
+WantedBy=multi-user.target

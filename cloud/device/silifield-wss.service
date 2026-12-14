@@ -1,0 +1,14 @@
+[Unit]
+Description=Bridge Nginx socket to isolated broker
+BindsTo=silifield-mqtt.service
+After=silifield-mqtt.service
+PartOf=silifield-mqtt.service
+JoinsNamespaceOf=silifield-mqtt.service
+[Service]
+PrivateNetwork=yes
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=16 127.0.0.1:18432

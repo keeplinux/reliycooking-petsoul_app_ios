@@ -13,6 +13,8 @@ mod device_config;
 include!(concat!(env!("OUT_DIR"), "/ota_build.rs"));
 #[cfg(feature = "ota")]
 mod ota;
+#[cfg(feature = "ota-lab")]
+mod cloud;
 mod led;
 mod photo;
 mod proto;
@@ -722,6 +724,9 @@ fn main() -> ! {
             );
         }
 
+        #[cfg(feature = "ota-lab")]
+        if uptime_ticks == 0 { cloud::start(); }
+
         // 每轮按截止时间补足睡眠，外设读写耗时不再把 tick 计时整体拉长。
         let tick_started = Instant::now();
         uptime_ticks += 1;
@@ -1157,6 +1162,8 @@ fn main() -> ! {
         }
 
         // =====================================================
+        #[cfg(feature = "ota-lab")]
+        cloud::available(state.wifi_ip.is_some() && !gate.locked());
         // 状态上报：变化、控制回执或心跳
         // =====================================================
         // 指令回执里一定带最新计数；平时每 5 秒带一次
