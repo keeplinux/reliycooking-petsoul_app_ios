@@ -1,0 +1,19 @@
+[Unit]
+Description=Check the lab store and log health transitions
+Requires=silifield-stage.socket
+After=silifield-stage.socket
+
+[Service]
+Type=oneshot
+User=www
+ExecStart=/usr/bin/curl -q --silent --show-error --fail --output /dev/null --max-time 4 --unix-socket /run/silifield-stage.sock http://localhost/petsoul-stage/v1/ready
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/www
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+TimeoutStartSec=8

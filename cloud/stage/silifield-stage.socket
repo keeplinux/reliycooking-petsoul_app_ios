@@ -1,0 +1,11 @@
+[Unit]
+Description=Silifield lab local socket
+
+[Socket]
+ListenStream=/run/silifield-stage.sock
+SocketUser=www
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

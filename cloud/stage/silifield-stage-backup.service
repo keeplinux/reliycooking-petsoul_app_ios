@@ -1,0 +1,19 @@
+[Unit]
+Description=Silifield lab synthetic data backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -EBs /opt/silifield-stage/store.py snapshot
+DynamicUser=yes
+StateDirectory=silifield-stage-backup
+StateDirectoryMode=0700
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/www
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+CapabilityBoundingSet=
+MemoryMax=64M
+TimeoutStartSec=30

@@ -1,0 +1,21 @@
+name: StageProbe
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  StageProbeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Probe]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.petwater.paritytests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  StageProbeTests:
+    build:
+      targets:
+        StageProbeTests: all
+    test:
+      targets: [StageProbeTests]

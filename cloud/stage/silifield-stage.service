@@ -1,0 +1,21 @@
+[Unit]
+Description=Silifield lab health service
+Requires=silifield-stage.socket
+After=silifield-stage.socket
+
+[Service]
+ExecStart=/usr/bin/python3 -EBs /opt/silifield-stage/server.py
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/www
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+CapabilityBoundingSet=
+MemoryMax=64M
+CPUQuota=20%

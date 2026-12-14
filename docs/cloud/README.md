@@ -1,6 +1,8 @@
 # 硅宠场域云服务 · 饮水舱首版
 
-**规划基线 2026-12-14｜尚未部署**　[开发计划](PLAN.md) · [验收用例](ACCEPTANCE.md) · [验收记录模板](EVIDENCE.md) · [当前架构](../architecture/README.md)
+**2026-12-14｜S1 隔离测试环境已部署，业务未上线**　[开发计划](PLAN.md) · [验收用例](ACCEPTANCE.md) · [验收记录模板](EVIDENCE.md) · [当前架构](../architecture/README.md)
+
+[S1 实测记录](../verification/cloud/S1-20261214.md) · [服务源码与复测](../../cloud/stage/README.md)
 
 首个交付目标是让主人离家后也能用 iPhone 控制自己的饮水舱、查看历史饮水记录、确认设备升级结果。首版以无水路 ESP32-S3、真实灯光和明确标记的仿真数据验收。实体水路、视频与算法另设放行条件。
 
