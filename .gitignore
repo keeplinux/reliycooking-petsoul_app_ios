@@ -71,3 +71,14 @@ harmony/build-profile.local.json5
 
 # Explicitly published, unsigned HarmonyOS NEXT preview artifact
 !/artifacts/harmony/1.3.18/silifield-1.3.18-harmony-next-unsigned.hap
+
+# ESP32-S3 Rust 工程，出厂身份和固件产物仅供本地联调
+firmware/esp32_s3/src/device_config.rs
+firmware/esp32_s3/target/
+firmware/esp32_s3/build/
+firmware/esp32_s3/sdkconfig
+firmware/esp32_s3/sdkconfig.old
+firmware/esp32_s3/*.bin
+firmware/esp32_s3/*.elf
+firmware/esp32_s3/*.pem
+firmware/esp32_s3/*.key

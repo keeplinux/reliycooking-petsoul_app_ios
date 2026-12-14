@@ -1,0 +1,6 @@
+# Petsoul 分区表：应用区 3MB，容纳 WiFi + BLE + NimBLE 的固件。
+# 偏移与设备现有分区表一致（nvs 0x9000、phy_init 0xf000、factory 0x10000），仅放大应用区。
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x10000,  0x300000,

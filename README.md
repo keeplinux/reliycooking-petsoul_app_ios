@@ -16,7 +16,7 @@ React + TypeScript + Three.js 统一前端，Capacitor 8 封装原生壳。登�
 | `ios/` | Capacitor iOS 工程（活跃），最低 iOS 16，iPhone 竖屏 |
 | `android/` | Capacitor Android 工程（暂停，复刻模板） |
 | `harmony/` | HarmonyOS NEXT ArkTS/ArkWeb 工程（暂停，复刻模板） |
-| `firmware/`、`protocol/` | ESP32-S3 参考固件与设备协议 Schema |
+| `firmware/`、`protocol/` | ESP32-S3 Rust 联调固件、Arduino 配网参考与设备协议 Schema |
 | `scripts/` | 星球资产构建、iOS 构建/测试/发布、资源校验脚本 |
 | `tests/web/`、`tests/ios/` | Playwright（iOS WebKit）与 XCUITest 验收 |
 | `docs/` | 项目现状、硬件协议、iOS 发布、验收记录 |
@@ -74,13 +74,14 @@ npm run build:harmony     # 需要 DevEco Studio 与 HarmonyOS SDK
 ## 硬件
 
 - 设备二维码、UUID、AES-GCM 会话和报文分片已定义，BLE 配网在 App 内是真实实现。
-- ESP32-S3 参考固件只编译未烧录，没有实机联调，不能声称任意现有宠物设备可用。
+- [饮水舱 Rust 工程与真机联调](firmware/esp32_s3/README.md)已纳入本仓库。已绑定的 iPhone 可关闭蓝牙后在同一 Wi-Fi 控制 ESP32-S3。旧 Arduino 配网参考仍独立保留。
+- [饮水舱 OTA 方案](docs/hardware/WATER_OTA_PLAN.md)包含首次 USB 迁移和后续无线升级设计，尚未部署。
 - 协议与待完成边界见 [通信协议](docs/HARDWARE_PROTOCOL_V1.md) 和 [硬件开发资料](docs/hardware/README.md)；`npm run verify:water-protocol` 校验协议样例。
 
 ## 业务边界
 
 - 真实：本地账号隔离与持久化、相册二维码解码、原生扫码、BLE 配网、3D 星球首页。
-- 模拟或占位：登录、宠物模型与品种、设备详情数据、水泵与灯光。
+- 已通过开发板实测的功能包括扫码配网、局域网回执和板载灯控制。登录、饮水量、液位和抓拍图采用模拟数据，实际水路仍需实物验收。
 - 缺失：云端与认证、传感器与视频、热点直连配网。
 
 逐项说明见 [项目现状](docs/STATUS.md)。
