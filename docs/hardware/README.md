@@ -1,6 +1,6 @@
 # ESP32-S3 饮水机开发资料
 
-日常联调从 [ESP32-S3 Rust 工程](../../firmware/esp32_s3/README.md)开始。真实链路包括 BLE 配网、同一 Wi-Fi 加密控制和板载灯。传感器与抓拍为板端仿真。云服务、真实视频及 [OTA 升级](WATER_OTA_PLAN.md)尚未上线。
+日常联调从 [ESP32-S3 Rust 工程](../../firmware/esp32_s3/README.md)开始。真实链路包括 BLE 配网、同一 Wi-Fi 加密控制和板载灯。传感器与抓拍为板端仿真。[局域网 OTA](WATER_OTA_PLAN.md)已在实验板验证。[云服务](../cloud/README.md)、云端固件发布和真实视频尚未上线。
 
 阅读顺序：
 
