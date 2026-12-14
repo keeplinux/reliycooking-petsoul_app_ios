@@ -31,7 +31,8 @@ function parse(path) {
   let end = 0x9000
   for (const line of read(path).split('\n')) {
     if (!line.trim() || line.trimStart().startsWith('#')) continue
-    const [name, type, subtype, start, size] = line.split(',').map(s => s.trim())
+    const [name, type, subtype, start, size, flags = '', ...extra] = line.split(',').map(s => s.trim())
+    assert.equal(extra.length, 0, name + ' 列数错误')
     const offset = Number(start)
     const bytes = Number(size)
     assert.ok(name && !rows.has(name) && offset >= end && bytes > 0, '重复、重叠或无效的分区 ' + name)
@@ -39,7 +40,7 @@ function parse(path) {
     assert.equal(bytes % 4096, 0)
     end = offset + bytes
     assert.ok(end <= 16 * 1024 * 1024, '超过 16 MiB')
-    rows.set(name, { type, subtype, offset, bytes })
+    rows.set(name, { type, subtype, offset, bytes, flags })
   }
   return rows
 }
@@ -50,8 +51,12 @@ for (const name of ['nvs', 'phy_init', 'factory']) {
   assert.deepEqual(draft.get(name), deployed.get(name), '原分区位置或大小变动 ' + name)
 }
 assert.deepEqual([...deployed.keys()], ['nvs', 'phy_init', 'factory'])
-assert.equal(draft.get('otadata')?.subtype, 'ota')
-assert.equal(draft.get('otadata')?.bytes, 8192)
+function checkData(name, subtype, offset, bytes, flags = '') {
+  assert.deepEqual(draft.get(name), { type: 'data', subtype, offset, bytes, flags }, name + ' 配置不符')
+}
+checkData('otadata', 'ota', 0x310000, 0x2000)
+checkData('identity', 'nvs', 0x312000, 0x6000)
+checkData('nvs_keys', 'nvs_keys', 0x318000, 0x1000, 'encrypted')
 for (const slot of ['ota_0', 'ota_1']) {
   assert.equal(draft.get(slot)?.type, 'app')
   assert.equal(draft.get(slot)?.subtype, slot)

@@ -14,6 +14,7 @@ bash scripts/build-water-firmware.sh SF000001
 
 - 现有板子沿用原机身码。在新电脑上先从受控备份恢复本机的 `.build/factory/<SN>/qr-payload.json`，不要重新生成相同序列号的密钥。全新的设备才用 `node scripts/create-device-qr.mjs <新序列号> smart-water` 创建独立身份。
 - 构建脚本校验出厂记录，在 Git 忽略的 `src/device_config.rs` 写入本机配置，随后执行 `cargo build --locked`。如果存在不同配置会停止，换板应使用独立工作目录或先妥善备份原配置。模板的全零密钥不能用作真实身份。
+- 若出厂文件暂时缺失，且本机保留了此前已核对的配置，可显式执行 `bash scripts/build-water-firmware.sh SF000001 --reuse-local`。只接受本脚本生成的同型号、同序列号、仅限本人读取的配置。此时未重新核对二维码。若出厂记录存在，仍须与其完全一致。
 - 只编译，不连接串口。产物为 `.build/esp32-s3/xtensa-esp32s3-espidf/debug/petsoul_firmware`。当前程序含设备密钥，配置、二维码、编译缓存和二进制都不得上传。不要将此文件打进 iOS 包或公共 Release。
 
 ## USB 写入仅适用于当前单分区开发板

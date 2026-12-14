@@ -4,7 +4,6 @@ set -e
 umask 077
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-node scripts/prepare-water-identity.mjs "${1:-}"
 tools="${PETSOUL_TOOLS_DIR:-$root/../.tools}"
 if [ -z "${IDF_PATH:-}" ]; then
   export IDF_TOOLS_PATH="${IDF_TOOLS_PATH:-$tools/espressif}"
@@ -14,6 +13,13 @@ fi
 if [ -f "$tools/export-esp.sh" ]; then
   . "$tools/export-esp.sh"
 fi
+version_file="${IDF_PATH:?请初始化 ESP-IDF}/tools/cmake/version.cmake"
+if ! grep -Eq '^set\(IDF_VERSION_MAJOR[[:space:]]+5\)' "$version_file" ||
+   ! grep -Eq '^set\(IDF_VERSION_MINOR[[:space:]]+3\)' "$version_file"; then
+  echo '需要 ESP-IDF 5.3.x，请切换 SDK 后重试。' >&2
+  exit 1
+fi
+node scripts/prepare-water-identity.mjs "$@"
 cd "$root/firmware/esp32_s3"
 export CARGO_TARGET_DIR="$root/.build/esp32-s3"
 cargo build --locked
