@@ -85,18 +85,24 @@ fn handle(mut socket: TcpStream, key: &[u8; 32], sender: &Sender<Command>) -> Op
     if matches!(action, Action::WifiScan) {
         return None;
     }
+    // 新抓拍含相机预热和 SD 同步读回。保留 iOS 9 秒超时前的网络余量。
+    let timeout = if cfg!(feature = "atk") && matches!(action, Action::Photo { id: None, .. }) {
+        Duration::from_secs(7)
+    } else {
+        EXEC_TIMEOUT
+    };
     let (tx, rx) = mpsc::sync_channel(1);
     sender
         .send(Command::Control {
             request_id: id.to_owned(),
             action,
             reply: Some(Reply {
-                until: Instant::now() + EXEC_TIMEOUT,
+                until: Instant::now() + timeout,
                 tx,
             }),
         })
         .ok()?;
-    let response = rx.recv_timeout(EXEC_TIMEOUT).ok()?;
+    let response = rx.recv_timeout(timeout).ok()?;
     let aad = format!("{}:{challenge}:lan-state", sn());
     let mut raw = seal(key, &aad, &response).ok()?;
     if raw.len() > 8192 {

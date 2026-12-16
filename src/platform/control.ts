@@ -5,6 +5,9 @@ import { CONTROL, FrameReader, INFO, SERVICE, STATE, frames, open, seal, unhex }
 import { discoverDeviceId } from './discovery'
 import { PairingError, type BleTransport } from './hardware'
 import {
+  MAX_JPEG_BYTES,
+  MAX_JPEG_CHUNKS,
+  decodeCameraJpeg,
   MAX_PHOTO_CHUNKS,
   MAX_PHOTO_PIXELS,
   decodeBase64,
@@ -35,6 +38,10 @@ export type WaterState = {
   simulated?: boolean
   /** 监控照片能力位；新固件始终上报，旧固件没有这个字段 */
   photos?: boolean
+  board?: 'DNESP32S3'
+  camera?: boolean
+  sd?: boolean
+  saved?: boolean
   /** 液位与流量；只有开启仿真的固件上报 */
   sensors?: WaterSensors
   /** 饮水量统计；只有开启仿真的固件上报 */
@@ -188,25 +195,35 @@ function parsePhotoChunk(value: unknown) {
   if (!value || typeof value !== 'object') throw new Error('照片回执格式错误')
   const item = value as Record<string, unknown>
   const id = inRange(item.id, 0, 0xffffffff)
-  const index = inRange(item.index, 0, MAX_PHOTO_CHUNKS - 1)
-  const total = inRange(item.total, 1, MAX_PHOTO_CHUNKS)
+  const jpeg = item.format === 'jpeg'
+  const limit = jpeg ? MAX_JPEG_CHUNKS : MAX_PHOTO_CHUNKS
+  const index = inRange(item.index, 0, limit - 1)
+  const total = inRange(item.total, 1, limit)
   const width = inRange(item.width, 1, MAX_PHOTO_PIXELS)
   const height = inRange(item.height, 1, MAX_PHOTO_PIXELS)
   const uptime = inRange(item.uptime, 0, 0xffffffff)
   if (id === undefined || index === undefined || total === undefined || width === undefined || height === undefined || uptime === undefined) {
     throw new Error('照片回执格式错误')
   }
-  if (index >= total || width * height > MAX_PHOTO_PIXELS) throw new Error('照片回执格式错误')
-  if (item.format !== 'rgb565-rle') throw new Error('不支持的照片格式')
+  if (![id, index, total, width, height, uptime].every(Number.isInteger) || index >= total ||
+    (jpeg ? width !== 640 || height !== 480 || item.encoding !== 'base64' : width * height > MAX_PHOTO_PIXELS)) {
+    throw new Error('照片回执格式错误')
+  }
+  if (!jpeg && item.format !== 'rgb565-rle') throw new Error('不支持的照片格式')
   if (typeof item.data !== 'string' || item.data.length > 2048) throw new Error('照片回执格式错误')
   const data = item.encoding === 'base64' ? decodeBase64(item.data) : item.encoding === 'hex' ? unhex(item.data) : undefined
   if (!data) throw new Error('不支持的照片编码')
-  return { id, index, total, width, height, uptime, data }
+  if (jpeg && (!data.length || data.length > 1500)) throw new Error('照片分段长度错误')
+  return { id, index, total, width, height, uptime, data, jpeg }
 }
 
 export function readState(raw: WaterState, current: { hourly?: number[]; counters?: WaterCounters }) {
   const state = { ...raw } as WaterState
-  const ota = raw.ota
+  if (raw.board !== 'DNESP32S3') delete state.board
+  for (const key of ['camera', 'sd', 'saved'] as const) {
+    if (!state.board || typeof raw[key] !== 'boolean') delete state[key]
+  }
+  const ota = state.board ? undefined : raw.ota
   if (!ota || ota.board !== 'water-s3-16-v1' || !Number.isInteger(ota.build) || ota.build < 1 ||
     ota.build > 2147483647 || typeof ota.ready !== 'boolean' || typeof ota.confirmed !== 'boolean') delete state.ota
   // 仿真关闭时固件不再上报这两段，界面要跟着收起，不能沿用旧值
@@ -242,7 +259,8 @@ export function photoReader(send: (action: ControlAction) => Promise<StateMessag
    */
   async function fetchPhoto(id?: number, onProgress?: (done: number, total: number) => void): Promise<WaterPhoto> {
     const chunks: Uint8Array[] = []
-    let head: { id: number; total: number; width: number; height: number; uptime: number } | undefined
+    let head: ReturnType<typeof parsePhotoChunk> | undefined
+    let size = 0
     for (let index = 0; ; index += 1) {
       // 不给编号时固件先抓拍再回第一段；给了编号就按编号取，设备不会再拍一张
       const request: ControlAction = head
@@ -258,15 +276,16 @@ export function photoReader(send: (action: ControlAction) => Promise<StateMessag
         head = chunk
       } else if (
         chunk.id !== head.id || chunk.index !== index || chunk.total !== head.total ||
-        chunk.width !== head.width || chunk.height !== head.height
+        chunk.width !== head.width || chunk.height !== head.height || chunk.jpeg !== head.jpeg || chunk.uptime !== head.uptime
       ) {
         throw new Error('照片分段不一致')
       }
+      size += chunk.data.length
+      if (chunk.jpeg && size > MAX_JPEG_BYTES) throw new Error('照片过大')
       chunks.push(chunk.data)
       onProgress?.(index + 1, head.total)
       if (index + 1 >= head.total) break
     }
-    const size = chunks.reduce((sum, part) => sum + part.length, 0)
     const data = new Uint8Array(size)
     let offset = 0
     for (const part of chunks) {
@@ -278,7 +297,8 @@ export function photoReader(send: (action: ControlAction) => Promise<StateMessag
       uptime: head.uptime,
       width: head.width,
       height: head.height,
-      pixels: decodeRle565(data, head.width, head.height),
+      format: head.jpeg ? 'jpeg' : 'rgb565-rle',
+      pixels: head.jpeg ? await decodeCameraJpeg(data) : decodeRle565(data, head.width, head.height),
     }
   }
 

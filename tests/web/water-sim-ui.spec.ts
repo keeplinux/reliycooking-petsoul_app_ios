@@ -18,8 +18,8 @@ async function openScan(page: Page) {
  * 状态带液位、流量与饮水量，照片按 4×2 两段回传。
  * photos 为 false 时状态不带照片能力位，模拟旧固件。
  */
-async function injectDevice(page: Page, photos = true) {
-  await page.evaluate(async (withPhotos) => {
+async function injectDevice(page: Page, photos = true, board = false) {
+  await page.evaluate(async ({ withPhotos, atk }) => {
     const load = (name: string) => import('/src/platform/' + name + '.ts')
     const { configureScannerAdapter } = await load('scanner')
     const { configureHardwareClient } = await load('hardware')
@@ -37,12 +37,17 @@ async function injectDevice(page: Page, photos = true) {
     const intake = { todayMl: 310, totalMl: 18760, drinks: 12, sinceDrinkSec: 4 }
     const hourly = Array.from({ length: 24 }, (_, index) => index * 5)
     let simulated = true
+    const sample = document.createElement('canvas')
+    sample.width = 640
+    sample.height = 480
+    const jpeg = atk ? atob(sample.toDataURL('image/jpeg').split(',')[1]) : ''
 
     const state = () => ({
       tankLow: false, dirtyFull: false, alarm: false, pump: false, flow: false,
       draining: false, drainOpen: false, light: 'green', lightOverride: null, wifi: null, uptime: 120,
       ...(simulated ? { sensors, intake: { ...intake, hourly }, simulated: true } : { simulated: false }),
       ...(withPhotos ? { photos: true } : {}),
+      ...(atk ? { board: 'DNESP32S3', camera: true, sd: true, saved: true } : {}),
     })
 
     const reply = (command: Record<string, unknown>) => {
@@ -61,7 +66,10 @@ async function injectDevice(page: Page, photos = true) {
           return {
             ack: command.requestId,
             error: null,
-            photo: {
+            photo: atk ? {
+              id: command.id ?? 2, index, total: Math.ceil(jpeg.length / 400), width: 640, height: 480,
+              format: 'jpeg', encoding: 'base64', uptime: 104, data: btoa(jpeg.slice(index * 400, index * 400 + 400)),
+            } : {
               id: command.id ?? 2, index, total: 2, width: 4, height: 2,
               format: 'rgb565-rle', encoding: 'base64', uptime: 104,
               data: base64(rle.slice(index * 3, index * 3 + 3)),
@@ -108,7 +116,7 @@ async function injectDevice(page: Page, photos = true) {
 
     configureHardwareClient(link() as never)
     configureControlClient(link() as never)
-  }, photos)
+  }, { withPhotos: photos, atk: board })
 }
 
 /** 扫码后不进配网，直接进控制页 */
@@ -176,4 +184,37 @@ test.describe('控制页界面', () => {
     // 其余读数不受影响
     await expect(page.getByText('71%', { exact: true })).toBeVisible()
   })
+})
+
+
+test('正点原子板仅手动取回实拍图，水路保持模拟，指示灯只有开关', async ({ page }) => {
+  await openScan(page)
+  await injectDevice(page, true, true)
+  await openControl(page)
+  await expect(page.getByText('摄像头已就绪 · SD 卡已挂载')).toBeVisible()
+  await expect(page.getByText('模拟水路控制')).toBeVisible()
+  await expect(page.getByRole('switch', { name: '传感器仿真' })).toHaveCount(0)
+  await expect(button(page, '开')).toBeVisible()
+  await expect(button(page, '蓝')).toHaveCount(0)
+  await expect(button(page, '查看照片 1')).toBeEnabled()
+  const image = page.locator('img[alt^="设备监控照片"]')
+  await expect(image).toHaveCount(0)
+  await button(page, '抓拍').click()
+  await expect(page.getByText(/640×480 摄像头实拍/)).toBeVisible()
+  await expect(page.getByText('上次抓拍已保存到 SD 卡')).toBeVisible()
+  expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(640)
+})
+
+test('摄像头回传的损坏 JPEG、错误分段及超长分段不能展示', async ({ page }) => {
+  await page.goto('/')
+  const rejected = await page.evaluate(async () => {
+    const load = (name: string) => import('/src/platform/' + name + '.ts')
+    const { photoReader } = await load('control')
+    const chunk = { id: 1, index: 0, total: 1, width: 640, height: 480, uptime: 1, format: 'jpeg', encoding: 'base64', data: '/9j/2Q==' }
+    return Promise.all([{}, { total: 329 }, { index: 0.2 }, { data: btoa('A'.repeat(1501)) }].map(async override => {
+      const reader = photoReader(async () => ({ photo: { ...chunk, ...override } }))
+      return reader.fetchPhoto().then(() => false, () => true)
+    }))
+  })
+  expect(rejected).toEqual([true, true, true, true])
 })

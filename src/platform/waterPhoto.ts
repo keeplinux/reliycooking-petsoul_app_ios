@@ -1,4 +1,4 @@
-/** 设备端合成监控照片：RGB565 + 行程编码，App 侧解码成 RGBA 像素 */
+/** 监控照片在本地解码，兼容合成图和摄像头 JPEG */
 
 /** 一张解码后的照片：像素为 RGBA，每像素 4 字节 */
 export type WaterPhoto = {
@@ -8,6 +8,7 @@ export type WaterPhoto = {
   width: number
   height: number
   pixels: Uint8ClampedArray<ArrayBuffer>
+  format?: 'jpeg' | 'rgb565-rle'
 }
 
 /** 照片清单里的一项：还没取回像素 */
@@ -78,4 +79,53 @@ export function photoToDataUrl(photo: WaterPhoto): string {
   if (!context) throw new Error('无法绘制照片')
   context.putImageData(new ImageData(photo.pixels, photo.width, photo.height), 0, 0)
   return canvas.toDataURL('image/png')
+}
+
+
+export const MAX_JPEG_BYTES = 128 * 1024
+export const MAX_JPEG_CHUNKS = Math.ceil(MAX_JPEG_BYTES / 400)
+
+/** 先核对相机的基线 JPEG 帧头尺寸，避免仅凭报文尺寸让解码器分配超大图片。 */
+export async function decodeCameraJpeg(data: Uint8Array<ArrayBuffer>) {
+  const invalid = new Error('摄像头照片损坏或尺寸不符')
+  if (data.length > MAX_JPEG_BYTES || data[0] !== 0xff || data[1] !== 0xd8 ||
+    data.at(-2) !== 0xff || data.at(-1) !== 0xd9) throw invalid
+  const header = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  let frame = false
+  let scan = false
+  for (let pos = 2; pos + 4 <= data.length;) {
+    if (data[pos++] !== 0xff) throw invalid
+    const marker = data[pos++]
+    const length = header.getUint16(pos)
+    if (length < 2 || pos + length > data.length) throw invalid
+    if (marker === 0xda) {
+      scan = true
+      break
+    }
+    if (marker === 0xc0) {
+      if (frame || length < 8 || header.getUint16(pos + 3) !== 480 || header.getUint16(pos + 5) !== 640) throw invalid
+      frame = true
+    } else if (marker !== 0xc4 && marker !== 0xdb && marker !== 0xdd && marker < 0xe0) throw invalid
+    pos += length
+  }
+  if (!frame || !scan) throw invalid
+
+  const url = URL.createObjectURL(new Blob([data], { type: 'image/jpeg' }))
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    if (image.naturalWidth !== 640 || image.naturalHeight !== 480) throw invalid
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 480
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw invalid
+    ctx.drawImage(image, 0, 0)
+    return ctx.getImageData(0, 0, 640, 480).data
+  } catch {
+    throw invalid
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }

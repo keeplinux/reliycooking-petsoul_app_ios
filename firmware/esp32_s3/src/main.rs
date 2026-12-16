@@ -1,12 +1,25 @@
+// DNESP32S3 通过 USB 转串口调试，原生 USB 未连接时标准输出可能报错。
+// 调试信息使用 UART，任何输出错误都不应导致控制循环重启。
+#[cfg(feature = "atk")]
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        if let Ok(line) = std::ffi::CString::new(format!($($arg)*)) {
+            unsafe { esp_idf_sys::esp_rom_printf(c"%s\n".as_ptr(), line.as_ptr()); }
+        }
+    }};
+}
+
 mod ble;
 mod lan;
-#[cfg(not(feature = "ota"))]
+#[cfg(all(feature = "ota", feature = "atk"))]
+compile_error!("DNESP32S3 cannot use the legacy OTA profile");
+#[cfg(not(any(feature = "ota", feature = "atk")))]
 mod device_config {
     include!("device_config.rs");
     pub fn sn() -> &'static str { DEVICE_SN }
     pub fn key_hex() -> &'static str { DEVICE_KEY_HEX }
 }
-#[cfg(feature = "ota")]
+#[cfg(any(feature = "ota", feature = "atk"))]
 #[path = "identity.rs"]
 mod device_config;
 #[cfg(feature = "ota")]
@@ -16,14 +29,22 @@ mod ota;
 #[cfg(feature = "ota-lab")]
 mod cloud;
 mod led;
+#[cfg(feature = "atk")]
+mod atk;
+#[cfg_attr(feature = "atk", path = "atk_photo.rs")]
 mod photo;
 mod proto;
+#[cfg(not(feature = "atk"))]
 mod pump;
+#[cfg(not(feature = "atk"))]
 mod servo;
 mod sim;
+#[cfg(not(feature = "atk"))]
 mod xl8574;
 
-use esp_idf_hal::gpio::{PinDriver, Pull};
+use esp_idf_hal::gpio::PinDriver;
+#[cfg(not(feature = "atk"))]
+use esp_idf_hal::gpio::Pull;
 use esp_idf_hal::peripherals::Peripherals;
 use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::nvs::{EspDefaultNvs, EspDefaultNvsPartition, EspNvs};
@@ -34,9 +55,16 @@ use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 use ble::{Action, Command};
-use led::{Color, Led};
+use led::Color;
+#[cfg(not(feature = "atk"))]
+use led::Led;
+#[cfg(feature = "atk")]
+use atk::{Led, Pump, Servo};
+#[cfg(not(feature = "atk"))]
 use pump::Pump;
+#[cfg(not(feature = "atk"))]
 use servo::Servo;
+#[cfg(not(feature = "atk"))]
 use xl8574::Xl8574;
 
 // ---- XL8574 pin assignments (from hardware.md) ----
@@ -328,6 +356,9 @@ fn apply_action(
             None
         }
         Action::Light { mode } => {
+            if cfg!(feature = "atk") && !matches!(mode.as_str(), "auto" | "white" | "off") {
+                return Some("开发板指示灯只支持开关".into());
+            }
             if mode == "auto" {
                 state.light_override = None;
                 None
@@ -521,6 +552,9 @@ fn main() -> ! {
     {
         std::hint::black_box(OTA_MARKER);
         ota::watch_boot();
+    }
+    #[cfg(any(feature = "ota", feature = "atk"))]
+    {
         if !device_config::init() { unsafe { esp_idf_svc::sys::esp_restart() } }
     }
 
@@ -530,135 +564,144 @@ fn main() -> ! {
     let (sender, receiver) = mpsc::channel::<Command>();
     let _ble_ok = ble::start(sender.clone());
 
-    // ---- WS2812B LED on GPIO48 ----
-    let mut led = Led::new(peripherals.rmt.channel0, peripherals.pins.gpio48)
-        .expect("failed to init WS2812B LED");
-    led.set_color(&Color::GREEN).expect("failed to set LED color");
+    #[cfg(feature = "atk")]
+    let (mut led, mut pump, mut servo, mut bowl_pump) = (
+        Led(PinDriver::output(peripherals.pins.gpio1).expect("GPIO1")), Pump, Servo, Pump,
+    );
+    #[cfg(not(feature = "atk"))]
+    let (mut led, mut xl8574, xl8574_ok, mut pump, mut servo, mut bowl_pump, boot_btn) = {
+        // ---- WS2812B LED on GPIO48 ----
+        let mut led = Led::new(peripherals.rmt.channel0, peripherals.pins.gpio48)
+            .expect("failed to init WS2812B LED");
+        led.set_color(&Color::GREEN).expect("failed to set LED color");
 
-    // ---- I2C bus init & scan on IO41(SDA) / IO42(SCL) ----
-    use esp_idf_hal::i2c::{self, I2cDriver};
-    use esp_idf_hal::units::Hertz;
+        // ---- I2C bus init & scan on IO41(SDA) / IO42(SCL) ----
+        use esp_idf_hal::i2c::{self, I2cDriver};
+        use esp_idf_hal::units::Hertz;
 
-    let i2c_config = i2c::config::Config::new().baudrate(Hertz(100_000));
-    let i2c = I2cDriver::new(
-        peripherals.i2c0,
-        peripherals.pins.gpio41,
-        peripherals.pins.gpio42,
-        &i2c_config,
-    )
-    .expect("failed to init I2C");
+        let i2c_config = i2c::config::Config::new().baudrate(Hertz(100_000));
+        let i2c = I2cDriver::new(
+            peripherals.i2c0,
+            peripherals.pins.gpio41,
+            peripherals.pins.gpio42,
+            &i2c_config,
+        )
+        .expect("failed to init I2C");
 
-    let mut xl8574 = Xl8574::from_driver(i2c).expect("failed to init XL8574 from I2C");
+        let mut xl8574 = Xl8574::from_driver(i2c).expect("failed to init XL8574 from I2C");
 
-    // ---- Fresh water pump PWM on IO2 ----
-    let mut pump = Pump::new(
-        peripherals.ledc.channel0,
-        peripherals.ledc.timer0,
-        peripherals.pins.gpio2,
-    )
-    .expect("failed to init fresh water pump PWM");
+        // ---- Fresh water pump PWM on IO2 ----
+        let pump = Pump::new(
+            peripherals.ledc.channel0,
+            peripherals.ledc.timer0,
+            peripherals.pins.gpio2,
+        )
+        .expect("failed to init fresh water pump PWM");
 
-    // ---- Drain servo PWM on IO21 (timer1, channel1) ----
-    let mut servo = Servo::new(
-        peripherals.ledc.channel1,
-        peripherals.ledc.timer1,
-        peripherals.pins.gpio21,
-    )
-    .expect("failed to init drain servo PWM");
+        // ---- Drain servo PWM on IO21 (timer1, channel1) ----
+        let servo = Servo::new(
+            peripherals.ledc.channel1,
+            peripherals.ledc.timer1,
+            peripherals.pins.gpio21,
+        )
+        .expect("failed to init drain servo PWM");
 
-    // ---- Bowl circulation pump PWM on IO1 (timer2, channel2) ----
-    let mut bowl_pump = Pump::new(
-        peripherals.ledc.channel2,
-        peripherals.ledc.timer2,
-        peripherals.pins.gpio1,
-    )
-    .expect("failed to init bowl pump PWM");
+        // ---- Bowl circulation pump PWM on IO1 (timer2, channel2) ----
+        let bowl_pump = Pump::new(
+            peripherals.ledc.channel2,
+            peripherals.ledc.timer2,
+            peripherals.pins.gpio1,
+        )
+        .expect("failed to init bowl pump PWM");
 
-    // =====================================================
-    // Startup: I2C bus scan — report first device address
-    // =====================================================
-    // Scan: GREEN blinks = tens digit, RED blinks = ones digit (decimal)
-    let first_addr = xl8574
-        .scan()
-        .unwrap_or(0)
-        .trailing_zeros(); // addr of lowest set bit; 128 if none found
+        // =====================================================
+        // Startup: I2C bus scan — report first device address
+        // =====================================================
+        // Scan: GREEN blinks = tens digit, RED blinks = ones digit (decimal)
+        let first_addr = xl8574
+            .scan()
+            .unwrap_or(0)
+            .trailing_zeros(); // addr of lowest set bit; 128 if none found
 
-    let device_count = if first_addr < 128 {
-        let addr = first_addr as u8;
-        let tens = addr / 10;
-        let ones = addr % 10;
+        let device_count = if first_addr < 128 {
+            let addr = first_addr as u8;
+            let tens = addr / 10;
+            let ones = addr % 10;
 
-        for _ in 0..tens {
-            led.set_color(&Color::GREEN).ok();
-            sleep(Duration::from_millis(300));
-            led.set_color(&Color::OFF).ok();
-            sleep(Duration::from_millis(300));
-        }
-        sleep(Duration::from_millis(800));
-
-        for _ in 0..ones {
-            led.set_color(&Color::RED).ok();
-            sleep(Duration::from_millis(300));
-            led.set_color(&Color::OFF).ok();
-            sleep(Duration::from_millis(300));
-        }
-        sleep(Duration::from_millis(800));
-        1u32
-    } else {
-        led.set_color(&Color::RED).ok();
-        sleep(Duration::from_millis(1500));
-        led.set_color(&Color::OFF).ok();
-        sleep(Duration::from_millis(500));
-        0u32
-    };
-
-    // 2) Check XL8574 specifically
-    let xl8574_ok = if device_count > 0 {
-        match xl8574.read_pin(PIN_KEY_USER1) {
-            Ok(v) => {
-                let c = if v { &Color::BLUE } else { &Color::GREEN };
-                for _ in 0..2 {
-                    led.set_color(c).ok();
-                    sleep(Duration::from_millis(200));
-                    led.set_color(&Color::OFF).ok();
-                    sleep(Duration::from_millis(200));
-                }
-                true
+            for _ in 0..tens {
+                led.set_color(&Color::GREEN).ok();
+                sleep(Duration::from_millis(300));
+                led.set_color(&Color::OFF).ok();
+                sleep(Duration::from_millis(300));
             }
-            Err(_) => {
-                for _ in 0..3 {
-                    led.set_color(&Color::RED).ok();
-                    sleep(Duration::from_millis(500));
-                    led.set_color(&Color::OFF).ok();
-                    sleep(Duration::from_millis(500));
-                }
-                false
+            sleep(Duration::from_millis(800));
+
+            for _ in 0..ones {
+                led.set_color(&Color::RED).ok();
+                sleep(Duration::from_millis(300));
+                led.set_color(&Color::OFF).ok();
+                sleep(Duration::from_millis(300));
             }
-        }
-    } else {
-        for _ in 0..3 {
+            sleep(Duration::from_millis(800));
+            1u32
+        } else {
             led.set_color(&Color::RED).ok();
-            sleep(Duration::from_millis(500));
+            sleep(Duration::from_millis(1500));
             led.set_color(&Color::OFF).ok();
             sleep(Duration::from_millis(500));
+            0u32
+        };
+
+        // 2) Check XL8574 specifically
+        let xl8574_ok = if device_count > 0 {
+            match xl8574.read_pin(PIN_KEY_USER1) {
+                Ok(v) => {
+                    let c = if v { &Color::BLUE } else { &Color::GREEN };
+                    for _ in 0..2 {
+                        led.set_color(c).ok();
+                        sleep(Duration::from_millis(200));
+                        led.set_color(&Color::OFF).ok();
+                        sleep(Duration::from_millis(200));
+                    }
+                    true
+                }
+                Err(_) => {
+                    for _ in 0..3 {
+                        led.set_color(&Color::RED).ok();
+                        sleep(Duration::from_millis(500));
+                        led.set_color(&Color::OFF).ok();
+                        sleep(Duration::from_millis(500));
+                    }
+                    false
+                }
+            }
+        } else {
+            for _ in 0..3 {
+                led.set_color(&Color::RED).ok();
+                sleep(Duration::from_millis(500));
+                led.set_color(&Color::OFF).ok();
+                sleep(Duration::from_millis(500));
+            }
+            false
+        };
+
+        if xl8574_ok {
+            println!("Petsoul firmware started — XL8574 OK");
+            println!("  - KEY_USER1  (P7): press to pump water 10s");
+            println!("  - KEY_USER2  (P3): press to toggle drain");
+            println!("  - TANK_LOW   (P4): fresh water tank empty -> alarm, block pump");
+            println!("  - DIRTY_FULL (P6): dirty water tank full  -> flash LED + beep, block pump");
+        } else {
+            println!("Petsoul firmware started — XL8574 NOT FOUND, using BOOT button (IO0)");
         }
-        false
+
+        // ---- Fallback: BOOT button on IO0 (active LOW, external pull-up) ----
+        let mut boot_btn = PinDriver::input(peripherals.pins.gpio0)
+            .expect("failed to init BOOT button");
+        boot_btn.set_pull(Pull::Up).ok();
+
+        (led, xl8574, xl8574_ok, pump, servo, bowl_pump, boot_btn)
     };
-
-    if xl8574_ok {
-        println!("Petsoul firmware started — XL8574 OK");
-        println!("  - KEY_USER1  (P7): press to pump water 10s");
-        println!("  - KEY_USER2  (P3): press to toggle drain");
-        println!("  - TANK_LOW   (P4): fresh water tank empty -> alarm, block pump");
-        println!("  - DIRTY_FULL (P6): dirty water tank full  -> flash LED + beep, block pump");
-    } else {
-        println!("Petsoul firmware started — XL8574 NOT FOUND, using BOOT button (IO0)");
-    }
-
-    // ---- Fallback: BOOT button on IO0 (active LOW, external pull-up) ----
-    let mut boot_btn = PinDriver::input(peripherals.pins.gpio0)
-        .expect("failed to init BOOT button");
-    boot_btn.set_pull(Pull::Up).ok();
 
     // ---- WiFi：配网时按 App 下发的凭据连接路由器 ----
     let sysloop = EspSystemEventLoop::take().expect("failed to take system event loop");
@@ -689,7 +732,7 @@ fn main() -> ! {
     let mut counters = load_counters(counter_store.as_ref());
     let mut sim = sim::Sim::new();
     let mut photos = photo::PhotoStore::new();
-    let mut simulated = load_simulated(counter_store.as_ref());
+    let mut simulated = cfg!(feature = "atk") || load_simulated(counter_store.as_ref());
     println!(
         "[INFO] 传感器与饮水量仿真：{}",
         if simulated { "开启" } else { "关闭" }
@@ -700,8 +743,11 @@ fn main() -> ! {
     let mut prev_dirty_full = false;
     let mut prev_tank_low = false;
     let mut flash_tick: u8 = 0;
+    #[cfg(not(feature = "atk"))]
     let mut key1_prev = false;
+    #[cfg(not(feature = "atk"))]
     let mut key2_prev = false;
+    #[cfg(not(feature = "atk"))]
     let mut boot_prev = false;
     let mut joining: Option<Joining> = None;
     let mut acks: Vec<(String, Option<String>, Option<lan::Reply>)> = Vec::new();
@@ -741,7 +787,9 @@ fn main() -> ! {
             sim.tick();
             tank_low = sim.tank_low();
             dirty_full = sim.dirty_full();
-        } else if xl8574_ok {
+        }
+        #[cfg(not(feature = "atk"))]
+        if !simulated && xl8574_ok {
             // P6 = LOW when water touches the high sensor (FULL)
             dirty_full = match xl8574.read_pin(PIN_DIRTY_FULL) {
                 Ok(v) => !v,
@@ -782,6 +830,7 @@ fn main() -> ! {
 
         if dirty_full && !prev_dirty_full {
             println!("[ALARM] 污水箱已满，请及时清理");
+            #[cfg(not(feature = "atk"))]
             beep(&mut xl8574);
             flash_tick = 0;
         }
@@ -794,6 +843,7 @@ fn main() -> ! {
         // =====================================================
         // 按键：边沿触发，不再阻塞等待松手
         // =====================================================
+        #[cfg(not(feature = "atk"))]
         if xl8574_ok {
             let key1 = xl8574.read_pin(PIN_KEY_USER1).unwrap_or(false);
             let key2 = xl8574.read_pin(PIN_KEY_USER2).unwrap_or(false);
@@ -928,6 +978,10 @@ fn main() -> ! {
                     }
                     match action {
                         Action::Sim { on } => {
+                            if cfg!(feature = "atk") && !on {
+                                acks.push((request_id, Some("开发板仅支持模拟水路".into()), reply));
+                                continue;
+                            }
                             if simulated != on {
                                 simulated = on;
                                 save_simulated(counter_store.as_ref(), simulated);
@@ -961,6 +1015,18 @@ fn main() -> ! {
                             if reply.is_none() {
                                 photo_tick = Some(uptime_ticks);
                             }
+                            #[cfg(feature = "atk")]
+                            let id = match id {
+                                Some(id) => id,
+                                None => match photos.capture(uptime_ticks / TICKS_PER_SEC) {
+                                    Ok(id) => id,
+                                    Err(reason) => {
+                                        lan::publish_reply(reply, &request_id, "photo", Value::Null, Some(reason));
+                                        continue;
+                                    }
+                                },
+                            };
+                            #[cfg(not(feature = "atk"))]
                             let id = id.unwrap_or_else(|| {
                                 let id = photos.capture(
                                     uptime_ticks / TICKS_PER_SEC,
@@ -970,7 +1036,11 @@ fn main() -> ! {
                                 println!("[INFO] 仿真抓拍 #{id}");
                                 id
                             });
-                            match photos.chunk(id, index) {
+                            #[cfg(feature = "atk")]
+                            let chunk = photos.chunk(id, index, reply.is_some());
+                            #[cfg(not(feature = "atk"))]
+                            let chunk = photos.chunk(id, index);
+                            match chunk {
                                 Some((total, uptime, data)) => lan::publish_reply(
                                     reply,
                                     &request_id,
@@ -981,7 +1051,7 @@ fn main() -> ! {
                                         "total": total,
                                         "width": photo::PHOTO_WIDTH,
                                         "height": photo::PHOTO_HEIGHT,
-                                        "format": "rgb565-rle",
+                                        "format": photo::FORMAT,
                                         "encoding": "base64",
                                         "uptime": uptime,
                                         "data": proto::to_base64(&data),
@@ -1106,6 +1176,7 @@ fn main() -> ! {
         } else {
             let mode = match state.light_override.as_deref() {
                 Some(mode) => mode,
+                None if cfg!(feature = "atk") => "white",
                 None if state.pump_ticks > 0 => "blue",
                 None if state.drain_ticks > 0 => "amber",
                 None => "green",
@@ -1189,6 +1260,8 @@ fn main() -> ! {
             snapshot["ota"] = gate.status(&state, simulated, alarm);
             snapshot
         };
+        #[cfg(feature = "atk")]
+        let snapshot = photos.status(snapshot);
         let text = snapshot.to_string();
         let changed = last_published.as_deref() != Some(text.as_str());
         heartbeat += 1;
@@ -1223,6 +1296,7 @@ fn main() -> ! {
 }
 
 /// Trigger 3 short beeps on the buzzer (XL8574 P0, active LOW).
+#[cfg(not(feature = "atk"))]
 fn beep(xl8574: &mut Xl8574) {
     for _ in 0..BEEP_COUNT {
         let _ = xl8574.write_pin(PIN_BUZZER, false); // LOW = buzzer on

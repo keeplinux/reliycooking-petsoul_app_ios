@@ -336,8 +336,9 @@ pub(crate) fn parse_action(value: &Value) -> Option<Action> {
             };
             let index = match value.get("index") {
                 None => 0,
-                Some(raw) => raw.as_u64()?.min(64) as u32,
+                Some(raw) => u32::try_from(raw.as_u64()?).ok()?,
             };
+            if index >= 328 || (id.is_none() && index != 0) { return None; }
             Some(Action::Photo { id, index })
         }
         "status" => Some(Action::Status),

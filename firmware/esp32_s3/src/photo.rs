@@ -4,6 +4,7 @@
 //! 画面内容与设备状态一致：净水箱液位决定水碗的水位，喝水时会多一只"猫"。
 //! 像素为 RGB565，按行程编码（RLE）压缩：每个行程是 [长度, 高字节, 低字节]。
 
+pub const FORMAT: &str = "rgb565-rle";
 pub const PHOTO_WIDTH: usize = 80;
 pub const PHOTO_HEIGHT: usize = 60;
 /// 每条通知携带的 RLE 字节数：十六进制后仍能装进 2048 字节的报文上限。

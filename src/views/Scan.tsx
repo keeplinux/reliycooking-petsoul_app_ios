@@ -227,7 +227,8 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
     operation.current = controller
     const client = session.lan
       ? createLanControl({ account: account?.id ?? '', sn: session.payload.sn })
-      : session.sim?.control ?? control
+      // 蓝牙底层可复用，界面会话单独标识，避免异步解码结果跨设备显示。
+      : session.sim?.control ?? { ...control }
     activeControl.current = client
     setControlState(null)
     setControlError(null)
@@ -252,7 +253,7 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
           setPhotoUnsupported(false)
           if (!photoProbed.current) {
             photoProbed.current = true
-            void refreshPhotos(client)
+            void refreshPhotos(client, state.board !== 'DNESP32S3')
           }
         } else {
           setPhotoUnsupported(true)
@@ -281,8 +282,8 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
     else setPhotoError(message)
   }
 
-  /** 读设备保留的照片清单，并先把最新的一张取回来 */
-  async function refreshPhotos(client: ControlApi) {
+  /** 只有合成图自动预览，摄像头照片须手动选择 */
+  async function refreshPhotos(client: ControlApi, previewLatest: boolean) {
     setPhotoError(null)
     setPhotoBusy('正在读取照片清单…')
     try {
@@ -293,7 +294,7 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
         .map((item) => ({ id: item.id, uptime: item.uptime, width: item.width, height: item.height }))
       setPhotos(entries)
       setPhotoBusy(null)
-      if (entries.length > 0) void loadPhoto(entries[0].id, client)
+      if (previewLatest && entries.length > 0) void loadPhoto(entries[0].id, client)
     } catch (error) {
       if (activeControl.current !== client) return
       setPhotoBusy(null)
@@ -302,15 +303,17 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
   }
 
   /** 取回一张已存在的照片并解码成图片 */
-  async function loadPhoto(id: number, client: ControlApi = activeControl.current ?? control) {
+  async function loadPhoto(id: number, client = activeControl.current) {
+    if (!client) return
     setPhotoError(null)
     setPhotoSelected(id)
+    if (photos.some(entry => entry.id === id && entry.format === 'jpeg' && entry.url)) return
     setPhotoBusy('正在取回照片…')
     try {
       const photo = await client.fetchPhoto(id, (done, total) => activeControl.current === client && setPhotoBusy(`正在取回照片 ${done}/${total}…`))
       if (activeControl.current !== client) return
       const url = photoToDataUrl(photo)
-      setPhotos((current) => current.map((entry) => (entry.id === id ? { ...entry, url, width: photo.width, height: photo.height } : entry)))
+      setPhotos((current) => current.map((entry) => (entry.id === id ? { ...entry, url, format: photo.format, width: photo.width, height: photo.height } : entry)))
       setPhotoBusy(null)
     } catch (error) {
       if (activeControl.current !== client) return
@@ -319,9 +322,10 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
     }
   }
 
-  /** 让设备现场合成一张并取回；不给 id 时固件先抓拍再回第一段 */
+  /** 让设备现场抓拍并取回；不给 id 时固件先抓拍再回第一段 */
   async function capturePhoto() {
-    const client = activeControl.current ?? control
+    const client = activeControl.current
+    if (!client) return
     setPhotoError(null)
     setPhotoBusy('正在抓拍…')
     try {
@@ -330,10 +334,12 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
       })
       if (activeControl.current !== client) return
       const url = photoToDataUrl(photo)
-      const entry: PhotoEntry = { id: photo.id, uptime: photo.uptime, url, width: photo.width, height: photo.height }
-      setPhotos((current) => [entry, ...current.filter((item) => item.id !== photo.id)].slice(0, 8))
+      const entry: PhotoEntry = { id: photo.id, uptime: photo.uptime, url, format: photo.format, width: photo.width, height: photo.height }
+      setPhotos((current) => [entry, ...current.filter((item) => item.id !== photo.id)].slice(0, photo.format === 'jpeg' ? 6 : 8))
       setPhotoSelected(photo.id)
       setPhotoBusy(null)
+      // 读回本次保存结果，蓝牙在照片传输时会暂时抑制状态心跳。
+      if (photo.format === 'jpeg') void client.sendControl({ action: 'status' }).catch(() => {})
     } catch (error) {
       if (activeControl.current !== client) return
       setPhotoBusy(null)
@@ -349,7 +355,9 @@ export function ScanView({ startLan, initialPayload, expectProductId, returnTo }
     const session = phase.name === 'scan' ? undefined : phase.session
     const sn = session?.payload.sn ?? ''
     const scope = operationsScope(session)
-    const label = control.describeAction(action)
+    const label = controlState.board && action.action === 'light'
+      ? action.mode === 'off' ? '关闭指示灯' : '打开指示灯'
+      : control.describeAction(action)
     try {
       await client.sendControl(action)
       if (activeControl.current !== client) return
@@ -1096,7 +1104,8 @@ function ControlPanel({
   onDisconnect: () => void
 }) {
   const product = products.find((item) => item.id === payload.productId)
-  const active = state?.lightOverride ?? 'auto'
+  const atk = state?.board === 'DNESP32S3'
+  const active = atk ? state.light === 'off' ? 'off' : 'white' : state?.lightOverride ?? 'auto'
 
   return (
     <>
@@ -1108,6 +1117,9 @@ function ControlPanel({
             <p className="m-0 mt-0.5 text-xs text-[#171717]/45">SN {payload.sn} · {lan ? state ? 'Wi-Fi 局域网在线' : '正在连接局域网' : '蓝牙直连'}</p>
           </div>
         </div>
+        {atk && <p className="m-0 mt-3 rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">
+          DNESP32S3 · 未接水路。加水、排水、流量和饮水统计均为模拟，指示灯由开发板实际控制。
+        </p>}
         {state ? (
           <dl className="m-0 mt-3 grid grid-cols-2 gap-2">
             <StateCell label="净水箱" value={state.sensors ? `${state.sensors.tankLevel}%` : state.tankLow ? '缺水' : '正常'} alert={state.tankLow} />
@@ -1116,7 +1128,7 @@ function ControlPanel({
             <StateCell label="清水泵" value={state.pump ? '运行' : '停止'} />
             <StateCell label="流动水" value={state.flow ? '开启' : '关闭'} />
             <StateCell label="排水阀" value={state.drainOpen ? '打开' : '关闭'} />
-            <StateCell label="灯光" value={lightNames[state.light] ?? state.light} alert={state.light === 'alarm'} />
+            <StateCell label="灯光" value={atk ? active === 'off' ? '关' : '开' : lightNames[state.light] ?? state.light} alert={state.light === 'alarm'} />
           </dl>
         ) : (
           <p className="m-0 mt-3 flex items-center gap-2 text-xs text-[#171717]/45">
@@ -1125,7 +1137,7 @@ function ControlPanel({
         )}
         {lan && state && <p className="m-0 mt-2 text-xs text-[#536545]">设备已绑定 · 无需蓝牙 · {state.simulated ? 'ESP32 模拟数据' : '设备状态'} · 运行 {state.uptime} 秒</p>}
         {state?.wifi && <p className="m-0 mt-2 text-[11px] text-[#171717]/45">设备 IP {state.wifi}</p>}
-        {lan && state && (
+        {lan && state && !atk && (
           <div className="mt-3 border-t border-black/10 pt-2">
             {state.ota ? <>
               <button type="button" disabled={busy || !!photo.busy || !state.ota.ready || !state.ota.confirmed}
@@ -1141,7 +1153,7 @@ function ControlPanel({
       </section>
 
       <section className="w-full max-w-sm rounded-xl border border-[#171717]/10 bg-white p-4">
-        <h2 className="m-0 text-sm font-semibold">远程控制</h2>
+        <h2 className="m-0 text-sm font-semibold">{atk ? '模拟水路控制' : '远程控制'}</h2>
         {error && <p role="alert" className="m-0 mt-2 text-xs text-[#b3261e]">{error}</p>}
         <div className="mt-3 flex flex-col gap-2">
           <button type="button" disabled={busy} onClick={() => onAction({ action: 'pump', seconds: 10 })}
@@ -1165,13 +1177,13 @@ function ControlPanel({
             换水会先排水 60 秒，排空后自动关阀并加水 20 秒。
           </p>
         </div>
-        <p className="m-0 mt-4 text-xs text-[#171717]/60">灯光</p>
+        <p className="m-0 mt-4 text-xs text-[#171717]/60">{atk ? '板载指示灯' : '灯光'}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {lightModes.map((mode) => (
+          {(atk ? ['white', 'off'] : lightModes).map((mode) => (
             <button key={mode} type="button" disabled={busy} aria-pressed={active === mode}
               onClick={() => onAction({ action: 'light', mode })}
               className={`min-h-9 rounded-lg px-3 text-sm ${active === mode ? 'bg-[#171717] text-white' : 'border border-[#171717]/15 text-[#171717]/70'}`}>
-              {lightNames[mode]}
+              {atk && mode === 'white' ? '开' : lightNames[mode]}
             </button>
           ))}
         </div>
@@ -1180,23 +1192,24 @@ function ControlPanel({
       <ControlIntakePanel
         intake={state?.intake}
         simulated={state?.simulated === true}
-        simSupported={simSupported}
+        simSupported={!atk && simSupported}
         busy={busy}
         onToggleSim={onToggleSim}
       />
 
       <ControlPhotoPanel
+        device={atk ? state : undefined}
         entries={photo.entries}
         selectedId={photo.selectedId}
         uptime={state?.uptime}
         busy={photo.busy}
         error={photo.error}
-        unsupported={photo.unsupported}
+        unsupported={photo.unsupported || !state}
         onCapture={photo.onCapture}
         onSelect={photo.onSelect}
       />
 
-      <VoicePanel busy={busy} onConfirm={(action) => onAction(action, 'voice')} />
+      <VoicePanel singleLight={atk} busy={busy} onConfirm={(action) => onAction(action, 'voice')} />
 
       <ControlDataPanel counters={state?.counters} uptime={state?.uptime} operations={operations} />
 
@@ -1225,9 +1238,11 @@ function StateCell({ label, value, alert }: { label: string; value: string; aler
 
 /** 语音录入：识别结果先展示，点确认后才下发；没听懂就不给任何指令 */
 function VoicePanel({
+  singleLight,
   busy,
   onConfirm,
 }: {
+  singleLight: boolean
   busy: boolean
   onConfirm: (action: control.ControlAction) => void
 }) {
@@ -1247,7 +1262,13 @@ function VoicePanel({
       handle.current = await startSpeech(
         (value) => {
           setText(value)
-          setIntent(parseVoiceCommand(value))
+          const command = parseVoiceCommand(value)
+          if (singleLight && command?.action.action === 'light') {
+            const { mode } = command.action
+            setIntent(mode === 'white' || mode === 'off'
+              ? { action: command.action, label: mode === 'off' ? '关闭指示灯' : '打开指示灯' }
+              : null)
+          } else setIntent(command)
         },
         () => setListening(false),
       )
