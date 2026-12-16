@@ -4,7 +4,7 @@ React + TypeScript + Three.js 统一前端，Capacitor 8 封装原生壳。登�
 
 - 当前只开发 iOS（用户决定 D07，2026-11-25）。Android 与 HarmonyOS 暂停，等 iOS 完成后用同一份 `src/` 直接复刻。
 - 功能现状、待验收项和已知问题见 [项目现状](docs/STATUS.md)。
-- [项目架构图与源码索引](docs/architecture/README.md) · [三页演示 PDF](docs/architecture/Silifield.pdf)
+- [项目架构图与源码索引](docs/architecture/README.md) · 三页演示图：[1](docs/architecture/01.png) · [2](docs/architecture/02.png) · [3](docs/architecture/03.png)
 - [饮水舱云服务需求](docs/cloud/README.md) · [开发计划](docs/cloud/PLAN.md) · [验收标准](docs/cloud/ACCEPTANCE.md)
 
 ## 目录
