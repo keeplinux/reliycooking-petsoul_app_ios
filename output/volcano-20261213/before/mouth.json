@@ -1,0 +1,47 @@
+{
+  "build" : "36",
+  "canvas" : {
+    "cssHeight" : 844,
+    "cssWidth" : 390,
+    "devicePixelRatio" : 3,
+    "height" : 2110,
+    "pixelRatio" : 2.5,
+    "width" : 975
+  },
+  "capture" : "mouth",
+  "device" : "iPhone14,5",
+  "drawCalls" : 415,
+  "entry" : [
+    "\/assets\/index-2b56pc3P.js"
+  ],
+  "fps" : 2,
+  "frameP95Ms" : 601,
+  "grass" : {
+    "bedStones" : 3675,
+    "blades" : 362316,
+    "pebbles" : 782
+  },
+  "image" : {
+    "height" : 2532,
+    "sampleColors" : 32,
+    "width" : 1170
+  },
+  "iOS" : "27.2.1",
+  "look" : "volcano-before",
+  "position" : [
+    346.54031696384305,
+    300.72271135709929
+  ],
+  "reducedMotion" : false,
+  "rootRotation" : [
+    -0.8096532513815049,
+    -0.039687817223298921,
+    -0.067664227323843071,
+    0.58164253801804677
+  ],
+  "scene" : "world-226466e4",
+  "simulationTime" : 0,
+  "timestamp" : "2026-12-13T04:55:41Z",
+  "triangles" : 3643120,
+  "version" : "1.3.18"
+}

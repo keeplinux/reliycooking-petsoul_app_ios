@@ -1,0 +1,47 @@
+{
+  "build" : "36",
+  "canvas" : {
+    "cssHeight" : 844,
+    "cssWidth" : 390,
+    "devicePixelRatio" : 3,
+    "height" : 2110,
+    "pixelRatio" : 2.5,
+    "width" : 975
+  },
+  "capture" : "fish",
+  "device" : "iPhone14,5",
+  "drawCalls" : 246,
+  "entry" : [
+    "\/assets\/index-2b56pc3P.js"
+  ],
+  "fps" : 2,
+  "frameP95Ms" : 607,
+  "grass" : {
+    "bedStones" : 3675,
+    "blades" : 362316,
+    "pebbles" : 782
+  },
+  "image" : {
+    "height" : 2532,
+    "sampleColors" : 34,
+    "width" : 1170
+  },
+  "iOS" : "27.2.1",
+  "look" : "volcano-live",
+  "position" : [
+    5619.0538768150409,
+    -4533.1594956439949
+  ],
+  "reducedMotion" : false,
+  "rootRotation" : [
+    -0.25864705820501643,
+    0.09101782561117816,
+    -0.024487634397698986,
+    0.96136247610592163
+  ],
+  "scene" : "world-226466e4",
+  "simulationTime" : 0,
+  "timestamp" : "2026-12-13T04:55:14Z",
+  "triangles" : 2996598,
+  "version" : "1.3.18"
+}
