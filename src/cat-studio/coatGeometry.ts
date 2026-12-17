@@ -52,6 +52,16 @@ export function refineCatMesh(mesh: T.Mesh, colors: ReadonlyMap<number, number>,
   return geometry
 }
 
+/** Route B fallback for the simplified native cat palettes: tint every vertex. */
+export function tintCatMesh(mesh: T.Mesh, tint: T.Color) {
+  const geometry = subdivideCoat(mesh.geometry)
+  const attribute = geometry.getAttribute('color')
+  for (let i = 0; i < attribute.count; i++) {
+    attribute.setXYZ(i, tint.r, tint.g, tint.b)
+  }
+  return geometry
+}
+
 export function decodeCatCoat(coat: CatCoat | undefined, asset: string) {
   const colors = new Map<number, number>()
   if (coat?.asset !== asset || !coat.vertices) return colors

@@ -48,8 +48,9 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   避免加载期间 evaluateJavaScript 影响原生导航。
 - `PlanetWebSeed` 写入 `pet-smart-app:account`、按账号作用域的 `devices-v3` 和 `pets`。
   原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备；`CatProfile` 以 Web 轻量
-  `model` 字段映射，Web 端着色器目前忽略这个旧字段并使用默认猫外观（原生六种毛色
-  尚未映射到 Web 的新 CatCoat 几何/颜色系统）。
+  `model` 字段和 `coat.solid` 基础色映射。`companionModel` 对没有顶点绘制贴图的
+  solid coat 克隆几何并按原生六种毛色基底着色；脸部网格保留默认五官色，图案、
+  毛发和手工毛色绘制没有还原。
   Web 的 `openPartner` 在检测到 `window.webkit.messageHandlers.planetBridge` 时不再打开
   Web 自己的详情页，而是把 `{kind,id}` 发回原生；水舱打开 SwiftUI 局域网控制页，
   猫打开原生猫咪档案（`newPet` 打开新建页）。

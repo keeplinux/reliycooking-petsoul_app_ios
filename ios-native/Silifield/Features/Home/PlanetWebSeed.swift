@@ -102,6 +102,11 @@ struct PlanetWebSeed: Hashable {
             "birthday": birthday,
             "gender": profile.gender.rawValue,
             "breed": profile.coat.displayName,
+            "coat": [
+                "asset": "",
+                "vertices": "",
+                "solid": profile.coat.seedColor,
+            ],
             "model": [
                 "color": profile.coat.seedColor,
                 "scale": 1,

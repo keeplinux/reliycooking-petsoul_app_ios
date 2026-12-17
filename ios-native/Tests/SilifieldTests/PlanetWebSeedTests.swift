@@ -53,6 +53,10 @@ struct PlanetWebSeedTests {
         let model = try #require(pets[0]["model"] as? [String: Any])
         #expect(model["color"] as? String == "#323136")
         #expect(model["pattern"] as? String == "patch")
+        let coat = try #require(pets[0]["coat"] as? [String: Any])
+        #expect(coat["asset"] as? String == "")
+        #expect(coat["vertices"] as? String == "")
+        #expect(coat["solid"] as? String == "#323136")
     }
 
     @Test("Seed script carries scoped data but no native network or secret fields")

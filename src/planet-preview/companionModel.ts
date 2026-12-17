@@ -7,7 +7,7 @@ import { bindStudioLegs } from './catGait'
 import { blueAsset, type loadBlue } from '../cat-studio/bluewhite'
 import { sculptFace, sculptPart } from '../cat-studio/sculpt'
 import { validShape } from '../cat-studio/shape'
-import { decodeCatCoat, refineCatMesh } from '../cat-studio/coatGeometry'
+import { decodeCatCoat, refineCatMesh, tintCatMesh } from '../cat-studio/coatGeometry'
 
 // Both the itinerary cat and every other pet share only the immutable base rig.
 // Keep the original traversal order for paint and grooming indices.
@@ -26,8 +26,9 @@ export function companionModel(root: T.Object3D, sources: T.BufferGeometry[], as
   function apply(coat?: CatCoat) {
     dispose()
     const surfaces: { mesh: T.Mesh; offset: number; mask: T.BufferAttribute }[] = []
+    const solid = coat?.solid ? new T.Color(coat.solid) : undefined
     const useStudio = coat?.asset === blueAsset && !!blue && !!validShape(coat.shape)
-    const custom = useStudio || coat?.asset === asset
+    const custom = useStudio || coat?.asset === asset || !!solid
     const shape = custom && validShape(coat?.shape)
     const colors = decodeCatCoat(coat, useStudio ? blueAsset : asset)
     const studioLegs: T.Mesh[] = []
@@ -37,8 +38,11 @@ export function companionModel(root: T.Object3D, sources: T.BufferGeometry[], as
       if (shape && mesh.name === 'face') {
         mesh.geometry = useStudio && blue ? studioPart(blue, slot, shape) : sculptFace(shape)
         geometries.add(mesh.geometry)
-      } else if (custom && (shape || colors.size) && mesh.name !== 'face') {
-        const refined = useStudio && blue && shape ? studioPart(blue, slot, shape) : refineCatMesh(mesh, colors, offset)
+      } else if (custom && (shape || colors.size || solid) && mesh.name !== 'face') {
+        let refined: T.BufferGeometry
+        if (useStudio && blue && shape) refined = studioPart(blue, slot, shape)
+        else if (solid && !shape) refined = tintCatMesh(mesh, solid)
+        else refined = refineCatMesh(mesh, colors, offset)
         mesh.geometry = shape && !useStudio ? sculptPart(mesh.name, refined, shape) : refined
         if (shape) {
           if (!useStudio) refined.dispose()

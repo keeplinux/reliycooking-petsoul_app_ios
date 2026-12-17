@@ -58,8 +58,9 @@ RootView（SwiftUI）
 - `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
   localStorage 快照（不含 IP、SSID、令牌）。模拟器日志确认 seed 后 pets 数组含
   `Mochi`、无设备时设备数组为空、Web metrics 的 `residentCount` 为 1。
-  原生猫目前用 Web 的 legacy `model` 字段占位，Web 的新 CatCoat 着色/几何未映射，
-  3D 里是默认猫外观；截图里开场机位未见猫，但数据已进入 Web。
+  原生猫用 Web 的 legacy `model` 字段和 `coat.solid` 基础色映射；
+  `companionModel` 支持 solid coat，将非脸部网格克隆后按基底色着色。
+  脸部五官保留默认色，原生花纹/毛发/绘制几何仍未映射。
 - 模拟器截图与 Playwright 对照；同一 Web 构建在 iOS Simulator 的 Safari 里也明暗偏低，
   并显示更少的高光/材质，说明这是 iOS Simulator WebKit（WebGL 8192 / 26 扩展）与桌面
   Playwright WebKit（16384 / 36 扩展）的能力差异，不是 WKWebView 配置特有。
@@ -91,8 +92,9 @@ RootView（SwiftUI）
 1. **真机 WebKit 验收**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、FPS、P95、
    内存和发热；当前只测了模拟器。真机签名仍是外部阻塞。
 2. **状态桥（快照与点击已接）**：原生 `devices`、`cats` 快照映射到 Web localStorage；
-   Web 水舱/猫点击通过 planetBridge 回到原生。仍缺原生六种毛色到 Web CatCoat 的映射、
-   设备在线/设置字段的完整映射，以及猫点击路径的端到端 UI 覆盖。
+   Web 水舱/猫点击通过 planetBridge 回到原生。原生六种毛色已用 `coat.solid` 基础色近似；
+   仍缺完整图案/毛发/手绘 CatCoat 映射、设备在线/设置字段的完整映射，以及猫点击路径的
+   端到端 UI 覆盖。
 3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
    其他页面与 chunk，并记录可复现的构建命令。
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
@@ -118,3 +120,4 @@ RootView（SwiftUI）
 - [返回保留与隐藏时暂停](../verification/ios-native/2026-12-17-round22.md)
 - [Web 3D 性能基线与手势验证](../verification/ios-native/2026-12-17-round23.md)
 - [去重 planet-preview 资源](../verification/ios-native/2026-12-17-round24.md)
+- [原生毛色到 Web solid coat](../verification/ios-native/2026-12-17-round25.md)
