@@ -206,6 +206,42 @@ enum WaterLANWire {
         )
     }
 
+    static func photoList(fromPlaintext plain: Data) throws -> [WaterLANPhotoSummary] {
+        guard let object = try? JSONSerialization.jsonObject(with: plain) as? [String: Any],
+              let values = object["photos"] as? [Any]
+        else {
+            throw WaterLANError.malformedResponse
+        }
+        var result: [WaterLANPhotoSummary] = []
+        for value in values.prefix(WaterLANPhotoAssembler.maximumListEntries) {
+            guard let item = value as? [String: Any],
+                  let id = integer(item["id"], in: 0...0xFFFFFFFF),
+                  let uptime = integer(item["uptime"], in: 0...0xFFFFFFFF),
+                  let bytes = integer(item["bytes"], in: 0...(1 << 20)),
+                  let width = integer(
+                      item["width"],
+                      in: 1...WaterLANPhotoDecoder.maximumPixels
+                  ),
+                  let height = integer(
+                      item["height"],
+                      in: 1...WaterLANPhotoDecoder.maximumPixels
+                  )
+            else {
+                continue
+            }
+            result.append(
+                WaterLANPhotoSummary(
+                    id: id,
+                    uptime: uptime,
+                    bytes: bytes,
+                    width: width,
+                    height: height
+                )
+            )
+        }
+        return result
+    }
+
     private static func integer(_ value: Any?, in range: ClosedRange<Int>) -> Int? {
         guard let number = value as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),

@@ -37,6 +37,7 @@ struct WaterPhotoSheet: View {
                     }
                     photoCard
                     actionCard
+                    historyCard
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -59,6 +60,7 @@ struct WaterPhotoSheet: View {
             }
         }
         .interactiveDismissDisabled(model.isCapturing)
+        .onAppear { model.loadPhotoList() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             if model.isCapturing {
                 model.cancel()
@@ -119,7 +121,7 @@ struct WaterPhotoSheet: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .tint(SilifieldPalette.gold)
-                Text("正在抓拍并读取照片…")
+                Text("正在读取监控照片…")
                     .font(SilifieldTypography.body(14, weight: .semibold))
                     .foregroundStyle(SilifieldPalette.ink)
                 if model.totalChunks > 0 {
@@ -206,6 +208,7 @@ struct WaterPhotoSheet: View {
                         )
                     }
                     .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
+                    .disabled(model.isLoadingList)
                     .accessibilityIdentifier("waterPhoto.capture")
                     Text("抓拍需要设备处于同一 Wi-Fi 且保持在线。照片只在本机显示。")
                         .font(SilifieldTypography.caption(11))
@@ -214,6 +217,109 @@ struct WaterPhotoSheet: View {
                 }
             }
         }
+    }
+
+    private var historyCard: some View {
+        InsetCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("设备里的照片")
+                            .font(SilifieldTypography.body(15, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Text("按设备开机时长列出，点一张可读取。")
+                            .font(SilifieldTypography.caption(11))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                    }
+                    Spacer(minLength: 4)
+                    if model.isLoadingList {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(SilifieldPalette.gold)
+                    } else {
+                        Button {
+                            Haptics.selection()
+                            model.loadPhotoList()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 14, weight: .semibold))
+                                .frame(width: 32, height: 32)
+                        }
+                        .foregroundStyle(SilifieldPalette.ink)
+                        .disabled(model.isCapturing)
+                        .accessibilityLabel("刷新照片清单")
+                        .accessibilityIdentifier("waterPhoto.reloadList")
+                    }
+                }
+
+                if model.photos.isEmpty {
+                    Text(listEmptyText)
+                        .font(SilifieldTypography.caption(11))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("waterPhoto.listState")
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(model.photos) { summary in
+                            historyRow(summary)
+                        }
+                    }
+                    if let listMessage = model.listMessage {
+                        Text(listMessage)
+                            .font(SilifieldTypography.caption(11))
+                            .foregroundStyle(Color(hex: 0xA4552E))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("waterPhoto.listError")
+                    }
+                }
+            }
+        }
+    }
+
+    private var listEmptyText: String {
+        if model.isLoadingList {
+            return "正在读取照片清单…"
+        }
+        if let listMessage = model.listMessage {
+            return listMessage
+        }
+        return "设备还没有可读取的照片。"
+    }
+
+    private func historyRow(_ summary: WaterLANPhotoSummary) -> some View {
+        Button {
+            Haptics.selection()
+            model.fetch(id: summary.id)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "photo")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(SilifieldPalette.gold)
+                    .frame(width: 24)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("开机后 \(summary.uptime) 秒")
+                        .font(SilifieldTypography.body(13, weight: .semibold))
+                        .foregroundStyle(SilifieldPalette.ink)
+                    Text("\(summary.width)×\(summary.height) · \(summary.bytes) 字节")
+                        .font(SilifieldTypography.caption(11))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: model.photo?.id == summary.id
+                    ? "checkmark.circle.fill"
+                    : "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+            }
+            .padding(10)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(0.42))
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(model.isCapturing || model.isLoadingList)
+        .accessibilityIdentifier("waterPhoto.item.\(summary.id)")
     }
 
     private var decodedImage: UIImage? {

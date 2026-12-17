@@ -36,20 +36,40 @@ public final class WaterLANClient {
         return try WaterLANWire.state(fromPlaintext: plain)
     }
 
-    /// Captures a fresh photo. The first `photo` request omits `id`; later
-    /// chunks reference the returned id and are strictly ordered. Each chunk
-    /// uses its own authenticated control connection, as firmware specifies.
-    public func capturePhoto(
+    /// Lists the photos kept by the device. Older firmware that lacks the
+    /// `photos` capability may time out or refuse this request.
+    public func listPhotos(
+        credential: DeviceCredential,
+        sn: String
+    ) async throws -> [WaterLANPhotoSummary] {
+        let plain = try await requestPlaintext(
+            credential: credential,
+            sn: sn,
+            command: .photoList
+        )
+        return try WaterLANWire.photoList(fromPlaintext: plain)
+    }
+
+    /// Fetches one photo. Passing nil `id` asks firmware to capture a fresh
+    /// photo first; passing an id from `listPhotos` reads that existing photo.
+    public func fetchPhoto(
         credential: DeviceCredential,
         sn: String,
+        id: Int? = nil,
         onProgress: @escaping @MainActor (Int, Int) -> Void = { _, _ in }
     ) async throws -> WaterLANPhotoCapture {
+        if let id, !(0...0xFFFFFFFF).contains(id) {
+            throw WaterLANError.malformedResponse
+        }
         let first = try await requestPhotoChunk(
             credential: credential,
             sn: sn,
             index: 0,
-            id: nil
+            id: id
         )
+        if let id, first.id != id {
+            throw WaterLANError.malformedResponse
+        }
         var assembler = try WaterLANPhotoAssembler(first: first)
         onProgress(assembler.nextIndex, assembler.total)
         while !assembler.isComplete {
@@ -64,6 +84,22 @@ public final class WaterLANClient {
             onProgress(assembler.nextIndex, assembler.total)
         }
         return try assembler.finish()
+    }
+
+    /// Captures a fresh photo. The first `photo` request omits `id`; later
+    /// chunks reference the returned id and are strictly ordered. Each chunk
+    /// uses its own authenticated control connection, as firmware specifies.
+    public func capturePhoto(
+        credential: DeviceCredential,
+        sn: String,
+        onProgress: @escaping @MainActor (Int, Int) -> Void = { _, _ in }
+    ) async throws -> WaterLANPhotoCapture {
+        try await fetchPhoto(
+            credential: credential,
+            sn: sn,
+            id: nil,
+            onProgress: onProgress
+        )
     }
 
     private func requestPhotoChunk(

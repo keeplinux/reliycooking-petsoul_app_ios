@@ -128,11 +128,31 @@ final class PreviewWaterLANRequester: WaterLANRequesting {
 /// Local sample photo for the DEBUG photo-sheet walkthrough only.
 @MainActor
 final class PreviewWaterLANPhotoRequester: WaterLANPhotoCapturing {
-    func capturePhoto(
+    func listPhotos(
+        credential: DeviceCredential,
+        sn: String
+    ) async throws -> [WaterLANPhotoSummary] {
+        try await Task.sleep(for: .milliseconds(90))
+        return [
+            WaterLANPhotoSummary(
+                id: 99,
+                uptime: 960,
+                bytes: 540,
+                width: 240,
+                height: 180
+            )
+        ]
+    }
+
+    func fetchPhoto(
         credential: DeviceCredential,
         sn: String,
+        id: Int?,
         onProgress: @escaping @MainActor (Int, Int) -> Void
     ) async throws -> WaterLANPhotoCapture {
+        if let id, id != 99 {
+            throw WaterLANError.malformedResponse
+        }
         onProgress(1, 2)
         try await Task.sleep(for: .milliseconds(90))
         onProgress(2, 2)

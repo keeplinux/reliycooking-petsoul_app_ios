@@ -3,9 +3,15 @@ import Foundation
 
 @MainActor
 public protocol WaterLANPhotoCapturing: AnyObject {
-    func capturePhoto(
+    func listPhotos(
+        credential: DeviceCredential,
+        sn: String
+    ) async throws -> [WaterLANPhotoSummary]
+
+    func fetchPhoto(
         credential: DeviceCredential,
         sn: String,
+        id: Int?,
         onProgress: @escaping @MainActor (Int, Int) -> Void
     ) async throws -> WaterLANPhotoCapture
 }
@@ -29,12 +35,16 @@ public final class WaterPhotoModel: ObservableObject {
     @Published public private(set) var completedChunks = 0
     @Published public private(set) var totalChunks = 0
     @Published public private(set) var message: String?
+    @Published public private(set) var photos: [WaterLANPhotoSummary] = []
+    @Published public private(set) var isLoadingList = false
+    @Published public private(set) var listMessage: String?
 
     public var isCapturing: Bool { stage == .capturing }
 
     private let credential: DeviceCredential
     private let requester: any WaterLANPhotoCapturing
     private var task: Task<Void, Never>?
+    private var listTask: Task<Void, Never>?
 
     public init(
         credential: DeviceCredential,
@@ -47,7 +57,15 @@ public final class WaterPhotoModel: ObservableObject {
     }
 
     public func capture() {
-        guard task == nil else { return }
+        startFetch(id: nil)
+    }
+
+    public func fetch(id: Int) {
+        startFetch(id: id)
+    }
+
+    private func startFetch(id: Int?) {
+        guard task == nil, listTask == nil else { return }
         stage = .capturing
         photo = nil
         completedChunks = 0
@@ -56,9 +74,10 @@ public final class WaterPhotoModel: ObservableObject {
         task = Task { [weak self] in
             guard let self else { return }
             do {
-                let capture = try await requester.capturePhoto(
+                let capture = try await requester.fetchPhoto(
                     credential: credential,
-                    sn: sn
+                    sn: sn,
+                    id: id
                 ) { [weak self] done, total in
                     guard let self else { return }
                     completedChunks = done
@@ -66,10 +85,10 @@ public final class WaterPhotoModel: ObservableObject {
                 }
                 photo = capture
                 stage = .ready
-                message = "已读取监控照片。"
+                message = id == nil ? "已读取监控照片。" : "已读取所选照片。"
             } catch is CancellationError {
                 stage = .failed
-                message = "已取消抓拍。"
+                message = id == nil ? "已取消抓拍。" : "已取消读取。"
             } catch let error as WaterLANError {
                 stage = .failed
                 message = error.errorDescription
@@ -78,6 +97,30 @@ public final class WaterPhotoModel: ObservableObject {
                 message = "无法读取监控照片，请稍后再试。"
             }
             task = nil
+            if stage == .ready, id == nil {
+                loadPhotoList()
+            }
+        }
+    }
+
+    public func loadPhotoList() {
+        guard listTask == nil, task == nil else { return }
+        isLoadingList = true
+        listMessage = nil
+        listTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                photos = try await requester.listPhotos(
+                    credential: credential,
+                    sn: sn
+                )
+            } catch let error as WaterLANError {
+                listMessage = error.errorDescription
+            } catch {
+                listMessage = "无法读取照片清单，请稍后再试。"
+            }
+            isLoadingList = false
+            listTask = nil
         }
     }
 

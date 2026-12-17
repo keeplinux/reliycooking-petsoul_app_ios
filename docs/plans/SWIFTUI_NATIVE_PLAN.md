@@ -380,13 +380,15 @@ iOS 原生优势，并保持流程稳定。当前个人测试前提下的实施�
   total、尺寸、格式、编码和 2048 字符上限，并按 jpeg（最多 328 段、640×480、128 KiB）
   或 rgb565-rle（最多 32 段、320×240）设限；`WaterLANPhotoAssembler` 逐段校验同一照片
   的元数据与顺序。`WaterLANClient.capturePhoto` 先发不带 id 的 index 0 指令，再按 id
-  和递增 index 取完所有分段。`WaterLANPhotoDecoder` 将 RGB565-RLE 解为 RGBA，JPEG 由
+  和递增 index 取完所有分段；`listPhotos` 读取并解析 `photoList` 清单（前 32 项、跳过
+  坏项），`fetchPhoto(id:)` 按清单 id 读取已有照片。`WaterLANPhotoDecoder` 将 RGB565-RLE 解为 RGBA，JPEG 由
   UIKit 解码。设备状态带 `photos: true` 时控制页显示“监控照片”入口：暂停轮询后打开
-  照片页，可抓拍、取消（当前分段回执后停止）和重新抓拍；抓拍中禁止关闭/下滑，进入
-  后台会取消。照片只在本机显示。**历史照片清单/多张选择和真实设备抓拍尚未接入**；
-  DEBUG `-lan-preview` 的本地示例照片走通了照片页 UI 自动化；`photoList` 目前只有命令编码。
-- 模拟器单元测试 17 项、UI 测试 8 项通过（含 Keychain 存取，测试需模拟器签名）；
-  `SilifieldCore` 14 项、`DeviceProtocol` 7 项、`DeviceLink` 20 项、`DeviceLAN` 41 项
+  照片页，可抓拍、取消（当前分段回执后停止）和重新抓拍；清单显示开机时长、尺寸、字节数，
+  可手动刷新或按 id 读取一张；抓拍中禁止关闭/下滑，进入后台会取消。照片只在本机显示。
+  **真实设备抓拍、照片缩略图和保存到相册尚未接入**。DEBUG `-lan-preview` 的本地示例
+  照片和清单走通了照片页 UI 自动化。
+- 模拟器单元测试 17 项、UI 测试 9 项通过（含 Keychain 存取，测试需模拟器签名）；
+  `SilifieldCore` 14 项、`DeviceProtocol` 7 项、`DeviceLink` 20 项、`DeviceLAN` 43 项
   包测试通过；真机签名、真机性能和硬件验收仍未开始。
 
 2026-12-17 第 2 轮继续新增方向光阴影和原生草叶层，并尝试 iPhone 13 真机签名。
@@ -443,3 +445,7 @@ iOS 原生优势，并保持流程稳定。当前个人测试前提下的实施�
 2026-12-17 第 16 轮接入简化监控照片抓拍：分段校验、RGB565-RLE 解码、暂停控制轮询后的
 照片页和取消/后台处理；历史照片清单与真机抓拍未接入。记录见
 [第 16 轮开发记录](../verification/ios-native/2026-12-17-round16.md)。
+
+2026-12-17 第 17 轮补上设备照片清单、按 id 读取已有照片和照片页清单 UI；真实设备抓拍、
+缩略图与保存到相册仍未接入。记录见
+[第 17 轮开发记录](../verification/ios-native/2026-12-17-round17.md)。

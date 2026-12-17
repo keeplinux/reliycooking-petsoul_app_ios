@@ -1,5 +1,27 @@
 import Foundation
 
+public struct WaterLANPhotoSummary: Equatable, Identifiable, Sendable {
+    public let id: Int
+    public let uptime: Int
+    public let bytes: Int
+    public let width: Int
+    public let height: Int
+
+    public init(
+        id: Int,
+        uptime: Int,
+        bytes: Int,
+        width: Int,
+        height: Int
+    ) {
+        self.id = id
+        self.uptime = uptime
+        self.bytes = bytes
+        self.width = width
+        self.height = height
+    }
+}
+
 public struct WaterLANPhotoChunk: Equatable, Sendable {
     public let id: Int
     public let uptime: Int
@@ -111,6 +133,7 @@ public struct WaterLANPhotoAssembler {
     public static let maximumJPEGBytes = 128 * 1024
     public static let maximumJPEGChunks = 328
     public static let maximumRLEChunks = 32
+    public static let maximumListEntries = 32
 
     private let first: WaterLANPhotoChunk
     private var output: Data

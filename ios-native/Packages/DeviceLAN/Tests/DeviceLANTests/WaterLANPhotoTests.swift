@@ -114,6 +114,53 @@ struct WaterLANPhotoTests {
         }
     }
 
+    @Test("Photo lists skip malformed entries and cap at 32")
+    func photoListParsing() throws {
+        var entries: [[String: Any]] = [
+            [
+                "id": 7, "uptime": 42, "bytes": 1024,
+                "width": 640, "height": 480,
+            ],
+            [
+                "id": "bad", "uptime": 42, "bytes": 1024,
+                "width": 640, "height": 480,
+            ],
+            [
+                "id": 8, "uptime": 43, "bytes": 1 << 21,
+                "width": 640, "height": 480,
+            ],
+        ]
+        entries.append(contentsOf: (100..<140).map { id in
+            [
+                "id": id, "uptime": id, "bytes": 100,
+                "width": 320, "height": 240,
+            ] as [String: Any]
+        })
+        let plain = try JSONSerialization.data(
+            withJSONObject: ["v": 1, "photos": entries]
+        )
+        let photos = try WaterLANWire.photoList(fromPlaintext: plain)
+        #expect(photos.count == 30)
+        #expect(photos.first?.id == 7)
+        #expect(photos.last?.id == 128)
+        #expect(photos.contains { $0.id == 129 } == false)
+        #expect(photos.contains { $0.id == 8 } == false)
+        #expect(throws: WaterLANError.malformedResponse) {
+            try WaterLANWire.photoList(fromPlaintext: Data("{}".utf8))
+        }
+    }
+
+    @Test("Photo commands include an id only for listed photos")
+    func photoCommandEncoding() {
+        let listed = WaterLANCommand.photo(index: 2, id: 99).jsonObject
+        #expect(listed["action"] as? String == "photo")
+        #expect(listed["index"] as? Int == 2)
+        #expect(listed["id"] as? Int == 99)
+        let fresh = WaterLANCommand.photo(index: 0, id: nil).jsonObject
+        #expect(fresh["id"] == nil)
+        #expect(WaterLANCommand.photoList.jsonObject["action"] as? String == "photoList")
+    }
+
     @Test("RGB565 RLE expands runs, rejects zero runs, and must fill the frame")
     func rleDecode() throws {
         let rgba = try WaterLANPhotoDecoder.decodeRGB565RLE(
@@ -154,22 +201,36 @@ struct WaterLANPhotoTests {
             isJPEG: false,
             data: Data([2, 0xF8, 0x00, 2, 0x07, 0xE0])
         )
-        let fake = FakePhotoRequester(result: .success(capture))
+        let summary = WaterLANPhotoSummary(
+            id: 7,
+            uptime: 42,
+            bytes: 6,
+            width: 2,
+            height: 2
+        )
+        let fake = FakePhotoRequester(result: .success(capture), list: [summary])
         let model = WaterPhotoModel(
             credential: DeviceCredential(ip: "192.168.1.20", token: token)!,
             sn: sn,
             requester: fake
         )
         model.capture()
-        #expect(await waitUntil { model.stage == .ready })
+        #expect(await waitUntil { model.stage == .ready && !model.isLoadingList })
         #expect(model.photo == capture)
         #expect(fake.calls == 1)
+        #expect(fake.requestedIDs == [nil])
+        #expect(model.photos == [summary])
+
+        model.fetch(id: 7)
+        #expect(await waitUntil { fake.requestedIDs == [nil, 7] && model.stage == .ready })
+        #expect(model.photo == capture)
+        #expect(fake.calls == 2)
 
         fake.result = .failure(.deviceRefused)
         model.capture()
         #expect(await waitUntil { model.stage == .failed })
         #expect(model.message == WaterLANError.deviceRefused.errorDescription)
-        #expect(fake.calls == 2)
+        #expect(fake.calls == 3)
     }
 
     @MainActor
@@ -189,18 +250,33 @@ struct WaterLANPhotoTests {
 @MainActor
 private final class FakePhotoRequester: WaterLANPhotoCapturing {
     var result: Result<WaterLANPhotoCapture, WaterLANError>
+    var list: [WaterLANPhotoSummary]
     private(set) var calls = 0
+    private(set) var requestedIDs: [Int?] = []
 
-    init(result: Result<WaterLANPhotoCapture, WaterLANError>) {
+    init(
+        result: Result<WaterLANPhotoCapture, WaterLANError>,
+        list: [WaterLANPhotoSummary] = []
+    ) {
         self.result = result
+        self.list = list
     }
 
-    func capturePhoto(
+    func listPhotos(
+        credential: DeviceCredential,
+        sn: String
+    ) async throws -> [WaterLANPhotoSummary] {
+        list
+    }
+
+    func fetchPhoto(
         credential: DeviceCredential,
         sn: String,
+        id: Int?,
         onProgress: @escaping @MainActor (Int, Int) -> Void
     ) async throws -> WaterLANPhotoCapture {
         calls += 1
+        requestedIDs.append(id)
         onProgress(2, 2)
         return try result.get()
     }

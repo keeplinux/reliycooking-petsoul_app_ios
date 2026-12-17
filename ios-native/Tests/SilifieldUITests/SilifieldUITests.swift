@@ -161,6 +161,7 @@ final class SilifieldUITests: XCTestCase {
         let capture = app.buttons["waterPhoto.capture"]
         XCTAssertTrue(capture.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["waterPhoto.preview.title"].exists)
+        XCTAssertTrue(app.buttons["waterPhoto.item.99"].waitForExistence(timeout: 5))
         capture.tap()
 
         let image = app.images["waterPhoto.image"]
@@ -169,6 +170,41 @@ final class SilifieldUITests: XCTestCase {
 
         app.buttons["waterPhoto.close"].tap()
         XCTAssertTrue(app.navigationBars["局域网控制"].waitForExistence(timeout: 5))
+    }
+
+    func testWaterControlPreviewOpensPhotoFromDeviceList() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-device",
+            "-start-route",
+            "mothership",
+            "-lan-preview",
+        ]
+        app.launch()
+
+        let open = app.buttons["mothership.device.open.UI-TEST-0001"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+
+        XCTAssertTrue(app.navigationBars["局域网控制"].waitForExistence(timeout: 5))
+        let photoEntry = app.buttons["waterControl.photos"]
+        XCTAssertTrue(photoEntry.waitForExistence(timeout: 5))
+        for _ in 0..<8 where !photoEntry.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(photoEntry.isHittable)
+        Thread.sleep(forTimeInterval: 0.5)
+        photoEntry.tap()
+
+        let item = app.buttons["waterPhoto.item.99"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+
+        let image = app.images["waterPhoto.image"]
+        XCTAssertTrue(image.waitForExistence(timeout: 5))
+        XCTAssertEqual(image.label, "饮水舱监控照片")
     }
 
     func testCatStudioCreatesAndPersistsCompanion() {
