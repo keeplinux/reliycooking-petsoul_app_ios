@@ -107,6 +107,7 @@ final class PlanetRenderer {
     private let commandQueue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
     private let shadowPipeline: MTLRenderPipelineState
+    private let grassShadowPipeline: MTLRenderPipelineState
     private let grassPipeline: MTLRenderPipelineState
     private let depthState: MTLDepthStencilState
     private let sampler: MTLSamplerState
@@ -173,6 +174,9 @@ final class PlanetRenderer {
         guard let grassVertexFunction = library.makeFunction(name: "grassVertex") else {
             throw PlanetRendererError.missingShaderFunction("grassVertex")
         }
+        guard let grassShadowVertexFunction = library.makeFunction(name: "grassShadowVertex") else {
+            throw PlanetRendererError.missingShaderFunction("grassShadowVertex")
+        }
         guard let grassFragmentFunction = library.makeFunction(name: "grassFragment") else {
             throw PlanetRendererError.missingShaderFunction("grassFragment")
         }
@@ -233,6 +237,19 @@ final class PlanetRenderer {
         grassPipelineDescriptor.rasterSampleCount = view.sampleCount
         do {
             grassPipeline = try device.makeRenderPipelineState(descriptor: grassPipelineDescriptor)
+        } catch {
+            throw PlanetRendererError.failedToCreatePipeline
+        }
+
+        let grassShadowPipelineDescriptor = MTLRenderPipelineDescriptor()
+        grassShadowPipelineDescriptor.vertexFunction = grassShadowVertexFunction
+        grassShadowPipelineDescriptor.vertexDescriptor = vertexDescriptor
+        grassShadowPipelineDescriptor.depthAttachmentPixelFormat = .depth32Float
+        grassShadowPipelineDescriptor.rasterSampleCount = 1
+        do {
+            grassShadowPipeline = try device.makeRenderPipelineState(
+                descriptor: grassShadowPipelineDescriptor
+            )
         } catch {
             throw PlanetRendererError.failedToCreatePipeline
         }
@@ -417,6 +434,26 @@ final class PlanetRenderer {
                     indexType: .uint32,
                     indexBuffer: primitive.indexBuffer,
                     indexBufferOffset: 0
+                )
+            }
+            if let grass = scene.grass, grass.instanceCount > 0 {
+                shadowEncoder.setRenderPipelineState(grassShadowPipeline)
+                shadowEncoder.setVertexBuffer(grass.vertexBuffer, offset: 0, index: 0)
+                var grassObject = PlanetObjectUniforms(model: rootMatrix)
+                shadowEncoder.setVertexBytes(
+                    &grassObject,
+                    length: MemoryLayout<PlanetObjectUniforms>.stride,
+                    index: 2
+                )
+                shadowEncoder.setVertexBuffer(grass.instanceBuffer, offset: 0, index: 3)
+                shadowEncoder.setVertexBuffer(scene.zeroOceanBuffer, offset: 0, index: 4)
+                shadowEncoder.drawIndexedPrimitives(
+                    type: .triangle,
+                    indexCount: grass.indexCount,
+                    indexType: .uint32,
+                    indexBuffer: grass.indexBuffer,
+                    indexBufferOffset: 0,
+                    instanceCount: grass.instanceCount
                 )
             }
             shadowEncoder.endEncoding()

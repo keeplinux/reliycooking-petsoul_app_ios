@@ -161,6 +161,19 @@ vertex GrassVertexOut grassVertex(
     return out;
 }
 
+vertex float4 grassShadowVertex(
+    PlanetVertex in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(1)]],
+    constant ObjectUniforms &object [[buffer(2)]],
+    const device GrassInstance *instances [[buffer(3)]],
+    uint instanceID [[instance_id]]
+) {
+    GrassInstance instance = instances[instanceID];
+    float4 localPosition = instance.transform * float4(in.position, 1.0);
+    localPosition.xyz += grassWindOffset(instance, in.uv, frame);
+    return frame.shadowViewProjection * object.model * localPosition;
+}
+
 static float3 tonemapACES(float3 color) {
     float3 a = color * (2.51 * color + 0.03);
     float3 b = color * (2.43 * color + 0.59) + 0.14;
@@ -344,7 +357,10 @@ fragment float4 grassFragment(
 
     float shadowVisibility = 1.0;
     if (frame.shadowInfo.z > 0.0) {
-        float3 shadowWorldPosition = in.worldPosition + normal * frame.shadowInfo.w;
+        // Blades are much thinner than terrain. Use a tighter receiver offset and
+        // depth bias so blades can shade neighbouring blades without acne.
+        float bladeShadowBias = min(frame.shadowInfo.y, 0.00003);
+        float3 shadowWorldPosition = in.worldPosition;
         float4 shadowPosition = frame.shadowViewProjection * float4(shadowWorldPosition, 1.0);
         float3 shadowCoordinate = shadowPosition.xyz / shadowPosition.w;
         float2 shadowUV = float2(
@@ -358,7 +374,7 @@ fragment float4 grassFragment(
                 for (int x = -1; x <= 1; x++) {
                     float2 offset = float2(float(x), float(y)) * frame.shadowInfo.x;
                     float depth = shadowMap.sample(shadowSampler, shadowUV + offset);
-                    sum += (shadowCoordinate.z - frame.shadowInfo.y <= depth) ? 1.0 : 0.0;
+                    sum += (shadowCoordinate.z - bladeShadowBias <= depth) ? 1.0 : 0.0;
                 }
             }
             shadowVisibility = mix(1.0, sum / 9.0, frame.shadowInfo.z);
