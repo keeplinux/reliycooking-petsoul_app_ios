@@ -147,14 +147,18 @@ struct WaterControlRouteView: View {
 
 private struct WaterControlPanel: View {
     let record: DeviceRecord
+    let credential: DeviceCredential
     let connectionIP: String
     let isPreview: Bool
     @StateObject private var model: WaterControlModel
     @State private var confirmExchange = false
     @State private var confirmOpenDrain = false
+    @State private var showUpgrade = false
+    @State private var preparingUpgrade = false
 
     init(record: DeviceRecord, credential: DeviceCredential) {
         self.record = record
+        self.credential = credential
         connectionIP = credential.ip
         #if DEBUG
         let preview = record.sn == "UI-TEST-0001"
@@ -196,6 +200,9 @@ private struct WaterControlPanel: View {
                 if let state = model.state {
                     lightSection(state)
                     waterSection(state)
+                    if let ota = state.ota {
+                        upgradeSection(ota)
+                    }
                 } else if model.lastError != nil {
                     InsetCard {
                         Text("重新连接成功后，这里会显示灯光和水路控制。")
@@ -213,10 +220,13 @@ private struct WaterControlPanel: View {
         .onAppear { model.start() }
         .onDisappear { model.pause() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            guard !showUpgrade, !preparingUpgrade else { return }
             model.start()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            model.pause()
+            if !showUpgrade {
+                model.pause()
+            }
         }
         .confirmationDialog(
             "打开排水阀？",
@@ -241,6 +251,15 @@ private struct WaterControlPanel: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("换水会先打开排水阀 60 秒，再关闭排水阀并加水 20 秒。请确保净水箱有水并有足够的污水箱空间。")
+        }
+        .sheet(isPresented: $showUpgrade, onDismiss: { model.start() }) {
+            if let ota = model.state?.ota {
+                WaterUpgradeSheet(
+                    credential: credential,
+                    sn: record.sn,
+                    current: ota
+                )
+            }
         }
     }
 
@@ -646,6 +665,76 @@ private struct WaterControlPanel: View {
                         .font(SilifieldTypography.caption(11))
                         .foregroundStyle(SilifieldPalette.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func upgradeSection(_ ota: WaterLANOTAStatus) -> some View {
+        let eligible = ota.ready && ota.confirmed
+        let canStart = eligible && model.canControl && !preparingUpgrade
+        return VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(title: "固件升级", systemImage: "arrow.up.circle.fill")
+            InsetCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "shippingbox.fill")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(SilifieldPalette.gold)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("当前构建 \(ota.build)")
+                                .font(SilifieldTypography.body(15, weight: .semibold))
+                                .foregroundStyle(SilifieldPalette.ink)
+                            Text("板型 \(ota.board)")
+                                .font(SilifieldTypography.mono(10))
+                                .foregroundStyle(SilifieldPalette.inkMuted)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Spacer(minLength: 4)
+                        Text(eligible ? "可升级" : "暂不可升级")
+                            .font(SilifieldTypography.caption(11, weight: .semibold))
+                            .foregroundStyle(eligible ? SilifieldPalette.moss : Color(hex: 0x8A5A2B))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background {
+                                Capsule(style: .continuous)
+                                    .fill((eligible ? SilifieldPalette.moss : Color(hex: 0x8A5A2B)).opacity(0.10))
+                            }
+                    }
+                    Text(
+                        eligible
+                            ? "在「文件」中选择 .waterota 签名包；通过签名和版本校验后才会开始传输。"
+                            : "设备当前未满足升级条件，或有告警、循环供水未停止。请处理后再进入升级。"
+                    )
+                    .font(SilifieldTypography.caption(12))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    Button {
+                        Haptics.selection()
+                        preparingUpgrade = true
+                        Task {
+                            await model.pauseForUpgrade()
+                            preparingUpgrade = false
+                            if !model.needsRetry, model.state?.ota != nil {
+                                showUpgrade = true
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if preparingUpgrade {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .tint(SilifieldPalette.ink)
+                            }
+                            Text(preparingUpgrade ? "正在准备升级…" : "固件升级")
+                        }
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(!canStart)
+                    .accessibilityIdentifier("waterControl.firmwareUpgrade")
                 }
             }
         }

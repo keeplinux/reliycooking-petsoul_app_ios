@@ -130,7 +130,7 @@ final class AppModel: ObservableObject {
         )
         registry.upsert(record, for: account.id)
         if let credential = DeviceCredential(ip: result.ip, tokenHex: payload.token) {
-            try? credentialStore.save(
+            _ = try? credentialStore.save(
                 credential,
                 accountID: account.id,
                 sn: payload.sn

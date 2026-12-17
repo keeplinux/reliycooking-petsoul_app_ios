@@ -158,6 +158,28 @@ struct WaterControlModelTests {
         #expect(model.lastError == nil)
         #expect(model.state?.pump == true)
     }
+
+    @Test("Pausing for an upgrade waits for the request already in flight")
+    func pauseForUpgradeWaits() async throws {
+        let fake = FakeWaterLANRequester(defaultState: try state())
+        fake.delay = .milliseconds(80)
+        let model = WaterControlModel(
+            sn: sn,
+            credential: credential,
+            requester: fake,
+            pollInterval: .milliseconds(5)
+        )
+        defer { model.pause() }
+
+        model.start()
+        #expect(await waitUntil { fake.active > 0 })
+        let callsAtPause = fake.calls.count
+        await model.pauseForUpgrade()
+        #expect(fake.active == 0)
+        #expect(fake.calls.count == callsAtPause)
+        try? await Task.sleep(for: .milliseconds(40))
+        #expect(fake.calls.count == callsAtPause)
+    }
 }
 
 @MainActor

@@ -78,6 +78,15 @@ public final class WaterControlModel: ObservableObject {
         isRefreshing = false
     }
 
+    /// Stops polling and waits for a request that is already in flight. The
+    /// callback then keeps the connection idle while an OTA sheet is open.
+    public func pauseForUpgrade() async {
+        pause()
+        if let workerTask {
+            await workerTask.value
+        }
+    }
+
     public func retry() {
         guard needsRetry else { return }
         needsRetry = false
