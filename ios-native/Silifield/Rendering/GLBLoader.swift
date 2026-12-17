@@ -44,6 +44,7 @@ struct PlanetMaterial: Sendable {
     var emissive: SIMD4<Float>
     var sheen: Float
     var textureWeight: Float
+    var turfWeight: Float
 }
 
 struct GLBPrimitive: Sendable {
@@ -286,7 +287,8 @@ enum GLBLoader {
                         metallic: 0,
                         emissive: .zero,
                         sheen: 0,
-                        textureWeight: 0
+                        textureWeight: 0,
+                        turfWeight: 0
                     ),
                     triangleCount: 0
                 )
@@ -363,7 +365,8 @@ enum GLBLoader {
                 0
             ),
             sheen: sheen,
-            textureWeight: noTexture ? 0 : 1
+            textureWeight: noTexture ? 0 : 1,
+            turfWeight: lowercased == "planet_surface" ? 1 : 0
         )
     }
 

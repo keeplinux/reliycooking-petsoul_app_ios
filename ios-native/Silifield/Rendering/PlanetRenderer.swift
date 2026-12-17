@@ -26,6 +26,7 @@ private struct PlanetMaterialUniforms {
     var metallic: Float
     var textureWeight: Float
     var sheen: Float
+    var turfWeight: Float
 }
 
 private struct PlanetGPUPrimitive {
@@ -88,6 +89,8 @@ final class PlanetRenderer {
     private let depthState: MTLDepthStencilState
     private let sampler: MTLSamplerState
     private let feltTexture: MTLTexture
+    private let turfTexture: MTLTexture
+    private let hasTurfTexture: Bool
     private let assetDirectory: URL
     private let logger = Logger(subsystem: "com.pawlink.silifield.dev", category: "PlanetRenderer")
 
@@ -183,6 +186,16 @@ final class PlanetRenderer {
         } catch {
             throw PlanetRendererError.missingTexture
         }
+        if let turf = try? textureLoader.newTexture(
+            URL: assetDirectory.appendingPathComponent("home-turf-color-v1.webp"),
+            options: textureOptions
+        ) {
+            turfTexture = turf
+            hasTurfTexture = true
+        } else {
+            turfTexture = feltTexture
+            hasTurfTexture = false
+        }
     }
 
     func startLoading() {
@@ -250,6 +263,7 @@ final class PlanetRenderer {
         encoder.setVertexBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 1)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 0)
         encoder.setFragmentTexture(feltTexture, index: 0)
+        encoder.setFragmentTexture(turfTexture, index: 1)
         encoder.setFragmentSamplerState(sampler, index: 0)
 
         let rootMatrix = simd_float4x4(rootOrientation)
@@ -262,7 +276,8 @@ final class PlanetRenderer {
                 roughness: primitive.material.roughness,
                 metallic: primitive.material.metallic,
                 textureWeight: primitive.material.textureWeight,
-                sheen: primitive.material.sheen
+                sheen: primitive.material.sheen,
+                turfWeight: hasTurfTexture ? primitive.material.turfWeight : 0
             )
             encoder.setVertexBuffer(primitive.vertexBuffer, offset: 0, index: 0)
             encoder.setVertexBytes(&object, length: MemoryLayout<PlanetObjectUniforms>.stride, index: 2)

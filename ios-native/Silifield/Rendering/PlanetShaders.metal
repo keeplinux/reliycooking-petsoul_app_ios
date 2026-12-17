@@ -29,6 +29,7 @@ struct MaterialUniforms {
     float metallic;
     float textureWeight;
     float sheen;
+    float turfWeight;
 };
 
 struct PlanetVertexOut {
@@ -37,6 +38,7 @@ struct PlanetVertexOut {
     float3 normal;
     float2 uv;
     float4 color;
+    float3 localPosition;
 };
 
 vertex PlanetVertexOut planetVertex(
@@ -51,6 +53,7 @@ vertex PlanetVertexOut planetVertex(
     out.normal = normalize((object.model * float4(in.normal, 0.0)).xyz);
     out.uv = in.uv;
     out.color = in.color;
+    out.localPosition = in.position;
     return out;
 }
 
@@ -65,6 +68,7 @@ fragment float4 planetFragment(
     constant FrameUniforms &frame [[buffer(0)]],
     constant MaterialUniforms &material [[buffer(1)]],
     texture2d<float> colorTexture [[texture(0)]],
+    texture2d<float> turfTexture [[texture(1)]],
     sampler colorSampler [[sampler(0)]]
 ) {
     float3 normal = normalize(in.normal);
@@ -75,6 +79,18 @@ fragment float4 planetFragment(
     float3 baseColor = in.color.rgb * material.baseColor.rgb;
     if (material.textureWeight > 0.0) {
         baseColor *= colorTexture.sample(colorSampler, in.uv).rgb;
+    }
+    if (material.turfWeight > 0.0) {
+        float grassMask = smoothstep(0.035, 0.085, in.color.g - in.color.r)
+            * smoothstep(0.08, 0.22, in.color.g - in.color.b);
+        float3 planetPoint = in.localPosition;
+        float3 weights = pow(abs(normalize(planetPoint)), float3(6.0));
+        weights /= max(weights.x + weights.y + weights.z, 0.00001);
+        float3 uvPoint = planetPoint * 2.35;
+        float3 turf = turfTexture.sample(colorSampler, uvPoint.zy).rgb * weights.x
+            + turfTexture.sample(colorSampler, uvPoint.xz).rgb * weights.y
+            + turfTexture.sample(colorSampler, uvPoint.xy).rgb * weights.z;
+        baseColor = mix(baseColor, turf * float3(1.08, 1.01, 0.80), grassMask * material.turfWeight);
     }
 
     float diffuseTerm = max(dot(normal, lightDirection), 0.0);
