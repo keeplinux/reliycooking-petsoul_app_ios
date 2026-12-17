@@ -27,7 +27,9 @@
 		727A6657E15B4863A57CD612 /* LICENSE-huiwen-mincho.txt in Resources */ = {isa = PBXBuildFile; fileRef = 365F2EB02C778800E0257403 /* LICENSE-huiwen-mincho.txt */; };
 		7B5717950224D45EB807190B /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7FF6C296ED3C0113051D6C /* ScanModel.swift */; };
 		7F831AF88DBA1FAA4507A93E /* DeviceProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = 49319E5541FAD96B8BE442F5 /* DeviceProtocol */; };
+		857D21348CADADEBCE651B2A /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = 5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */; };
 		8820B752D3B95EF9A3FF4656 /* SilifieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = B2C4249F3AC30BCB837D50A5 /* SilifieldCore */; };
+		8A4965D80EE16A752D85B743 /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = C92D2F2695399E1E29C0CE48 /* DeviceLink */; };
 		8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */; };
 		9083A92BD512A6F158992681 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10BBC126BAEB188B1D1366D /* Assets.xcassets */; };
 		92297EA78D4FE18753AE9481 /* huiwen-mincho.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */; };
@@ -40,6 +42,7 @@
 		DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40A9936D0C893DB2E00E3B /* Haptics.swift */; };
 		DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61967AF577877C1E84C58205 /* AppRoute.swift */; };
 		E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54882002ABB2F68F8004E833 /* GrassBuilder.swift */; };
+		EC1307E3FF7D8FD69C291C74 /* CoreBluetoothTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */; };
 		EE58D2E3D9C9ADB53A952D1F /* SilifieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = B263CD7962054904E64676DC /* SilifieldCore */; };
 /* End PBXBuildFile section */
 
@@ -70,6 +73,7 @@
 		3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoderTests.swift; sourceTree = "<group>"; };
 		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoder.swift; sourceTree = "<group>"; };
+		4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBluetoothTransport.swift; sourceTree = "<group>"; };
 		4E6E39A5FB88486D1D065E71 /* DeviceProtocol */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceProtocol; path = Packages/DeviceProtocol; sourceTree = SOURCE_ROOT; };
 		54882002ABB2F68F8004E833 /* GrassBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrassBuilder.swift; sourceTree = "<group>"; };
 		5662A7D28BE5833E5F44DE6F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -87,6 +91,7 @@
 		9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00464B80201803142594113 /* QRDataScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRDataScannerView.swift; sourceTree = "<group>"; };
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BBEB37B0A74DDC348EFC9F40 /* DeviceLink */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLink; path = Packages/DeviceLink; sourceTree = SOURCE_ROOT; };
 		C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "huiwen-mincho.ttf"; sourceTree = "<group>"; };
 		C6082AB62115281316D74C1C /* PlanetSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneView.swift; sourceTree = "<group>"; };
 		C77C3DDF48135B8D17C23DB8 /* SilifieldCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SilifieldCore; path = Packages/SilifieldCore; sourceTree = SOURCE_ROOT; };
@@ -105,6 +110,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EE58D2E3D9C9ADB53A952D1F /* SilifieldCore in Frameworks */,
+				8A4965D80EE16A752D85B743 /* DeviceLink in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -114,6 +120,7 @@
 			files = (
 				8820B752D3B95EF9A3FF4656 /* SilifieldCore in Frameworks */,
 				7F831AF88DBA1FAA4507A93E /* DeviceProtocol in Frameworks */,
+				857D21348CADADEBCE651B2A /* DeviceLink in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -228,6 +235,7 @@
 				AD173DE065C9E3AC1A1F8902 /* App */,
 				919715499F969A3391182528 /* DesignSystem */,
 				5E5266C0E16901F0B10C71EB /* Features */,
+				A42FC98A5FFC998DC7AC6AAD /* Platform */,
 				F340A3FB822A607EC55FF0D1 /* Rendering */,
 				A325523F3D3455860D585464 /* Resources */,
 			);
@@ -264,6 +272,14 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		A42FC98A5FFC998DC7AC6AAD /* Platform */ = {
+			isa = PBXGroup;
+			children = (
+				4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */,
+			);
+			path = Platform;
+			sourceTree = "<group>";
+		};
 		ACDDB2861E81238197EA5E33 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -288,6 +304,7 @@
 		DF69EDFCEE1D4F50E8043A5F /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				BBEB37B0A74DDC348EFC9F40 /* DeviceLink */,
 				4E6E39A5FB88486D1D065E71 /* DeviceProtocol */,
 				C77C3DDF48135B8D17C23DB8 /* SilifieldCore */,
 			);
@@ -360,6 +377,7 @@
 			name = SilifieldTests;
 			packageProductDependencies = (
 				B263CD7962054904E64676DC /* SilifieldCore */,
+				C92D2F2695399E1E29C0CE48 /* DeviceLink */,
 			);
 			productName = SilifieldTests;
 			productReference = D36540162793F6E55EAA06EB /* SilifieldTests.xctest */;
@@ -381,6 +399,7 @@
 			packageProductDependencies = (
 				B2C4249F3AC30BCB837D50A5 /* SilifieldCore */,
 				49319E5541FAD96B8BE442F5 /* DeviceProtocol */,
+				5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */,
 			);
 			productName = Silifield;
 			productReference = FB127900FF96408CE86E6257 /* Silifield.app */;
@@ -417,6 +436,7 @@
 			mainGroup = 8F3CFDA769AC610D465DBBD6;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				A7537ED2A7420ACF249BAAC0 /* XCLocalSwiftPackageReference "Packages/DeviceLink" */,
 				8A325D78584A87423FC9B31A /* XCLocalSwiftPackageReference "Packages/DeviceProtocol" */,
 				CB347568088B177F8B91C01B /* XCLocalSwiftPackageReference "Packages/SilifieldCore" */,
 			);
@@ -480,6 +500,7 @@
 				3962601247231F1A964B5647 /* AppModel.swift in Sources */,
 				DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */,
 				8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */,
+				EC1307E3FF7D8FD69C291C74 /* CoreBluetoothTransport.swift in Sources */,
 				1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */,
 				E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */,
 				DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */,
@@ -804,6 +825,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/DeviceProtocol;
 		};
+		A7537ED2A7420ACF249BAAC0 /* XCLocalSwiftPackageReference "Packages/DeviceLink" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DeviceLink;
+		};
 		CB347568088B177F8B91C01B /* XCLocalSwiftPackageReference "Packages/SilifieldCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SilifieldCore;
@@ -815,6 +840,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = DeviceProtocol;
 		};
+		5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DeviceLink;
+		};
 		B263CD7962054904E64676DC /* SilifieldCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SilifieldCore;
@@ -822,6 +851,10 @@
 		B2C4249F3AC30BCB837D50A5 /* SilifieldCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SilifieldCore;
+		};
+		C92D2F2695399E1E29C0CE48 /* DeviceLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DeviceLink;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -27,6 +27,8 @@ packages:
     path: Packages/SilifieldCore
   DeviceProtocol:
     path: Packages/DeviceProtocol
+  DeviceLink:
+    path: Packages/DeviceLink
 
 targets:
   Silifield:
@@ -56,6 +58,7 @@ targets:
     dependencies:
       - package: SilifieldCore
       - package: DeviceProtocol
+      - package: DeviceLink
   SilifieldTests:
     type: bundle.unit-test
     platform: iOS
@@ -68,6 +71,7 @@ targets:
     dependencies:
       - target: Silifield
       - package: SilifieldCore
+      - package: DeviceLink
   SilifieldUITests:
     type: bundle.ui-testing
     platform: iOS
