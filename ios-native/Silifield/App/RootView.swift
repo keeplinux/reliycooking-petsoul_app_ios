@@ -24,7 +24,7 @@ struct RootView: View {
         switch app.path.last {
         case .none, .some(.scan):
             return .dark
-        case .some(.mothership), .some(.probe):
+        case .some(.mothership), .some(.probe), .some(.provision):
             return .light
         }
     }
@@ -38,6 +38,23 @@ struct RootView: View {
             ProbeView()
         case .scan:
             ScanView()
+        case .provision:
+            if let payload = app.pendingProvisioningPayload {
+                let existing = app.device(forSN: payload.sn)
+                ProvisioningView(
+                    payload: payload,
+                    previousSSID: existing?.wifiSsid,
+                    wasBoundBefore: existing != nil
+                ) { result, rssi in
+                    app.recordProvisionedDevice(
+                        payload: payload,
+                        result: result,
+                        rssi: rssi
+                    )
+                }
+            } else {
+                MissingProvisioningView()
+            }
         }
     }
 }

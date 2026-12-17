@@ -150,6 +150,7 @@ struct InsetCard<Content: View>: View {
 
 struct PrimaryButtonStyle: ButtonStyle {
     var verticalPadding: CGFloat = 16
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -176,8 +177,31 @@ struct PrimaryButtonStyle: ButtonStyle {
                     .shadow(color: SilifieldPalette.ink.opacity(0.20), radius: 18, x: 0, y: 10)
             }
             .padding(.vertical, verticalPadding)
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .opacity(configuration.isPressed ? 0.92 : 1)
+            .scaleEffect(isEnabled && configuration.isPressed ? 0.985 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.92 : 1) : 0.45)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+    }
+}
+
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(SilifieldTypography.body(14, weight: .semibold))
+            .foregroundStyle(SilifieldPalette.ink)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .padding(.horizontal, 18)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.5 : 0.62))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(SilifieldPalette.hairline, lineWidth: 1)
+                    }
+            }
+            .scaleEffect(isEnabled && configuration.isPressed ? 0.985 : 1)
+            .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }

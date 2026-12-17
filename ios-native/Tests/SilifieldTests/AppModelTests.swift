@@ -1,3 +1,4 @@
+import DeviceLink
 import Testing
 import UIKit
 @testable import Silifield
@@ -35,5 +36,95 @@ struct AppModelTests {
     @Test("Brand font is available to UIKit and SwiftUI")
     func bundledBrandFont() {
         #expect(UIFont(name: "Huiwen-mincho", size: 16) != nil)
+    }
+
+    @Test("Provisioned devices persist without credentials and update in place")
+    func devicePersistence() throws {
+        let defaults = try freshDefaults()
+        let app = AppModel(defaults: defaults)
+        app.signInWithDemo()
+        let payload = QrPayload(
+            productId: "smart-water",
+            sn: "WATER-0001",
+            token: String(repeating: "ab", count: 32)
+        )
+        let result = ProvisionResult(
+            ip: "192.0.2.19",
+            ssid: "Studio 2.4G",
+            boundAt: Date(timeIntervalSince1970: 1_800_000_000)
+        )
+
+        let created = app.recordProvisionedDevice(
+            payload: payload,
+            result: result,
+            rssi: -55
+        )
+        #expect(created?.sn == "WATER-0001")
+        #expect(app.devices.count == 1)
+        #expect(app.device(forSN: payload.sn)?.wifiSsid == "Studio 2.4G")
+        #expect(app.device(forSN: payload.sn)?.ip == "192.0.2.19")
+        #expect(app.device(forSN: payload.sn)?.rssi == -55)
+
+        let reloaded = AppModel(defaults: defaults)
+        #expect(reloaded.account == .localDemo)
+        #expect(reloaded.devices.count == 1)
+        #expect(reloaded.device(forSN: payload.sn)?.wifiSsid == "Studio 2.4G")
+
+        let stored = String(
+            data: defaults.data(forKey: "silifield.native.devices.v1") ?? Data(),
+            encoding: .utf8
+        ) ?? ""
+        #expect(!stored.contains(payload.token))
+        #expect(!stored.contains("password"))
+
+        let updated = ProvisionResult(
+            ip: "192.0.2.20",
+            ssid: "Studio 5G",
+            boundAt: Date(timeIntervalSince1970: 1_800_000_100)
+        )
+        app.recordProvisionedDevice(payload: payload, result: updated, rssi: 0)
+        #expect(app.devices.count == 1)
+        #expect(app.device(forSN: payload.sn)?.wifiSsid == "Studio 5G")
+        #expect(app.device(forSN: payload.sn)?.rssi == nil)
+
+        app.removeDevice(sn: payload.sn)
+        #expect(app.devices.isEmpty)
+        #expect(AppModel(defaults: defaults).devices.isEmpty)
+    }
+
+    @Test("Provisioning navigation carries only the scanned payload until completion")
+    func provisioningNavigation() throws {
+        let defaults = try freshDefaults()
+        let app = AppModel(defaults: defaults)
+        app.signInWithDemo()
+        let payload = QrPayload(
+            productId: "smart-water",
+            sn: "WATER-0001",
+            token: String(repeating: "cd", count: 32)
+        )
+
+        app.beginProvisioning(payload: payload)
+        #expect(app.pendingProvisioningPayload?.sn == payload.sn)
+        #expect(app.path.last == .provision)
+
+        app.clearPendingProvisioning()
+        #expect(app.pendingProvisioningPayload == nil)
+
+        app.showMothershipAfterProvisioning()
+        #expect(app.path == [.mothership])
+
+        let feeder = QrPayload(
+            productId: "smart-feeder",
+            sn: "FEED-0001",
+            token: String(repeating: "ef", count: 32)
+        )
+        app.path.removeAll()
+        app.beginProvisioning(payload: feeder)
+        #expect(app.pendingProvisioningPayload == nil)
+        #expect(app.path.isEmpty)
+
+        app.signOut()
+        #expect(app.devices.isEmpty)
+        #expect(app.pendingProvisioningPayload == nil)
     }
 }

@@ -5,6 +5,7 @@ import SwiftUI
 import UIKit
 
 struct ScanView: View {
+    @EnvironmentObject private var app: AppModel
     @StateObject private var model = ScanModel()
     @State private var pickerItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
@@ -86,7 +87,9 @@ struct ScanView: View {
         .sheet(item: $model.recognized, onDismiss: {
             model.resumeScanning()
         }) { payload in
-            ScannedDeviceSheet(payload: payload)
+            ScannedDeviceSheet(payload: payload) {
+                app.beginProvisioning(payload: payload)
+            }
         }
         .onAppear {
             scanLineMoves = !reduceMotion
@@ -358,104 +361,103 @@ private struct ScannerCorners: Shape {
 private struct ScannedDeviceSheet: View {
     @Environment(\.dismiss) private var dismiss
     let payload: QrPayload
+    let onConnect: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .top, spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: payload.product?.tintColors ?? [
-                                    Color(hex: 0xE3ECDF),
-                                    Color(hex: 0xC8D9C5),
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top, spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: payload.product?.tintColors ?? [
+                                        Color(hex: 0xE3ECDF),
+                                        Color(hex: 0xC8D9C5),
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
                             )
-                        )
-                    Image(systemName: payload.product?.symbolName ?? "shippingbox")
-                        .font(.system(size: 32, weight: .medium))
-                        .foregroundStyle(payload.product?.tintColor ?? SilifieldPalette.clay)
-                }
-                .frame(width: 82, height: 82)
+                        Image(systemName: payload.product?.symbolName ?? "shippingbox")
+                            .font(.system(size: 32, weight: .medium))
+                            .foregroundStyle(payload.product?.tintColor ?? SilifieldPalette.clay)
+                    }
+                    .frame(width: 82, height: 82)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("机身二维码校验通过")
-                        .font(SilifieldTypography.caption(12, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.moss)
-                    Text(payload.product?.displayName ?? payload.productId)
-                        .font(SilifieldTypography.display(30))
-                        .foregroundStyle(SilifieldPalette.ink)
-                    Text("SN \(payload.sn)")
-                        .font(SilifieldTypography.mono(12))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("机身二维码校验通过")
+                            .font(SilifieldTypography.caption(12, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.moss)
+                        Text(payload.product?.displayName ?? payload.productId)
+                            .font(SilifieldTypography.display(30))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Text("SN \(payload.sn)")
+                            .font(SilifieldTypography.mono(12))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-            }
 
-            InsetCard {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.gold)
-                    Text("已核对设备机身身份。当前阶段只完成二维码识别，蓝牙连接与 WiFi 配网将在设备通道接入后继续；不会自动创建设备或伪造连接。")
-                        .font(SilifieldTypography.body(13))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                        .lineSpacing(3)
+                InsetCard {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.gold)
+                        Text(connectionNote)
+                            .font(SilifieldTypography.body(13))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            }
 
-            Button {
-                Haptics.selection()
-                dismiss()
-            } label: {
-                HStack(spacing: 8) {
-                    Text("继续扫描")
-                    Image(systemName: "viewfinder")
-                        .font(.system(size: 14, weight: .semibold))
+                if supportsProvisioning {
+                    Button {
+                        Haptics.selection()
+                        onConnect()
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "antenna.radiowaves.left.and.right")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text("连接并配网")
+                        }
+                    }
+                    .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
+                    .accessibilityIdentifier("scan.connect")
                 }
+
+                Button {
+                    Haptics.selection()
+                    dismiss()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("继续扫描")
+                        Image(systemName: "viewfinder")
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("scan.continue")
             }
-            .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
-            .accessibilityIdentifier("scan.continue")
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(SilifieldBackground())
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.light)
     }
-}
 
-private extension DeviceProduct {
-    var symbolName: String {
-        switch self {
-        case .smartWater: "drop.fill"
-        case .smartFeeder: "fork.knife"
-        case .autoLitter: "sparkles"
-        case .petCamera: "video.fill"
-        case .petTracker: "location.fill"
-        }
+    private var supportsProvisioning: Bool {
+        payload.product == .smartWater
     }
 
-    var tintColor: Color {
-        switch self {
-        case .smartWater: Color(hex: 0x3D7C9A)
-        case .smartFeeder: Color(hex: 0x9A6A2D)
-        case .autoLitter: Color(hex: 0x4D6855)
-        case .petCamera: Color(hex: 0x46536B)
-        case .petTracker: Color(hex: 0x9B5B3A)
+    private var connectionNote: String {
+        if supportsProvisioning {
+            return "接下来会寻找广播名与机身序列号一致的饮水舱，读取 INFO 核对型号与临时 challenge，再把 WiFi 配置加密发送给设备。身份核对通过之前不会登记设备。"
         }
-    }
-
-    var tintColors: [Color] {
-        switch self {
-        case .smartWater: [Color(hex: 0xDCEAF1), Color(hex: 0xB8D4E0)]
-        case .smartFeeder: [Color(hex: 0xF6E9D4), Color(hex: 0xEAD4B1)]
-        case .autoLitter: [Color(hex: 0xE3ECDF), Color(hex: 0xC8D9C5)]
-        case .petCamera: [Color(hex: 0xDEE4EE), Color(hex: 0xC0CADB)]
-        case .petTracker: [Color(hex: 0xF2E3D8), Color(hex: 0xE4C9B7)]
-        }
+        return "已核对设备机身身份。当前原生配网通道先支持饮水舱，其余产品的原生连接将在后续接入；不会自动创建设备或伪造连接。"
     }
 }

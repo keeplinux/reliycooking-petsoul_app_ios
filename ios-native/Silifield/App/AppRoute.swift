@@ -4,4 +4,5 @@ enum AppRoute: Hashable, Sendable {
     case mothership
     case probe
     case scan
+    case provision
 }

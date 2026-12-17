@@ -75,7 +75,10 @@ public final class DeviceProvisioningClient {
     /// Auto-discovers exactly one device advertising `SF-<serial>`, verifies its
     /// INFO response and returns the observed RSSI. No system picker is used:
     /// if there is not one unambiguous match the caller gets a discovery error.
-    public func connect(to payload: QrPayload) async throws -> Int {
+    public func connect(
+        to payload: QrPayload,
+        onStep: (@MainActor (Int) -> Void)? = nil
+    ) async throws -> Int {
         await disconnect()
         guard DeviceHex.isValidKey(payload.token) else {
             throw PairingError(.identity)
@@ -91,6 +94,7 @@ public final class DeviceProvisioningClient {
             }
 
             stage = .discovery
+            onStep?(0)
             let duration = scanDuration
             let advertisements = try await withTimeout(
                 seconds: duration + 2,
@@ -113,6 +117,7 @@ public final class DeviceProvisioningClient {
             attemptedDeviceID = deviceID
 
             stage = .connection
+            onStep?(1)
             try await transport.connect(
                 deviceID: deviceID,
                 serviceUUIDs: [DeviceUUID.service],
@@ -120,6 +125,7 @@ public final class DeviceProvisioningClient {
             )
 
             stage = .identity
+            onStep?(2)
             let rawInfo = try await withTimeout(seconds: readTimeout, timeout: .connection) {
                 try await transport.read(
                     deviceID: deviceID,
@@ -241,7 +247,11 @@ public final class DeviceProvisioningClient {
     /// sends them over the CONFIG characteristic and validates the encrypted
     /// receipt from STATUS. The session closes on every result, matching the
     /// existing client: a successful device must be reached over LAN afterwards.
-    public func provision(ssid: String, password: String) async throws -> ProvisionResult {
+    public func provision(
+        ssid: String,
+        password: String,
+        onStep: (@MainActor (Int) -> Void)? = nil
+    ) async throws -> ProvisionResult {
         guard let current = session else {
             throw PairingError(.disconnected)
         }
@@ -279,11 +289,13 @@ public final class DeviceProvisioningClient {
         }
 
         do {
+            onStep?(0)
             try await send(
                 envelope: envelope,
                 deviceID: deviceID,
                 characteristic: DeviceUUID.config
             )
+            onStep?(1)
             let result = try await waitForResponse(
                 stream: stream,
                 timeout: responseTimeout
@@ -320,6 +332,7 @@ public final class DeviceProvisioningClient {
                 return ProvisionResult(ip: ip, ssid: ssid, boundAt: Date())
             }
             await finishSession(deviceID: deviceID)
+            onStep?(2)
             return result
         } catch {
             await finishSession(deviceID: deviceID)
@@ -426,7 +439,9 @@ public final class DeviceProvisioningClient {
         }
         if let error = error as? BLETransportError {
             switch error {
-            case .unsupported, .unauthorized:
+            case .unsupported:
+                return PairingError(.unsupported)
+            case .unauthorized:
                 return PairingError(.permission)
             case .poweredOff:
                 return PairingError(.disabled)

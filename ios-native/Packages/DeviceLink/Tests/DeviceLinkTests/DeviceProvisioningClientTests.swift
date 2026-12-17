@@ -57,6 +57,32 @@ struct DeviceProvisioningClientTests {
         #expect(fake.writes.isEmpty)
     }
 
+    @Test("Connection and provisioning report each observable phase once")
+    func progressCallbacks() async throws {
+        let (client, fake) = makeClient()
+        var connectSteps: [Int] = []
+        _ = try await client.connect(to: payload) { connectSteps.append($0) }
+        #expect(connectSteps == [0, 1, 2])
+
+        var provisionSteps: [Int] = []
+        fake.provisionReplies = [.success(ip: "192.0.2.19")]
+        _ = try await client.provision(
+            ssid: "Home",
+            password: "12345678"
+        ) { provisionSteps.append($0) }
+        #expect(provisionSteps == [0, 1, 2])
+    }
+
+    @Test("An unsupported Bluetooth central is distinct from denied permission")
+    func unsupportedBluetoothMapping() async throws {
+        let (client, fake) = makeClient()
+        fake.initializeError = .unsupported
+        await expectError(.unsupported) {
+            _ = try await client.connect(to: payload)
+        }
+        #expect(fake.connectCalls == 0)
+    }
+
     @Test("Connect rejects an INFO identity that differs from the QR payload")
     func connectRejectsWrongIdentity() async throws {
         let (client, fake) = makeClient()

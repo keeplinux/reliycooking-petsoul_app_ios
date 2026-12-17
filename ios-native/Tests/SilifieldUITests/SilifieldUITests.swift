@@ -43,4 +43,24 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons["scan.photoLibrary"].waitForExistence(timeout: 5))
     }
 
+    func testMothershipShowsBoundDeviceRecord() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-device",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            app.staticTexts["mothership.device.UI-TEST-0001"].waitForExistence(timeout: 5)
+        )
+        XCTAssertTrue(app.staticTexts["宠物饮水舱"].exists)
+        XCTAssertTrue(app.staticTexts["Studio 2.4G"].exists)
+        XCTAssertTrue(app.staticTexts["192.0.2.19"].exists)
+    }
+
 }

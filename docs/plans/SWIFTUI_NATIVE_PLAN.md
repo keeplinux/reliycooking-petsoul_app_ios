@@ -7,7 +7,7 @@
 | 基线提交 | `d8590e68832fe29378e09dd1edeb0aea0c2a90b8`（`codex/atk-water`，2026-12-16） |
 | 远端集成分支 | `origin/codex/unified-capacitor` @ `122d182bfea07c786311a72886e0a61491639eb1`，比应用基线落后 34 个提交 |
 | 定位 | 路线 A：全原生重写；提议作为原生版本的集成分支 |
-| 当前状态 | 2026-12-17 已开工：M0 工程骨架已建立；M1 协议核心通过固定向量测试；M2 已有可运行的 Metal 场景（画质仍低于目标图示） |
+| 当前状态 | 2026-12-17 已开工：M0 工程骨架；M1 协议核心与原生配网引擎；M2 已有可运行的 Metal 场景；扫码→配网→本机设备记录界面已接通；真机 BLE/性能待验证，画质仍低于目标图示 |
 | 现状入口 | [docs/STATUS.md](../STATUS.md) |
 
 > 本规划约束的是**发布 App 的运行时**：界面、交互、3D、数据、设备连接都由 Swift 和 Apple 原生框架实现，不包含 WebView、WebKit、Capacitor、React Native、Flutter 或 JavaScript 运行时。开发期的 Node、Blender、Python 资产工具可以继续使用，它们不进入 App。旧 Web 工程在原生版本通过验收前保留，作为行为、视觉和协议的参照。
@@ -329,13 +329,15 @@ iOS 原生优势，并保持流程稳定。当前个人测试前提下的实施�
   当前画面只证明原生渲染链打通，不满足第 4.5 节的画质验收。
 - 已接入原生扫码：VisionKit `DataScannerViewController` 实时识别、PhotosPicker 相册选图、
   Core Image 静态二维码识别；二维码解析校验产品身份、SN 和 64 位设备令牌，结果不写入日志。
-  扫码结果页尚未转入 BLE 配网流程。
+  扫码结果页现在可以进入原生配网流程，目前只开放饮水舱。
 - 已实现原生设备通道：`DeviceLink` 的配网引擎按既有固件契约校验 INFO 身份和 challenge、
   读取加密 WiFi 扫描结果、下发加密配网请求并验证回执；`CoreBluetoothTransport` 提供
-  CoreBluetooth 实现。引擎由 fake BLE 外设的 11 项测试覆盖，适配器编译通过但未与界面联动、
-  未在真机联调。设备记录持久化尚未实现。
-- 模拟器单元测试 9 项、UI 测试 3 项通过；`SilifieldCore` 7 项、`DeviceProtocol` 7 项、
-  `DeviceLink` 11 项包测试通过；真机签名、真机性能和硬件验收仍未开始。
+  CoreBluetooth 实现。配网流程状态机由 fake BLE 外设测试覆盖；模拟器能完成相册扫码
+  → 扫码结果 → 配网页的联通，并在不支持的蓝牙环境显示失败页。真机 BLE 尚未联调。
+- 已接入本机设备记录：按账号隔离持久化产品、SN、WiFi、IP、完成时间和 RSSI；同一 SN
+  更新只保留一条；不保存设备令牌或 WiFi 密码。母舰显示设备卡片、添加入口和移除确认。
+- 模拟器单元测试 11 项、UI 测试 4 项通过；`SilifieldCore` 11 项、`DeviceProtocol` 7 项、
+  `DeviceLink` 20 项包测试通过；真机签名、真机性能和硬件验收仍未开始。
 
 2026-12-17 第 2 轮继续新增方向光阴影和原生草叶层，并尝试 iPhone 13 真机签名。
 当前 Xcode 环境没有可为新 Bundle ID 自动签名的账号会话，真机仍未安装；详见
@@ -348,3 +350,7 @@ iOS 原生优势，并保持流程稳定。当前个人测试前提下的实施�
 2026-12-17 第 5 轮实现 BLE 配网引擎和 CoreBluetooth 传输适配，尚未接入界面；
 真实外设联调仍受真机安装/签名条件阻塞。记录见
 [第 5 轮开发记录](../verification/ios-native/2026-12-17-round5.md)。
+
+2026-12-17 第 6 轮接通扫码结果、原生配网页、本机设备记录和母舰设备卡片。
+模拟器通过相册二维码走到了真实 CoreBluetooth 的不支持失败页；真机 BLE 配网仍待验证。
+记录见 [第 6 轮开发记录](../verification/ios-native/2026-12-17-round6.md)。

@@ -28,15 +28,15 @@ ios-native/
   Silifield/
     App/            App 入口、导航、账号状态
     DesignSystem/   品牌色、字体、按钮和背景
-    Features/       欢迎、首页、探针、母舰、扫码
+    Features/       欢迎、首页、探针、母舰、扫码、设备配网
     Platform/       CoreBluetooth 传输适配
     Resources/      App 图标、品牌标志、汇文明朝字体
   Packages/
-    SilifieldCore/  账号、账号规则、二维码身份和 WiFi 规则
+    SilifieldCore/  账号、设备记录、二维码身份和 WiFi 规则
     DeviceProtocol/ AES-GCM 信封、分片和帧重组
     DeviceLink/     BLE 抽象、配网状态机、WiFi 扫描与回执校验
   Tests/
-    SilifieldTests/ App 状态与品牌字体测试
+    SilifieldTests/ App 状态、设备记录、扫码解码与品牌字体测试
 ```
 
 ## 命令
@@ -63,20 +63,34 @@ xcodebuild -project ios-native/Silifield.xcodeproj -scheme Silifield \
 Xcode 26 起首次编译 `.metal` 需要安装 Metal Toolchain 组件；本机已执行
 `xcodebuild -downloadComponent MetalToolchain`。新机器缺少 `metal` 编译器时也要安装。
 
+Debug 构建的启动参数：
+
+- `-reset-account`：清除本机演示账号和本机设备记录。
+- `-demo-account`：以本机演示账号启动。
+- `-start-route mothership|probe|scan`：直接进入对应页面。
+- `-seed-demo-device`：写入一条 `UI-TEST-0001` 设备记录，只用于母舰界面测试。
+
 ## 当前阶段
 
-- 已完成：M0 工程骨架、欢迎/首页/探针/母舰页面、原生扫码界面、AppModel 本机演示登录。
+- 已完成：M0 工程骨架、欢迎/首页/探针/母舰页面、原生扫码、原生饮水舱配网界面、
+  本机设备记录、AppModel 本机演示登录。
 - 已通过：设备协议 AES-256-GCM 与 Node 独立实现的固定向量对照；18 字节分片和
   2048 字节限制对照；QR 机身身份解析、相机不可用时的相册二维码识别；BLE 配网状态机
-  与 CoreBluetooth 传输层的桩测试；AppModel 持久化和品牌字体加载测试。
+  与 CoreBluetooth 传输层的桩测试；配网流程状态机、设备记录账号隔离和持久化测试；
+  AppModel 持久化和品牌字体加载测试。
 - 进行中：M2 的 glTF/Metal 原生场景验证。当前加载 478 个 draw、约 187 万三角形；
   模拟器 4× MSAA 读数 60 fps、P95 约 18 ms（Mac 模拟器，不是 iPhone 13 数据）。
   已接入星球草地纹理、方向光阴影和实例化草叶层（20,240 个根部）；尚无风动、毛发、
   水体/熔岩专用着色器、真机性能与目标图示对照。
 - 已接入：VisionKit 实时扫码（A12 及以上）、PhotosPicker 相册选图、Core Image 静态二维码识别；
-  扫码结果页仍只完成设备身份识别，尚未转入配网界面。
-- 已实现设备通道（未接入扫码结果页）：`DeviceLink` 包完成自动发现、INFO 身份与
+  识别结果现在可以直接进入“连接并配网”流程。
+- 已接入设备通道：`DeviceLink` 包完成自动发现、INFO 身份与
   challenge 校验、加密 WiFi 扫描、AES-GCM 配网请求、加密回执校验、失败映射和超时；
-  `CoreBluetoothTransport` 提供扫描、连接、特征读写、通知和断线清理。配网引擎只用
-  fake 外设测试过，CoreBluetooth 适配器只通过了编译，尚未在真机上联调或登记设备。
-- 未开始：设备记录持久化与扫码页到配网页的流程、局域网控制、OTA、猫咪工坊和其他业务接入。
+  `CoreBluetoothTransport` 提供扫描、连接、特征读写、通知和断线清理。
+  配网页覆盖连接步骤、WiFi 扫描/选择/手动输入、密码显示切换、配网进度、失败重试和成功回执；
+  成功后只把产品、SN、SSID、IP、时间和 RSSI 写入账号隔离的本机设备记录，并显示在母舰。
+  当前原生配网只开放给饮水舱；扫码识别到的其他产品会提示后续接入。
+- 真机边界：模拟器能走到真实 `CoreBluetoothTransport` 并正确显示“不支持蓝牙配网”，
+  但真机 BLE 扫描、连接、WiFi 扫描、配网回执和成功登记仍未验证。CoreBluetooth 适配器
+  目前只有编译检查和引擎的 fake 外设测试，没有硬件验收。
+- 未开始：局域网控制、OTA、猫咪工坊和其他业务接入。

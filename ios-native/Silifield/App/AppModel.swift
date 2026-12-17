@@ -1,4 +1,5 @@
 import Combine
+import DeviceLink
 import Foundation
 import SilifieldCore
 
@@ -6,17 +7,26 @@ import SilifieldCore
 final class AppModel: ObservableObject {
     @Published private(set) var account: Account?
     @Published var path: [AppRoute] = []
+    @Published private(set) var devices: [DeviceRecord] = []
+    @Published private(set) var pendingProvisioningPayload: QrPayload?
 
     private let defaults: UserDefaults
+    private var registry: DeviceRegistry
     private static let accountKey = "silifield.native.account.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        var registry = DeviceRegistry(defaults: defaults)
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-reset-account") {
             defaults.removeObject(forKey: Self.accountKey)
+            registry.removeAll()
         }
+        #endif
+        self.registry = registry
+
+        #if DEBUG
         if arguments.contains("-demo-account") {
             account = .localDemo
         } else {
@@ -25,6 +35,24 @@ final class AppModel: ObservableObject {
         #else
         account = Self.readAccount(from: defaults)
         #endif
+
+        var loadedDevices = account.map { registry.devices(for: $0.id) } ?? []
+        #if DEBUG
+        if arguments.contains("-seed-demo-device"), let account {
+            let record = DeviceRecord(
+                sn: "UI-TEST-0001",
+                productId: "smart-water",
+                wifiSsid: "Studio 2.4G",
+                ip: "192.0.2.19",
+                boundAt: Date(timeIntervalSince1970: 1_800_000_000),
+                rssi: -48
+            )
+            registry.upsert(record, for: account.id)
+            self.registry = registry
+            loadedDevices = registry.devices(for: account.id)
+        }
+        #endif
+        devices = loadedDevices
 
         #if DEBUG
         if let route = Self.debugInitialRoute() {
@@ -39,13 +67,17 @@ final class AppModel: ObservableObject {
         if let data = try? JSONEncoder().encode(demo) {
             defaults.set(data, forKey: Self.accountKey)
         }
+        devices = registry.devices(for: demo.id)
         path.removeAll()
+        pendingProvisioningPayload = nil
     }
 
     func signOut() {
         defaults.removeObject(forKey: Self.accountKey)
         account = nil
         path.removeAll()
+        devices = []
+        pendingProvisioningPayload = nil
     }
 
     func showMothership() {
@@ -58,6 +90,60 @@ final class AppModel: ObservableObject {
 
     func showScan() {
         path.append(.scan)
+    }
+
+    func device(forSN sn: String) -> DeviceRecord? {
+        devices.first { $0.sn == sn }
+    }
+
+    func beginProvisioning(payload: QrPayload) {
+        guard payload.product == .smartWater else { return }
+        pendingProvisioningPayload = payload
+        if path.last != .provision {
+            path.append(.provision)
+        }
+    }
+
+    @discardableResult
+    func recordProvisionedDevice(
+        payload: QrPayload,
+        result: ProvisionResult,
+        rssi: Int
+    ) -> DeviceRecord? {
+        guard let account else { return nil }
+        let record = DeviceRecord(
+            sn: payload.sn,
+            productId: payload.productId,
+            wifiSsid: result.ssid,
+            ip: result.ip,
+            boundAt: result.boundAt,
+            rssi: rssi == 0 ? nil : rssi
+        )
+        registry.upsert(record, for: account.id)
+        devices = registry.devices(for: account.id)
+        return record
+    }
+
+    func removeDevice(sn: String) {
+        guard let account else { return }
+        registry.remove(sn: sn, for: account.id)
+        devices = registry.devices(for: account.id)
+    }
+
+    func clearPendingProvisioning() {
+        pendingProvisioningPayload = nil
+    }
+
+    func showMothershipAfterProvisioning() {
+        pendingProvisioningPayload = nil
+        path = [.mothership]
+    }
+
+    func backToScanAfterProvisioning() {
+        pendingProvisioningPayload = nil
+        if path.last == .provision {
+            path.removeLast()
+        }
     }
 
     private static func readAccount(from defaults: UserDefaults) -> Account? {

@@ -3,6 +3,7 @@ import Foundation
 public enum PairingErrorCode: String, Hashable, Sendable {
     case permission
     case disabled
+    case unsupported
     case cancelled
     case discovery
     case connection
@@ -27,6 +28,8 @@ public struct PairingError: Error, LocalizedError, Equatable, Sendable {
             message = "请在系统设置中允许本 App 使用蓝牙，然后重试"
         case .disabled:
             message = "请在系统设置中开启蓝牙后重试"
+        case .unsupported:
+            message = "请换用支持蓝牙的 iPhone 后重试。"
         case .cancelled:
             message = "已取消连接，可重新选择设备"
         case .discovery:

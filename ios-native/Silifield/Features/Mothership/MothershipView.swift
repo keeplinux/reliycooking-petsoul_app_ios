@@ -1,4 +1,5 @@
 import SwiftUI
+import SilifieldCore
 
 struct MothershipView: View {
     @EnvironmentObject private var app: AppModel
@@ -116,26 +117,56 @@ struct MothershipView: View {
             HStack {
                 SectionLabel(title: "设备", systemImage: "sensor.fill")
                 Spacer()
-                Text("0")
+                Text("\(app.devices.count)")
                     .font(SilifieldTypography.caption(12, weight: .semibold))
                     .foregroundStyle(SilifieldPalette.inkMuted)
+                Button {
+                    Haptics.selection()
+                    app.showScan()
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(SilifieldPalette.ink)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Circle()
+                                .fill(Color.white.opacity(0.55))
+                                .overlay {
+                                    Circle()
+                                        .strokeBorder(SilifieldPalette.hairline, lineWidth: 1)
+                                }
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("添加设备")
+                .accessibilityIdentifier("mothership.addDevice")
             }
 
-            InsetCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "drop")
-                        .font(.system(size: 28, weight: .medium))
-                        .foregroundStyle(SilifieldPalette.moss)
-                    Text("还没有连接设备")
-                        .font(SilifieldTypography.body(15, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.ink)
-                    Text("原生扫码与 BLE 配网接入后，饮水舱会从扫码开始进入这台设备，并支持同一 Wi-Fi 下的状态查看与控制。")
-                        .font(SilifieldTypography.body(13))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                        .lineSpacing(3)
+            if app.devices.isEmpty {
+                InsetCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Image(systemName: "drop")
+                            .font(.system(size: 28, weight: .medium))
+                            .foregroundStyle(SilifieldPalette.moss)
+                        Text("还没有连接设备")
+                            .font(SilifieldTypography.body(15, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Text("从首页扫描饮水舱机身二维码，连接并完成 WiFi 配网后，它会出现在这里。")
+                            .font(SilifieldTypography.body(13))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                            .lineSpacing(3)
+                    }
+                }
+                .accessibilityIdentifier("mothership.devices.empty")
+            } else {
+                VStack(spacing: 12) {
+                    ForEach(app.devices) { record in
+                        DeviceCard(record: record) {
+                            app.removeDevice(sn: record.sn)
+                        }
+                    }
                 }
             }
-            .accessibilityIdentifier("mothership.devices.empty")
         }
     }
 
@@ -180,6 +211,133 @@ struct MothershipView: View {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
         return "\(version) (\(build))"
+    }
+}
+
+private struct DeviceCard: View {
+    let record: DeviceRecord
+    let onRemove: () -> Void
+    @State private var confirmRemove = false
+
+    var body: some View {
+        InsetCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: record.product?.tintColors ?? [
+                                        SilifieldPalette.goldLight,
+                                        SilifieldPalette.gold,
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                        Image(systemName: record.product?.symbolName ?? "shippingbox")
+                            .font(.system(size: 25, weight: .medium))
+                            .foregroundStyle(record.product?.tintColor ?? SilifieldPalette.clay)
+                    }
+                    .frame(width: 58, height: 58)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(record.displayName)
+                            .font(SilifieldTypography.title(17))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Text("SN \(record.sn)")
+                            .font(SilifieldTypography.mono(11))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                            .accessibilityIdentifier("mothership.device.\(record.sn)")
+                    }
+
+                    Spacer(minLength: 4)
+                    Text("已配网")
+                        .font(SilifieldTypography.caption(11, weight: .semibold))
+                        .foregroundStyle(SilifieldPalette.moss)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(SilifieldPalette.moss.opacity(0.10))
+                        )
+                }
+
+                HStack(spacing: 10) {
+                    DeviceInfoPill(
+                        systemImage: "wifi",
+                        text: record.wifiSsid
+                    )
+                    DeviceInfoPill(
+                        systemImage: "network",
+                        text: record.ip
+                    )
+                }
+
+                HStack(alignment: .center) {
+                    Text("最近配网 \(Self.timeText(record.boundAt))")
+                        .font(SilifieldTypography.caption(11))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                    Spacer()
+                    Button("移除") {
+                        confirmRemove = true
+                    }
+                    .font(SilifieldTypography.caption(12, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0xA33A2E))
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("mothership.device.remove.\(record.sn)")
+                }
+            }
+        }
+        .confirmationDialog(
+            "移除这台设备？",
+            isPresented: $confirmRemove,
+            titleVisibility: .visible
+        ) {
+            Button("移除", role: .destructive) {
+                Haptics.success()
+                onRemove()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("只会移除这台手机上的设备记录，不会重置饮水舱。重新扫码配网后可以再次加入。")
+        }
+    }
+
+    private static func timeText(_ date: Date) -> String {
+        date.formatted(
+            .dateTime
+                .month(.defaultDigits)
+                .day(.defaultDigits)
+                .hour()
+                .minute()
+                .locale(Locale(identifier: "zh_CN"))
+        )
+    }
+}
+
+private struct DeviceInfoPill: View {
+    let systemImage: String
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(SilifieldPalette.gold)
+            Text(text)
+                .font(SilifieldTypography.caption(11, weight: .medium))
+                .foregroundStyle(SilifieldPalette.inkMuted)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.white.opacity(0.45))
+        )
     }
 }
 

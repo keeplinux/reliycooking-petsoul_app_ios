@@ -15,6 +15,7 @@
 		3962601247231F1A964B5647 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5662A7D28BE5833E5F44DE6F /* AppModel.swift */; };
 		4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00464B80201803142594113 /* QRDataScannerView.swift */; };
 		4A692654EB281E86CE1886BE /* PlanetAssets in Resources */ = {isa = PBXBuildFile; fileRef = D487F36A85B7241769FDE6BF /* PlanetAssets */; };
+		4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41632815F6C946DC937CD856 /* ProvisioningView.swift */; };
 		4E9ACE520B632DFB12A1F74F /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6761FDC19ACAE56D09F7B20A /* WelcomeView.swift */; };
 		67D529C21BC849CEA8E0F3AD /* QRImageDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */; };
 		68DD9D8ED39A230B1203B9F2 /* PlanetRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */; };
@@ -37,6 +38,7 @@
 		A9E4D6AE29A04F22C2B9E81C /* SilifieldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */; };
 		ABFE903DE8D1E935869D423A /* QRImageDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */; };
 		BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589FFF4D1B687EF606B9854D /* HomeView.swift */; };
+		CD3E38856429575320ACCCB5 /* DeviceProduct+Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */; };
 		CE60786B07359C030E91DEF4 /* valid-device-qr.png in Resources */ = {isa = PBXBuildFile; fileRef = 930897A774BD7662DA6634E4 /* valid-device-qr.png */; };
 		DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1B253F580D00775BBED282 /* ProbeView.swift */; };
 		DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40A9936D0C893DB2E00E3B /* Haptics.swift */; };
@@ -73,6 +75,7 @@
 		3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoderTests.swift; sourceTree = "<group>"; };
 		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoder.swift; sourceTree = "<group>"; };
+		41632815F6C946DC937CD856 /* ProvisioningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvisioningView.swift; sourceTree = "<group>"; };
 		4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBluetoothTransport.swift; sourceTree = "<group>"; };
 		4E6E39A5FB88486D1D065E71 /* DeviceProtocol */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceProtocol; path = Packages/DeviceProtocol; sourceTree = SOURCE_ROOT; };
 		54882002ABB2F68F8004E833 /* GrassBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrassBuilder.swift; sourceTree = "<group>"; };
@@ -99,6 +102,7 @@
 		D36540162793F6E55EAA06EB /* SilifieldTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D487F36A85B7241769FDE6BF /* PlanetAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlanetAssets; path = "../public/planet-preview"; sourceTree = SOURCE_ROOT; };
 		D9DFC35D0A6DD2DF79CC2D25 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceProduct+Style.swift"; sourceTree = "<group>"; };
 		EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		ED7FF6C296ED3C0113051D6C /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
 		FB127900FF96408CE86E6257 /* Silifield.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Silifield.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -169,6 +173,7 @@
 				84EE6103CDA6606B322145F6 /* Home */,
 				52FA65EF53E5056EFFA7AA4F /* Mothership */,
 				F7D257F29A46661EE9C81181 /* Probe */,
+				A276B620410DF5BA9217533F /* Provisioning */,
 				7148DC7E77BDF44C557ACDF7 /* Scan */,
 				8C01B783E03A3D2E0E8658CC /* Welcome */,
 			);
@@ -257,10 +262,19 @@
 			isa = PBXGroup;
 			children = (
 				EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */,
+				E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */,
 				CE40A9936D0C893DB2E00E3B /* Haptics.swift */,
 				8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		A276B620410DF5BA9217533F /* Provisioning */ = {
+			isa = PBXGroup;
+			children = (
+				41632815F6C946DC937CD856 /* ProvisioningView.swift */,
+			);
+			path = Provisioning;
 			sourceTree = "<group>";
 		};
 		A325523F3D3455860D585464 /* Resources */ = {
@@ -501,6 +515,7 @@
 				DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */,
 				8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */,
 				EC1307E3FF7D8FD69C291C74 /* CoreBluetoothTransport.swift in Sources */,
+				CD3E38856429575320ACCCB5 /* DeviceProduct+Style.swift in Sources */,
 				1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */,
 				E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */,
 				DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */,
@@ -512,6 +527,7 @@
 				36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */,
 				68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */,
 				DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */,
+				4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */,
 				4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */,
 				ABFE903DE8D1E935869D423A /* QRImageDecoder.swift in Sources */,
 				70F8C839EB709ACD4AA5A396 /* RootView.swift in Sources */,

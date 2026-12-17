@@ -25,6 +25,7 @@ final class FakeBLETransport: BLETransport {
 
     var scanAdvertisements: [BLEAdvertisement]?
     var enabled = true
+    var initializeError: BLETransportError?
     var infoOverride: Data?
     var rssi = -48
     var provisionReplies: [ProvisionReply] = [.success(ip: "192.0.2.19")]
@@ -55,7 +56,9 @@ final class FakeBLETransport: BLETransport {
         self.deviceID = deviceID
     }
 
-    func initialize() async throws {}
+    func initialize() async throws {
+        if let initializeError { throw initializeError }
+    }
 
     func isEnabled() async -> Bool { enabled }
 
