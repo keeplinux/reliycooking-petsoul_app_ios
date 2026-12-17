@@ -118,6 +118,32 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.mothership"].exists)
     }
 
+    func testHomeWebPlanetSurvivesBackgroundAndForeground() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account"]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+
+        XCTAssertTrue(scene.waitForExistence(timeout: 15))
+        let readyAgain = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [readyAgain], timeout: 20)
+        XCTAssertTrue(app.buttons["home.mothership"].exists)
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

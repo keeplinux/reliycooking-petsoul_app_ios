@@ -64,6 +64,8 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   桌面 Playwright 是 16384 / 36。真机 iPhone 13 的 WebKit 画质和帧率尚未验证。
 - `testHomeWebPlanetAcceptsOrbitAndPinch` 验证 Web 3D ready 后左滑和双指放大仍保持
   ready，原生母舰入口仍存在。
+- `testHomeWebPlanetSurvivesBackgroundAndForeground` 验证 Web 3D ready 后按 Home
+  切后台再激活，`planet.scene` 仍在 20 秒内回到 ready，原生母舰入口仍存在。
 - 模拟器稳态基线（iPhone 17 Simulator、`-planet-metrics`、Web 3D home）：
   约 28 fps、P95 45–47 ms、232–250 calls、约 271 万三角形、132 geometries、
   16 textures、loadedBytes 14,941,127（约 45 秒后连续采样）。
