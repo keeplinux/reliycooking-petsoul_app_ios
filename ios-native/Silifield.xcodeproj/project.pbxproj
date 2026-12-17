@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A1881ABD5FE77F731C328 /* MothershipView.swift */; };
 		1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5045FB95318EA473E016F2 /* GLBLoader.swift */; };
+		22B867A18364DE14D9078169 /* WaterControlPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */; };
+		28ECE96BD2BB2D9DB0B4C0DC /* WaterControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03458D42AB99365F4D8424BD /* WaterControlView.swift */; };
 		2B3F9EE8555FCB48DC2C1820 /* SilifieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */; };
 		33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */; };
 		36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6082AB62115281316D74C1C /* PlanetSceneView.swift */; };
@@ -69,6 +71,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		03458D42AB99365F4D8424BD /* WaterControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterControlView.swift; sourceTree = "<group>"; };
 		07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldApp.swift; sourceTree = "<group>"; };
 		221B85F28F8B8054A78C921F /* PlanetManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetManifest.swift; sourceTree = "<group>"; };
 		2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetRenderingTests.swift; sourceTree = "<group>"; };
@@ -95,6 +98,7 @@
 		861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldUITests.swift; sourceTree = "<group>"; };
 		8D1B253F580D00775BBED282 /* ProbeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeView.swift; sourceTree = "<group>"; };
 		930897A774BD7662DA6634E4 /* valid-device-qr.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "valid-device-qr.png"; sourceTree = "<group>"; };
+		93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterControlPreview.swift; sourceTree = "<group>"; };
 		9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00464B80201803142594113 /* QRDataScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRDataScannerView.swift; sourceTree = "<group>"; };
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -138,6 +142,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3C94A1D32FF2F557F6EF5AED /* WaterControl */ = {
+			isa = PBXGroup;
+			children = (
+				93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */,
+				03458D42AB99365F4D8424BD /* WaterControlView.swift */,
+			);
+			path = WaterControl;
+			sourceTree = "<group>";
+		};
 		3CEB48BCE139879D276D282D /* SilifieldTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -183,6 +196,7 @@
 				F7D257F29A46661EE9C81181 /* Probe */,
 				A276B620410DF5BA9217533F /* Provisioning */,
 				7148DC7E77BDF44C557ACDF7 /* Scan */,
+				3C94A1D32FF2F557F6EF5AED /* WaterControl */,
 				8C01B783E03A3D2E0E8658CC /* Welcome */,
 			);
 			path = Features;
@@ -548,6 +562,8 @@
 				6B995D7144C09FEBCC2085EA /* ScanView.swift in Sources */,
 				2B3F9EE8555FCB48DC2C1820 /* SilifieldApp.swift in Sources */,
 				6F949E9C246927B2BA23B57C /* SilifieldDesign.swift in Sources */,
+				22B867A18364DE14D9078169 /* WaterControlPreview.swift in Sources */,
+				28ECE96BD2BB2D9DB0B4C0DC /* WaterControlView.swift in Sources */,
 				4E9ACE520B632DFB12A1F74F /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

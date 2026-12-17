@@ -161,9 +161,16 @@ struct MothershipView: View {
             } else {
                 VStack(spacing: 12) {
                     ForEach(app.devices) { record in
-                        DeviceCard(record: record) {
-                            app.removeDevice(sn: record.sn)
-                        }
+                        DeviceCard(
+                            record: record,
+                            onOpen: {
+                                Haptics.selection()
+                                app.path.append(.deviceControl(record.sn))
+                            },
+                            onRemove: {
+                                app.removeDevice(sn: record.sn)
+                            }
+                        )
                     }
                 }
             }
@@ -216,6 +223,7 @@ struct MothershipView: View {
 
 private struct DeviceCard: View {
     let record: DeviceRecord
+    let onOpen: () -> Void
     let onRemove: () -> Void
     @State private var confirmRemove = false
 
@@ -273,6 +281,36 @@ private struct DeviceCard: View {
                         text: record.ip
                     )
                 }
+
+                Button(action: onOpen) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "wifi")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.moss)
+                        Text("局域网控制")
+                            .font(SilifieldTypography.body(14, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Spacer(minLength: 4)
+                        Text("查看状态与操作")
+                            .font(SilifieldTypography.caption(11))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(SilifieldPalette.moss.opacity(0.07))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(SilifieldPalette.moss.opacity(0.14), lineWidth: 1)
+                            }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("mothership.device.open.\(record.sn)")
 
                 HStack(alignment: .center) {
                     Text("最近配网 \(Self.timeText(record.boundAt))")

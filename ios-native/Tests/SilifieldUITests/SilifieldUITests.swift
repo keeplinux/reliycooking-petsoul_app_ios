@@ -60,7 +60,73 @@ final class SilifieldUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["宠物饮水舱"].exists)
         XCTAssertTrue(app.staticTexts["Studio 2.4G"].exists)
-        XCTAssertTrue(app.staticTexts["192.0.2.19"].exists)
+        XCTAssertTrue(app.staticTexts["192.168.1.19"].exists)
+    }
+
+    func testMothershipOpensWaterControlAndExplainsMissingCredential() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-device",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        let open = app.buttons["mothership.device.open.UI-TEST-0001"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+
+        XCTAssertTrue(app.navigationBars["局域网控制"].waitForExistence(timeout: 5))
+        let title = app.staticTexts["waterControl.unavailable.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "尚未启用局域网控制")
+        XCTAssertTrue(app.buttons["waterControl.rescan"].exists)
+        XCTAssertTrue(app.buttons["waterControl.recheck"].exists)
+    }
+
+    func testWaterControlPreviewShowsStateAndAcceptsFlowToggle() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-device",
+            "-start-route",
+            "mothership",
+            "-lan-preview",
+        ]
+        app.launch()
+
+        let open = app.buttons["mothership.device.open.UI-TEST-0001"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+
+        XCTAssertTrue(app.navigationBars["局域网控制"].waitForExistence(timeout: 5))
+        let previewTitle = app.staticTexts["waterControl.preview.title"]
+        XCTAssertTrue(previewTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(previewTitle.label, "界面预览")
+
+        XCTAssertTrue(app.buttons["waterControl.pump10"].waitForExistence(timeout: 5))
+        let flow = app.buttons["waterControl.flow"]
+        XCTAssertTrue(flow.exists)
+        XCTAssertEqual(flow.label, "关闭流动水")
+        flow.tap()
+
+        let toggled = expectation(
+            for: NSPredicate(format: "label == %@", "打开流动水"),
+            evaluatedWith: app.buttons["waterControl.flow"]
+        )
+        wait(for: [toggled], timeout: 5)
+
+        let red = app.buttons["waterControl.light.red"]
+        XCTAssertTrue(red.exists)
+        red.tap()
+        let redSelected = expectation(
+            for: NSPredicate(format: "value == %@", "已选中"),
+            evaluatedWith: app.buttons["waterControl.light.red"]
+        )
+        wait(for: [redSelected], timeout: 5)
     }
 
 }

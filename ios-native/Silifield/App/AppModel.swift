@@ -45,11 +45,14 @@ final class AppModel: ObservableObject {
         var loadedDevices = account.map { registry.devices(for: $0.id) } ?? []
         #if DEBUG
         if arguments.contains("-seed-demo-device"), let account {
+            // `UI-TEST-0001` is not a real device; never let a previous manual
+            // run leave a credential that makes the UI test look connected.
+            try? credentialStore.remove(accountID: account.id, sn: "UI-TEST-0001")
             let record = DeviceRecord(
                 sn: "UI-TEST-0001",
                 productId: "smart-water",
                 wifiSsid: "Studio 2.4G",
-                ip: "192.0.2.19",
+                ip: "192.168.1.19",
                 boundAt: Date(timeIntervalSince1970: 1_800_000_000),
                 rssi: -48
             )

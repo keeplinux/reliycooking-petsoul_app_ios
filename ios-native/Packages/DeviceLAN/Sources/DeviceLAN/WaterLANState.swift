@@ -19,6 +19,38 @@ public struct WaterLANState: Equatable, Sendable {
     public let simulated: Bool?
     public let board: String?
 
+    public init(
+        uptime: Int,
+        tankLow: Bool,
+        dirtyFull: Bool,
+        alarm: Bool,
+        pump: Bool,
+        flow: Bool,
+        draining: Bool,
+        drainOpen: Bool,
+        light: String? = nil,
+        lightOverride: String? = nil,
+        wifi: String? = nil,
+        exchange: String? = nil,
+        simulated: Bool? = nil,
+        board: String? = nil
+    ) {
+        self.uptime = uptime
+        self.tankLow = tankLow
+        self.dirtyFull = dirtyFull
+        self.alarm = alarm
+        self.pump = pump
+        self.flow = flow
+        self.draining = draining
+        self.drainOpen = drainOpen
+        self.light = light
+        self.lightOverride = lightOverride
+        self.wifi = wifi
+        self.exchange = exchange
+        self.simulated = simulated
+        self.board = board
+    }
+
     init?(_ wire: WireState) {
         guard wire.uptime >= 0 else { return nil }
         uptime = wire.uptime

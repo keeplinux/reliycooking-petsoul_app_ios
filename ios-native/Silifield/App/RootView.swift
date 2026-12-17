@@ -24,7 +24,7 @@ struct RootView: View {
         switch app.path.last {
         case .none, .some(.scan):
             return .dark
-        case .some(.mothership), .some(.probe), .some(.provision):
+        case .some(.mothership), .some(.probe), .some(.provision), .some(.deviceControl):
             return .light
         }
     }
@@ -55,6 +55,8 @@ struct RootView: View {
             } else {
                 MissingProvisioningView()
             }
+        case .deviceControl(let sn):
+            WaterControlRouteView(sn: sn)
         }
     }
 }

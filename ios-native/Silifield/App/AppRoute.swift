@@ -5,4 +5,5 @@ enum AppRoute: Hashable, Sendable {
     case probe
     case scan
     case provision
+    case deviceControl(String)
 }
