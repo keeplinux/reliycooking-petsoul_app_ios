@@ -236,6 +236,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private var active = true
         private var pageIsReady = false
         private var metricsTask: Task<Void, Never>?
+        private var simulatedFailureUsed = false
         private let metricsLogger = Logger(
             subsystem: "com.pawlink.silifield.dev",
             category: "PlanetWeb"
@@ -308,6 +309,20 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             metricsTask?.cancel()
             metricsTask = nil
             pageIsReady = false
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-planet-web-fail-once"),
+               !simulatedFailureUsed {
+                simulatedFailureUsed = true
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard let self, !self.pageIsReady else { return }
+                    self.state?.wrappedValue = .failed(
+                        "已模拟 Web 3D 加载失败，点“重新载入”继续。"
+                    )
+                }
+                return
+            }
+            #endif
             state?.wrappedValue = .loading
             var request = URLRequest(url: url)
             request.cachePolicy = .reloadIgnoringLocalCacheData

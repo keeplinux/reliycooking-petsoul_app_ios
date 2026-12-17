@@ -144,6 +144,37 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.mothership"].exists)
     }
 
+    func testHomeWebPlanetShowsFailureAndRetries() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-planet-web-fail-once",
+        ]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let failed = expectation(
+            for: NSPredicate(format: "value == %@", "error"),
+            evaluatedWith: scene
+        )
+        wait(for: [failed], timeout: 10)
+
+        let heading = app.staticTexts["Web 3D 星球没有加载成功"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        let retry = app.buttons["重新载入"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        retry.tap()
+
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+        XCTAssertTrue(app.buttons["home.mothership"].exists)
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

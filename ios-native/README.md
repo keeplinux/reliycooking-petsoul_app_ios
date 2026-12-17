@@ -66,6 +66,9 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   ready，原生母舰入口仍存在。
 - `testHomeWebPlanetSurvivesBackgroundAndForeground` 验证 Web 3D ready 后按 Home
   切后台再激活，`planet.scene` 仍在 20 秒内回到 ready，原生母舰入口仍存在。
+- `testHomeWebPlanetShowsFailureAndRetries` 用 DEBUG 的 `-planet-web-fail-once`
+  让首次加载失败，验证原生错误层“Web 3D 星球没有加载成功”、value=error 和
+  “重新载入”按钮；点击后带同一 planetBridge 的 WKWebView 重试到 ready。
 - 模拟器稳态基线（iPhone 17 Simulator、`-planet-metrics`、Web 3D home）：
   约 28 fps、P95 45–47 ms、232–250 calls、约 271 万三角形、132 geometries、
   16 textures、loadedBytes 14,941,127（约 45 秒后连续采样）。
@@ -135,6 +138,8 @@ Debug 构建的启动参数：
 - `-planet-metrics`：仅 DEBUG；Web 3D ready 后每 2 秒通过 `os.Logger` 记录
   fps、P95、calls、triangles、geometries、textures、loadedBytes、residents 和 active，
   便于采集路线 B 的 Web 3D 性能；不写入用户数据。
+- `-planet-web-fail-once`：仅 DEBUG；第一次 Web 3D 加载由 Coordinator 模拟失败
+  （1 秒内显示原生错误层），点“重新载入”后按正常 URL 重新加载。用于错误/重试 UI 测试。
 
 ## 当前阶段
 

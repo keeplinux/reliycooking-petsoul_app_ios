@@ -52,7 +52,7 @@ RootView（SwiftUI）
 
 ## 已完成
 
-- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 14 项通过。
+- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 15 项通过。
 - 新增 `testHomeShowsWebPlanetIsland`：等 `planet.scene` 的 value 从 loading 变成
   ready；确认原生母舰入口仍在。
 - `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
@@ -88,6 +88,8 @@ RootView（SwiftUI）
   `.app` 从 77 MiB 降到 50 MiB（约省 27 MiB，实测目录大小）。
 - 切后台/前台：新增 UI 测试，Web 3D ready 后按 Home 再激活，`planet.scene` 仍在
   20 秒内 ready；Playwright 点击主猫投影位置确认发出 `{"kind":"pet","id":"cat-mochi"}`。
+- 加载失败/重试：DEBUG 参数 `-planet-web-fail-once` 模拟首次加载失败，新增 UI 测试
+  验证 value=error、原生错误标题/说明/“重新载入”按钮，点击后重试到 ready。
 
 ## 下一步（按优先级）
 
@@ -101,7 +103,8 @@ RootView（SwiftUI）
    其他页面与 chunk，并记录可复现的构建命令。
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
    已采样（28 fps、P95 45–47 ms、RSS 约 180 MiB）；切后台/前台 UI 测试已通过。
-   仍需测真机、多开风险、长期内存趋势；给 loading 超时和重试补 UI 测试。
+   失败/重试 UI 测试已通过；90 秒超时路径仍未自动 UI 测试。
+   仍需测真机、多开风险、长期内存趋势。
 5. **清理路线 A 遗留**：重复的 planet-preview 资源已从 target 去除，Metal 代码和测试仍保留
    并可读共享资源；是否彻底移除这些代码待定，两条 3D 路径仍不要互相混淆。
 
@@ -124,3 +127,4 @@ RootView（SwiftUI）
 - [去重 planet-preview 资源](../verification/ios-native/2026-12-17-round24.md)
 - [原生毛色到 Web solid coat](../verification/ios-native/2026-12-17-round25.md)
 - [后台/前台恢复与猫点击桥验证](../verification/ios-native/2026-12-17-round26.md)
+- [Web 3D 加载失败与重试 UI 验证](../verification/ios-native/2026-12-17-round27.md)
