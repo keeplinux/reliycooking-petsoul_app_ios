@@ -64,4 +64,10 @@ struct PlanetRenderingTests {
         #expect(abs(nearClip.z) < 0.001)
         #expect(abs(farClip.z - 1) < 0.001)
     }
+
+    @Test("The wind uniform matches the Metal frame layout")
+    func windUniformLayout() {
+        #expect(MemoryLayout<PlanetFrameUniforms>.stride == 304)
+        #expect(MemoryLayout<PlanetFrameUniforms>.offset(of: \.windTime) == 288)
+    }
 }

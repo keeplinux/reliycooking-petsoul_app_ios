@@ -126,8 +126,8 @@ enum GrassBuilder {
         patchRight = simd_normalize(patchRight)
         let patchForward = simd_normalize(simd_cross(center, patchRight))
         let fieldDirection = simd_normalize(patchRight * 0.80 + patchForward * 0.57)
-        let darkTone = linearColor(0x33531A)
-        let lightTone = linearColor(0x919D3C)
+        let darkTone = linearColor(0x344B1B)
+        let lightTone = linearColor(0x8D9440)
 
         var random = Random(seed: 91_321)
         var occupied = Set<Int64>()
@@ -220,9 +220,9 @@ enum GrassBuilder {
                         SIMD4<Float>(0, 0, 0, 1)
                     ))
 
-                    let length = 0.010 + pow(random.next(), 1.10) * 0.012
+                    let length = 0.008 + pow(random.next(), 1.10) * 0.011
                     let scale = SIMD3<Float>(
-                        length * (0.80 + random.next() * 0.36),
+                        length * (0.70 + random.next() * 0.30),
                         length,
                         length
                     )

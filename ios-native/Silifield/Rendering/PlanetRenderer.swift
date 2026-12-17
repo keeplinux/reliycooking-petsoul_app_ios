@@ -4,8 +4,9 @@ import MetalKit
 import os
 import QuartzCore
 import simd
+import UIKit
 
-private struct PlanetFrameUniforms {
+struct PlanetFrameUniforms {
     var projection: simd_float4x4
     var view: simd_float4x4
     var shadowViewProjection: simd_float4x4
@@ -15,6 +16,7 @@ private struct PlanetFrameUniforms {
     var skyColor: SIMD4<Float>
     var groundColor: SIMD4<Float>
     var shadowInfo: SIMD4<Float>
+    var windTime: SIMD4<Float>
 }
 
 private struct PlanetObjectUniforms {
@@ -52,6 +54,7 @@ private struct PlanetGPUGrass {
     let indexCount: Int
     let instanceBuffer: MTLBuffer
     let instanceCount: Int
+    let triangleCount: Int
 }
 
 private enum PlanetRendererError: LocalizedError {
@@ -138,6 +141,7 @@ final class PlanetRenderer {
     private var frameIntervals: [CFTimeInterval] = []
     private var lastFrameTime: CFTimeInterval = 0
     private var lastMetricsLog: CFTimeInterval = 0
+    private let animationStartTime = CACurrentMediaTime()
 
     init(view: MTKView, device: MTLDevice) throws {
         self.device = device
@@ -334,6 +338,7 @@ final class PlanetRenderer {
             zoom: zoom
         )
         let camera = cameraView()
+        let windStrength: Float = UIAccessibility.isReduceMotionEnabled ? 0 : 0.95
         var frame = PlanetFrameUniforms(
             projection: projection,
             view: camera.view,
@@ -353,6 +358,12 @@ final class PlanetRenderer {
                 0.0009,
                 1,
                 0.015
+            ),
+            windTime: SIMD4<Float>(
+                Float(CACurrentMediaTime() - animationStartTime),
+                windStrength,
+                0,
+                0
             )
         )
 
@@ -429,9 +440,19 @@ final class PlanetRenderer {
             encoder.setDepthStencilState(depthState)
             encoder.setVertexBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 1)
             encoder.setVertexBuffer(grass.vertexBuffer, offset: 0, index: 0)
+            // Grass is stored in the same planet-local space as regular draws;
+            // it needs the current root orientation to stay attached to the world.
+            var grassObject = PlanetObjectUniforms(model: rootMatrix)
+            encoder.setVertexBytes(
+                &grassObject,
+                length: MemoryLayout<PlanetObjectUniforms>.stride,
+                index: 2
+            )
             encoder.setVertexBuffer(grass.instanceBuffer, offset: 0, index: 3)
             encoder.setFragmentBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(turfTexture, index: 1)
             encoder.setFragmentTexture(shadowTexture, index: 2)
+            encoder.setFragmentSamplerState(sampler, index: 0)
             encoder.setFragmentSamplerState(shadowSampler, index: 1)
             encoder.drawIndexedPrimitives(
                 type: .triangle,
@@ -483,10 +504,12 @@ final class PlanetRenderer {
                 let elapsed = Date().timeIntervalSince(started)
                 let count = scene?.draws.count ?? 0
                 let grassCount = scene?.grass?.instanceCount ?? 0
+                let grassTriangles = scene?.grass?.triangleCount ?? 0
                 loadError = nil
                 let message = "Planet scene ready: \(loaded.triangleCount) triangles, "
                     + "\(loaded.vertexCount) vertices, \(count) draws, "
                     + "\(grassCount) grass roots, "
+                    + "\(grassTriangles) grass triangles, "
                     + "\(loaded.failures.count) skipped, GPU upload \(elapsed)s"
                 logger.info("\(message, privacy: .public)")
                 print(message)
@@ -575,7 +598,9 @@ final class PlanetRenderer {
                     indexBuffer: indexBuffer,
                     indexCount: bladeGeometry.indices.count,
                     instanceBuffer: instanceBuffer,
-                    instanceCount: loaded.grassInstances.count
+                    instanceCount: loaded.grassInstances.count,
+                    triangleCount: bladeGeometry.indices.count / 3
+                        * loaded.grassInstances.count
                 )
             } else {
                 grass = nil
