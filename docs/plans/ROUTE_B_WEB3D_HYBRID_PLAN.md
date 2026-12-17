@@ -90,11 +90,15 @@ RootView（SwiftUI）
   20 秒内 ready；Playwright 点击主猫投影位置确认发出 `{"kind":"pet","id":"cat-mochi"}`。
 - 加载失败/重试：DEBUG 参数 `-planet-web-fail-once` 模拟首次加载失败，新增 UI 测试
   验证 value=error、原生错误标题/说明/“重新载入”按钮，点击后重试到 ready。
+- 带一只 solid-coat 猫（通过 UI 测试真实创建）的模拟器采样为 28–29 fps、
+  P95 47–49 ms、triangles 2.76–2.83M、RSS 约 73/136 MiB，相对无猫基线无明显回退。
+- `Release`/`iphoneos`/arm64 未签名编译通过（45 MiB，二进制不含 DEBUG 启动参数）；
+  仍未安装真机。
 
 ## 下一步（按优先级）
 
 1. **真机 WebKit 验收**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、FPS、P95、
-   内存和发热；当前只测了模拟器。真机签名仍是外部阻塞。
+   内存和发热；未签名 Release arm64 编译已通过，但真机运行仍缺签名/设备。
 2. **状态桥（快照与点击已接）**：原生 `devices`、`cats` 快照映射到 Web localStorage；
    Web 水舱/猫点击通过 planetBridge 回到原生。原生六种毛色已用 `coat.solid` 基础色近似；
    仍缺完整图案/毛发/手绘 CatCoat 映射、设备在线/设置字段的完整映射，以及猫点击路径的
@@ -128,3 +132,4 @@ RootView（SwiftUI）
 - [原生毛色到 Web solid coat](../verification/ios-native/2026-12-17-round25.md)
 - [后台/前台恢复与猫点击桥验证](../verification/ios-native/2026-12-17-round26.md)
 - [Web 3D 加载失败与重试 UI 验证](../verification/ios-native/2026-12-17-round27.md)
+- [带猫性能与 unsigned arm64 Release 构建](../verification/ios-native/2026-12-17-round28.md)

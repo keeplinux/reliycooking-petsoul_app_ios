@@ -73,6 +73,10 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   约 28 fps、P95 45–47 ms、232–250 calls、约 271 万三角形、132 geometries、
   16 textures、loadedBytes 14,941,127（约 45 秒后连续采样）。
   同期 host `ps` RSS 约 App 65–70 MiB、WebContent 110–134 MiB；未做长期泄漏趋势。
+- 带一只 solid-coat Mochi（`residents=1`）的模拟器采样：28–29 fps、P95 47–49 ms、
+  230–248 calls、约 276–283 万三角形、RSS 约 73 / 136 MiB；单猫样本未显示明显回退。
+- `Release`/`iphoneos`/arm64 未签名编译通过（45 MiB）；Release 二进制中没有
+  `planet-metrics` / `planet-web-fail-once` 调试参数。未安装运行，真机仍缺签名。
 - WKWebView 被 RootView 的深色首页 color scheme 影响过一次；现在孤岛
   `overrideUserInterfaceStyle = .light`，`prefers-color-scheme` 为 light。
 
