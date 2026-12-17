@@ -34,6 +34,7 @@
 		DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1B253F580D00775BBED282 /* ProbeView.swift */; };
 		DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40A9936D0C893DB2E00E3B /* Haptics.swift */; };
 		DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61967AF577877C1E84C58205 /* AppRoute.swift */; };
+		E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54882002ABB2F68F8004E833 /* GrassBuilder.swift */; };
 		EE58D2E3D9C9ADB53A952D1F /* SilifieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = B263CD7962054904E64676DC /* SilifieldCore */; };
 /* End PBXBuildFile section */
 
@@ -63,6 +64,7 @@
 		3C5045FB95318EA473E016F2 /* GLBLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLBLoader.swift; sourceTree = "<group>"; };
 		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4E6E39A5FB88486D1D065E71 /* DeviceProtocol */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceProtocol; path = Packages/DeviceProtocol; sourceTree = SOURCE_ROOT; };
+		54882002ABB2F68F8004E833 /* GrassBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrassBuilder.swift; sourceTree = "<group>"; };
 		5662A7D28BE5833E5F44DE6F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		589FFF4D1B687EF606B9854D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		61967AF577877C1E84C58205 /* AppRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRoute.swift; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 			isa = PBXGroup;
 			children = (
 				3C5045FB95318EA473E016F2 /* GLBLoader.swift */,
+				54882002ABB2F68F8004E833 /* GrassBuilder.swift */,
 				221B85F28F8B8054A78C921F /* PlanetManifest.swift */,
 				3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */,
 				3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */,
@@ -445,6 +448,7 @@
 				DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */,
 				8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */,
 				1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */,
+				E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */,
 				DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */,
 				BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */,
 				16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */,

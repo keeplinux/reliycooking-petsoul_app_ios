@@ -35,6 +35,16 @@ struct PlanetRenderingTests {
                 && primitive.indices.count.isMultiple(of: 3)
         })
         #expect(scene.draws.contains { $0.castsShadow })
+        #expect(scene.grassInstances.count > 10_000)
+        #expect(MemoryLayout<GrassInstanceData>.stride == 80)
+    }
+
+    @Test("Grass blade mesh has the expected instanced geometry")
+    func grassBladeGeometry() {
+        let mesh = GrassBuilder.makeBladeGeometry()
+        #expect(mesh.indices.count == 60)
+        #expect(mesh.vertices.count == 28 * 12)
+        #expect(mesh.vertices.allSatisfy { $0.isFinite })
     }
 
     @Test("Shadow orthographic projection covers the configured light box")

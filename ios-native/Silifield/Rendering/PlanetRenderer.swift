@@ -41,8 +41,17 @@ private struct PlanetGPUPrimitive {
 private struct PlanetGPUScene {
     let primitives: [PlanetGPUPrimitive]
     let draws: [GLBDraw]
+    let grass: PlanetGPUGrass?
     let triangleCount: Int
     let vertexCount: Int
+}
+
+private struct PlanetGPUGrass {
+    let vertexBuffer: MTLBuffer
+    let indexBuffer: MTLBuffer
+    let indexCount: Int
+    let instanceBuffer: MTLBuffer
+    let instanceCount: Int
 }
 
 private enum PlanetRendererError: LocalizedError {
@@ -92,6 +101,7 @@ final class PlanetRenderer {
     private let commandQueue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
     private let shadowPipeline: MTLRenderPipelineState
+    private let grassPipeline: MTLRenderPipelineState
     private let depthState: MTLDepthStencilState
     private let sampler: MTLSamplerState
     private let shadowSampler: MTLSamplerState
@@ -151,6 +161,12 @@ final class PlanetRenderer {
         guard let shadowVertexFunction = library.makeFunction(name: "planetShadowVertex") else {
             throw PlanetRendererError.missingShaderFunction("planetShadowVertex")
         }
+        guard let grassVertexFunction = library.makeFunction(name: "grassVertex") else {
+            throw PlanetRendererError.missingShaderFunction("grassVertex")
+        }
+        guard let grassFragmentFunction = library.makeFunction(name: "grassFragment") else {
+            throw PlanetRendererError.missingShaderFunction("grassFragment")
+        }
 
         let vertexDescriptor = MTLVertexDescriptor()
         vertexDescriptor.attributes[0].format = .float3
@@ -189,6 +205,19 @@ final class PlanetRenderer {
         shadowPipelineDescriptor.rasterSampleCount = 1
         do {
             shadowPipeline = try device.makeRenderPipelineState(descriptor: shadowPipelineDescriptor)
+        } catch {
+            throw PlanetRendererError.failedToCreatePipeline
+        }
+
+        let grassPipelineDescriptor = MTLRenderPipelineDescriptor()
+        grassPipelineDescriptor.vertexFunction = grassVertexFunction
+        grassPipelineDescriptor.fragmentFunction = grassFragmentFunction
+        grassPipelineDescriptor.vertexDescriptor = vertexDescriptor
+        grassPipelineDescriptor.colorAttachments[0]?.pixelFormat = view.colorPixelFormat
+        grassPipelineDescriptor.depthAttachmentPixelFormat = view.depthStencilPixelFormat
+        grassPipelineDescriptor.rasterSampleCount = view.sampleCount
+        do {
+            grassPipeline = try device.makeRenderPipelineState(descriptor: grassPipelineDescriptor)
         } catch {
             throw PlanetRendererError.failedToCreatePipeline
         }
@@ -394,6 +423,26 @@ final class PlanetRenderer {
             )
         }
 
+        if let grass = scene.grass, grass.instanceCount > 0 {
+            encoder.setRenderPipelineState(grassPipeline)
+            encoder.setCullMode(.none)
+            encoder.setDepthStencilState(depthState)
+            encoder.setVertexBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 1)
+            encoder.setVertexBuffer(grass.vertexBuffer, offset: 0, index: 0)
+            encoder.setVertexBuffer(grass.instanceBuffer, offset: 0, index: 3)
+            encoder.setFragmentBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(shadowTexture, index: 2)
+            encoder.setFragmentSamplerState(shadowSampler, index: 1)
+            encoder.drawIndexedPrimitives(
+                type: .triangle,
+                indexCount: grass.indexCount,
+                indexType: .uint32,
+                indexBuffer: grass.indexBuffer,
+                indexBufferOffset: 0,
+                instanceCount: grass.instanceCount
+            )
+        }
+
         encoder.endEncoding()
         commandBuffer.present(drawable)
         commandBuffer.commit()
@@ -433,9 +482,11 @@ final class PlanetRenderer {
                 scene = try makeGPUScene(from: loaded)
                 let elapsed = Date().timeIntervalSince(started)
                 let count = scene?.draws.count ?? 0
+                let grassCount = scene?.grass?.instanceCount ?? 0
                 loadError = nil
                 let message = "Planet scene ready: \(loaded.triangleCount) triangles, "
                     + "\(loaded.vertexCount) vertices, \(count) draws, "
+                    + "\(grassCount) grass roots, "
                     + "\(loaded.failures.count) skipped, GPU upload \(elapsed)s"
                 logger.info("\(message, privacy: .public)")
                 print(message)
@@ -494,9 +545,48 @@ final class PlanetRenderer {
                 castsShadow: draw.castsShadow
             )
         }
+        let grass: PlanetGPUGrass?
+        if !loaded.grassInstances.isEmpty {
+            let bladeGeometry = GrassBuilder.makeBladeGeometry()
+            if let vertexBuffer = bladeGeometry.vertices.withUnsafeBytes({ raw -> MTLBuffer? in
+                guard let baseAddress = raw.baseAddress else { return nil }
+                return device.makeBuffer(
+                    bytes: baseAddress,
+                    length: raw.count,
+                    options: .storageModeShared
+                )
+            }), let indexBuffer = bladeGeometry.indices.withUnsafeBytes({ raw -> MTLBuffer? in
+                guard let baseAddress = raw.baseAddress else { return nil }
+                return device.makeBuffer(
+                    bytes: baseAddress,
+                    length: raw.count,
+                    options: .storageModeShared
+                )
+            }), let instanceBuffer = loaded.grassInstances.withUnsafeBytes({ raw -> MTLBuffer? in
+                guard let baseAddress = raw.baseAddress else { return nil }
+                return device.makeBuffer(
+                    bytes: baseAddress,
+                    length: raw.count,
+                    options: .storageModeShared
+                )
+            }) {
+                grass = PlanetGPUGrass(
+                    vertexBuffer: vertexBuffer,
+                    indexBuffer: indexBuffer,
+                    indexCount: bladeGeometry.indices.count,
+                    instanceBuffer: instanceBuffer,
+                    instanceCount: loaded.grassInstances.count
+                )
+            } else {
+                grass = nil
+            }
+        } else {
+            grass = nil
+        }
         return PlanetGPUScene(
             primitives: primitives,
             draws: draws,
+            grass: grass,
             triangleCount: loaded.triangleCount,
             vertexCount: loaded.vertexCount
         )

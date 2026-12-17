@@ -43,6 +43,19 @@ struct PlanetVertexOut {
     float3 localPosition;
 };
 
+struct GrassInstance {
+    float4x4 transform;
+    float4 color;
+};
+
+struct GrassVertexOut {
+    float4 position [[position]];
+    float3 worldPosition;
+    float3 normal;
+    float2 uv;
+    float4 color;
+};
+
 vertex PlanetVertexOut planetVertex(
     PlanetVertex in [[stage_in]],
     constant FrameUniforms &frame [[buffer(1)]],
@@ -65,6 +78,23 @@ vertex float4 planetShadowVertex(
     constant ObjectUniforms &object [[buffer(2)]]
 ) {
     return frame.shadowViewProjection * object.model * float4(in.position, 1.0);
+}
+
+vertex GrassVertexOut grassVertex(
+    PlanetVertex in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(1)]],
+    const device GrassInstance *instances [[buffer(3)]],
+    uint instanceID [[instance_id]]
+) {
+    GrassInstance instance = instances[instanceID];
+    float4 worldPosition = instance.transform * float4(in.position, 1.0);
+    GrassVertexOut out;
+    out.position = frame.projection * frame.view * worldPosition;
+    out.worldPosition = worldPosition.xyz;
+    out.normal = normalize((instance.transform * float4(in.normal, 0.0)).xyz);
+    out.uv = in.uv;
+    out.color = instance.color;
+    return out;
 }
 
 static float3 tonemapACES(float3 color) {
@@ -143,5 +173,60 @@ fragment float4 planetFragment(
 
     color = tonemapACES(color);
     color = pow(color, float3(1.0 / 2.2));
+    return float4(color, 1.0);
+}
+
+fragment float4 grassFragment(
+    GrassVertexOut in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(0)]],
+    depth2d<float> shadowMap [[texture(2)]],
+    sampler shadowSampler [[sampler(1)]]
+) {
+    float3 viewDirection = normalize(frame.cameraPosition.xyz - in.worldPosition);
+    float3 normal = normalize(in.normal);
+    if (dot(normal, viewDirection) < 0.0) {
+        normal = -normal;
+    }
+    float3 lightDirection = normalize(frame.sunDirection.xyz);
+
+    float shadowVisibility = 1.0;
+    if (frame.shadowInfo.z > 0.0) {
+        float3 shadowWorldPosition = in.worldPosition + normal * frame.shadowInfo.w;
+        float4 shadowPosition = frame.shadowViewProjection * float4(shadowWorldPosition, 1.0);
+        float3 shadowCoordinate = shadowPosition.xyz / shadowPosition.w;
+        float2 shadowUV = float2(
+            shadowCoordinate.x * 0.5 + 0.5,
+            0.5 - shadowCoordinate.y * 0.5
+        );
+        if (all(shadowUV >= 0.0) && all(shadowUV <= 1.0)
+            && shadowCoordinate.z >= 0.0 && shadowCoordinate.z <= 1.0) {
+            float sum = 0.0;
+            for (int y = -1; y <= 1; y++) {
+                for (int x = -1; x <= 1; x++) {
+                    float2 offset = float2(float(x), float(y)) * frame.shadowInfo.x;
+                    float depth = shadowMap.sample(shadowSampler, shadowUV + offset);
+                    sum += (shadowCoordinate.z - frame.shadowInfo.y <= depth) ? 1.0 : 0.0;
+                }
+            }
+            shadowVisibility = mix(1.0, sum / 9.0, frame.shadowInfo.z);
+        }
+    }
+
+    float bladeTip = smoothstep(0.22, 0.98, in.uv.y);
+    float3 baseColor = in.color.rgb;
+    baseColor *= mix(float3(0.47, 0.67, 0.34), float3(1.38, 1.29, 0.62), bladeTip);
+    float strandX = in.uv.x * 3.0 + 0.29 * in.uv.y * in.uv.y;
+    float ridge = 1.0 - smoothstep(0.035, 0.21, abs(fract(strandX) - 0.5));
+    baseColor *= 0.92 + 0.22 * ridge;
+
+    float diffuseTerm = max(dot(normal, lightDirection), 0.0);
+    float hemisphere = saturate(normal.y * 0.5 + 0.5);
+    float3 ambient = mix(frame.groundColor.rgb, frame.skyColor.rgb, hemisphere);
+    float3 color = baseColor * (frame.sunColor.rgb * diffuseTerm * shadowVisibility + ambient);
+    float backlight = pow(saturate(dot(viewDirection, -lightDirection)), 2.0);
+    color += baseColor * frame.sunColor.rgb * backlight * bladeTip * 0.16 * shadowVisibility;
+
+    color = tonemapACES(color);
+    color = pow(color, saturate(float3(1.0 / 2.2)));
     return float4(color, 1.0);
 }

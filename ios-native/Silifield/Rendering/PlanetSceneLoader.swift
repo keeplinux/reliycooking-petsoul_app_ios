@@ -7,6 +7,7 @@ struct LoadedPlanetScene: Sendable {
     var triangleCount: Int
     var vertexCount: Int
     var failures: [String]
+    var grassInstances: [GrassInstanceData]
 }
 
 enum PlanetSceneLoadOutcome: Sendable {
@@ -23,6 +24,7 @@ enum PlanetSceneLoader {
         var triangleCount = 0
         var vertexCount = 0
         var cache: [String: GLBModel] = [:]
+        var worldModel: GLBModel?
 
         func cachedModel(for spec: PlanetManifest.ModelSpec, required: Bool) throws -> GLBModel? {
             if let model = cache[spec.url] {
@@ -70,6 +72,9 @@ enum PlanetSceneLoader {
             guard let model = try cachedModel(for: spec, required: required) else {
                 continue
             }
+            if spec.id == "world" {
+                worldModel = model
+            }
             let placements: [simd_float4x4]
             if let instances = spec.instances, !instances.isEmpty {
                 placements = instances.map { instance in
@@ -113,12 +118,17 @@ enum PlanetSceneLoader {
             }
         }
 
+        let grassInstances = worldModel.map {
+            GrassBuilder.buildInstances(manifest: manifest, worldModel: $0)
+        } ?? []
+
         return LoadedPlanetScene(
             primitives: primitives,
             draws: draws,
             triangleCount: triangleCount,
             vertexCount: vertexCount,
-            failures: failures
+            failures: failures,
+            grassInstances: grassInstances
         )
     }
 }
