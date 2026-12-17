@@ -113,6 +113,11 @@ final class AppModel: ObservableObject {
         path.append(.catStudio(catID))
     }
 
+    func showDeviceControl(sn: String) {
+        guard device(forSN: sn) != nil else { return }
+        path.append(.deviceControl(sn))
+    }
+
     func device(forSN sn: String) -> DeviceRecord? {
         devices.first { $0.sn == sn }
     }

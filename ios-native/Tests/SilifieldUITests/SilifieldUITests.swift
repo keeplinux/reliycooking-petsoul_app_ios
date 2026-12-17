@@ -49,6 +49,35 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.mothership"].exists)
     }
 
+    func testHomeWebPlanetPickOpensNativeDevice() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-device",
+        ]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+
+        // Projected water-station centre measured in the same 402×874 Web viewport.
+        scene.coordinate(withNormalizedOffset: CGVector(
+            dx: 213.28 / 402.0,
+            dy: 359.87 / 874.0
+        )).tap()
+
+        XCTAssertTrue(app.navigationBars["局域网控制"].waitForExistence(timeout: 5))
+        let unavailable = app.staticTexts["waterControl.unavailable.title"]
+        XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
+        XCTAssertEqual(unavailable.label, "尚未启用局域网控制")
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

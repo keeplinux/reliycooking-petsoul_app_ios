@@ -97,3 +97,31 @@ struct PlanetWebSeedTests {
         #expect(account["identifier"] as? String == "13800138000")
     }
 }
+
+@Suite("Route B web bridge")
+struct PlanetWebBridgeTests {
+    @Test("Web bridge accepts only known target kinds with ids")
+    func targetDecoding() {
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "pet", "id": "cat-mochi"])
+                == .pet("cat-mochi")
+        )
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "device", "id": "dev-WATER-0001"])
+                == .device("dev-WATER-0001")
+        )
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "device", "id": ""]) == nil
+        )
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "newPet", "id": ""]) == .newPet
+        )
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "newPet", "id": "unexpected"]) == nil
+        )
+        #expect(
+            PlanetWebTarget(messageBody: ["kind": "navigation", "id": "x"]) == nil
+        )
+        #expect(PlanetWebTarget(messageBody: "not an object") == nil)
+    }
+}

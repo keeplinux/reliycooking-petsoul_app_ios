@@ -11,7 +11,20 @@ struct HomeView: View {
             cats: app.cats
         )
         ZStack {
-            PlanetSceneView(seed: webSeed)
+            PlanetSceneView(seed: webSeed) { target in
+                switch target {
+                case let .pet(id):
+                    guard app.cat(forID: id) != nil else { return }
+                    app.showCatStudio(id)
+                case .newPet:
+                    app.showCatStudio()
+                case let .device(webID):
+                    let sn = webID.hasPrefix("dev-")
+                        ? String(webID.dropFirst(4))
+                        : webID
+                    app.showDeviceControl(sn: sn)
+                }
+            }
                 .id(webSeed)
                 .ignoresSafeArea()
 

@@ -52,7 +52,7 @@ RootView（SwiftUI）
 
 ## 已完成
 
-- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 20 项、UI 测试 10 项通过。
+- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 11 项通过。
 - 新增 `testHomeShowsWebPlanetIsland`：等 `planet.scene` 的 value 从 loading 变成
   ready；确认原生母舰入口仍在。
 - `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
@@ -65,6 +65,13 @@ RootView（SwiftUI）
   Playwright WebKit（16384 / 36 扩展）的能力差异，不是 WKWebView 配置特有。
 - 已补 `scripts/native/build-web-island.sh` 并从本工作树源码重建 `WebPlanet/`；
   重建后 `testHomeShowsWebPlanetIsland` 通过。
+- Web 3D 点击桥：`src/views/PlanetPreview.tsx` 的 `openPartner` 检测到
+  `window.webkit.messageHandlers.planetBridge` 时，不发 Web 自己的导航，而是发出
+  `{kind,id}`；Swift `PlanetWebTarget` 解码后，HomeView 打开原生猫咪档案或局域网
+  控制页（`newPet` 打开新建猫档案）。新增
+  `testHomeWebPlanetPickOpensNativeDevice`：在 402×874 viewport 点击 Web 投影的
+  水舱位置，断言出现原生“局域网控制”和缺少凭据页。Playwright 复现也确认点击水舱
+  只发出 `{"kind":"device","id":"dev-UI-TEST-0001"}` 且 Web 主页面保持不变。
 - 首次 ready 时采样到 Web metrics 的 `fps` 约 2（模拟器、加载刚结束的瞬间）；
   尚未做稳定后 FPS/P95、内存采样，不能据此判断真机表现。
 
@@ -72,9 +79,9 @@ RootView（SwiftUI）
 
 1. **真机 WebKit 验收**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、FPS、P95、
    内存和发热；当前只测了模拟器。真机签名仍是外部阻塞。
-2. **状态桥（快照已接，双向未接）**：已把原生 `devices`、`cats` 快照映射到 Web
-   localStorage；仍缺 Web→原生点击/导航桥、原生六种毛色到 Web CatCoat 的映射和
-   设备在线/设置字段的完整映射。
+2. **状态桥（快照与点击已接）**：原生 `devices`、`cats` 快照映射到 Web localStorage；
+   Web 水舱/猫点击通过 planetBridge 回到原生。仍缺原生六种毛色到 Web CatCoat 的映射、
+   设备在线/设置字段的完整映射，以及猫点击路径的端到端 UI 覆盖。
 3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
    其他页面与 chunk，并记录可复现的构建命令。
 4. **生命周期与性能**：进入母舰/探针后暂停或保活 WebGL；避免每次返回首页都重新载入；
@@ -95,3 +102,4 @@ RootView（SwiftUI）
 - [第一切片：首页 3D 换 WKWebView](../verification/ios-native/2026-12-17-round18.md)
 - [原生账号/设备/猫快照注入](../verification/ios-native/2026-12-17-round19.md)
 - [可复现 WebPlanet 构建](../verification/ios-native/2026-12-17-round20.md)
+- [Web 3D 点击回到原生页面](../verification/ios-native/2026-12-17-round21.md)

@@ -15,10 +15,32 @@ enum PlanetWebLoadState: Equatable {
     }
 }
 
+enum PlanetWebTarget: Equatable, Sendable {
+    case pet(String)
+    case device(String)
+    case newPet
+
+    init?(messageBody: Any) {
+        guard let body = messageBody as? [String: Any],
+              let kind = body["kind"] as? String,
+              let id = body["id"] as? String
+        else {
+            return nil
+        }
+        switch kind {
+        case "pet" where !id.isEmpty: self = .pet(id)
+        case "device" where !id.isEmpty: self = .device(id)
+        case "newPet" where id.isEmpty: self = .newPet
+        default: return nil
+        }
+    }
+}
+
 /// Route B's Web 3D island. The transparent native home chrome sits above this
 /// WKWebView; tapping 探针/母舰/扫码 still opens the SwiftUI pages.
 struct PlanetSceneView: View {
     let seed: PlanetWebSeed
+    let onOpen: (PlanetWebTarget) -> Void
 
     @State private var webURL: URL?
     @State private var loadState: PlanetWebLoadState = .loading
@@ -31,7 +53,8 @@ struct PlanetSceneView: View {
                     url: webURL,
                     seed: seed,
                     reloadToken: reloadToken,
-                    state: $loadState
+                    state: $loadState,
+                    onOpen: onOpen
                 )
                 .ignoresSafeArea()
             }
@@ -115,6 +138,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     let seed: PlanetWebSeed
     let reloadToken: Int
     @Binding var state: PlanetWebLoadState
+    let onOpen: (PlanetWebTarget) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -132,6 +156,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             )
         )
         configuration.userContentController.addUserScript(Self.islandScript)
+        configuration.userContentController.add(context.coordinator, name: "planetBridge")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
@@ -151,6 +176,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             webView.isInspectable = true
         }
         #endif
+        context.coordinator.onOpen = onOpen
         context.coordinator.load(
             webView: webView,
             url: url,
@@ -162,6 +188,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.state = $state
+        context.coordinator.onOpen = onOpen
         if context.coordinator.loadedToken != reloadToken {
             context.coordinator.reload()
         }
@@ -193,12 +220,25 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     }()
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var state: Binding<PlanetWebLoadState>?
+        var onOpen: ((PlanetWebTarget) -> Void)?
         private(set) var loadedToken: Int?
         private weak var webView: WKWebView?
         private var targetURL: URL?
         private var probeTask: Task<Void, Never>?
+
+        func userContentController(
+            _ userContentController: WKUserContentController,
+            didReceive message: WKScriptMessage
+        ) {
+            guard message.name == "planetBridge",
+                  let target = PlanetWebTarget(messageBody: message.body)
+            else {
+                return
+            }
+            onOpen?(target)
+        }
 
         func load(
             webView: WKWebView,

@@ -44,7 +44,10 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
 - `PlanetWebSeed` 写入 `pet-smart-app:account`、按账号作用域的 `devices-v3` 和 `pets`。
   原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备；`CatProfile` 以 Web 轻量
   `model` 字段映射，Web 端着色器目前忽略这个旧字段并使用默认猫外观（原生六种毛色
-  尚未映射到 Web 的新 CatCoat 几何/颜色系统）。Web→原生导航桥还没有。
+  尚未映射到 Web 的新 CatCoat 几何/颜色系统）。
+  Web 的 `openPartner` 在检测到 `window.webkit.messageHandlers.planetBridge` 时不再打开
+  Web 自己的详情页，而是把 `{kind,id}` 发回原生；水舱打开 SwiftUI 局域网控制页，
+  猫打开原生猫咪档案（`newPet` 打开新建页）。
   seed 改变时 `HomeView` 通过 `.id(seed)` 重建 WebView，加载新快照。
 - 目前已在模拟器验证：`home` 3D 首屏 ready、原生探针/母舰入口可点、Web 3D 节点可达。
   seed 后 Web localStorage 有 Mochi 的 pets 数组，Web metrics 的 `residentCount` 为 1；
@@ -132,12 +135,13 @@ Debug 构建的启动参数：
   AppModel 持久化和品牌字体加载测试；
   Metal 帧 uniform 布局测试；母舰进入控制页、缺少凭据说明和 DEBUG 控制预览
   （含本地示例监控照片抓拍和清单选择）的 UI 测试。
-- 路线 B 新增 `PlanetWebSeedTests` 3 项（账号/设备/猫映射和 seed 隐私边界）；
-  App 单元测试共 20 项。
+- 路线 B 新增 `PlanetWebSeedTests` 3 项（账号/设备/猫映射和 seed 隐私边界）和
+  `PlanetWebBridgeTests` 1 项（planetBridge 消息解析）；App 单元测试共 21 项。
 - 路线 B 已替换首页 3D：原生页面继续用 SwiftUI，3D 星球由 WKWebView 里的
   `WebPlanet` 渲染。模拟器首次 ready 约 6–10 秒；Loading/Error 有原生覆盖层。
   当前 Web 3D 只显示旧 Web `home` 的 canvas，Web 自己的导航被 CSS 隐藏；原生账号、
-  设备和猫咪快照会写入 Web localStorage，但 Web→原生导航桥尚未接入。完整路线和限制见
+  设备和猫咪快照会写入 Web localStorage；点击 Web 水舱/猫通过 planetBridge 回到原生
+  页面（水舱→局域网控制，猫→猫咪档案）。完整路线和限制见
   [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)。
 - 路线 A 的 Metal 场景验证保留为历史：478 draw、约 187 万三角形、20,240 个草根，
   模拟器 4× MSAA 约 60 fps / P95 17.3 ms。该路径现在不再是首页；草叶阴影等实现仍在

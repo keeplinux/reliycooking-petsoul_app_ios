@@ -11,6 +11,16 @@ import { PlanetPartners, type PartnerMode } from './PlanetPartners'
 import { PlanetHomeNavigation } from './Home'
 import '../planet-preview/preview.css'
 
+type NativePlanetBridge = {
+  postMessage: (message: { kind: 'pet' | 'device' | 'newPet'; id: string }) => void
+}
+
+function nativePlanetBridge(): NativePlanetBridge | undefined {
+  return (window as Window & {
+    webkit?: { messageHandlers?: { planetBridge?: NativePlanetBridge } }
+  }).webkit?.messageHandlers?.planetBridge
+}
+
 const initialMetrics: PreviewMetrics = {
   state: 'loading', version: '正在载入', fps: 0, frameP95Ms: 0, calls: 0, triangles: 0, geometries: 0, textures: 0,
   loadedBytes: 0, waterTime: 0, simulationTime: 0, rootQuaternion: [0, 0, 0, 1], radialErrorDeg: 0, riverSeamErrorPU: 0,
@@ -139,6 +149,23 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
     if (!owner || target === 'scenic-cats') {
       showPartners('all')
       return
+    }
+    const bridge = nativePlanetBridge()
+    if (bridge) {
+      if (typeof target === 'string') {
+        if (target === 'routine-cat') {
+          const pet = primary ?? pets[0]
+          bridge.postMessage(pet ? { kind: 'pet', id: pet.id } : { kind: 'newPet', id: '' })
+          return
+        }
+        if (target === 'water-station' && station) {
+          bridge.postMessage({ kind: 'device', id: station.id })
+          return
+        }
+      } else if (target.kind === 'pet' || target.kind === 'device') {
+        bridge.postMessage({ kind: target.kind, id: target.id })
+        return
+      }
     }
     if (typeof target !== 'string') {
       if (target.kind === 'device') openDevice(target.id)
