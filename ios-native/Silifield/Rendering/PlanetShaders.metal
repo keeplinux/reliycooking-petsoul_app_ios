@@ -1,0 +1,97 @@
+#include <metal_stdlib>
+using namespace metal;
+
+struct PlanetVertex {
+    float3 position [[attribute(0)]];
+    float3 normal [[attribute(1)]];
+    float2 uv [[attribute(2)]];
+    float4 color [[attribute(3)]];
+};
+
+struct FrameUniforms {
+    float4x4 projection;
+    float4x4 view;
+    float4 cameraPosition;
+    float4 sunDirection;
+    float4 sunColor;
+    float4 skyColor;
+    float4 groundColor;
+};
+
+struct ObjectUniforms {
+    float4x4 model;
+};
+
+struct MaterialUniforms {
+    float4 baseColor;
+    float4 emissive;
+    float roughness;
+    float metallic;
+    float textureWeight;
+    float sheen;
+};
+
+struct PlanetVertexOut {
+    float4 position [[position]];
+    float3 worldPosition;
+    float3 normal;
+    float2 uv;
+    float4 color;
+};
+
+vertex PlanetVertexOut planetVertex(
+    PlanetVertex in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(1)]],
+    constant ObjectUniforms &object [[buffer(2)]]
+) {
+    PlanetVertexOut out;
+    float4 worldPosition = object.model * float4(in.position, 1.0);
+    out.position = frame.projection * frame.view * worldPosition;
+    out.worldPosition = worldPosition.xyz;
+    out.normal = normalize((object.model * float4(in.normal, 0.0)).xyz);
+    out.uv = in.uv;
+    out.color = in.color;
+    return out;
+}
+
+static float3 tonemapACES(float3 color) {
+    float3 a = color * (2.51 * color + 0.03);
+    float3 b = color * (2.43 * color + 0.59) + 0.14;
+    return saturate(a / max(b, float3(0.00001)));
+}
+
+fragment float4 planetFragment(
+    PlanetVertexOut in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(0)]],
+    constant MaterialUniforms &material [[buffer(1)]],
+    texture2d<float> colorTexture [[texture(0)]],
+    sampler colorSampler [[sampler(0)]]
+) {
+    float3 normal = normalize(in.normal);
+    float3 cameraPosition = frame.cameraPosition.xyz;
+    float3 viewDirection = normalize(cameraPosition - in.worldPosition);
+    float3 lightDirection = normalize(frame.sunDirection.xyz);
+
+    float3 baseColor = in.color.rgb * material.baseColor.rgb;
+    if (material.textureWeight > 0.0) {
+        baseColor *= colorTexture.sample(colorSampler, in.uv).rgb;
+    }
+
+    float diffuseTerm = max(dot(normal, lightDirection), 0.0);
+    float hemisphere = saturate(normal.y * 0.5 + 0.5);
+    float3 ambient = mix(frame.groundColor.rgb, frame.skyColor.rgb, hemisphere);
+    float3 color = baseColor * (frame.sunColor.rgb * diffuseTerm + ambient);
+
+    float3 halfVector = normalize(lightDirection + viewDirection);
+    float specular = pow(max(dot(normal, halfVector), 0.0), 28.0);
+    specular *= (1.0 - material.roughness) * 0.18;
+    color += frame.sunColor.rgb * specular;
+
+    float rim = pow(1.0 - saturate(dot(normal, viewDirection)), 3.0);
+    color += baseColor * rim * material.sheen * 0.12;
+    color += material.emissive.rgb;
+
+    color = tonemapACES(color);
+    color = pow(color, float3(1.0 / 2.2));
+    return float4(color, 1.0);
+}

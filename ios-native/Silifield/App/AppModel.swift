@@ -13,13 +13,23 @@ final class AppModel: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-demo-account") {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-reset-account") {
+            defaults.removeObject(forKey: Self.accountKey)
+        }
+        if arguments.contains("-demo-account") {
             account = .localDemo
         } else {
             account = Self.readAccount(from: defaults)
         }
         #else
         account = Self.readAccount(from: defaults)
+        #endif
+
+        #if DEBUG
+        if let route = Self.debugInitialRoute() {
+            path = [route]
+        }
         #endif
     }
 
@@ -54,4 +64,25 @@ final class AppModel: ObservableObject {
         guard let data = defaults.data(forKey: accountKey) else { return nil }
         return try? JSONDecoder().decode(Account.self, from: data)
     }
+
+    #if DEBUG
+    private static func debugInitialRoute() -> AppRoute? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-start-route"),
+              arguments.indices.contains(index + 1)
+        else {
+            return nil
+        }
+        switch arguments[index + 1] {
+        case "mothership":
+            return .mothership
+        case "probe":
+            return .probe
+        case "scan":
+            return .scan
+        default:
+            return nil
+        }
+    }
+    #endif
 }

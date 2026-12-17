@@ -35,6 +35,20 @@
                ReferencedContainer = "container:Silifield.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3854ED41CD28AE9DD17CEF97"
+               BuildableName = "SilifieldUITests.xctest"
+               BlueprintName = "SilifieldUITests"
+               ReferencedContainer = "container:Silifield.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -62,6 +76,17 @@
                BlueprintIdentifier = "A3B3DE6383B70999277B08DD"
                BuildableName = "SilifieldTests.xctest"
                BlueprintName = "SilifieldTests"
+               ReferencedContainer = "container:Silifield.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3854ED41CD28AE9DD17CEF97"
+               BuildableName = "SilifieldUITests.xctest"
+               BlueprintName = "SilifieldUITests"
                ReferencedContainer = "container:Silifield.xcodeproj">
             </BuildableReference>
          </TestableReference>

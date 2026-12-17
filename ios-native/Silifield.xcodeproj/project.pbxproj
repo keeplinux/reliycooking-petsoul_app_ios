@@ -8,13 +8,18 @@
 
 /* Begin PBXBuildFile section */
 		16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A1881ABD5FE77F731C328 /* MothershipView.swift */; };
+		1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5045FB95318EA473E016F2 /* GLBLoader.swift */; };
 		2B3F9EE8555FCB48DC2C1820 /* SilifieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */; };
+		33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */; };
 		36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6082AB62115281316D74C1C /* PlanetSceneView.swift */; };
 		3962601247231F1A964B5647 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5662A7D28BE5833E5F44DE6F /* AppModel.swift */; };
 		4A692654EB281E86CE1886BE /* PlanetAssets in Resources */ = {isa = PBXBuildFile; fileRef = D487F36A85B7241769FDE6BF /* PlanetAssets */; };
 		4E9ACE520B632DFB12A1F74F /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6761FDC19ACAE56D09F7B20A /* WelcomeView.swift */; };
+		68DD9D8ED39A230B1203B9F2 /* PlanetRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */; };
+		68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 84AFEB05B7293C5576359B96 /* PlanetShaders.metal */; };
 		6B995D7144C09FEBCC2085EA /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B45B966E05D6E51E5163457 /* ScanView.swift */; };
 		6F949E9C246927B2BA23B57C /* SilifieldDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */; };
+		701583191BA1844E885CE70D /* PlanetSceneLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */; };
 		70F8C839EB709ACD4AA5A396 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DFC35D0A6DD2DF79CC2D25 /* RootView.swift */; };
 		7217F23B27D2E7C865BDCEB3 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691937BEDDFA15F947DCB34E /* AppModelTests.swift */; };
 		727A6657E15B4863A57CD612 /* LICENSE-huiwen-mincho.txt in Resources */ = {isa = PBXBuildFile; fileRef = 365F2EB02C778800E0257403 /* LICENSE-huiwen-mincho.txt */; };
@@ -23,6 +28,8 @@
 		8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */; };
 		9083A92BD512A6F158992681 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10BBC126BAEB188B1D1366D /* Assets.xcassets */; };
 		92297EA78D4FE18753AE9481 /* huiwen-mincho.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */; };
+		A5D60A0A4E917CE9E900E26A /* PlanetManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221B85F28F8B8054A78C921F /* PlanetManifest.swift */; };
+		A9E4D6AE29A04F22C2B9E81C /* SilifieldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */; };
 		BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589FFF4D1B687EF606B9854D /* HomeView.swift */; };
 		DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1B253F580D00775BBED282 /* ProbeView.swift */; };
 		DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40A9936D0C893DB2E00E3B /* Haptics.swift */; };
@@ -38,11 +45,23 @@
 			remoteGlobalIDString = A998BA11DFBE30EB216289B0;
 			remoteInfo = Silifield;
 		};
+		65D000DF573D2DD7AB6C037B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 25D10A85D786BAC4C9B5EEE8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A998BA11DFBE30EB216289B0;
+			remoteInfo = Silifield;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldApp.swift; sourceTree = "<group>"; };
+		221B85F28F8B8054A78C921F /* PlanetManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetManifest.swift; sourceTree = "<group>"; };
+		2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetRenderingTests.swift; sourceTree = "<group>"; };
 		365F2EB02C778800E0257403 /* LICENSE-huiwen-mincho.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-huiwen-mincho.txt"; sourceTree = "<group>"; };
+		3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetRenderer.swift; sourceTree = "<group>"; };
+		3C5045FB95318EA473E016F2 /* GLBLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLBLoader.swift; sourceTree = "<group>"; };
+		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4E6E39A5FB88486D1D065E71 /* DeviceProtocol */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceProtocol; path = Packages/DeviceProtocol; sourceTree = SOURCE_ROOT; };
 		5662A7D28BE5833E5F44DE6F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		589FFF4D1B687EF606B9854D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -51,8 +70,11 @@
 		691937BEDDFA15F947DCB34E /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
 		6B1A1881ABD5FE77F731C328 /* MothershipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MothershipView.swift; sourceTree = "<group>"; };
 		6B45B966E05D6E51E5163457 /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		84AFEB05B7293C5576359B96 /* PlanetShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PlanetShaders.metal; sourceTree = "<group>"; };
 		8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldDesign.swift; sourceTree = "<group>"; };
+		861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldUITests.swift; sourceTree = "<group>"; };
 		8D1B253F580D00775BBED282 /* ProbeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeView.swift; sourceTree = "<group>"; };
+		9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "huiwen-mincho.ttf"; sourceTree = "<group>"; };
 		C6082AB62115281316D74C1C /* PlanetSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneView.swift; sourceTree = "<group>"; };
@@ -90,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				691937BEDDFA15F947DCB34E /* AppModelTests.swift */,
+				2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */,
 			);
 			path = SilifieldTests;
 			sourceTree = "<group>";
@@ -98,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				3CEB48BCE139879D276D282D /* SilifieldTests */,
+				71B6588B57A1343FBCFA78EC /* SilifieldUITests */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -136,6 +160,14 @@
 				6B45B966E05D6E51E5163457 /* ScanView.swift */,
 			);
 			path = Scan;
+			sourceTree = "<group>";
+		};
+		71B6588B57A1343FBCFA78EC /* SilifieldUITests */ = {
+			isa = PBXGroup;
+			children = (
+				861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */,
+			);
+			path = SilifieldUITests;
 			sourceTree = "<group>";
 		};
 		74531B4A4F9E066273F43DAE /* Fonts */ = {
@@ -179,6 +211,7 @@
 				AD173DE065C9E3AC1A1F8902 /* App */,
 				919715499F969A3391182528 /* DesignSystem */,
 				5E5266C0E16901F0B10C71EB /* Features */,
+				F340A3FB822A607EC55FF0D1 /* Rendering */,
 				A325523F3D3455860D585464 /* Resources */,
 			);
 			path = Silifield;
@@ -219,6 +252,7 @@
 			children = (
 				FB127900FF96408CE86E6257 /* Silifield.app */,
 				D36540162793F6E55EAA06EB /* SilifieldTests.xctest */,
+				9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -243,6 +277,18 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
+		F340A3FB822A607EC55FF0D1 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				3C5045FB95318EA473E016F2 /* GLBLoader.swift */,
+				221B85F28F8B8054A78C921F /* PlanetManifest.swift */,
+				3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */,
+				3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */,
+				84AFEB05B7293C5576359B96 /* PlanetShaders.metal */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
 		F7D257F29A46661EE9C81181 /* Probe */ = {
 			isa = PBXGroup;
 			children = (
@@ -254,6 +300,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3854ED41CD28AE9DD17CEF97 /* SilifieldUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2A460F9CCF720ABC13E42E3 /* Build configuration list for PBXNativeTarget "SilifieldUITests" */;
+			buildPhases = (
+				66257663BF9BB8D5BDEA741E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0B04D2512D2F95520EC5EFBD /* PBXTargetDependency */,
+			);
+			name = SilifieldUITests;
+			packageProductDependencies = (
+			);
+			productName = SilifieldUITests;
+			productReference = 9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		A3B3DE6383B70999277B08DD /* SilifieldTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5E847A0CFB2CEC8C0AAFC3A2 /* Build configuration list for PBXNativeTarget "SilifieldTests" */;
@@ -304,6 +368,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					3854ED41CD28AE9DD17CEF97 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = A998BA11DFBE30EB216289B0;
+					};
 					A3B3DE6383B70999277B08DD = {
 						ProvisioningStyle = Automatic;
 					};
@@ -332,6 +400,7 @@
 			targets = (
 				A998BA11DFBE30EB216289B0 /* Silifield */,
 				A3B3DE6383B70999277B08DD /* SilifieldTests */,
+				3854ED41CD28AE9DD17CEF97 /* SilifieldUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -356,6 +425,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				7217F23B27D2E7C865BDCEB3 /* AppModelTests.swift in Sources */,
+				33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		66257663BF9BB8D5BDEA741E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9E4D6AE29A04F22C2B9E81C /* SilifieldUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -366,10 +444,15 @@
 				3962601247231F1A964B5647 /* AppModel.swift in Sources */,
 				DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */,
 				8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */,
+				1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */,
 				DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */,
 				BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */,
 				16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */,
+				A5D60A0A4E917CE9E900E26A /* PlanetManifest.swift in Sources */,
+				68DD9D8ED39A230B1203B9F2 /* PlanetRenderer.swift in Sources */,
+				701583191BA1844E885CE70D /* PlanetSceneLoader.swift in Sources */,
 				36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */,
+				68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */,
 				DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */,
 				70F8C839EB709ACD4AA5A396 /* RootView.swift in Sources */,
 				6B995D7144C09FEBCC2085EA /* ScanView.swift in Sources */,
@@ -382,6 +465,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0B04D2512D2F95520EC5EFBD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A998BA11DFBE30EB216289B0 /* Silifield */;
+			targetProxy = 65D000DF573D2DD7AB6C037B /* PBXContainerItemProxy */;
+		};
 		18F85C7251E5B687062AD6C6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A998BA11DFBE30EB216289B0 /* Silifield */;
@@ -451,6 +539,23 @@
 				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
+		};
+		293F379E2AB9A1F1957FDD97 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pawlink.silifield.dev.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Silifield;
+			};
+			name = Debug;
 		};
 		43C5C76B689FE39F4E36A0B1 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -596,6 +701,23 @@
 			};
 			name = Debug;
 		};
+		E796D31663863D6BC7C1D2AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pawlink.silifield.dev.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Silifield;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -622,6 +744,15 @@
 			buildConfigurations = (
 				DAFDCE23276BE3E666887470 /* Debug */,
 				117EEF922AA3A5235A121EEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A2A460F9CCF720ABC13E42E3 /* Build configuration list for PBXNativeTarget "SilifieldUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				293F379E2AB9A1F1957FDD97 /* Debug */,
+				E796D31663863D6BC7C1D2AC /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -10,7 +10,7 @@ struct HomeView: View {
 
             VStack(spacing: 0) {
                 LinearGradient(
-                    colors: [Color.black.opacity(0.46), .clear],
+                    colors: [Color.black.opacity(0.58), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -19,7 +19,7 @@ struct HomeView: View {
                 Spacer(minLength: 0)
 
                 LinearGradient(
-                    colors: [.clear, Color.black.opacity(0.42)],
+                    colors: [.clear, Color.black.opacity(0.52)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -94,7 +94,7 @@ struct HomeView: View {
                 .fill(.ultraThinMaterial)
                 .overlay {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .fill(Color.black.opacity(0.30))
+                        .fill(Color.black.opacity(0.22))
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)

@@ -68,6 +68,18 @@ targets:
     dependencies:
       - target: Silifield
       - package: SilifieldCore
+  SilifieldUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/SilifieldUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.silifield.dev.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Silifield
+    dependencies:
+      - target: Silifield
 
 schemes:
   Silifield:
@@ -75,6 +87,7 @@ schemes:
       targets:
         Silifield: all
         SilifieldTests: [test]
+        SilifieldUITests: [test]
     run:
       config: Debug
     test:
@@ -82,3 +95,4 @@ schemes:
       gatherCoverageData: true
       targets:
         - SilifieldTests
+        - SilifieldUITests

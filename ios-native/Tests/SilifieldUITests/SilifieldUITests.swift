@@ -1,0 +1,36 @@
+import XCTest
+
+@MainActor
+final class SilifieldUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testWelcomeEntersDemoHome() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account"]
+        app.launch()
+
+        let enter = app.buttons["welcome.enter"]
+        XCTAssertTrue(enter.waitForExistence(timeout: 5))
+        enter.tap()
+
+        XCTAssertTrue(app.otherElements["planet.scene"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["home.mothership"].waitForExistence(timeout: 5))
+    }
+
+    func testHomeOpensMothershipAndProbe() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["home.mothership"].waitForExistence(timeout: 10))
+        app.buttons["home.mothership"].tap()
+        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["home.probe"].waitForExistence(timeout: 5))
+        app.buttons["home.probe"].tap()
+        XCTAssertTrue(app.navigationBars["探针"].waitForExistence(timeout: 5))
+    }
+}

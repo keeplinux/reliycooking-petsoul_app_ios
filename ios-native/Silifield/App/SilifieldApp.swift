@@ -9,7 +9,6 @@ struct SilifieldApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(app)
-                .preferredColorScheme(.light)
                 .tint(SilifieldPalette.ink)
         }
     }

@@ -16,6 +16,17 @@ struct RootView: View {
                 }
             }
         }
+        .preferredColorScheme(preferredColorScheme)
+    }
+
+    private var preferredColorScheme: ColorScheme {
+        guard app.account != nil else { return .light }
+        switch app.path.last {
+        case .none, .some(.scan):
+            return .dark
+        case .some(.mothership), .some(.probe):
+            return .light
+        }
     }
 
     @ViewBuilder

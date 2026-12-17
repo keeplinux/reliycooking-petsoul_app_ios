@@ -1,0 +1,38 @@
+import Foundation
+import Testing
+import simd
+@testable import Silifield
+
+@Suite("Planet rendering foundation")
+struct PlanetRenderingTests {
+    @Test("Perspective projection maps the near and far planes into Metal depth")
+    func projectionDepthRange() {
+        let projection = perspectiveMatrix(
+            fovY: Float.pi / 3,
+            aspect: 1,
+            near: 0.03,
+            far: 140
+        )
+        let nearClip = projection * SIMD4<Float>(0, 0, -0.03, 1)
+        let farClip = projection * SIMD4<Float>(0, 0, -140, 1)
+        #expect(nearClip.w > 0)
+        #expect(farClip.w > 0)
+        #expect(abs(nearClip.z / nearClip.w) < 0.001)
+        #expect(abs(farClip.z / farClip.w - 1) < 0.001)
+    }
+
+    @Test("Native loader can read the complete planet asset set without skipping")
+    func completeSceneLoad() throws {
+        let directory = try #require(
+            Bundle.main.url(forResource: "planet-preview", withExtension: nil)
+        )
+        let scene = try PlanetSceneLoader.load(assetDirectory: directory)
+        #expect(scene.failures.isEmpty)
+        #expect(scene.draws.count == 468)
+        #expect(scene.triangleCount > 1_800_000)
+        #expect(scene.primitives.allSatisfy { primitive in
+            primitive.vertices.count.isMultiple(of: 12)
+                && primitive.indices.count.isMultiple(of: 3)
+        })
+    }
+}
