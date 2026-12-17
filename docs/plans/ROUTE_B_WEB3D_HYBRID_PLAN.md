@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 第五切片完成：专用 3D Web 入口、快照/点击桥、生命周期与失败重试 UI 验证 |
+| 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；真机运行受签名/设备阻塞 |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -139,3 +139,4 @@ RootView（SwiftUI）
 - [Web 3D 加载失败与重试 UI 验证](../verification/ios-native/2026-12-17-round27.md)
 - [带猫性能与 unsigned arm64 Release 构建](../verification/ios-native/2026-12-17-round28.md)
 - [只含 3D home 的专用 Web 入口](../verification/ios-native/2026-12-17-round29.md)
+- [实现与模拟器验收汇总](../verification/ios-native/2026-12-17-round30.md)
