@@ -10,6 +10,8 @@ public enum WaterLANCommand: Equatable, Sendable {
     case drain(open: Bool)
     case exchange(drainSeconds: Int?, fillSeconds: Int?)
     case simulation(on: Bool)
+    case photoList
+    case photo(index: Int, id: Int?)
 
     var jsonObject: [String: Any] {
         switch self {
@@ -32,6 +34,12 @@ public enum WaterLANCommand: Equatable, Sendable {
             return object
         case let .simulation(on):
             return ["action": "sim", "on": on]
+        case .photoList:
+            return ["action": "photoList"]
+        case let .photo(index, id):
+            var object: [String: Any] = ["action": "photo", "index": index]
+            if let id { object["id"] = id }
+            return object
         }
     }
 }

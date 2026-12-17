@@ -49,6 +49,8 @@ final class PreviewWaterLANRequester: WaterLANRequesting {
             drainOpen = true
         case let .simulation(on):
             simulated = on
+        case .photoList, .photo:
+            break
         }
 
         return WaterLANState(
@@ -89,7 +91,8 @@ final class PreviewWaterLANRequester: WaterLANRequesting {
                 drainSeconds: 120,
                 flowSeconds: 1260,
                 exchanges: 1
-            )
+            ),
+            photos: true
         )
     }
 
@@ -119,6 +122,42 @@ final class PreviewWaterLANRequester: WaterLANRequesting {
             pump = false
             pumpRemaining = 0
         }
+    }
+}
+
+/// Local sample photo for the DEBUG photo-sheet walkthrough only.
+@MainActor
+final class PreviewWaterLANPhotoRequester: WaterLANPhotoCapturing {
+    func capturePhoto(
+        credential: DeviceCredential,
+        sn: String,
+        onProgress: @escaping @MainActor (Int, Int) -> Void
+    ) async throws -> WaterLANPhotoCapture {
+        onProgress(1, 2)
+        try await Task.sleep(for: .milliseconds(90))
+        onProgress(2, 2)
+        let width = 240
+        let height = 180
+        var data = Data()
+        data.reserveCapacity(height * 3)
+        for row in 0..<height {
+            let fraction = Double(row) / Double(height - 1)
+            let red = Int((8.0 + fraction * 18.0).rounded())
+            let green = Int((42.0 - fraction * 22.0).rounded())
+            let blue = Int((30.0 - fraction * 22.0).rounded())
+            let value = (red << 11) | (green << 5) | blue
+            data.append(UInt8(width))
+            data.append(UInt8((value >> 8) & 0xFF))
+            data.append(UInt8(value & 0xFF))
+        }
+        return WaterLANPhotoCapture(
+            id: 99,
+            uptime: 1000,
+            width: width,
+            height: height,
+            isJPEG: false,
+            data: data
+        )
     }
 }
 #endif

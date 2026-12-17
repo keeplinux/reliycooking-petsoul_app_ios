@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03DC040BE0D19930E9458B34 /* WaterPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE01E13724B5DDE5A7ED5CA /* WaterPhotoView.swift */; };
 		1339E5A5D5F6539DC2FCEB9C /* CatStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD879C2437C21999B130353 /* CatStudioView.swift */; };
 		16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A1881ABD5FE77F731C328 /* MothershipView.swift */; };
 		1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5045FB95318EA473E016F2 /* GLBLoader.swift */; };
@@ -100,6 +101,7 @@
 		691937BEDDFA15F947DCB34E /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
 		6B1A1881ABD5FE77F731C328 /* MothershipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MothershipView.swift; sourceTree = "<group>"; };
 		6B45B966E05D6E51E5163457 /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		7DE01E13724B5DDE5A7ED5CA /* WaterPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterPhotoView.swift; sourceTree = "<group>"; };
 		84AFEB05B7293C5576359B96 /* PlanetShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PlanetShaders.metal; sourceTree = "<group>"; };
 		8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldDesign.swift; sourceTree = "<group>"; };
 		861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldUITests.swift; sourceTree = "<group>"; };
@@ -157,6 +159,7 @@
 			children = (
 				93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */,
 				03458D42AB99365F4D8424BD /* WaterControlView.swift */,
+				7DE01E13724B5DDE5A7ED5CA /* WaterPhotoView.swift */,
 				E0C9E89A81CFD87907D4B3A0 /* WaterUpgradeView.swift */,
 			);
 			path = WaterControl;
@@ -591,6 +594,7 @@
 				6F949E9C246927B2BA23B57C /* SilifieldDesign.swift in Sources */,
 				22B867A18364DE14D9078169 /* WaterControlPreview.swift in Sources */,
 				28ECE96BD2BB2D9DB0B4C0DC /* WaterControlView.swift in Sources */,
+				03DC040BE0D19930E9458B34 /* WaterPhotoView.swift in Sources */,
 				74D4BEFD44EA311A3BA78F11 /* WaterUpgradeView.swift in Sources */,
 				4E9ACE520B632DFB12A1F74F /* WelcomeView.swift in Sources */,
 			);

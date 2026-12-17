@@ -28,6 +28,63 @@ public final class WaterLANClient {
         sn: String,
         command: WaterLANCommand
     ) async throws -> WaterLANState {
+        let plain = try await requestPlaintext(
+            credential: credential,
+            sn: sn,
+            command: command
+        )
+        return try WaterLANWire.state(fromPlaintext: plain)
+    }
+
+    /// Captures a fresh photo. The first `photo` request omits `id`; later
+    /// chunks reference the returned id and are strictly ordered. Each chunk
+    /// uses its own authenticated control connection, as firmware specifies.
+    public func capturePhoto(
+        credential: DeviceCredential,
+        sn: String,
+        onProgress: @escaping @MainActor (Int, Int) -> Void = { _, _ in }
+    ) async throws -> WaterLANPhotoCapture {
+        let first = try await requestPhotoChunk(
+            credential: credential,
+            sn: sn,
+            index: 0,
+            id: nil
+        )
+        var assembler = try WaterLANPhotoAssembler(first: first)
+        onProgress(assembler.nextIndex, assembler.total)
+        while !assembler.isComplete {
+            try Task.checkCancellation()
+            let chunk = try await requestPhotoChunk(
+                credential: credential,
+                sn: sn,
+                index: assembler.nextIndex,
+                id: first.id
+            )
+            try assembler.append(chunk)
+            onProgress(assembler.nextIndex, assembler.total)
+        }
+        return try assembler.finish()
+    }
+
+    private func requestPhotoChunk(
+        credential: DeviceCredential,
+        sn: String,
+        index: Int,
+        id: Int?
+    ) async throws -> WaterLANPhotoChunk {
+        let plain = try await requestPlaintext(
+            credential: credential,
+            sn: sn,
+            command: .photo(index: index, id: id)
+        )
+        return try WaterLANWire.photoChunk(fromPlaintext: plain)
+    }
+
+    private func requestPlaintext(
+        credential: DeviceCredential,
+        sn: String,
+        command: WaterLANCommand
+    ) async throws -> Data {
         guard WaterLANWire.isValidSerial(sn) else {
             throw WaterLANError.invalidCredential
         }
@@ -63,7 +120,7 @@ public final class WaterLANClient {
             let responseLine = try await channel.readLine(
                 limit: WaterLANWire.responseLineLimit
             )
-            return try WaterLANWire.state(
+            return try WaterLANWire.plaintext(
                 from: responseLine,
                 token: credential.token,
                 sn: sn,

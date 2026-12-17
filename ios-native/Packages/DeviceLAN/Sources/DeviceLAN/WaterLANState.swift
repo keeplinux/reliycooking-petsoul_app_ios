@@ -22,6 +22,7 @@ public struct WaterLANState: Equatable, Sendable {
     public let sensors: WaterLANSensors?
     public let intake: WaterLANIntake?
     public let counters: WaterLANCounters?
+    public let photos: Bool?
 
     public init(
         uptime: Int,
@@ -41,7 +42,8 @@ public struct WaterLANState: Equatable, Sendable {
         ota: WaterLANOTAStatus? = nil,
         sensors: WaterLANSensors? = nil,
         intake: WaterLANIntake? = nil,
-        counters: WaterLANCounters? = nil
+        counters: WaterLANCounters? = nil,
+        photos: Bool? = nil
     ) {
         self.uptime = uptime
         self.tankLow = tankLow
@@ -61,6 +63,7 @@ public struct WaterLANState: Equatable, Sendable {
         self.sensors = sensors
         self.intake = intake
         self.counters = counters
+        self.photos = photos
     }
 
     init?(_ wire: WireState) {
@@ -112,6 +115,7 @@ public struct WaterLANState: Equatable, Sendable {
         } else {
             counters = nil
         }
+        photos = wire.photos
     }
 
     /// Firmware only includes counters occasionally and omits the hourly
@@ -141,7 +145,8 @@ public struct WaterLANState: Equatable, Sendable {
             ota: ota,
             sensors: sensors,
             intake: resolvedIntake,
-            counters: resolvedCounters
+            counters: resolvedCounters,
+            photos: photos
         )
     }
 }
@@ -397,6 +402,7 @@ struct WireState: Decodable {
     let sensors: Lenient<WireSensors>?
     let intake: Lenient<WireIntake>?
     let counters: Lenient<WireCounters>?
+    let photos: Bool?
 }
 
 struct WireMessage: Decodable {

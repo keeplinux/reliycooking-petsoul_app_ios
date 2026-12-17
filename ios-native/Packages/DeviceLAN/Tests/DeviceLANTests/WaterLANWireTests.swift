@@ -254,6 +254,7 @@ struct WaterLANWireTests {
             "flowSeconds": 900,
             "exchanges": 1,
         ]
+        object["photos"] = true
         let response = try sealedResponse(["v": 1, "ack": requestId, "state": object])
         let state = try WaterLANWire.state(
             from: response,
@@ -272,6 +273,7 @@ struct WaterLANWireTests {
         #expect(state.counters?.pumpRuns == 10)
         #expect(state.counters?.drainSeconds == 120)
         #expect(state.counters?.exchanges == 1)
+        #expect(state.photos == true)
 
         object["sensors"] = [
             "tankLevel": 101,

@@ -155,6 +155,8 @@ private struct WaterControlPanel: View {
     @State private var confirmOpenDrain = false
     @State private var showUpgrade = false
     @State private var preparingUpgrade = false
+    @State private var showPhotos = false
+    @State private var preparingPhotos = false
 
     init(record: DeviceRecord, credential: DeviceCredential) {
         self.record = record
@@ -203,6 +205,9 @@ private struct WaterControlPanel: View {
                     if hasInsights(state) {
                         insightsSection(state)
                     }
+                    if state.photos == true {
+                        photoSection
+                    }
                     if let ota = state.ota {
                         upgradeSection(ota)
                     }
@@ -223,11 +228,13 @@ private struct WaterControlPanel: View {
         .onAppear { model.start() }
         .onDisappear { model.pause() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            guard !showUpgrade, !preparingUpgrade else { return }
+            guard !showUpgrade, !showPhotos,
+                  !preparingUpgrade, !preparingPhotos
+            else { return }
             model.start()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            if !showUpgrade {
+            if !showUpgrade, !showPhotos {
                 model.pause()
             }
         }
@@ -263,6 +270,13 @@ private struct WaterControlPanel: View {
                     current: ota
                 )
             }
+        }
+        .sheet(isPresented: $showPhotos, onDismiss: { model.start() }) {
+            WaterPhotoSheet(
+                credential: credential,
+                sn: record.sn,
+                isPreview: isPreview
+            )
         }
     }
 
@@ -673,9 +687,59 @@ private struct WaterControlPanel: View {
         }
     }
 
+    private var photoSection: some View {
+        let canOpen = model.canControl && !preparingUpgrade && !preparingPhotos
+        return VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(title: "监控照片", systemImage: "camera.fill")
+            InsetCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(SilifieldPalette.gold)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("抓拍饮水舱画面")
+                                .font(SilifieldTypography.body(15, weight: .semibold))
+                                .foregroundStyle(SilifieldPalette.ink)
+                            Text("照片从饮水舱通过同一 Wi-Fi 读取，只在本机显示。")
+                                .font(SilifieldTypography.caption(11))
+                                .foregroundStyle(SilifieldPalette.inkMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Button {
+                        Haptics.selection()
+                        preparingPhotos = true
+                        Task {
+                            await model.pauseForUpgrade()
+                            preparingPhotos = false
+                            if !model.needsRetry, model.state?.photos == true {
+                                showPhotos = true
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if preparingPhotos {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .tint(SilifieldPalette.ink)
+                            }
+                            Text(preparingPhotos ? "正在准备照片…" : "查看与抓拍")
+                        }
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(!canOpen)
+                    .accessibilityIdentifier("waterControl.photos")
+                }
+            }
+        }
+    }
+
     private func upgradeSection(_ ota: WaterLANOTAStatus) -> some View {
         let eligible = ota.ready && ota.confirmed
-        let canStart = eligible && model.canControl && !preparingUpgrade
+        let canStart = eligible && model.canControl
+            && !preparingUpgrade && !preparingPhotos
         return VStack(alignment: .leading, spacing: 12) {
             SectionLabel(title: "固件升级", systemImage: "arrow.up.circle.fill")
             InsetCard {
