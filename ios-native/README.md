@@ -1,0 +1,67 @@
+# Silifield 原生 iOS App
+
+路线 A 的全原生重写目标：SwiftUI + Swift 6 + MetalKit，App 不包含
+WebView、WebKit、Capacitor、React Native、Flutter 或 JavaScript 运行时。
+
+完整规划见 [SWIFTUI_NATIVE_PLAN.md](../docs/plans/SWIFTUI_NATIVE_PLAN.md)。
+
+## 当前工程
+
+| 项目 | 当前值 |
+| --- | --- |
+| Xcode | 26+（本机 27.2） |
+| 最低系统 | iOS 16 |
+| Bundle ID | `com.pawlink.silifield.dev`（个人测试用临时身份，与旧 App 并存） |
+| 工程文件 | XcodeGen 从 [project.yml](project.yml) 生成 |
+| Swift 版本 | 6.0，严格并发检查 |
+| 第三方运行依赖 | 无，先用 Apple 框架 |
+| 3D | MetalKit/Metal；当前为开发占位，下一步接入资产 |
+
+原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照，
+不把旧 Web 资源编译进本 target。`planet-preview` 目前在开发期作为资产文件夹带入，
+后续由资产编译链替换为原生场景包。
+
+## 目录
+
+```text
+ios-native/
+  Silifield/
+    App/            App 入口、导航、账号状态
+    DesignSystem/   品牌色、字体、按钮和背景
+    Features/       欢迎、首页、探针、母舰、扫码
+    Resources/      App 图标、品牌标志、汇文明朝字体
+  Packages/
+    SilifieldCore/  账号、账号规则和领域模型
+    DeviceProtocol/ AES-GCM 信封、分片和帧重组
+  Tests/
+    SilifieldTests/ App 状态与品牌字体测试
+```
+
+## 命令
+
+```sh
+# Xcode 工程（提交的工程由 project.yml 生成）
+cd ios-native && xcodegen generate
+
+# 包测试（不启动 App）
+swift test --package-path ios-native/Packages/SilifieldCore
+swift test --package-path ios-native/Packages/DeviceProtocol
+
+# 模拟器构建 + 原生纯度检查
+scripts/native/build-simulator.sh
+
+# App 单元测试（iOS 模拟器）
+xcodebuild -project ios-native/Silifield.xcodeproj -scheme Silifield \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -derivedDataPath .build/native-ios CODE_SIGNING_ALLOWED=NO test
+```
+
+真机测试需要 Xcode 的个人团队签名，不把 Team ID、证书或描述文件写入仓库。
+
+## 当前阶段
+
+- 已完成：M0 工程骨架、欢迎/首页/探针/母舰/扫码页面框架、AppModel 本机演示登录。
+- 已通过：设备协议 AES-256-GCM 与 Node 独立实现的固定向量对照；18 字节分片和
+  2048 字节限制对照；AppModel 持久化和品牌字体加载测试。
+- 进行中：M2 的 glTF/Metal 原生场景验证。首页当前仍是开发占位画面。
+- 未开始：真实扫码、BLE 配网、局域网控制、OTA、猫咪工坊和其他业务接入。

@@ -1,0 +1,15 @@
+{
+  "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "nonce": "000102030405060708090a0b",
+  "aad": "silifield-protocol-test",
+  "plaintext": "{\"v\":1,\"message\":\"硅宠场域\",\"values\":[1,2,3]}",
+  "envelope": "{\"v\":1,\"nonce\":\"000102030405060708090a0b\",\"cipher\":\"3c20a039ffd4ee39e024e4f8d08e1d4fb9f46095759ef1dcddfb5f6082f6229e2366cf90daa461ba4eff4ec1baab1b65935a198dd42d7531d10a2aacd81ab6f2c8\"}",
+  "frameText": "硅宠场域 · 18 字节分片测试 · 0123456789abcdefghijklmnopqrstuvwxyz",
+  "framePackets": [
+    "0000e7a185e5aea0e59cbae59f9f20c2b7203138",
+    "010020e5ad97e88a82e58886e78987e6b58be8af",
+    "02009520c2b72030313233343536373839616263",
+    "03006465666768696a6b6c6d6e6f707172737475",
+    "0401767778797a"
+  ]
+}

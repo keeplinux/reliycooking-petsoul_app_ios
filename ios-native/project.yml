@@ -1,0 +1,84 @@
+name: Silifield
+
+options:
+  bundleIdPrefix: com.pawlink
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "2.0.0"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+packages:
+  SilifieldCore:
+    path: Packages/SilifieldCore
+  DeviceProtocol:
+    path: Packages/DeviceProtocol
+
+targets:
+  Silifield:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Silifield
+        excludes:
+          - Info.plist
+      - path: ../public/planet-preview
+        name: PlanetAssets
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.silifield.dev
+        PRODUCT_NAME: Silifield
+        INFOPLIST_FILE: Silifield/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    dependencies:
+      - package: SilifieldCore
+      - package: DeviceProtocol
+  SilifieldTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/SilifieldTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.silifield.dev.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Silifield
+      - package: SilifieldCore
+
+schemes:
+  Silifield:
+    build:
+      targets:
+        Silifield: all
+        SilifieldTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - SilifieldTests
