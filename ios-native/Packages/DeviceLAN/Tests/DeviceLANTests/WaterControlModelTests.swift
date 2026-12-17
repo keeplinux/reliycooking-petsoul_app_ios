@@ -180,6 +180,64 @@ struct WaterControlModelTests {
         try? await Task.sleep(for: .milliseconds(40))
         #expect(fake.calls.count == callsAtPause)
     }
+
+    @Test("Control receipts preserve omitted counters and hourly intake")
+    func metricContinuity() async throws {
+        let hourly = Array(repeating: 12, count: 24)
+        let counters = WaterLANCounters(pumpRuns: 7, pumpSeconds: 70)
+        let first = WaterLANState(
+            uptime: 10,
+            tankLow: false,
+            dirtyFull: false,
+            alarm: false,
+            pump: false,
+            flow: false,
+            draining: false,
+            drainOpen: false,
+            intake: WaterLANIntake(
+                todayMl: 100,
+                totalMl: 4000,
+                drinks: 2,
+                sinceDrinkSec: 30,
+                hourly: hourly
+            ),
+            counters: counters
+        )
+        let second = WaterLANState(
+            uptime: 20,
+            tankLow: false,
+            dirtyFull: false,
+            alarm: false,
+            pump: false,
+            flow: false,
+            draining: false,
+            drainOpen: false,
+            intake: WaterLANIntake(
+                todayMl: 111,
+                totalMl: 4111,
+                drinks: 3,
+                sinceDrinkSec: 5
+            )
+        )
+        let fake = FakeWaterLANRequester(defaultState: second)
+        fake.responses = [.success(first), .success(second)]
+        let model = WaterControlModel(
+            sn: sn,
+            credential: credential,
+            requester: fake,
+            pollInterval: .seconds(30)
+        )
+        defer { model.pause() }
+
+        model.start()
+        #expect(await waitUntil { model.state?.uptime == 10 })
+        #expect(model.state?.counters == counters)
+
+        model.send(.status)
+        #expect(await waitUntil { model.state?.uptime == 20 })
+        #expect(model.state?.counters == counters)
+        #expect(model.state?.intake?.hourly == hourly)
+    }
 }
 
 @MainActor

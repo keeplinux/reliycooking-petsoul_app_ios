@@ -65,7 +65,31 @@ final class PreviewWaterLANRequester: WaterLANRequesting {
             wifi: credential.ip,
             exchange: exchange,
             simulated: simulated,
-            board: nil
+            board: nil,
+            sensors: WaterLANSensors(
+                tankLevel: 68.5,
+                dirtyLevel: 22,
+                flowRate: 320.5,
+                simulated: true
+            ),
+            intake: WaterLANIntake(
+                todayMl: 395,
+                totalMl: 5800,
+                drinks: 5,
+                sinceDrinkSec: 126,
+                hourly: [
+                    0, 0, 0, 0, 0, 5, 30, 55, 20, 0, 0, 10,
+                    60, 40, 0, 0, 0, 0, 15, 35, 70, 45, 10, 0,
+                ]
+            ),
+            counters: WaterLANCounters(
+                pumpRuns: 6,
+                pumpSeconds: 60,
+                drainRuns: 2,
+                drainSeconds: 120,
+                flowSeconds: 1260,
+                exchanges: 1
+            )
         )
     }
 

@@ -19,6 +19,9 @@ public struct WaterLANState: Equatable, Sendable {
     public let simulated: Bool?
     public let board: String?
     public let ota: WaterLANOTAStatus?
+    public let sensors: WaterLANSensors?
+    public let intake: WaterLANIntake?
+    public let counters: WaterLANCounters?
 
     public init(
         uptime: Int,
@@ -35,7 +38,10 @@ public struct WaterLANState: Equatable, Sendable {
         exchange: String? = nil,
         simulated: Bool? = nil,
         board: String? = nil,
-        ota: WaterLANOTAStatus? = nil
+        ota: WaterLANOTAStatus? = nil,
+        sensors: WaterLANSensors? = nil,
+        intake: WaterLANIntake? = nil,
+        counters: WaterLANCounters? = nil
     ) {
         self.uptime = uptime
         self.tankLow = tankLow
@@ -52,6 +58,9 @@ public struct WaterLANState: Equatable, Sendable {
         self.simulated = simulated
         self.board = board
         self.ota = ota
+        self.sensors = sensors
+        self.intake = intake
+        self.counters = counters
     }
 
     init?(_ wire: WireState) {
@@ -87,6 +96,192 @@ public struct WaterLANState: Equatable, Sendable {
         } else {
             ota = nil
         }
+        if let raw = wire.sensors?.value, let parsed = WaterLANSensors(raw) {
+            sensors = parsed
+        } else {
+            sensors = nil
+        }
+        if let raw = wire.intake?.value, let parsed = WaterLANIntake(raw) {
+            intake = parsed
+        } else {
+            intake = nil
+        }
+        if let raw = wire.counters?.value {
+            let parsed = WaterLANCounters(raw)
+            counters = parsed.isEmpty ? nil : parsed
+        } else {
+            counters = nil
+        }
+    }
+
+    /// Firmware only includes counters occasionally and omits the hourly
+    /// intake series unless counts changed. Preserve those across receipts.
+    func mergingContinuity(from previous: WaterLANState?) -> WaterLANState {
+        guard let previous else { return self }
+        let resolvedCounters = counters ?? previous.counters
+        var resolvedIntake = intake
+        if let current = intake, current.hourly == nil {
+            resolvedIntake = current.replacingHourly(previous.intake?.hourly)
+        }
+        return WaterLANState(
+            uptime: uptime,
+            tankLow: tankLow,
+            dirtyFull: dirtyFull,
+            alarm: alarm,
+            pump: pump,
+            flow: flow,
+            draining: draining,
+            drainOpen: drainOpen,
+            light: light,
+            lightOverride: lightOverride,
+            wifi: wifi,
+            exchange: exchange,
+            simulated: simulated,
+            board: board,
+            ota: ota,
+            sensors: sensors,
+            intake: resolvedIntake,
+            counters: resolvedCounters
+        )
+    }
+}
+
+public struct WaterLANSensors: Equatable, Sendable {
+    public let tankLevel: Double
+    public let dirtyLevel: Double
+    public let flowRate: Double
+    public let simulated: Bool
+
+    public init(
+        tankLevel: Double,
+        dirtyLevel: Double,
+        flowRate: Double,
+        simulated: Bool
+    ) {
+        self.tankLevel = tankLevel
+        self.dirtyLevel = dirtyLevel
+        self.flowRate = flowRate
+        self.simulated = simulated
+    }
+
+    init?(_ wire: WireSensors) {
+        guard let tankLevel = wire.tankLevel,
+              let dirtyLevel = wire.dirtyLevel,
+              let flowRate = wire.flowRate,
+              tankLevel.isFinite, dirtyLevel.isFinite, flowRate.isFinite,
+              (0...100).contains(tankLevel),
+              (0...100).contains(dirtyLevel),
+              (0...10_000).contains(flowRate)
+        else {
+            return nil
+        }
+        self.tankLevel = tankLevel
+        self.dirtyLevel = dirtyLevel
+        self.flowRate = flowRate
+        simulated = wire.simulated ?? false
+    }
+}
+
+public struct WaterLANIntake: Equatable, Sendable {
+    public let todayMl: Int
+    public let totalMl: Int
+    public let drinks: Int
+    public let sinceDrinkSec: Int
+    public let hourly: [Int]?
+
+    public init(
+        todayMl: Int,
+        totalMl: Int,
+        drinks: Int,
+        sinceDrinkSec: Int,
+        hourly: [Int]? = nil
+    ) {
+        self.todayMl = todayMl
+        self.totalMl = totalMl
+        self.drinks = drinks
+        self.sinceDrinkSec = sinceDrinkSec
+        self.hourly = hourly
+    }
+
+    init?(_ wire: WireIntake) {
+        guard let todayMl = wire.todayMl,
+              let totalMl = wire.totalMl,
+              let drinks = wire.drinks,
+              let sinceDrinkSec = wire.sinceDrinkSec,
+              (0...10_000_000).contains(todayMl),
+              (0...1_000_000_000).contains(totalMl),
+              (0...10_000_000).contains(drinks),
+              (0...10_000_000).contains(sinceDrinkSec)
+        else {
+            return nil
+        }
+        self.todayMl = todayMl
+        self.totalMl = totalMl
+        self.drinks = drinks
+        self.sinceDrinkSec = sinceDrinkSec
+        if let hourly = wire.hourly,
+           hourly.count == 24,
+           hourly.allSatisfy({
+               $0.isFinite && (0...1_000_000).contains($0)
+           })
+        {
+            self.hourly = hourly.map { Int($0.rounded()) }
+        } else {
+            self.hourly = nil
+        }
+    }
+
+    func replacingHourly(_ hourly: [Int]?) -> WaterLANIntake {
+        WaterLANIntake(
+            todayMl: todayMl,
+            totalMl: totalMl,
+            drinks: drinks,
+            sinceDrinkSec: sinceDrinkSec,
+            hourly: hourly
+        )
+    }
+}
+
+public struct WaterLANCounters: Equatable, Sendable {
+    public let pumpRuns: Int?
+    public let pumpSeconds: Int?
+    public let drainRuns: Int?
+    public let drainSeconds: Int?
+    public let flowSeconds: Int?
+    public let exchanges: Int?
+
+    public init(
+        pumpRuns: Int? = nil,
+        pumpSeconds: Int? = nil,
+        drainRuns: Int? = nil,
+        drainSeconds: Int? = nil,
+        flowSeconds: Int? = nil,
+        exchanges: Int? = nil
+    ) {
+        self.pumpRuns = pumpRuns
+        self.pumpSeconds = pumpSeconds
+        self.drainRuns = drainRuns
+        self.drainSeconds = drainSeconds
+        self.flowSeconds = flowSeconds
+        self.exchanges = exchanges
+    }
+
+    init(_ wire: WireCounters) {
+        pumpRuns = wire.pumpRuns
+        pumpSeconds = wire.pumpSeconds
+        drainRuns = wire.drainRuns
+        drainSeconds = wire.drainSeconds
+        flowSeconds = wire.flowSeconds
+        exchanges = wire.exchanges
+    }
+
+    var isEmpty: Bool {
+        pumpRuns == nil
+            && pumpSeconds == nil
+            && drainRuns == nil
+            && drainSeconds == nil
+            && flowSeconds == nil
+            && exchanges == nil
     }
 }
 
@@ -111,6 +306,78 @@ struct WireOTA: Decodable {
     let confirmed: Bool?
 }
 
+struct Lenient<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        value = try? container.decode(Value.self)
+    }
+}
+
+struct WireSensors: Decodable {
+    let tankLevel: Double?
+    let dirtyLevel: Double?
+    let flowRate: Double?
+    let simulated: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case tankLevel, dirtyLevel, flowRate, simulated
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tankLevel = try? container.decode(Double.self, forKey: .tankLevel)
+        dirtyLevel = try? container.decode(Double.self, forKey: .dirtyLevel)
+        flowRate = try? container.decode(Double.self, forKey: .flowRate)
+        simulated = try? container.decode(Bool.self, forKey: .simulated)
+    }
+}
+
+struct WireIntake: Decodable {
+    let todayMl: Int?
+    let totalMl: Int?
+    let drinks: Int?
+    let sinceDrinkSec: Int?
+    let hourly: [Double]?
+
+    private enum CodingKeys: String, CodingKey {
+        case todayMl, totalMl, drinks, sinceDrinkSec, hourly
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        todayMl = try? container.decode(Int.self, forKey: .todayMl)
+        totalMl = try? container.decode(Int.self, forKey: .totalMl)
+        drinks = try? container.decode(Int.self, forKey: .drinks)
+        sinceDrinkSec = try? container.decode(Int.self, forKey: .sinceDrinkSec)
+        hourly = try? container.decode([Double].self, forKey: .hourly)
+    }
+}
+
+struct WireCounters: Decodable {
+    let pumpRuns: Int?
+    let pumpSeconds: Int?
+    let drainRuns: Int?
+    let drainSeconds: Int?
+    let flowSeconds: Int?
+    let exchanges: Int?
+
+    private enum CodingKeys: String, CodingKey {
+        case pumpRuns, pumpSeconds, drainRuns, drainSeconds, flowSeconds, exchanges
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        pumpRuns = try? container.decode(Int.self, forKey: .pumpRuns)
+        pumpSeconds = try? container.decode(Int.self, forKey: .pumpSeconds)
+        drainRuns = try? container.decode(Int.self, forKey: .drainRuns)
+        drainSeconds = try? container.decode(Int.self, forKey: .drainSeconds)
+        flowSeconds = try? container.decode(Int.self, forKey: .flowSeconds)
+        exchanges = try? container.decode(Int.self, forKey: .exchanges)
+    }
+}
+
 struct WireState: Decodable {
     let uptime: Int
     let tankLow: Bool
@@ -127,6 +394,9 @@ struct WireState: Decodable {
     let simulated: Bool?
     let board: String?
     let ota: WireOTA?
+    let sensors: Lenient<WireSensors>?
+    let intake: Lenient<WireIntake>?
+    let counters: Lenient<WireCounters>?
 }
 
 struct WireMessage: Decodable {

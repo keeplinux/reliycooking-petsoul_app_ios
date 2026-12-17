@@ -165,7 +165,7 @@ public final class WaterControlModel: ObservableObject {
                 sn: sn,
                 command: command
             )
-            state = newState
+            state = newState.mergingContinuity(from: state)
             lastUpdated = Date()
             lastError = nil
         } catch let error as WaterLANError {

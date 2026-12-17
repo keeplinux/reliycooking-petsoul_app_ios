@@ -200,6 +200,9 @@ private struct WaterControlPanel: View {
                 if let state = model.state {
                     lightSection(state)
                     waterSection(state)
+                    if hasInsights(state) {
+                        insightsSection(state)
+                    }
                     if let ota = state.ota {
                         upgradeSection(ota)
                     }
@@ -740,6 +743,202 @@ private struct WaterControlPanel: View {
         }
     }
 
+    private func hasInsights(_ state: WaterLANState) -> Bool {
+        state.sensors != nil || state.intake != nil || state.counters != nil
+    }
+
+    private func insightsSection(_ state: WaterLANState) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(title: "运行数据", systemImage: "chart.bar.fill")
+            InsetCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let sensors = state.sensors {
+                        sensorReadings(sensors, state: state)
+                    }
+                    if let intake = state.intake {
+                        if state.sensors != nil {
+                            Divider().overlay(SilifieldPalette.hairline)
+                        }
+                        intakeReadings(intake)
+                    }
+                    if let counters = state.counters {
+                        if state.sensors != nil || state.intake != nil {
+                            Divider().overlay(SilifieldPalette.hairline)
+                        }
+                        counterReadings(counters)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sensorReadings(
+        _ sensors: WaterLANSensors,
+        state: WaterLANState
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("液位与流量")
+                    .font(SilifieldTypography.body(14, weight: .semibold))
+                    .foregroundStyle(SilifieldPalette.ink)
+                    .accessibilityIdentifier("waterControl.insights.readings")
+                Spacer(minLength: 4)
+                if sensors.simulated {
+                    Text("仿真读数")
+                        .font(SilifieldTypography.caption(10, weight: .semibold))
+                        .foregroundStyle(Color(hex: 0x8A5A2B))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background {
+                            Capsule(style: .continuous)
+                                .fill(Color(hex: 0xC9904C).opacity(0.12))
+                        }
+                }
+            }
+            SensorLevelBar(
+                title: "净水箱",
+                value: sensors.tankLevel,
+                tint: SilifieldPalette.moss,
+                alert: state.tankLow
+            )
+            SensorLevelBar(
+                title: "污水箱",
+                value: sensors.dirtyLevel,
+                tint: Color(hex: 0x9A6A2D),
+                alert: state.dirtyFull
+            )
+            HStack(spacing: 6) {
+                Text("饮水流量")
+                    .font(SilifieldTypography.caption(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                Spacer(minLength: 4)
+                Text("\(compactNumber(sensors.flowRate)) ml/min")
+                    .font(SilifieldTypography.body(13, weight: .semibold))
+                    .foregroundStyle(SilifieldPalette.ink)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func intakeReadings(_ intake: WaterLANIntake) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("饮水量")
+                .font(SilifieldTypography.body(14, weight: .semibold))
+                .foregroundStyle(SilifieldPalette.ink)
+            HStack(spacing: 10) {
+                StateCell(title: "今日饮水", value: amountText(intake.todayMl))
+                StateCell(title: "累计饮水", value: amountText(intake.totalMl))
+            }
+            HStack(spacing: 6) {
+                Text("饮水 \(intake.drinks) 次")
+                    .font(SilifieldTypography.caption(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                Spacer(minLength: 4)
+                Text(sinceText(intake.sinceDrinkSec, drinks: intake.drinks))
+                    .font(SilifieldTypography.caption(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+            }
+            if let hourly = intake.hourly {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("24 小时饮水趋势")
+                        .font(SilifieldTypography.caption(11))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                    WaterIntakeChart(values: hourly)
+                    HStack {
+                        Text("24 小时前")
+                        Spacer()
+                        Text("现在")
+                    }
+                    .font(SilifieldTypography.caption(10))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func counterReadings(_ counters: WaterLANCounters) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("设备累计")
+                .font(SilifieldTypography.body(14, weight: .semibold))
+                .foregroundStyle(SilifieldPalette.ink)
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 7) {
+                GridRow {
+                    Text("项目")
+                    Text("次数")
+                    Text("时长")
+                }
+                .font(SilifieldTypography.caption(10))
+                .foregroundStyle(SilifieldPalette.inkMuted)
+                GridRow {
+                    Text("加水")
+                    Text(countText(counters.pumpRuns))
+                    Text(durationText(counters.pumpSeconds))
+                }
+                GridRow {
+                    Text("排水")
+                    Text(countText(counters.drainRuns))
+                    Text(durationText(counters.drainSeconds))
+                }
+                GridRow {
+                    Text("换水")
+                    Text(countText(counters.exchanges))
+                    Text("—")
+                }
+                GridRow {
+                    Text("流动水")
+                    Text("—")
+                    Text(durationText(counters.flowSeconds))
+                }
+            }
+            .font(SilifieldTypography.body(12, weight: .medium))
+            .foregroundStyle(SilifieldPalette.ink)
+            Text("累计计数来自设备，断电后仍会保留。")
+                .font(SilifieldTypography.caption(10))
+                .foregroundStyle(SilifieldPalette.inkMuted)
+        }
+    }
+
+    private func compactNumber(_ value: Double) -> String {
+        if value.rounded() == value {
+            return "\(Int(value))"
+        }
+        return String(format: "%.1f", value)
+    }
+
+    private func amountText(_ ml: Int) -> String {
+        if ml >= 1000 {
+            return String(format: "%.2f L", Double(ml) / 1000)
+        }
+        return "\(ml) ml"
+    }
+
+    private func countText(_ value: Int?) -> String {
+        guard let value else { return "—" }
+        return "\(value) 次"
+    }
+
+    private func durationText(_ seconds: Int?) -> String {
+        guard let seconds, seconds > 0 else { return "—" }
+        if seconds < 60 {
+            return "\(seconds) 秒"
+        }
+        let minutes = seconds / 60
+        if minutes < 60 {
+            return "\(minutes) 分钟"
+        }
+        return "\(minutes / 60) 小时 \(minutes % 60) 分"
+    }
+
+    private func sinceText(_ seconds: Int, drinks: Int) -> String {
+        if drinks == 0 { return "还没有饮水记录" }
+        if seconds < 60 { return "\(seconds) 秒前" }
+        if seconds < 3600 { return "\(seconds / 60) 分钟前" }
+        if seconds < 86_400 { return "\(seconds / 3600) 小时前" }
+        return "\(seconds / 86_400) 天前"
+    }
+
     private var footer: some View {
         InsetCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -899,5 +1098,70 @@ private struct ControlInfoTag: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color.white.opacity(0.45))
         }
+    }
+}
+
+private struct SensorLevelBar: View {
+    let title: String
+    let value: Double
+    let tint: Color
+    let alert: Bool
+
+    private var percentage: CGFloat {
+        CGFloat(min(max(value, 0), 100) / 100)
+    }
+
+    private var readout: String {
+        if value.rounded() == value {
+            return "\(Int(value))%"
+        }
+        return String(format: "%.1f%%", value)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(SilifieldTypography.caption(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                Spacer(minLength: 4)
+                Text(readout)
+                    .font(SilifieldTypography.body(13, weight: .semibold))
+                    .foregroundStyle(alert ? Color(hex: 0xA33A2E) : SilifieldPalette.ink)
+            }
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule(style: .continuous)
+                        .fill(SilifieldPalette.hairline)
+                    Capsule(style: .continuous)
+                        .fill(alert ? Color(hex: 0xA33A2E) : tint)
+                        .frame(width: proxy.size.width * percentage)
+                }
+            }
+            .frame(height: 7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title) \(readout)")
+    }
+}
+
+private struct WaterIntakeChart: View {
+    let values: [Int]
+
+    var body: some View {
+        let maximum = max(values.max() ?? 1, 1)
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(values.indices, id: \.self) { index in
+                let value = values[index]
+                let fraction = min(max(Double(value) / Double(maximum), 0), 1)
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    .fill(value > 0 ? SilifieldPalette.moss.opacity(0.82) : SilifieldPalette.hairline)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: max(3, CGFloat(fraction) * 42))
+            }
+        }
+        .frame(height: 48, alignment: .bottom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("今日 24 小时饮水趋势，峰值 \(maximum) 毫升")
     }
 }

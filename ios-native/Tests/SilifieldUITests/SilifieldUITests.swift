@@ -108,6 +108,9 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertEqual(previewTitle.label, "界面预览")
 
         XCTAssertTrue(app.buttons["waterControl.pump10"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["waterControl.insights.readings"].waitForExistence(timeout: 5)
+        )
         let flow = app.buttons["waterControl.flow"]
         XCTAssertTrue(flow.exists)
         XCTAssertEqual(flow.label, "关闭流动水")

@@ -229,4 +229,118 @@ struct WaterLANWireTests {
         #expect(stateWithInvalidOta.ota == nil)
         #expect(stateWithInvalidOta.uptime == 42)
     }
+
+    @Test("Sensors, intake and counters are parsed with firmware range limits")
+    func sensorData() throws {
+        var object = stateObject()
+        object["sensors"] = [
+            "tankLevel": 67.5,
+            "dirtyLevel": 12,
+            "flowRate": 320.5,
+            "simulated": true,
+        ]
+        object["intake"] = [
+            "todayMl": 240,
+            "totalMl": 5000,
+            "drinks": 3,
+            "sinceDrinkSec": 120,
+            "hourly": Array(repeating: 12.0, count: 24),
+        ]
+        object["counters"] = [
+            "pumpRuns": 10,
+            "pumpSeconds": 601,
+            "drainRuns": 2,
+            "drainSeconds": 120,
+            "flowSeconds": 900,
+            "exchanges": 1,
+        ]
+        let response = try sealedResponse(["v": 1, "ack": requestId, "state": object])
+        let state = try WaterLANWire.state(
+            from: response,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+        #expect(state.sensors?.tankLevel == 67.5)
+        #expect(state.sensors?.dirtyLevel == 12)
+        #expect(state.sensors?.flowRate == 320.5)
+        #expect(state.sensors?.simulated == true)
+        #expect(state.intake?.todayMl == 240)
+        #expect(state.intake?.totalMl == 5000)
+        #expect(state.intake?.hourly == Array(repeating: 12, count: 24))
+        #expect(state.counters?.pumpRuns == 10)
+        #expect(state.counters?.drainSeconds == 120)
+        #expect(state.counters?.exchanges == 1)
+
+        object["sensors"] = [
+            "tankLevel": 101,
+            "dirtyLevel": 12,
+            "flowRate": 320,
+        ]
+        object["intake"] = "not-an-object"
+        let invalidSensors = try sealedResponse(["v": 1, "ack": requestId, "state": object])
+        let state2 = try WaterLANWire.state(
+            from: invalidSensors,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+        #expect(state2.sensors == nil)
+        #expect(state2.intake == nil)
+        #expect(state2.uptime == 42)
+    }
+
+    @Test("Partial hourly series is dropped while counters carry forward")
+    func continuity() throws {
+        var previousObject = stateObject()
+        previousObject["counters"] = ["pumpRuns": 4, "pumpSeconds": 123]
+        previousObject["intake"] = [
+            "todayMl": 100,
+            "totalMl": 4000,
+            "drinks": 2,
+            "sinceDrinkSec": 30,
+            "hourly": Array(repeating: 8.0, count: 24),
+        ]
+        let previousResponse = try sealedResponse([
+            "v": 1,
+            "ack": requestId,
+            "state": previousObject,
+        ])
+        let previous = try WaterLANWire.state(
+            from: previousResponse,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+
+        var nextObject = stateObject()
+        nextObject["intake"] = [
+            "todayMl": 111,
+            "totalMl": 4111,
+            "drinks": 3,
+            "sinceDrinkSec": 5,
+            "hourly": Array(repeating: 8.0, count: 23),
+        ]
+        let nextResponse = try sealedResponse([
+            "v": 1,
+            "ack": requestId,
+            "state": nextObject,
+        ])
+        let next = try WaterLANWire.state(
+            from: nextResponse,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+        #expect(next.intake?.hourly == nil)
+        let merged = next.mergingContinuity(from: previous)
+        #expect(merged.counters?.pumpRuns == 4)
+        #expect(merged.counters?.pumpSeconds == 123)
+        #expect(merged.intake?.hourly == Array(repeating: 8, count: 24))
+        #expect(merged.intake?.todayMl == 111)
+    }
 }
