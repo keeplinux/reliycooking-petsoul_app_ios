@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 第四切片完成：可复现构建、快照与点击桥、不可见时暂停 Web 3D |
+| 状态 | 第五切片完成：专用 3D Web 入口、快照/点击桥、生命周期与失败重试 UI 验证 |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -90,6 +90,11 @@ RootView（SwiftUI）
   20 秒内 ready；Playwright 点击主猫投影位置确认发出 `{"kind":"pet","id":"cat-mochi"}`。
 - 加载失败/重试：DEBUG 参数 `-planet-web-fail-once` 模拟首次加载失败，新增 UI 测试
   验证 value=error、原生错误标题/说明/“重新载入”按钮，点击后重试到 ready。
+- 专用 3D Web 入口：`native-home.html` / `src/nativeHome.tsx` 只挂载 `PlanetPreview`
+  和最小 `AppContext`，不再静态加载完整旧 Web App 的页面；`SILIFIELD_NATIVE_HOME=1`
+  由 `build-web-island.sh` 使用。JS 资源约 1.7→1.0 MB，`WebPlanet/` 约 31→30 MB
+  （`planet-preview` 23 MB 仍占大头）。Playwright 验证专用入口 ready、residentCount 2、
+  设备点击仍发 `{"kind":"device","id":"dev-UI-TEST-0001"}`。
 - 带一只 solid-coat 猫（通过 UI 测试真实创建）的模拟器采样为 28–29 fps、
   P95 47–49 ms、triangles 2.76–2.83M、RSS 约 73/136 MiB，相对无猫基线无明显回退。
 - `Release`/`iphoneos`/arm64 未签名编译通过（45 MiB，二进制不含 DEBUG 启动参数）；
@@ -103,8 +108,8 @@ RootView（SwiftUI）
    Web 水舱/猫点击通过 planetBridge 回到原生。原生六种毛色已用 `coat.solid` 基础色近似；
    仍缺完整图案/毛发/手绘 CatCoat 映射、设备在线/设置字段的完整映射，以及猫点击路径的
    端到端 UI 覆盖。
-3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
-   其他页面与 chunk，并记录可复现的构建命令。
+3. **剩余 Web 资产**：专用 3D 入口已接入（JS 约 1.7→1.0 MB，WebPlanet 约 31→30 MB，
+   `planet-preview` 23 MB 仍占大头）。仍保留 `public` 的字体、猫模板等全量资源，可继续裁剪。
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
    已采样（28 fps、P95 45–47 ms、RSS 约 180 MiB）；切后台/前台 UI 测试已通过。
    失败/重试 UI 测试已通过；90 秒超时路径仍未自动 UI 测试。
@@ -133,3 +138,4 @@ RootView（SwiftUI）
 - [后台/前台恢复与猫点击桥验证](../verification/ios-native/2026-12-17-round26.md)
 - [Web 3D 加载失败与重试 UI 验证](../verification/ios-native/2026-12-17-round27.md)
 - [带猫性能与 unsigned arm64 Release 构建](../verification/ios-native/2026-12-17-round28.md)
+- [只含 3D home 的专用 Web 入口](../verification/ios-native/2026-12-17-round29.md)

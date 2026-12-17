@@ -34,8 +34,11 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   不启动外部服务器。
 - `WebPlanet/` 现可由 `scripts/native/build-web-island.sh` 从本工作树的 Web 源码
   重新生成：缺少 `node_modules` 时先 `npm ci`，运行 `tsc -b` 和 Vite build 到
-  `.build/web-island-build`，再 rsync 到 `ios-native/WebPlanet`。它仍是包含旧 Web
-  其它页面代码的整包，不是只含 3D 的专用入口。
+  `.build/web-island-build`，再 rsync 到 `ios-native/WebPlanet`。路线 B 构建设置
+  `SILIFIELD_NATIVE_HOME=1`，以 `native-home.html` / `src/nativeHome.tsx` 为专用入口：
+  只挂载 `PlanetPreview` 和最小 `AppContext`，不再静态 import App.tsx 的其它页面；
+  构建后 `native-home.html` 改名为 `index.html`。JS 资源从约 1.7 MB 降到约 1.0 MB，
+  `WebPlanet/` 约 31→30 MB（其中 `planet-preview` 23 MB）。
 - 在 document start 写入账号和当前原生设备/猫档案的快照（按账号 id 作用域），
   Web 首页不需要再登录；document end 注入 CSS 隐藏 Web 自己的顶/底导航和渐变，
   避免与原生浮层重复。快照不包含 IP、SSID、令牌或密码。

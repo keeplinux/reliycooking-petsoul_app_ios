@@ -2,10 +2,14 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import pkg from './package.json' with { type: 'json' }
+import { resolve } from 'node:path'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: process.env.SILIFIELD_NATIVE_HOME === '1'
+    ? { rollupOptions: { input: resolve(process.cwd(), 'native-home.html') } }
+    : undefined,
   // 首次进入模拟配网时不因按需发现二维码生成器而整页刷新。
   optimizeDeps: { include: ['qrcode'] },
   define: {
