@@ -30,9 +30,22 @@ struct PlanetManifest: Decodable, Sendable {
         let position: [Float]
     }
 
+    struct CatActivity: Decodable, Sendable {
+        struct Step: Decodable, Sendable {
+            let kind: String?
+            let points: [[Float]]
+            let facing: [Float]?
+        }
+
+        let scale: Float?
+        let steps: [Step]
+    }
+
     let version: String
     let light: Light?
     let models: [ModelSpec]
+    let demoCat: ModelSpec?
+    let waterStationCat: CatActivity?
     let waterStation: Placement?
     let waterStationModel: ModelSpec?
 

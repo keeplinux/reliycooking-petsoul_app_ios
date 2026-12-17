@@ -28,8 +28,8 @@ struct PlanetRenderingTests {
         )
         let scene = try PlanetSceneLoader.load(assetDirectory: directory)
         #expect(scene.failures.isEmpty)
-        #expect(scene.draws.count == 468)
-        #expect(scene.triangleCount > 1_800_000)
+        #expect(scene.draws.count == 478)
+        #expect(scene.triangleCount > 1_860_000)
         #expect(scene.primitives.allSatisfy { primitive in
             primitive.vertices.count.isMultiple(of: 12)
                 && primitive.indices.count.isMultiple(of: 3)

@@ -15,7 +15,7 @@ WebView、WebKit、Capacitor、React Native、Flutter 或 JavaScript 运行时�
 | 工程文件 | XcodeGen 从 [project.yml](project.yml) 生成 |
 | Swift 版本 | 6.0，严格并发检查 |
 | 第三方运行依赖 | 无，先用 Apple 框架 |
-| 3D | MetalKit/Metal；已能加载星球世界与 GLB 资产，画质仍在向目标图示推进 |
+| 3D | MetalKit/Metal；星球、草地、阴影和静态 NPC 猫已接入，画质仍在向目标图示推进 |
 
 原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照，
 不把旧 Web 资源编译进本 target。`planet-preview` 目前在开发期作为资产文件夹带入，
@@ -65,7 +65,7 @@ Xcode 26 起首次编译 `.metal` 需要安装 Metal Toolchain 组件；本机�
 - 已完成：M0 工程骨架、欢迎/首页/探针/母舰/扫码页面框架、AppModel 本机演示登录。
 - 已通过：设备协议 AES-256-GCM 与 Node 独立实现的固定向量对照；18 字节分片和
   2048 字节限制对照；AppModel 持久化和品牌字体加载测试。
-- 进行中：M2 的 glTF/Metal 原生场景验证。当前加载 468 个 draw、约 186 万三角形；
+- 进行中：M2 的 glTF/Metal 原生场景验证。当前加载 478 个 draw、约 187 万三角形；
   模拟器 4× MSAA 读数 60 fps、P95 约 18 ms（Mac 模拟器，不是 iPhone 13 数据）。
   已接入星球草地纹理、方向光阴影和实例化草叶层（20,240 个根部）；尚无风动、毛发、
   水体/熔岩专用着色器、真机性能与目标图示对照。

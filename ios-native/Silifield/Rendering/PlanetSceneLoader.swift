@@ -122,6 +122,36 @@ enum PlanetSceneLoader {
             GrassBuilder.buildInstances(manifest: manifest, worldModel: $0)
         } ?? []
 
+        if let catSpec = manifest.demoCat,
+           let catModel = try cachedModel(for: catSpec, required: false),
+           let step = manifest.waterStationCat?.steps.first(where: { $0.kind == "walk" }),
+           let firstPoint = step.points.first,
+           let facing = step.facing,
+           firstPoint.count >= 3,
+           facing.count >= 3
+        {
+            let position = simd_float4x4.values3(firstPoint)
+            let up = simd_normalize(position)
+            let facingVector = simd_float4x4.values3(facing)
+            var forward = facingVector - up * simd_dot(facingVector, up)
+            if simd_length_squared(forward) < 0.0001 {
+                forward = simd_cross(up, SIMD3<Float>(1, 0, 0))
+            }
+            forward = simd_normalize(forward)
+            let right = simd_normalize(simd_cross(up, forward))
+            let rotation = simd_float4x4(columns: (
+                SIMD4<Float>(right.x, right.y, right.z, 0),
+                SIMD4<Float>(up.x, up.y, up.z, 0),
+                SIMD4<Float>(forward.x, forward.y, forward.z, 0),
+                SIMD4<Float>(0, 0, 0, 1)
+            ))
+            let scale = manifest.waterStationCat?.scale ?? 1
+            let transform = simd_float4x4.translationMatrix(position)
+                * rotation
+                * simd_float4x4.scaleMatrix(SIMD3<Float>(repeating: scale))
+            add(model: catModel, placements: [transform], castsShadow: true)
+        }
+
         return LoadedPlanetScene(
             primitives: primitives,
             draws: draws,
