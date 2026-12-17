@@ -37,6 +37,11 @@ struct PlanetRenderingTests {
         #expect(scene.draws.contains { $0.castsShadow })
         #expect(scene.grassInstances.count > 10_000)
         #expect(MemoryLayout<GrassInstanceData>.stride == 80)
+        let ocean = try #require(
+            scene.primitives.first { $0.material.name == "planet_surface" }
+        )
+        #expect(ocean.oceanData.count == (ocean.vertices.count / 12) * 3)
+        #expect(ocean.oceanData.contains { $0 > 0.05 })
     }
 
     @Test("Grass blade mesh has the expected instanced geometry")
@@ -69,5 +74,7 @@ struct PlanetRenderingTests {
     func windUniformLayout() {
         #expect(MemoryLayout<PlanetFrameUniforms>.stride == 304)
         #expect(MemoryLayout<PlanetFrameUniforms>.offset(of: \.windTime) == 288)
+        #expect(MemoryLayout<PlanetMaterialUniforms>.stride == 64)
+        #expect(MemoryLayout<PlanetMaterialUniforms>.offset(of: \.normalScale) == 52)
     }
 }

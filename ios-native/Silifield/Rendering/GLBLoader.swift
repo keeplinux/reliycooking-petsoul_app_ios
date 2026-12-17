@@ -45,6 +45,7 @@ struct PlanetMaterial: Sendable {
     var sheen: Float
     var textureWeight: Float
     var turfWeight: Float
+    var normalScale: Float
 }
 
 struct GLBPrimitive: Sendable {
@@ -52,6 +53,7 @@ struct GLBPrimitive: Sendable {
     var indices: [UInt32]
     var material: PlanetMaterial
     var triangleCount: Int
+    var oceanData: [Float] = []
 }
 
 struct GLBDraw: Sendable {
@@ -289,12 +291,29 @@ enum GLBLoader {
                         emissive: .zero,
                         sheen: 0,
                         textureWeight: 0,
-                        turfWeight: 0
+                        turfWeight: 0,
+                        normalScale: 0
                     ),
                     triangleCount: 0
                 )
             }
             indices = (0..<UInt32(vertexCount)).map { $0 }
+        }
+
+        let oceanData: [Float]
+        if let oceanIndex = primitive.attributes["_OCEANDATA"] {
+            oceanData = try floatAccessor(
+                index: oceanIndex,
+                components: 3,
+                accessors: accessors,
+                views: views,
+                binary: binary
+            )
+            guard oceanData.count == vertexCount * 3 else {
+                throw GLBLoadError.malformedBufferView
+            }
+        } else {
+            oceanData = [Float](repeating: 0, count: vertexCount * 3)
         }
 
         guard positions.count == vertexCount * 3,
@@ -328,7 +347,8 @@ enum GLBLoader {
             vertices: vertices,
             indices: indices,
             material: material,
-            triangleCount: indices.count / 3
+            triangleCount: indices.count / 3,
+            oceanData: oceanData
         )
     }
 
@@ -349,6 +369,18 @@ enum GLBLoader {
             : lowercased.contains("felt") || lowercased == "planet_surface"
                 ? 0.40
                 : 0.20
+        let normalScale: Float
+        if lowercased == "planet_surface" || lowercased == "world_felt" {
+            normalScale = 0.28
+        } else if lowercased == "basalt_felt" {
+            normalScale = 0.36
+        } else if lowercased == "polar_felt" {
+            normalScale = 0.34
+        } else if lowercased == "facility_wood" {
+            normalScale = 0.42
+        } else {
+            normalScale = 0.70
+        }
         return PlanetMaterial(
             name: name,
             baseColor: SIMD4<Float>(
@@ -367,7 +399,8 @@ enum GLBLoader {
             ),
             sheen: sheen,
             textureWeight: noTexture ? 0 : 1,
-            turfWeight: lowercased == "planet_surface" ? 1 : 0
+            turfWeight: lowercased == "planet_surface" ? 1 : 0,
+            normalScale: noTexture ? 0 : normalScale
         )
     }
 

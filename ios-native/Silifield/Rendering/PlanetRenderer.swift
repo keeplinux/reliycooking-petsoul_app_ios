@@ -23,7 +23,7 @@ private struct PlanetObjectUniforms {
     var model: simd_float4x4
 }
 
-private struct PlanetMaterialUniforms {
+struct PlanetMaterialUniforms {
     var baseColor: SIMD4<Float>
     var emissive: SIMD4<Float>
     var roughness: Float
@@ -31,11 +31,13 @@ private struct PlanetMaterialUniforms {
     var textureWeight: Float
     var sheen: Float
     var turfWeight: Float
+    var normalScale: Float
 }
 
 private struct PlanetGPUPrimitive {
     let vertexBuffer: MTLBuffer
     let indexBuffer: MTLBuffer
+    let oceanBuffer: MTLBuffer
     let indexCount: Int
     let material: PlanetMaterial
 }
@@ -44,6 +46,7 @@ private struct PlanetGPUScene {
     let primitives: [PlanetGPUPrimitive]
     let draws: [GLBDraw]
     let grass: PlanetGPUGrass?
+    let zeroOceanBuffer: MTLBuffer
     let triangleCount: Int
     let vertexCount: Int
 }
@@ -111,6 +114,8 @@ final class PlanetRenderer {
     private let shadowTexture: MTLTexture
     private let feltTexture: MTLTexture
     private let turfTexture: MTLTexture
+    private let feltNormalTexture: MTLTexture
+    private let feltRoughnessTexture: MTLTexture
     private let hasTurfTexture: Bool
     private let assetDirectory: URL
     private let logger = Logger(subsystem: "com.pawlink.silifield.dev", category: "PlanetRenderer")
@@ -185,9 +190,15 @@ final class PlanetRenderer {
         vertexDescriptor.attributes[3].format = .float4
         vertexDescriptor.attributes[3].offset = 32
         vertexDescriptor.attributes[3].bufferIndex = 0
+        vertexDescriptor.attributes[4].format = .float3
+        vertexDescriptor.attributes[4].offset = 0
+        vertexDescriptor.attributes[4].bufferIndex = 4
         vertexDescriptor.layouts[0].stride = 48
         vertexDescriptor.layouts[0].stepFunction = .perVertex
         vertexDescriptor.layouts[0].stepRate = 1
+        vertexDescriptor.layouts[4].stride = 12
+        vertexDescriptor.layouts[4].stepFunction = .perVertex
+        vertexDescriptor.layouts[4].stepRate = 1
 
         let pipelineDescriptor = MTLRenderPipelineDescriptor()
         pipelineDescriptor.vertexFunction = vertexFunction
@@ -293,6 +304,22 @@ final class PlanetRenderer {
             turfTexture = feltTexture
             hasTurfTexture = false
         }
+        let detailTextureOptions: [MTKTextureLoader.Option: Any] = [
+            .SRGB: false,
+            .generateMipmaps: true,
+        ]
+        do {
+            feltNormalTexture = try textureLoader.newTexture(
+                URL: assetDirectory.appendingPathComponent("felt-normal.png"),
+                options: detailTextureOptions
+            )
+            feltRoughnessTexture = try textureLoader.newTexture(
+                URL: assetDirectory.appendingPathComponent("felt-roughness.png"),
+                options: detailTextureOptions
+            )
+        } catch {
+            throw PlanetRendererError.missingTexture
+        }
     }
 
     func startLoading() {
@@ -382,6 +409,7 @@ final class PlanetRenderer {
                 let primitive = scene.primitives[draw.primitiveIndex]
                 var object = PlanetObjectUniforms(model: rootMatrix * draw.transform)
                 shadowEncoder.setVertexBuffer(primitive.vertexBuffer, offset: 0, index: 0)
+                shadowEncoder.setVertexBuffer(primitive.oceanBuffer, offset: 0, index: 4)
                 shadowEncoder.setVertexBytes(&object, length: MemoryLayout<PlanetObjectUniforms>.stride, index: 2)
                 shadowEncoder.drawIndexedPrimitives(
                     type: .triangle,
@@ -407,6 +435,8 @@ final class PlanetRenderer {
         encoder.setFragmentTexture(feltTexture, index: 0)
         encoder.setFragmentTexture(turfTexture, index: 1)
         encoder.setFragmentTexture(shadowTexture, index: 2)
+        encoder.setFragmentTexture(feltNormalTexture, index: 3)
+        encoder.setFragmentTexture(feltRoughnessTexture, index: 4)
         encoder.setFragmentSamplerState(sampler, index: 0)
         encoder.setFragmentSamplerState(shadowSampler, index: 1)
 
@@ -420,9 +450,11 @@ final class PlanetRenderer {
                 metallic: primitive.material.metallic,
                 textureWeight: primitive.material.textureWeight,
                 sheen: primitive.material.sheen,
-                turfWeight: hasTurfTexture ? primitive.material.turfWeight : 0
+                turfWeight: hasTurfTexture ? primitive.material.turfWeight : 0,
+                normalScale: primitive.material.normalScale
             )
             encoder.setVertexBuffer(primitive.vertexBuffer, offset: 0, index: 0)
+            encoder.setVertexBuffer(primitive.oceanBuffer, offset: 0, index: 4)
             encoder.setVertexBytes(&object, length: MemoryLayout<PlanetObjectUniforms>.stride, index: 2)
             encoder.setFragmentBytes(&material, length: MemoryLayout<PlanetMaterialUniforms>.stride, index: 1)
             encoder.drawIndexedPrimitives(
@@ -449,6 +481,7 @@ final class PlanetRenderer {
                 index: 2
             )
             encoder.setVertexBuffer(grass.instanceBuffer, offset: 0, index: 3)
+            encoder.setVertexBuffer(scene.zeroOceanBuffer, offset: 0, index: 4)
             encoder.setFragmentBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 0)
             encoder.setFragmentTexture(turfTexture, index: 1)
             encoder.setFragmentTexture(shadowTexture, index: 2)
@@ -526,6 +559,21 @@ final class PlanetRenderer {
     private func makeGPUScene(from loaded: LoadedPlanetScene) throws -> PlanetGPUScene {
         var primitives: [PlanetGPUPrimitive] = []
         var remap: [Int: Int] = [:]
+        let maximumVertexCount = loaded.primitives.map { $0.vertices.count / 12 }.max() ?? 0
+        let zeroOceanData = [Float](
+            repeating: 0,
+            count: max(1, maximumVertexCount) * 3
+        )
+        guard let zeroOceanBuffer = zeroOceanData.withUnsafeBytes({ raw -> MTLBuffer? in
+            guard let baseAddress = raw.baseAddress else { return nil }
+            return device.makeBuffer(
+                bytes: baseAddress,
+                length: raw.count,
+                options: .storageModeShared
+            )
+        }) else {
+            throw PlanetRendererError.failedToCreatePipeline
+        }
 
         for (index, primitive) in loaded.primitives.enumerated() {
             guard !primitive.vertices.isEmpty, !primitive.indices.isEmpty else { continue }
@@ -549,11 +597,29 @@ final class PlanetRenderer {
             }) else {
                 continue
             }
+            let vertexCount = primitive.vertices.count / 12
+            let oceanBuffer: MTLBuffer
+            if primitive.oceanData.count == vertexCount * 3,
+               !primitive.oceanData.isEmpty,
+               let oceanDataBuffer = primitive.oceanData.withUnsafeBytes({ raw -> MTLBuffer? in
+                   guard let baseAddress = raw.baseAddress else { return nil }
+                   return device.makeBuffer(
+                       bytes: baseAddress,
+                       length: raw.count,
+                       options: .storageModeShared
+                   )
+               })
+            {
+                oceanBuffer = oceanDataBuffer
+            } else {
+                oceanBuffer = zeroOceanBuffer
+            }
             remap[index] = primitives.count
             primitives.append(
                 PlanetGPUPrimitive(
                     vertexBuffer: vertexBuffer,
                     indexBuffer: indexBuffer,
+                    oceanBuffer: oceanBuffer,
                     indexCount: primitive.indices.count,
                     material: primitive.material
                 )
@@ -612,6 +678,7 @@ final class PlanetRenderer {
             primitives: primitives,
             draws: draws,
             grass: grass,
+            zeroOceanBuffer: zeroOceanBuffer,
             triangleCount: loaded.triangleCount,
             vertexCount: loaded.vertexCount
         )
