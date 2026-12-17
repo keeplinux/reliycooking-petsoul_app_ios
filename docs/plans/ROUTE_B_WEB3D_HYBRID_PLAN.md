@@ -82,6 +82,9 @@ RootView（SwiftUI）
   约 271 万三角形、132 geometries、16 textures、loadedBytes 14,941,127。
   host `ps` RSS 约 App 65–70 MiB、WebContent 110–134 MiB。以上为 iPhone 17
   Simulator 数据，不是真机；没有做长期泄漏趋势。
+- 资源去重：路由 B 的 target 不再把 `public/planet-preview` 作为第二份资源复制；
+  原生 Metal 代码和测试改为从 `WebPlanet/planet-preview` 读取。Debug simulator
+  `.app` 从 77 MiB 降到 50 MiB（约省 27 MiB，实测目录大小）。
 
 ## 下一步（按优先级）
 
@@ -95,8 +98,8 @@ RootView（SwiftUI）
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
    已采样（28 fps、P95 45–47 ms、RSS 约 180 MiB）。仍需测真机、多开风险、长期内存趋势；
    给 loading 超时和重试补 UI 测试，并确认切后台/前台行为。
-5. **清理路线 A 遗留**：决定是否移除首页遗留的 Metal 渲染资源、保留哪些测试；
-   在清理前不要让两条 3D 路径互相混淆。
+5. **清理路线 A 遗留**：重复的 planet-preview 资源已从 target 去除，Metal 代码和测试仍保留
+   并可读共享资源；是否彻底移除这些代码待定，两条 3D 路径仍不要互相混淆。
 
 ## 验收门禁
 
@@ -114,3 +117,4 @@ RootView（SwiftUI）
 - [Web 3D 点击回到原生页面](../verification/ios-native/2026-12-17-round21.md)
 - [返回保留与隐藏时暂停](../verification/ios-native/2026-12-17-round22.md)
 - [Web 3D 性能基线与手势验证](../verification/ios-native/2026-12-17-round23.md)
+- [去重 planet-preview 资源](../verification/ios-native/2026-12-17-round24.md)

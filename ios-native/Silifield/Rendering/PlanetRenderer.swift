@@ -139,6 +139,20 @@ final class PlanetRenderer {
 
     private static let shadowMapSize = 2048
 
+    /// The route B app only bundles the WebPlanet copy. Keep the native
+    /// renderer loadable from that shared asset directory while the route A
+    /// code remains in the tree for reference/tests.
+    private static var planetAssetDirectory: URL? {
+        if let direct = Bundle.main.url(
+            forResource: "planet-preview",
+            withExtension: nil
+        ) {
+            return direct
+        }
+        return Bundle.main.url(forResource: "WebPlanet", withExtension: nil)?
+            .appendingPathComponent("planet-preview", isDirectory: true)
+    }
+
     private var scene: PlanetGPUScene?
     private var isLoading = false
     private var rootOrientation = OpeningView.rotation
@@ -155,7 +169,7 @@ final class PlanetRenderer {
             throw PlanetRendererError.failedToCreatePipeline
         }
         self.commandQueue = commandQueue
-        guard let assetDirectory = Bundle.main.url(forResource: "planet-preview", withExtension: nil) else {
+        guard let assetDirectory = Self.planetAssetDirectory else {
             throw PlanetRendererError.missingAssetDirectory
         }
         self.assetDirectory = assetDirectory

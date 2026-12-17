@@ -41,10 +41,6 @@ targets:
       - path: Silifield
         excludes:
           - Info.plist
-      - path: ../public/planet-preview
-        name: PlanetAssets
-        type: folder
-        buildPhase: resources
       - path: WebPlanet
         name: WebPlanet
         type: folder

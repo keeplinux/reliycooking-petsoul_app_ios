@@ -22,8 +22,8 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
 
 原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照；
 路线 B 只把旧 Web 的构建产物作为 `WebPlanet/` 资源放入本 target，由唯一的
-`WKWebView` 孤岛加载。`public/planet-preview` 仍在 target 中，供路线 A 的 Metal
-代码和测试保留使用。
+`WKWebView` 孤岛加载。`public/planet-preview` 不再作为重复资源复制；路线 A 保留的
+Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因此少约 23 MiB）。
 
 ## 路线 B 当前状态
 

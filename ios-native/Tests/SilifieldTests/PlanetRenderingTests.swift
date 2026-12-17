@@ -24,7 +24,8 @@ struct PlanetRenderingTests {
     @Test("Native loader can read the complete planet asset set without skipping")
     func completeSceneLoad() throws {
         let directory = try #require(
-            Bundle.main.url(forResource: "planet-preview", withExtension: nil)
+            Bundle.main.url(forResource: "WebPlanet", withExtension: nil)?
+                .appendingPathComponent("planet-preview", isDirectory: true)
         )
         let scene = try PlanetSceneLoader.load(assetDirectory: directory)
         #expect(scene.failures.isEmpty)
