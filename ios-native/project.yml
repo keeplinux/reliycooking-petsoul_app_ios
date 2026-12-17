@@ -45,6 +45,10 @@ targets:
         name: PlanetAssets
         type: folder
         buildPhase: resources
+      - path: WebPlanet
+        name: WebPlanet
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pawlink.silifield.dev

@@ -1,21 +1,337 @@
 import SwiftUI
+import WebKit
 
-/// The home planet surface. Rendering is fully native (MetalKit/Metal); this
-/// wrapper only bridges the MTKView into SwiftUI.
-struct PlanetSceneView: View {
-    var body: some View {
-        PlanetMetalRepresentable()
-            .accessibilityElement()
-            .accessibilityLabel("猫咪星球")
-            .accessibilityHint("拖动旋转，双指缩放，双击复位")
-            .accessibilityIdentifier("planet.scene")
+enum PlanetWebLoadState: Equatable {
+    case loading
+    case ready
+    case failed(String)
+
+    var accessibilityValue: String {
+        switch self {
+        case .loading: "loading"
+        case .ready: "ready"
+        case .failed: "error"
+        }
     }
 }
 
-private struct PlanetMetalRepresentable: UIViewRepresentable {
-    func makeUIView(context: Context) -> PlanetMetalView {
-        PlanetMetalView(frame: .zero, device: nil)
+/// Route B's Web 3D island. The transparent native home chrome sits above this
+/// WKWebView; tapping 探针/母舰/扫码 still opens the SwiftUI pages.
+struct PlanetSceneView: View {
+    let accountID: String
+
+    @State private var webURL: URL?
+    @State private var loadState: PlanetWebLoadState = .loading
+    @State private var reloadToken = 0
+
+    var body: some View {
+        ZStack {
+            if let webURL {
+                PlanetWebRepresentable(
+                    url: webURL,
+                    accountID: accountID,
+                    reloadToken: reloadToken,
+                    state: $loadState
+                )
+                .ignoresSafeArea()
+            }
+
+            switch loadState {
+            case .loading:
+                loadingView
+            case let .failed(message):
+                failureView(message)
+            case .ready:
+                EmptyView()
+            }
+        }
+        .background(SilifieldPalette.deepGreen)
+        .task { await prepareServer() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("猫咪星球")
+        .accessibilityHint("拖动旋转，双指缩放，双击复位")
+        .accessibilityIdentifier("planet.scene")
+        .accessibilityValue(loadState.accessibilityValue)
     }
 
-    func updateUIView(_ uiView: PlanetMetalView, context: Context) {}
+    private var loadingView: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+                .scaleEffect(1.15)
+                .tint(.white)
+            Text("正在载入 Web 3D 星球…")
+                .font(SilifieldTypography.body(13, weight: .medium))
+                .foregroundStyle(.white.opacity(0.88))
+            Text("首次打开需要加载星球模型和材质")
+                .font(SilifieldTypography.caption(11))
+                .foregroundStyle(.white.opacity(0.58))
+        }
+        .padding(.horizontal, 26)
+        .padding(.vertical, 20)
+        .background(.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func failureView(_ message: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(SilifieldPalette.goldLight)
+            Text("Web 3D 星球没有加载成功")
+                .font(SilifieldTypography.body(15, weight: .semibold))
+                .foregroundStyle(.white)
+            Text(message)
+                .font(SilifieldTypography.caption(11))
+                .foregroundStyle(.white.opacity(0.68))
+                .multilineTextAlignment(.center)
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("重新载入") {
+                loadState = .loading
+                if webURL == nil {
+                    Task { await prepareServer() }
+                } else {
+                    reloadToken += 1
+                }
+            }
+            .buttonStyle(SoftGlassButtonStyle())
+        }
+        .padding(22)
+        .background(.black.opacity(0.58), in: RoundedRectangle(cornerRadius: 20))
+        .padding(.horizontal, 28)
+    }
+
+    private func prepareServer() async {
+        guard webURL == nil else { return }
+        do {
+            webURL = try await PlanetWebServer.shared.start()
+        } catch {
+            loadState = .failed(error.localizedDescription)
+        }
+    }
+}
+
+private struct PlanetWebRepresentable: UIViewRepresentable {
+    let url: URL
+    let accountID: String
+    let reloadToken: Int
+    @Binding var state: PlanetWebLoadState
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.userContentController.addUserScript(
+            Self.accountSeedScript(accountID: accountID)
+        )
+        configuration.userContentController.addUserScript(Self.islandScript)
+
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = context.coordinator
+        // The native home uses a dark overlay for its white chrome, while the
+        // Web 3D scene is authored for the light color scheme. Without this
+        // WKWebView would receive prefers-color-scheme: dark and auto-darken.
+        webView.overrideUserInterfaceStyle = .light
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.bounces = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor(red: 0.05, green: 0.10, blue: 0.07, alpha: 1)
+        #if DEBUG
+        if #available(iOS 16.4, *) {
+            webView.isInspectable = true
+        }
+        #endif
+        context.coordinator.load(
+            webView: webView,
+            url: url,
+            state: $state,
+            token: reloadToken
+        )
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        context.coordinator.state = $state
+        if context.coordinator.loadedToken != reloadToken {
+            context.coordinator.reload()
+        }
+    }
+
+    private static func accountSeedScript(accountID: String) -> WKUserScript {
+        let account: [String: Any] = [
+            "id": accountID,
+            "method": "wechat",
+            "identifier": "demo_local",
+        ]
+        let encoded = (try? JSONSerialization.data(withJSONObject: account))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        let source = """
+        (() => {
+          try {
+            localStorage.setItem('pet-smart-app:account', JSON.stringify(\(encoded)));
+          } catch (_) {}
+        })();
+        """
+        return WKUserScript(
+            source: source,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+    }
+
+    private static let islandScript: WKUserScript = {
+        let source = """
+        (() => {
+          const style = document.createElement('style');
+          style.textContent = `
+            .planet-lab--home > *:not(.planet-lab__canvas):not(.planet-lab__loading) {
+              display: none !important;
+            }
+            html, body {
+              background: #0d1811;
+              overscroll-behavior: none;
+              -webkit-user-select: none;
+              -webkit-touch-callout: none;
+            }
+          `;
+          document.documentElement.appendChild(style);
+        })();
+        """
+        return WKUserScript(
+            source: source,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true
+        )
+    }()
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var state: Binding<PlanetWebLoadState>?
+        private(set) var loadedToken: Int?
+        private weak var webView: WKWebView?
+        private var targetURL: URL?
+        private var probeTask: Task<Void, Never>?
+
+        func load(
+            webView: WKWebView,
+            url: URL,
+            state: Binding<PlanetWebLoadState>,
+            token: Int
+        ) {
+            self.webView = webView
+            self.state = state
+            targetURL = url
+            loadedToken = token
+            startLoading(url)
+        }
+
+        func reload() {
+            guard let url = targetURL else { return }
+            loadedToken = (loadedToken ?? -1) + 1
+            startLoading(url)
+        }
+
+        private func startLoading(_ url: URL) {
+            probeTask?.cancel()
+            probeTask = nil
+            state?.wrappedValue = .loading
+            var request = URLRequest(url: url)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            webView?.load(request)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            didFinish navigation: WKNavigation!
+        ) {
+            startProbing()
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            didFail navigation: WKNavigation!,
+            withError error: Error
+        ) {
+            failNavigation(error)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            didFailProvisionalNavigation navigation: WKNavigation!,
+            withError error: Error
+        ) {
+            failNavigation(error)
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            state?.wrappedValue = .loading
+            webView.reload()
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
+        ) {
+            if let url = navigationAction.request.url,
+               url.scheme == "http",
+               url.host == "127.0.0.1" {
+                decisionHandler(.allow)
+            } else if navigationAction.request.url?.scheme == "about" {
+                decisionHandler(.allow)
+            } else {
+                decisionHandler(.cancel)
+            }
+        }
+
+        private func failNavigation(_ error: Error) {
+            let nsError = error as NSError
+            if nsError.domain == NSURLErrorDomain,
+               nsError.code == NSURLErrorCancelled {
+                return
+            }
+            state?.wrappedValue = .failed(error.localizedDescription)
+        }
+
+        private func startProbing() {
+            probeTask?.cancel()
+            probeTask = Task { @MainActor [weak self] in
+                let deadline = Date().addingTimeInterval(90)
+                while !Task.isCancelled, let self {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    guard let webView = self.webView else { return }
+                    let result = try? await webView.evaluateJavaScript(
+                        "document.querySelector('[data-testid=\"planet-preview\"]')?.dataset.state ?? 'missing'"
+                    )
+                    let value = result as? String ?? "missing"
+                    switch value {
+                    case "ready":
+                        self.state?.wrappedValue = .ready
+                        self.probeTask = nil
+                        return
+                    case "error":
+                        self.state?.wrappedValue = .failed(
+                            "Web 3D 控制器报告加载错误，请重新载入。"
+                        )
+                        self.probeTask = nil
+                        return
+                    default:
+                        if Date() > deadline {
+                            self.state?.wrappedValue = .failed(
+                                "等待 Web 3D 星球初始化超时。"
+                            )
+                            self.probeTask = nil
+                            return
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

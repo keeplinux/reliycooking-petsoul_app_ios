@@ -5,7 +5,7 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            PlanetSceneView()
+            PlanetSceneView(accountID: app.account?.id ?? "demo:local")
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {

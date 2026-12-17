@@ -34,6 +34,21 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["探针"].waitForExistence(timeout: 5))
     }
 
+    func testHomeShowsWebPlanetIsland() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account"]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+        XCTAssertTrue(app.buttons["home.mothership"].exists)
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

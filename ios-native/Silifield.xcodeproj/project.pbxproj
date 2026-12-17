@@ -48,8 +48,10 @@
 		ABFE903DE8D1E935869D423A /* QRImageDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */; };
 		AE571A7D841372A20E612F52 /* DeviceLAN in Frameworks */ = {isa = PBXBuildFile; productRef = 6CC8673F602D3FC9F21EA7F3 /* DeviceLAN */; };
 		BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589FFF4D1B687EF606B9854D /* HomeView.swift */; };
+		CC2E27EE26BF8EE363585DFB /* PlanetWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4E37C4D09AAF8B88B117E3 /* PlanetWebServer.swift */; };
 		CD3E38856429575320ACCCB5 /* DeviceProduct+Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */; };
 		CE60786B07359C030E91DEF4 /* valid-device-qr.png in Resources */ = {isa = PBXBuildFile; fileRef = 930897A774BD7662DA6634E4 /* valid-device-qr.png */; };
+		D85471851ADEB07CF0187649 /* WebPlanet in Resources */ = {isa = PBXBuildFile; fileRef = 7240DD6F0F23FFFE57320E20 /* WebPlanet */; };
 		DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1B253F580D00775BBED282 /* ProbeView.swift */; };
 		DBF8ABEADCB8DDCD13460407 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40A9936D0C893DB2E00E3B /* Haptics.swift */; };
 		DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61967AF577877C1E84C58205 /* AppRoute.swift */; };
@@ -101,6 +103,7 @@
 		691937BEDDFA15F947DCB34E /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
 		6B1A1881ABD5FE77F731C328 /* MothershipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MothershipView.swift; sourceTree = "<group>"; };
 		6B45B966E05D6E51E5163457 /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		7240DD6F0F23FFFE57320E20 /* WebPlanet */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebPlanet; sourceTree = SOURCE_ROOT; };
 		7DE01E13724B5DDE5A7ED5CA /* WaterPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterPhotoView.swift; sourceTree = "<group>"; };
 		84AFEB05B7293C5576359B96 /* PlanetShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PlanetShaders.metal; sourceTree = "<group>"; };
 		8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldDesign.swift; sourceTree = "<group>"; };
@@ -109,6 +112,7 @@
 		930897A774BD7662DA6634E4 /* valid-device-qr.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "valid-device-qr.png"; sourceTree = "<group>"; };
 		93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterControlPreview.swift; sourceTree = "<group>"; };
 		9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD4E37C4D09AAF8B88B117E3 /* PlanetWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetWebServer.swift; sourceTree = "<group>"; };
 		B00464B80201803142594113 /* QRDataScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRDataScannerView.swift; sourceTree = "<group>"; };
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B3B73BF59ABAF0D2703C2863 /* DeviceLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLAN; path = Packages/DeviceLAN; sourceTree = SOURCE_ROOT; };
@@ -252,6 +256,7 @@
 			children = (
 				589FFF4D1B687EF606B9854D /* HomeView.swift */,
 				C6082AB62115281316D74C1C /* PlanetSceneView.swift */,
+				AD4E37C4D09AAF8B88B117E3 /* PlanetWebServer.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -289,6 +294,7 @@
 		8F3CFDA769AC610D465DBBD6 = {
 			isa = PBXGroup;
 			children = (
+				7240DD6F0F23FFFE57320E20 /* WebPlanet */,
 				DF69EDFCEE1D4F50E8043A5F /* Packages */,
 				8B1F8DE60D255FF949F136CA /* petsoul_app_swiftui */,
 				8C878010FFD43E5E8C9B5E83 /* Silifield */,
@@ -525,6 +531,7 @@
 			files = (
 				9083A92BD512A6F158992681 /* Assets.xcassets in Resources */,
 				727A6657E15B4863A57CD612 /* LICENSE-huiwen-mincho.txt in Resources */,
+				D85471851ADEB07CF0187649 /* WebPlanet in Resources */,
 				92297EA78D4FE18753AE9481 /* huiwen-mincho.ttf in Resources */,
 				4A692654EB281E86CE1886BE /* PlanetAssets in Resources */,
 			);
@@ -583,6 +590,7 @@
 				701583191BA1844E885CE70D /* PlanetSceneLoader.swift in Sources */,
 				36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */,
 				68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */,
+				CC2E27EE26BF8EE363585DFB /* PlanetWebServer.swift in Sources */,
 				DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */,
 				4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */,
 				4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */,

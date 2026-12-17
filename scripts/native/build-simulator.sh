@@ -18,5 +18,5 @@ xcodebuild \
     CODE_SIGNING_ALLOWED=NO \
     build
 
-"$ROOT/scripts/native/verify-native-purity.sh" \
+"$ROOT/scripts/native/verify-hybrid-island.sh" \
     "$ROOT/.build/native-ios/Build/Products/Debug-iphonesimulator/Silifield.app"

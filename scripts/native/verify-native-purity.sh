@@ -1,4 +1,6 @@
 #!/bin/sh
+# Route A historical gate. The current route B build uses
+# verify-hybrid-island.sh instead of this script.
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)

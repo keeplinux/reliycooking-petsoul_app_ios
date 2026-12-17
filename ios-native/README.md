@@ -1,9 +1,12 @@
-# Silifield 原生 iOS App
+# Silifield iOS App（路线 B）
 
-路线 A 的全原生重写目标：SwiftUI + Swift 6 + MetalKit，App 不包含
-WebView、WebKit、Capacitor、React Native、Flutter 或 JavaScript 运行时。
+2026-12-17 路线调整：用户判定路线 A（全原生 3D）目前效果不合适，改为
+**路线 B：原生 SwiftUI 页面 + Web 3D 孤岛**。原生登录、母舰、探针、设备、
+局域网、OTA、照片和猫咪档案页面保留；首页 3D 星球暂时由 WKWebView 运行既有
+Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首页路径。
 
-完整规划见 [SWIFTUI_NATIVE_PLAN.md](../docs/plans/SWIFTUI_NATIVE_PLAN.md)。
+路线 B 规划见 [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)；
+路线 A 的 [SWIFTUI_NATIVE_PLAN.md](../docs/plans/SWIFTUI_NATIVE_PLAN.md) 保留作历史记录。
 
 ## 当前工程
 
@@ -15,11 +18,34 @@ WebView、WebKit、Capacitor、React Native、Flutter 或 JavaScript 运行时�
 | 工程文件 | XcodeGen 从 [project.yml](project.yml) 生成 |
 | Swift 版本 | 6.0，严格并发检查 |
 | 第三方运行依赖 | 无，先用 Apple 框架（扫码使用 VisionKit / AVFoundation / Core Image） |
-| 3D | MetalKit/Metal；星球、草地、阴影和静态 NPC 猫已接入，画质仍在向目标图示推进 |
+| 3D | 路线 B：首页进入 WKWebView 内的 WebPlanet 3D 孤岛；原 MetalKit 画面保留为历史代码 |
 
-原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照，
-不把旧 Web 资源编译进本 target。`planet-preview` 目前在开发期作为资产文件夹带入，
-后续由资产编译链替换为原生场景包。
+原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照；
+路线 B 只把旧 Web 的构建产物作为 `WebPlanet/` 资源放入本 target，由唯一的
+`WKWebView` 孤岛加载。`public/planet-preview` 仍在 target 中，供路线 A 的 Metal
+代码和测试保留使用。
+
+## 路线 B 当前状态
+
+- `PlanetSceneView` 现在是 `WKWebView`；原生 `HomeView` 的顶部扫码和底部探针/母舰浮层
+  保持不变，所有非首页页面仍走 SwiftUI。
+- `PlanetWebServer` 在 127.0.0.1 的随机端口上只读提供 App Bundle 里的 `WebPlanet/`；
+  页面所需模块、`fetch` 和 localStorage 都有正常的 HTTP origin。它是进程内服务，
+  不启动外部服务器。
+- 在 document start 写入演示账号和原生账号 id，让 Web 首页不需要再登录；
+  document end 注入 CSS 隐藏 Web 自己的顶/底导航和渐变，避免与原生浮层重复。
+- Web 页的 `data-state` 通过 WKWebView JavaScript 探测，映射到 loading/ready/error；
+  loading 显示原生进度层，失败可点“重新载入”。页面内原有错误层仍在。
+- `WebPlanet/` 当前是从旧 Web 工作树的 `dist/` 复制的整包构建。尚未同步原生
+  `devices`/`cats` 到 Web 的 localStorage，也没有 Web→原生导航桥；Web 的初始默认设备
+  会被展示，原生侧新增的猫和设备暂时不会出现在 3D 页面。
+- 目前已在模拟器验证：`home` 3D 首屏 ready、原生探针/母舰入口可点、Web 3D 节点可达。
+  桌面 Playwright WebKit 截图明亮；同一构建在 **iOS 模拟器 WebKit / Safari** 中都会更暗、
+  高光/材质更少（iOS 17/18 WebKit 的 WebGL 能力低于桌面 27.2）。两者都是
+  `WebKit WebGL`，但 iOS Simulator 的 `MAX_TEXTURE_SIZE` 是 8192、扩展数为 26，
+  桌面 Playwright 是 16384 / 36。真机 iPhone 13 的 WebKit 画质和帧率尚未验证。
+- WKWebView 被 RootView 的深色首页 color scheme 影响过一次；现在孤岛
+  `overrideUserInterfaceStyle = .light`，`prefers-color-scheme` 为 light。
 
 ## 目录
 
@@ -52,7 +78,7 @@ swift test --package-path ios-native/Packages/DeviceProtocol
 swift test --package-path ios-native/Packages/DeviceLink
 swift test --package-path ios-native/Packages/DeviceLAN
 
-# 模拟器构建 + 原生纯度检查
+# 模拟器构建 + 路线 B 混合孤岛检查
 scripts/native/build-simulator.sh
 
 # App 单元测试（iOS 模拟器）
@@ -62,8 +88,8 @@ xcodebuild -project ios-native/Silifield.xcodeproj -scheme Silifield \
 ```
 
 App 测试包含真实 Keychain 存取，模拟器必须使用 Xcode 的 “Sign to Run Locally” 签名；
-不要给这条测试命令传 `CODE_SIGNING_ALLOWED=NO`。构建脚本仍可无签名构建，供常规编译和
-原生纯度检查使用。
+不要给这条测试命令传 `CODE_SIGNING_ALLOWED=NO`。构建脚本仍可无签名构建，并检查只有
+`Features/Home/PlanetSceneView.swift` 可以引用 WebKit、Web 资源只在 `WebPlanet/`。
 
 真机测试需要 Xcode 的个人团队签名，不把 Team ID、证书或描述文件写入仓库。
 Xcode 26 起首次编译 `.metal` 需要安装 Metal Toolchain 组件；本机已执行
@@ -94,14 +120,14 @@ Debug 构建的启动参数：
   AppModel 持久化和品牌字体加载测试；
   Metal 帧 uniform 布局测试；母舰进入控制页、缺少凭据说明和 DEBUG 控制预览
   （含本地示例监控照片抓拍和清单选择）的 UI 测试。
-- 进行中：M2 的 glTF/Metal 原生场景验证。当前加载 478 个 draw、约 187 万三角形；
-  模拟器 4× MSAA 读数 60 fps、P95 约 17.3 ms（Mac 模拟器，不是 iPhone 13 数据）。
-  已接入星球草地纹理、方向光阴影和实例化草叶层（20,240 个根部 / 404,800 个三角形）；
-  第 7 轮修复草叶未随场景根旋转的问题，并加入风动、根部遮蔽、透光高光和配色/宏观色块
-  调校。第 8 轮接入 felt 法线/粗糙度贴图，以及世界海洋 `_OCEANDATA` 驱动的涌浪、
-  泡沫和法线扰动。第 15 轮让实例化草叶写入方向光 shadow map，并给草叶片段更紧的接收端
-  深度/偏移；旋转视角后可看到草叶阴影和遮挡。初始打开视角的阴影覆盖较少。尚无视锥/距离
-  裁剪、毛发、透明浅水/河床折射、熔岩着色器、真机性能与目标图示对照。
+- 路线 B 已替换首页 3D：原生页面继续用 SwiftUI，3D 星球由 WKWebView 里的
+  `WebPlanet` 渲染。模拟器首次 ready 约 6–10 秒；Loading/Error 有原生覆盖层。
+  当前 Web 3D 只显示旧 Web `home` 的 canvas，Web 自己的导航被 CSS 隐藏；原生设备和
+  猫咪数据尚未同步，Web→原生导航桥也尚未接入。完整路线和限制见
+  [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)。
+- 路线 A 的 Metal 场景验证保留为历史：478 draw、约 187 万三角形、20,240 个草根，
+  模拟器 4× MSAA 约 60 fps / P95 17.3 ms。该路径现在不再是首页；草叶阴影等实现仍在
+  `Silifield/Rendering`，相关测试保留。
 - 已接入：VisionKit 实时扫码（A12 及以上）、PhotosPicker 相册选图、Core Image 静态二维码识别；
   识别结果现在可以直接进入“连接并配网”流程。
 - 已接入设备通道：`DeviceLink` 包完成自动发现、INFO 身份与
