@@ -300,7 +300,7 @@ private struct DeviceCard: View {
             }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("只会移除这台手机上的设备记录，不会重置饮水舱。重新扫码配网后可以再次加入。")
+            Text("会移除这台手机上的设备记录和局域网控制凭据，不会重置饮水舱。重新扫码配网后可以再次加入。")
         }
     }
 

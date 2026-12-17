@@ -1,3 +1,4 @@
+import DeviceLAN
 import DeviceLink
 import Testing
 import UIKit
@@ -41,7 +42,8 @@ struct AppModelTests {
     @Test("Provisioned devices persist without credentials and update in place")
     func devicePersistence() throws {
         let defaults = try freshDefaults()
-        let app = AppModel(defaults: defaults)
+        let credentialStore = MemoryCredentialStore()
+        let app = AppModel(defaults: defaults, credentialStore: credentialStore)
         app.signInWithDemo()
         let payload = QrPayload(
             productId: "smart-water",
@@ -49,7 +51,7 @@ struct AppModelTests {
             token: String(repeating: "ab", count: 32)
         )
         let result = ProvisionResult(
-            ip: "192.0.2.19",
+            ip: "192.168.1.19",
             ssid: "Studio 2.4G",
             boundAt: Date(timeIntervalSince1970: 1_800_000_000)
         )
@@ -62,13 +64,16 @@ struct AppModelTests {
         #expect(created?.sn == "WATER-0001")
         #expect(app.devices.count == 1)
         #expect(app.device(forSN: payload.sn)?.wifiSsid == "Studio 2.4G")
-        #expect(app.device(forSN: payload.sn)?.ip == "192.0.2.19")
+        #expect(app.device(forSN: payload.sn)?.ip == "192.168.1.19")
         #expect(app.device(forSN: payload.sn)?.rssi == -55)
+        #expect(app.lanCredential(forSN: payload.sn)?.ip == "192.168.1.19")
+        #expect(app.lanCredential(forSN: payload.sn)?.tokenHex == payload.token)
 
-        let reloaded = AppModel(defaults: defaults)
+        let reloaded = AppModel(defaults: defaults, credentialStore: credentialStore)
         #expect(reloaded.account == .localDemo)
         #expect(reloaded.devices.count == 1)
         #expect(reloaded.device(forSN: payload.sn)?.wifiSsid == "Studio 2.4G")
+        #expect(reloaded.lanCredential(forSN: payload.sn)?.ip == "192.168.1.19")
 
         let stored = String(
             data: defaults.data(forKey: "silifield.native.devices.v1") ?? Data(),
@@ -78,7 +83,7 @@ struct AppModelTests {
         #expect(!stored.contains("password"))
 
         let updated = ProvisionResult(
-            ip: "192.0.2.20",
+            ip: "192.168.1.20",
             ssid: "Studio 5G",
             boundAt: Date(timeIntervalSince1970: 1_800_000_100)
         )
@@ -86,9 +91,11 @@ struct AppModelTests {
         #expect(app.devices.count == 1)
         #expect(app.device(forSN: payload.sn)?.wifiSsid == "Studio 5G")
         #expect(app.device(forSN: payload.sn)?.rssi == nil)
+        #expect(app.lanCredential(forSN: payload.sn)?.ip == "192.168.1.20")
 
         app.removeDevice(sn: payload.sn)
         #expect(app.devices.isEmpty)
+        #expect(app.lanCredential(forSN: payload.sn) == nil)
         #expect(AppModel(defaults: defaults).devices.isEmpty)
     }
 
@@ -126,5 +133,28 @@ struct AppModelTests {
         app.signOut()
         #expect(app.devices.isEmpty)
         #expect(app.pendingProvisioningPayload == nil)
+    }
+}
+
+private final class MemoryCredentialStore: DeviceCredentialStore, @unchecked Sendable {
+    private var values: [String: DeviceCredential] = [:]
+
+    func save(
+        _ credential: DeviceCredential,
+        accountID: String,
+        sn: String
+    ) throws -> Bool {
+        let key = "\(accountID)\u{0}\(sn)"
+        let created = values[key] == nil
+        values[key] = credential
+        return created
+    }
+
+    func credential(accountID: String, sn: String) throws -> DeviceCredential? {
+        values["\(accountID)\u{0}\(sn)"]
+    }
+
+    func remove(accountID: String, sn: String) throws {
+        values.removeValue(forKey: "\(accountID)\u{0}\(sn)")
     }
 }

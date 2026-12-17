@@ -35,6 +35,7 @@ ios-native/
     SilifieldCore/  账号、设备记录、二维码身份和 WiFi 规则
     DeviceProtocol/ AES-GCM 信封、分片和帧重组
     DeviceLink/     BLE 抽象、配网状态机、WiFi 扫描与回执校验
+    DeviceLAN/      局域网凭据 Keychain、挑战握手与控制回执校验
   Tests/
     SilifieldTests/ App 状态、设备记录、扫码解码与品牌字体测试
 ```
@@ -49,6 +50,7 @@ cd ios-native && xcodegen generate
 swift test --package-path ios-native/Packages/SilifieldCore
 swift test --package-path ios-native/Packages/DeviceProtocol
 swift test --package-path ios-native/Packages/DeviceLink
+swift test --package-path ios-native/Packages/DeviceLAN
 
 # 模拟器构建 + 原生纯度检查
 scripts/native/build-simulator.sh
@@ -56,8 +58,12 @@ scripts/native/build-simulator.sh
 # App 单元测试（iOS 模拟器）
 xcodebuild -project ios-native/Silifield.xcodeproj -scheme Silifield \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -derivedDataPath .build/native-ios CODE_SIGNING_ALLOWED=NO test
+  -derivedDataPath .build/native-ios test
 ```
+
+App 测试包含真实 Keychain 存取，模拟器必须使用 Xcode 的 “Sign to Run Locally” 签名；
+不要给这条测试命令传 `CODE_SIGNING_ALLOWED=NO`。构建脚本仍可无签名构建，供常规编译和
+原生纯度检查使用。
 
 真机测试需要 Xcode 的个人团队签名，不把 Team ID、证书或描述文件写入仓库。
 Xcode 26 起首次编译 `.metal` 需要安装 Metal Toolchain 组件；本机已执行
@@ -77,7 +83,8 @@ Debug 构建的启动参数：
 - 已通过：设备协议 AES-256-GCM 与 Node 独立实现的固定向量对照；18 字节分片和
   2048 字节限制对照；QR 机身身份解析、相机不可用时的相册二维码识别；BLE 配网状态机
   与 CoreBluetooth 传输层的桩测试；配网流程状态机、设备记录账号隔离和持久化测试；
-  AppModel 持久化和品牌字体加载测试；Metal 帧 uniform 布局测试。
+  LAN 挑战/回执验证和 Keychain 凭据读写测试；AppModel 持久化和品牌字体加载测试；
+  Metal 帧 uniform 布局测试。
 - 进行中：M2 的 glTF/Metal 原生场景验证。当前加载 478 个 draw、约 187 万三角形；
   模拟器 4× MSAA 读数 60 fps、P95 约 17.3 ms（Mac 模拟器，不是 iPhone 13 数据）。
   已接入星球草地纹理、方向光阴影和实例化草叶层（20,240 个根部 / 404,800 个三角形）；
@@ -92,8 +99,14 @@ Debug 构建的启动参数：
   `CoreBluetoothTransport` 提供扫描、连接、特征读写、通知和断线清理。
   配网页覆盖连接步骤、WiFi 扫描/选择/手动输入、密码显示切换、配网进度、失败重试和成功回执；
   成功后只把产品、SN、SSID、IP、时间和 RSSI 写入账号隔离的本机设备记录，并显示在母舰。
+  配网成功另将局域网 IP 与 32 字节设备令牌写入系统 Keychain（账号+SN 隔离、仅本设备可用），
+  移除设备时清理对应 Keychain 项。设备记录本身仍不含令牌。
   当前原生配网只开放给饮水舱；扫码识别到的其他产品会提示后续接入。
+- 已实现局域网控制底层（尚未接 UI）：`DeviceLAN` 完成每次请求读取设备挑战、AES-GCM
+  控制指令和状态回执校验、9 秒超时、`NWConnection` 的 Wi-Fi 直连通道与 Keychain 凭据存储。
+  控制器只做单次请求、不自动重发；UI 控制页、2 秒状态轮询、照片和 OTA 尚未接入。
 - 真机边界：模拟器能走到真实 `CoreBluetoothTransport` 并正确显示“不支持蓝牙配网”，
   但真机 BLE 扫描、连接、WiFi 扫描、配网回执和成功登记仍未验证。CoreBluetooth 适配器
-  目前只有编译检查和引擎的 fake 外设测试，没有硬件验收。
-- 未开始：局域网控制、OTA、猫咪工坊和其他业务接入。
+  目前只有编译检查和引擎的 fake 外设测试，没有硬件验收；`NWConnection` 局域网通道也
+  只通过编译和 fake channel 协议测试，没有真机局域网联调。
+- 未开始：局域网控制 UI/轮询、OTA、猫咪工坊和其他业务接入。

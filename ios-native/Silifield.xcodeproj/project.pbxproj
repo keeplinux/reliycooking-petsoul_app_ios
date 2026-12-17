@@ -12,6 +12,7 @@
 		2B3F9EE8555FCB48DC2C1820 /* SilifieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */; };
 		33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */; };
 		36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6082AB62115281316D74C1C /* PlanetSceneView.swift */; };
+		37F216A37E96523A69FA96A8 /* DeviceLAN in Frameworks */ = {isa = PBXBuildFile; productRef = A9B965EDA3A8B45694BA8B3B /* DeviceLAN */; };
 		3962601247231F1A964B5647 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5662A7D28BE5833E5F44DE6F /* AppModel.swift */; };
 		4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00464B80201803142594113 /* QRDataScannerView.swift */; };
 		4A692654EB281E86CE1886BE /* PlanetAssets in Resources */ = {isa = PBXBuildFile; fileRef = D487F36A85B7241769FDE6BF /* PlanetAssets */; };
@@ -37,6 +38,7 @@
 		A5D60A0A4E917CE9E900E26A /* PlanetManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221B85F28F8B8054A78C921F /* PlanetManifest.swift */; };
 		A9E4D6AE29A04F22C2B9E81C /* SilifieldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861B7D3C2813324CB5A9BC68 /* SilifieldUITests.swift */; };
 		ABFE903DE8D1E935869D423A /* QRImageDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */; };
+		AE571A7D841372A20E612F52 /* DeviceLAN in Frameworks */ = {isa = PBXBuildFile; productRef = 6CC8673F602D3FC9F21EA7F3 /* DeviceLAN */; };
 		BF3EB9787DDAB4B4C3A1EC07 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589FFF4D1B687EF606B9854D /* HomeView.swift */; };
 		CD3E38856429575320ACCCB5 /* DeviceProduct+Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */; };
 		CE60786B07359C030E91DEF4 /* valid-device-qr.png in Resources */ = {isa = PBXBuildFile; fileRef = 930897A774BD7662DA6634E4 /* valid-device-qr.png */; };
@@ -46,6 +48,7 @@
 		E177543CE8B5F7788522539F /* GrassBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54882002ABB2F68F8004E833 /* GrassBuilder.swift */; };
 		EC1307E3FF7D8FD69C291C74 /* CoreBluetoothTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */; };
 		EE58D2E3D9C9ADB53A952D1F /* SilifieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = B263CD7962054904E64676DC /* SilifieldCore */; };
+		EF8CF4334A4A615501A33A17 /* DeviceCredentialStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +79,7 @@
 		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoder.swift; sourceTree = "<group>"; };
 		41632815F6C946DC937CD856 /* ProvisioningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvisioningView.swift; sourceTree = "<group>"; };
+		4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCredentialStoreTests.swift; sourceTree = "<group>"; };
 		4C61877CA849AAD82BEAF78F /* CoreBluetoothTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBluetoothTransport.swift; sourceTree = "<group>"; };
 		4E6E39A5FB88486D1D065E71 /* DeviceProtocol */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceProtocol; path = Packages/DeviceProtocol; sourceTree = SOURCE_ROOT; };
 		54882002ABB2F68F8004E833 /* GrassBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrassBuilder.swift; sourceTree = "<group>"; };
@@ -94,6 +98,7 @@
 		9A711BE01E27453E5EA9148A /* SilifieldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00464B80201803142594113 /* QRDataScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRDataScannerView.swift; sourceTree = "<group>"; };
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B3B73BF59ABAF0D2703C2863 /* DeviceLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLAN; path = Packages/DeviceLAN; sourceTree = SOURCE_ROOT; };
 		BBEB37B0A74DDC348EFC9F40 /* DeviceLink */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLink; path = Packages/DeviceLink; sourceTree = SOURCE_ROOT; };
 		C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "huiwen-mincho.ttf"; sourceTree = "<group>"; };
 		C6082AB62115281316D74C1C /* PlanetSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneView.swift; sourceTree = "<group>"; };
@@ -115,6 +120,7 @@
 			files = (
 				EE58D2E3D9C9ADB53A952D1F /* SilifieldCore in Frameworks */,
 				8A4965D80EE16A752D85B743 /* DeviceLink in Frameworks */,
+				AE571A7D841372A20E612F52 /* DeviceLAN in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,6 +131,7 @@
 				8820B752D3B95EF9A3FF4656 /* SilifieldCore in Frameworks */,
 				7F831AF88DBA1FAA4507A93E /* DeviceProtocol in Frameworks */,
 				857D21348CADADEBCE651B2A /* DeviceLink in Frameworks */,
+				37F216A37E96523A69FA96A8 /* DeviceLAN in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -135,6 +142,7 @@
 			isa = PBXGroup;
 			children = (
 				691937BEDDFA15F947DCB34E /* AppModelTests.swift */,
+				4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */,
 				2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */,
 				3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */,
 				E3F69643B76A84D289DDB6EE /* Fixtures */,
@@ -318,6 +326,7 @@
 		DF69EDFCEE1D4F50E8043A5F /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				B3B73BF59ABAF0D2703C2863 /* DeviceLAN */,
 				BBEB37B0A74DDC348EFC9F40 /* DeviceLink */,
 				4E6E39A5FB88486D1D065E71 /* DeviceProtocol */,
 				C77C3DDF48135B8D17C23DB8 /* SilifieldCore */,
@@ -392,6 +401,7 @@
 			packageProductDependencies = (
 				B263CD7962054904E64676DC /* SilifieldCore */,
 				C92D2F2695399E1E29C0CE48 /* DeviceLink */,
+				6CC8673F602D3FC9F21EA7F3 /* DeviceLAN */,
 			);
 			productName = SilifieldTests;
 			productReference = D36540162793F6E55EAA06EB /* SilifieldTests.xctest */;
@@ -414,6 +424,7 @@
 				B2C4249F3AC30BCB837D50A5 /* SilifieldCore */,
 				49319E5541FAD96B8BE442F5 /* DeviceProtocol */,
 				5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */,
+				A9B965EDA3A8B45694BA8B3B /* DeviceLAN */,
 			);
 			productName = Silifield;
 			productReference = FB127900FF96408CE86E6257 /* Silifield.app */;
@@ -450,6 +461,7 @@
 			mainGroup = 8F3CFDA769AC610D465DBBD6;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				3BBF7D3B5819B7EE0C672159 /* XCLocalSwiftPackageReference "Packages/DeviceLAN" */,
 				A7537ED2A7420ACF249BAAC0 /* XCLocalSwiftPackageReference "Packages/DeviceLink" */,
 				8A325D78584A87423FC9B31A /* XCLocalSwiftPackageReference "Packages/DeviceProtocol" */,
 				CB347568088B177F8B91C01B /* XCLocalSwiftPackageReference "Packages/SilifieldCore" */,
@@ -494,6 +506,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7217F23B27D2E7C865BDCEB3 /* AppModelTests.swift in Sources */,
+				EF8CF4334A4A615501A33A17 /* DeviceCredentialStoreTests.swift in Sources */,
 				33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */,
 				67D529C21BC849CEA8E0F3AD /* QRImageDecoderTests.swift in Sources */,
 			);
@@ -837,6 +850,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		3BBF7D3B5819B7EE0C672159 /* XCLocalSwiftPackageReference "Packages/DeviceLAN" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DeviceLAN;
+		};
 		8A325D78584A87423FC9B31A /* XCLocalSwiftPackageReference "Packages/DeviceProtocol" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/DeviceProtocol;
@@ -859,6 +876,14 @@
 		5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DeviceLink;
+		};
+		6CC8673F602D3FC9F21EA7F3 /* DeviceLAN */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DeviceLAN;
+		};
+		A9B965EDA3A8B45694BA8B3B /* DeviceLAN */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DeviceLAN;
 		};
 		B263CD7962054904E64676DC /* SilifieldCore */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -1,4 +1,5 @@
 import Combine
+import DeviceLAN
 import DeviceLink
 import Foundation
 import SilifieldCore
@@ -12,10 +13,15 @@ final class AppModel: ObservableObject {
 
     private let defaults: UserDefaults
     private var registry: DeviceRegistry
+    private let credentialStore: any DeviceCredentialStore
     private static let accountKey = "silifield.native.account.v1"
 
-    init(defaults: UserDefaults = .standard) {
+    init(
+        defaults: UserDefaults = .standard,
+        credentialStore: any DeviceCredentialStore = KeychainDeviceCredentialStore()
+    ) {
         self.defaults = defaults
+        self.credentialStore = credentialStore
         var registry = DeviceRegistry(defaults: defaults)
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
@@ -120,13 +126,26 @@ final class AppModel: ObservableObject {
             rssi: rssi == 0 ? nil : rssi
         )
         registry.upsert(record, for: account.id)
+        if let credential = DeviceCredential(ip: result.ip, tokenHex: payload.token) {
+            try? credentialStore.save(
+                credential,
+                accountID: account.id,
+                sn: payload.sn
+            )
+        }
         devices = registry.devices(for: account.id)
         return record
+    }
+
+    func lanCredential(forSN sn: String) -> DeviceCredential? {
+        guard let account else { return nil }
+        return try? credentialStore.credential(accountID: account.id, sn: sn)
     }
 
     func removeDevice(sn: String) {
         guard let account else { return }
         registry.remove(sn: sn, for: account.id)
+        try? credentialStore.remove(accountID: account.id, sn: sn)
         devices = registry.devices(for: account.id)
     }
 
