@@ -33,4 +33,14 @@ final class SilifieldUITests: XCTestCase {
         app.buttons["home.probe"].tap()
         XCTAssertTrue(app.navigationBars["探针"].waitForExistence(timeout: 5))
     }
+
+    func testScanScreenOffersPhotoLibraryPath() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["扫码"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["scan.photoLibrary"].waitForExistence(timeout: 5))
+    }
+
 }
