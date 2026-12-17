@@ -41,6 +41,11 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
   避免与原生浮层重复。快照不包含 IP、SSID、令牌或密码。
 - Web 页的 `data-state` 通过 WKWebView JavaScript 探测，映射到 loading/ready/error；
   loading 显示原生进度层，失败可点“重新载入”。页面内原有错误层仍在。
+- 首页 WebView 会在原生页面压栈时保留：返回首页后不会重新加载，`testHomeWebPlanetRemainsReadyAfterNativePage`
+  验证返回时仍是 ready。`app.path` 非空时向 Web 发 `silifield-native-activity` false，
+  Web 的 `PlanetPreview` 监听事件并调用 `controller.setActive(false)` 取消 rAF；
+  返回首页发送 true 恢复。页面尚未 ready 时只记录 active 状态，ready 后再同步，
+  避免加载期间 evaluateJavaScript 影响原生导航。
 - `PlanetWebSeed` 写入 `pet-smart-app:account`、按账号作用域的 `devices-v3` 和 `pets`。
   原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备；`CatProfile` 以 Web 轻量
   `model` 字段映射，Web 端着色器目前忽略这个旧字段并使用默认猫外观（原生六种毛色

@@ -40,6 +40,7 @@ enum PlanetWebTarget: Equatable, Sendable {
 /// WKWebView; tapping 探针/母舰/扫码 still opens the SwiftUI pages.
 struct PlanetSceneView: View {
     let seed: PlanetWebSeed
+    let isActive: Bool
     let onOpen: (PlanetWebTarget) -> Void
 
     @State private var webURL: URL?
@@ -54,6 +55,7 @@ struct PlanetSceneView: View {
                     seed: seed,
                     reloadToken: reloadToken,
                     state: $loadState,
+                    isActive: isActive,
                     onOpen: onOpen
                 )
                 .ignoresSafeArea()
@@ -138,6 +140,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     let seed: PlanetWebSeed
     let reloadToken: Int
     @Binding var state: PlanetWebLoadState
+    let isActive: Bool
     let onOpen: (PlanetWebTarget) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -181,7 +184,8 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             webView: webView,
             url: url,
             state: $state,
-            token: reloadToken
+            token: reloadToken,
+            active: isActive
         )
         return webView
     }
@@ -189,6 +193,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.state = $state
         context.coordinator.onOpen = onOpen
+        context.coordinator.setActive(isActive)
         if context.coordinator.loadedToken != reloadToken {
             context.coordinator.reload()
         }
@@ -227,6 +232,8 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private weak var webView: WKWebView?
         private var targetURL: URL?
         private var probeTask: Task<Void, Never>?
+        private var active = true
+        private var pageIsReady = false
 
         func userContentController(
             _ userContentController: WKUserContentController,
@@ -244,12 +251,14 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             webView: WKWebView,
             url: URL,
             state: Binding<PlanetWebLoadState>,
-            token: Int
+            token: Int,
+            active: Bool
         ) {
             self.webView = webView
             self.state = state
             targetURL = url
             loadedToken = token
+            self.active = active
             startLoading(url)
         }
 
@@ -259,9 +268,31 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             startLoading(url)
         }
 
+        func setActive(_ active: Bool) {
+            guard self.active != active else { return }
+            self.active = active
+            if pageIsReady {
+                sendActiveState()
+            }
+        }
+
+        private func sendActiveState() {
+            guard let webView else { return }
+            let value = active ? "true" : "false"
+            let script = """
+            window.dispatchEvent(new CustomEvent('silifield-native-activity', {
+              detail: { active: \(value) }
+            }));
+            """
+            Task { @MainActor in
+                _ = try? await webView.evaluateJavaScript(script)
+            }
+        }
+
         private func startLoading(_ url: URL) {
             probeTask?.cancel()
             probeTask = nil
+            pageIsReady = false
             state?.wrappedValue = .loading
             var request = URLRequest(url: url)
             request.cachePolicy = .reloadIgnoringLocalCacheData
@@ -334,10 +365,13 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                     let value = result as? String ?? "missing"
                     switch value {
                     case "ready":
+                        self.pageIsReady = true
                         self.state?.wrappedValue = .ready
+                        self.sendActiveState()
                         self.probeTask = nil
                         return
                     case "error":
+                        self.pageIsReady = false
                         self.state?.wrappedValue = .failed(
                             "Web 3D 控制器报告加载错误，请重新载入。"
                         )

@@ -11,7 +11,7 @@ struct HomeView: View {
             cats: app.cats
         )
         ZStack {
-            PlanetSceneView(seed: webSeed) { target in
+            PlanetSceneView(seed: webSeed, isActive: app.path.isEmpty) { target in
                 switch target {
                 case let .pet(id):
                     guard app.cat(forID: id) != nil else { return }

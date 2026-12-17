@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 第三切片完成：首页 3D 已切到 WKWebView，快照桥已接，WebPlanet 可由本工作树源码重建 |
+| 状态 | 第四切片完成：可复现构建、快照与点击桥、不可见时暂停 Web 3D |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -52,7 +52,7 @@ RootView（SwiftUI）
 
 ## 已完成
 
-- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 11 项通过。
+- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 12 项通过。
 - 新增 `testHomeShowsWebPlanetIsland`：等 `planet.scene` 的 value 从 loading 变成
   ready；确认原生母舰入口仍在。
 - `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
@@ -72,6 +72,11 @@ RootView（SwiftUI）
   `testHomeWebPlanetPickOpensNativeDevice`：在 402×874 viewport 点击 Web 投影的
   水舱位置，断言出现原生“局域网控制”和缺少凭据页。Playwright 复现也确认点击水舱
   只发出 `{"kind":"device","id":"dev-UI-TEST-0001"}` 且 Web 主页面保持不变。
+- 生命周期：`HomeView` 作为 NavigationStack 根视图保留同一 WebView，原生页面压栈再返回时
+  `planet.scene` 仍为 ready，不重新加载（新增 UI 测试）。`app.path.isEmpty` 驱动 isActive；
+  隐藏时经 `silifield-native-activity` 事件暂停 Web 控制器 rAF，恢复时继续。
+  Playwright 验证暂停后 `simulationTime` 基本不前进（约 0.1s 的在途帧），恢复后继续。
+  页面 ready 前只记录 active，待 ready 后再发事件，避免加载时阻塞原生导航。
 - 首次 ready 时采样到 Web metrics 的 `fps` 约 2（模拟器、加载刚结束的瞬间）；
   尚未做稳定后 FPS/P95、内存采样，不能据此判断真机表现。
 
@@ -84,8 +89,8 @@ RootView（SwiftUI）
    设备在线/设置字段的完整映射，以及猫点击路径的端到端 UI 覆盖。
 3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
    其他页面与 chunk，并记录可复现的构建命令。
-4. **生命周期与性能**：进入母舰/探针后暂停或保活 WebGL；避免每次返回首页都重新载入；
-   测量 WebView 内存和多开风险；给 loading 超时和重试补 UI 测试。
+4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；仍需测 WebView 内存、
+   多开风险、稳定 FPS/P95；给 loading 超时和重试补 UI 测试，并确认切后台/前台行为。
 5. **清理路线 A 遗留**：决定是否移除首页遗留的 Metal 渲染资源、保留哪些测试；
    在清理前不要让两条 3D 路径互相混淆。
 
@@ -103,3 +108,4 @@ RootView（SwiftUI）
 - [原生账号/设备/猫快照注入](../verification/ios-native/2026-12-17-round19.md)
 - [可复现 WebPlanet 构建](../verification/ios-native/2026-12-17-round20.md)
 - [Web 3D 点击回到原生页面](../verification/ios-native/2026-12-17-round21.md)
+- [返回保留与隐藏时暂停](../verification/ios-native/2026-12-17-round22.md)

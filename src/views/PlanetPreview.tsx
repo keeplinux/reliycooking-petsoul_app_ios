@@ -99,6 +99,15 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
     return () => { active = false; controller.current?.dispose(); controller.current = null }
   }, [home, retry, world])
 
+  useEffect(() => {
+    const handleNativeActivity = (event: Event) => {
+      const detail = (event as CustomEvent<{ active?: boolean }>).detail
+      controller.current?.setActive(detail?.active === true)
+    }
+    window.addEventListener('silifield-native-activity', handleNativeActivity)
+    return () => window.removeEventListener('silifield-native-activity', handleNativeActivity)
+  }, [])
+
   useEffect(() => { controller.current?.setOptions({ ...options, reducedMotion: options.reducedMotion || systemReduced }) }, [options, systemReduced, retry, world])
   useEffect(() => { controller.current?.setWaterStationVisible(stationVisible) }, [stationVisible, retry, world])
   useEffect(() => { controller.current?.setRoutineCoat(linkedCoat) }, [linkedCoat, retry, world])

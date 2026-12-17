@@ -78,6 +78,26 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertEqual(unavailable.label, "尚未启用局域网控制")
     }
 
+    func testHomeWebPlanetRemainsReadyAfterNativePage() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account"]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+
+        app.buttons["home.mothership"].tap()
+        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(scene.waitForExistence(timeout: 5))
+        XCTAssertEqual(scene.value as? String, "ready")
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]
