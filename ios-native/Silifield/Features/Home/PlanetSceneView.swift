@@ -18,7 +18,7 @@ enum PlanetWebLoadState: Equatable {
 /// Route B's Web 3D island. The transparent native home chrome sits above this
 /// WKWebView; tapping 探针/母舰/扫码 still opens the SwiftUI pages.
 struct PlanetSceneView: View {
-    let accountID: String
+    let seed: PlanetWebSeed
 
     @State private var webURL: URL?
     @State private var loadState: PlanetWebLoadState = .loading
@@ -29,7 +29,7 @@ struct PlanetSceneView: View {
             if let webURL {
                 PlanetWebRepresentable(
                     url: webURL,
-                    accountID: accountID,
+                    seed: seed,
                     reloadToken: reloadToken,
                     state: $loadState
                 )
@@ -112,7 +112,7 @@ struct PlanetSceneView: View {
 
 private struct PlanetWebRepresentable: UIViewRepresentable {
     let url: URL
-    let accountID: String
+    let seed: PlanetWebSeed
     let reloadToken: Int
     @Binding var state: PlanetWebLoadState
 
@@ -125,7 +125,11 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         configuration.websiteDataStore = .nonPersistent()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         configuration.userContentController.addUserScript(
-            Self.accountSeedScript(accountID: accountID)
+            WKUserScript(
+                source: seed.scriptSource,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
         )
         configuration.userContentController.addUserScript(Self.islandScript)
 
@@ -161,28 +165,6 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         if context.coordinator.loadedToken != reloadToken {
             context.coordinator.reload()
         }
-    }
-
-    private static func accountSeedScript(accountID: String) -> WKUserScript {
-        let account: [String: Any] = [
-            "id": accountID,
-            "method": "wechat",
-            "identifier": "demo_local",
-        ]
-        let encoded = (try? JSONSerialization.data(withJSONObject: account))
-            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        let source = """
-        (() => {
-          try {
-            localStorage.setItem('pet-smart-app:account', JSON.stringify(\(encoded)));
-          } catch (_) {}
-        })();
-        """
-        return WKUserScript(
-            source: source,
-            injectionTime: .atDocumentStart,
-            forMainFrameOnly: true
-        )
     }
 
     private static let islandScript: WKUserScript = {

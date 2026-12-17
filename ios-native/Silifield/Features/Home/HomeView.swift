@@ -1,11 +1,18 @@
 import SwiftUI
+import SilifieldCore
 
 struct HomeView: View {
     @EnvironmentObject private var app: AppModel
 
     var body: some View {
+        let webSeed = PlanetWebSeed(
+            account: app.account ?? .localDemo,
+            devices: app.devices,
+            cats: app.cats
+        )
         ZStack {
-            PlanetSceneView(accountID: app.account?.id ?? "demo:local")
+            PlanetSceneView(seed: webSeed)
+                .id(webSeed)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {

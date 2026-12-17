@@ -20,6 +20,7 @@
 		37F216A37E96523A69FA96A8 /* DeviceLAN in Frameworks */ = {isa = PBXBuildFile; productRef = A9B965EDA3A8B45694BA8B3B /* DeviceLAN */; };
 		3962601247231F1A964B5647 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5662A7D28BE5833E5F44DE6F /* AppModel.swift */; };
 		4637CB82EDA42327387D2E37 /* CatModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED03B68BEFD35F672D653BCB /* CatModelTests.swift */; };
+		483E2BC3945249AAF6A2A859 /* PlanetWebSeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EDB0B67470376C45FD2714 /* PlanetWebSeedTests.swift */; };
 		4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00464B80201803142594113 /* QRDataScannerView.swift */; };
 		4A692654EB281E86CE1886BE /* PlanetAssets in Resources */ = {isa = PBXBuildFile; fileRef = D487F36A85B7241769FDE6BF /* PlanetAssets */; };
 		4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41632815F6C946DC937CD856 /* ProvisioningView.swift */; };
@@ -28,6 +29,7 @@
 		68DD9D8ED39A230B1203B9F2 /* PlanetRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */; };
 		68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 84AFEB05B7293C5576359B96 /* PlanetShaders.metal */; };
 		6B995D7144C09FEBCC2085EA /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B45B966E05D6E51E5163457 /* ScanView.swift */; };
+		6C617F1ACB3ED97D1B9C4393 /* PlanetWebSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F3AFA97EBA512743E26E25 /* PlanetWebSeed.swift */; };
 		6F949E9C246927B2BA23B57C /* SilifieldDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */; };
 		701583191BA1844E885CE70D /* PlanetSceneLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */; };
 		70F8C839EB709ACD4AA5A396 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DFC35D0A6DD2DF79CC2D25 /* RootView.swift */; };
@@ -117,12 +119,14 @@
 		B10BBC126BAEB188B1D1366D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B3B73BF59ABAF0D2703C2863 /* DeviceLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLAN; path = Packages/DeviceLAN; sourceTree = SOURCE_ROOT; };
 		BBEB37B0A74DDC348EFC9F40 /* DeviceLink */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeviceLink; path = Packages/DeviceLink; sourceTree = SOURCE_ROOT; };
+		C1F3AFA97EBA512743E26E25 /* PlanetWebSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetWebSeed.swift; sourceTree = "<group>"; };
 		C59FA24812AAE6A58F557ADC /* huiwen-mincho.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "huiwen-mincho.ttf"; sourceTree = "<group>"; };
 		C6082AB62115281316D74C1C /* PlanetSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneView.swift; sourceTree = "<group>"; };
 		C77C3DDF48135B8D17C23DB8 /* SilifieldCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SilifieldCore; path = Packages/SilifieldCore; sourceTree = SOURCE_ROOT; };
 		CE40A9936D0C893DB2E00E3B /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		D36540162793F6E55EAA06EB /* SilifieldTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SilifieldTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D487F36A85B7241769FDE6BF /* PlanetAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlanetAssets; path = "../public/planet-preview"; sourceTree = SOURCE_ROOT; };
+		D8EDB0B67470376C45FD2714 /* PlanetWebSeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetWebSeedTests.swift; sourceTree = "<group>"; };
 		D9DFC35D0A6DD2DF79CC2D25 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E0C9E89A81CFD87907D4B3A0 /* WaterUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterUpgradeView.swift; sourceTree = "<group>"; };
 		E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceProduct+Style.swift"; sourceTree = "<group>"; };
@@ -176,6 +180,7 @@
 				ED03B68BEFD35F672D653BCB /* CatModelTests.swift */,
 				4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */,
 				2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */,
+				D8EDB0B67470376C45FD2714 /* PlanetWebSeedTests.swift */,
 				3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */,
 				E173111DEBAEE3E9EEAFB276 /* WaterOTAKeyTests.swift */,
 				E3F69643B76A84D289DDB6EE /* Fixtures */,
@@ -256,6 +261,7 @@
 			children = (
 				589FFF4D1B687EF606B9854D /* HomeView.swift */,
 				C6082AB62115281316D74C1C /* PlanetSceneView.swift */,
+				C1F3AFA97EBA512743E26E25 /* PlanetWebSeed.swift */,
 				AD4E37C4D09AAF8B88B117E3 /* PlanetWebServer.swift */,
 			);
 			path = Home;
@@ -556,6 +562,7 @@
 				4637CB82EDA42327387D2E37 /* CatModelTests.swift in Sources */,
 				EF8CF4334A4A615501A33A17 /* DeviceCredentialStoreTests.swift in Sources */,
 				33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */,
+				483E2BC3945249AAF6A2A859 /* PlanetWebSeedTests.swift in Sources */,
 				67D529C21BC849CEA8E0F3AD /* QRImageDecoderTests.swift in Sources */,
 				807C87F8F37770E625468845 /* WaterOTAKeyTests.swift in Sources */,
 			);
@@ -590,6 +597,7 @@
 				701583191BA1844E885CE70D /* PlanetSceneLoader.swift in Sources */,
 				36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */,
 				68EBC82418EF6373C3F12039 /* PlanetShaders.metal in Sources */,
+				6C617F1ACB3ED97D1B9C4393 /* PlanetWebSeed.swift in Sources */,
 				CC2E27EE26BF8EE363585DFB /* PlanetWebServer.swift in Sources */,
 				DA5CAF99D89943D22D3511E5 /* ProbeView.swift in Sources */,
 				4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */,

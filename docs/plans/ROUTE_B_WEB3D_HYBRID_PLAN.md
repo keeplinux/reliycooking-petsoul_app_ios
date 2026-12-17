@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 第一切片完成：首页 3D 已切到 WKWebView 内的 WebPlanet |
+| 状态 | 第二切片完成：首页 3D 已切到 WKWebView，原生账号/设备/猫快照已写入 Web |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -50,19 +50,27 @@ RootView（SwiftUI）
 
 ## 已完成
 
-- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后现有 10 项 UI 测试通过。
+- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 20 项、UI 测试 10 项通过。
 - 新增 `testHomeShowsWebPlanetIsland`：等 `planet.scene` 的 value 从 loading 变成
   ready；确认原生母舰入口仍在。
+- `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
+  localStorage 快照（不含 IP、SSID、令牌）。模拟器日志确认 seed 后 pets 数组含
+  `Mochi`、无设备时设备数组为空、Web metrics 的 `residentCount` 为 1。
+  原生猫目前用 Web 的 legacy `model` 字段占位，Web 的新 CatCoat 着色/几何未映射，
+  3D 里是默认猫外观；截图里开场机位未见猫，但数据已进入 Web。
 - 模拟器截图与 Playwright 对照；同一 Web 构建在 iOS Simulator 的 Safari 里也明暗偏低，
   并显示更少的高光/材质，说明这是 iOS Simulator WebKit（WebGL 8192 / 26 扩展）与桌面
   Playwright WebKit（16384 / 36 扩展）的能力差异，不是 WKWebView 配置特有。
+- 首次 ready 时采样到 Web metrics 的 `fps` 约 2（模拟器、加载刚结束的瞬间）；
+  尚未做稳定后 FPS/P95、内存采样，不能据此判断真机表现。
 
 ## 下一步（按优先级）
 
 1. **真机 WebKit 验收**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、FPS、P95、
    内存和发热；当前只测了模拟器。真机签名仍是外部阻塞。
-2. **状态桥**：把原生 `devices`、`cats`（以及后续鱼缸/设备）映射到 Web localStorage，
-   让 Web 3D 显示原生数据；反过来让 Web 的猫/设备点击能进入原生详情页。
+2. **状态桥（快照已接，双向未接）**：已把原生 `devices`、`cats` 快照映射到 Web
+   localStorage；仍缺 Web→原生点击/导航桥、原生六种毛色到 Web CatCoat 的映射和
+   设备在线/设置字段的完整映射。
 3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
    其他页面与 chunk，并记录可复现的构建命令。
 4. **生命周期与性能**：进入母舰/探针后暂停或保活 WebGL；避免每次返回首页都重新载入；
@@ -77,3 +85,8 @@ RootView（SwiftUI）
 - Swift 包测试保持通过。
 - UI/Web 改动要在模拟器截图记录，并明确标注“模拟器”或“真机”。
 - 真机与真实设备联调未通过前，不宣称达到目标图示画质或性能。
+
+## 记录
+
+- [第一切片：首页 3D 换 WKWebView](../verification/ios-native/2026-12-17-round18.md)
+- [原生账号/设备/猫快照注入](../verification/ios-native/2026-12-17-round19.md)

@@ -32,14 +32,19 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
 - `PlanetWebServer` 在 127.0.0.1 的随机端口上只读提供 App Bundle 里的 `WebPlanet/`；
   页面所需模块、`fetch` 和 localStorage 都有正常的 HTTP origin。它是进程内服务，
   不启动外部服务器。
-- 在 document start 写入演示账号和原生账号 id，让 Web 首页不需要再登录；
-  document end 注入 CSS 隐藏 Web 自己的顶/底导航和渐变，避免与原生浮层重复。
+- 在 document start 写入账号和当前原生设备/猫档案的快照（按账号 id 作用域），
+  Web 首页不需要再登录；document end 注入 CSS 隐藏 Web 自己的顶/底导航和渐变，
+  避免与原生浮层重复。快照不包含 IP、SSID、令牌或密码。
 - Web 页的 `data-state` 通过 WKWebView JavaScript 探测，映射到 loading/ready/error；
   loading 显示原生进度层，失败可点“重新载入”。页面内原有错误层仍在。
-- `WebPlanet/` 当前是从旧 Web 工作树的 `dist/` 复制的整包构建。尚未同步原生
-  `devices`/`cats` 到 Web 的 localStorage，也没有 Web→原生导航桥；Web 的初始默认设备
-  会被展示，原生侧新增的猫和设备暂时不会出现在 3D 页面。
+- `PlanetWebSeed` 写入 `pet-smart-app:account`、按账号作用域的 `devices-v3` 和 `pets`。
+  原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备；`CatProfile` 以 Web 轻量
+  `model` 字段映射，Web 端着色器目前忽略这个旧字段并使用默认猫外观（原生六种毛色
+  尚未映射到 Web 的新 CatCoat 几何/颜色系统）。Web→原生导航桥还没有。
+  seed 改变时 `HomeView` 通过 `.id(seed)` 重建 WebView，加载新快照。
 - 目前已在模拟器验证：`home` 3D 首屏 ready、原生探针/母舰入口可点、Web 3D 节点可达。
+  seed 后 Web localStorage 有 Mochi 的 pets 数组，Web metrics 的 `residentCount` 为 1；
+  未设备时 Web 不再显示旧默认饮水舱（初始画面因此变化）。
   桌面 Playwright WebKit 截图明亮；同一构建在 **iOS 模拟器 WebKit / Safari** 中都会更暗、
   高光/材质更少（iOS 17/18 WebKit 的 WebGL 能力低于桌面 27.2）。两者都是
   `WebKit WebGL`，但 iOS Simulator 的 `MAX_TEXTURE_SIZE` 是 8192、扩展数为 26，
@@ -120,10 +125,12 @@ Debug 构建的启动参数：
   AppModel 持久化和品牌字体加载测试；
   Metal 帧 uniform 布局测试；母舰进入控制页、缺少凭据说明和 DEBUG 控制预览
   （含本地示例监控照片抓拍和清单选择）的 UI 测试。
+- 路线 B 新增 `PlanetWebSeedTests` 3 项（账号/设备/猫映射和 seed 隐私边界）；
+  App 单元测试共 20 项。
 - 路线 B 已替换首页 3D：原生页面继续用 SwiftUI，3D 星球由 WKWebView 里的
   `WebPlanet` 渲染。模拟器首次 ready 约 6–10 秒；Loading/Error 有原生覆盖层。
-  当前 Web 3D 只显示旧 Web `home` 的 canvas，Web 自己的导航被 CSS 隐藏；原生设备和
-  猫咪数据尚未同步，Web→原生导航桥也尚未接入。完整路线和限制见
+  当前 Web 3D 只显示旧 Web `home` 的 canvas，Web 自己的导航被 CSS 隐藏；原生账号、
+  设备和猫咪快照会写入 Web localStorage，但 Web→原生导航桥尚未接入。完整路线和限制见
   [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)。
 - 路线 A 的 Metal 场景验证保留为历史：478 draw、约 187 万三角形、20,240 个草根，
   模拟器 4× MSAA 约 60 fps / P95 17.3 ms。该路径现在不再是首页；草叶阴影等实现仍在
