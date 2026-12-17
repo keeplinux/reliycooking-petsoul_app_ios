@@ -57,6 +57,7 @@ struct GLBPrimitive: Sendable {
 struct GLBDraw: Sendable {
     var primitiveIndex: Int
     var transform: simd_float4x4
+    var castsShadow: Bool = true
 }
 
 struct GLBModel: Sendable {
@@ -177,7 +178,7 @@ enum GLBLoader {
                     primitives.append(loaded)
                     primitiveByMesh[key] = resolvedIndex
                 }
-                draws.append(GLBDraw(primitiveIndex: resolvedIndex, transform: transform))
+                draws.append(GLBDraw(primitiveIndex: resolvedIndex, transform: transform, castsShadow: true))
             }
         }
 

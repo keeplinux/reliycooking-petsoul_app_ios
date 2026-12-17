@@ -43,7 +43,8 @@ enum PlanetSceneLoader {
 
         func add(
             model: GLBModel,
-            placements: [simd_float4x4]
+            placements: [simd_float4x4],
+            castsShadow: Bool
         ) {
             let offset = primitives.count
             primitives.append(contentsOf: model.primitives)
@@ -56,7 +57,8 @@ enum PlanetSceneLoader {
                     draws.append(
                         GLBDraw(
                             primitiveIndex: offset + draw.primitiveIndex,
-                            transform: placement * draw.transform
+                            transform: placement * draw.transform,
+                            castsShadow: castsShadow
                         )
                     )
                 }
@@ -91,7 +93,11 @@ enum PlanetSceneLoader {
                 placements = []
             }
             guard !placements.isEmpty else { continue }
-            add(model: model, placements: placements)
+            add(
+                model: model,
+                placements: placements,
+                castsShadow: spec.role != "ground" && spec.role != "water"
+            )
         }
 
         if let station = manifest.waterStationModel {
@@ -103,7 +109,7 @@ enum PlanetSceneLoader {
                         scale: $0.scale ?? 1
                     )
                 } ?? .identity
-                add(model: model, placements: [placement])
+                add(model: model, placements: [placement], castsShadow: true)
             }
         }
 

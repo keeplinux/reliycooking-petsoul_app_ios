@@ -8,11 +8,13 @@ import simd
 private struct PlanetFrameUniforms {
     var projection: simd_float4x4
     var view: simd_float4x4
+    var shadowViewProjection: simd_float4x4
     var cameraPosition: SIMD4<Float>
     var sunDirection: SIMD4<Float>
     var sunColor: SIMD4<Float>
     var skyColor: SIMD4<Float>
     var groundColor: SIMD4<Float>
+    var shadowInfo: SIMD4<Float>
 }
 
 private struct PlanetObjectUniforms {
@@ -48,6 +50,7 @@ private enum PlanetRendererError: LocalizedError {
     case missingMetalLibrary
     case missingShaderFunction(String)
     case missingTexture
+    case missingShadowTexture
     case failedToCreatePipeline
 
     var errorDescription: String? {
@@ -60,6 +63,8 @@ private enum PlanetRendererError: LocalizedError {
             "找不到 Metal 着色器 \(name)"
         case .missingTexture:
             "找不到星球材质纹理"
+        case .missingShadowTexture:
+            "无法创建阴影贴图"
         case .failedToCreatePipeline:
             "无法创建 Metal 渲染管线"
         }
@@ -86,13 +91,34 @@ final class PlanetRenderer {
     private let device: MTLDevice
     private let commandQueue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let shadowPipeline: MTLRenderPipelineState
     private let depthState: MTLDepthStencilState
     private let sampler: MTLSamplerState
+    private let shadowSampler: MTLSamplerState
+    private let shadowTexture: MTLTexture
     private let feltTexture: MTLTexture
     private let turfTexture: MTLTexture
     private let hasTurfTexture: Bool
     private let assetDirectory: URL
     private let logger = Logger(subsystem: "com.pawlink.silifield.dev", category: "PlanetRenderer")
+
+    private enum SunLight {
+        static let eye = SIMD3<Float>(-9, 4, 6)
+        static let direction = simd_normalize(eye)
+        static let viewProjection: simd_float4x4 = {
+            let view = simd_float4x4.lookAt(
+                eye: eye,
+                target: SIMD3<Float>(0, 0, 0),
+                up: SIMD3<Float>(0, 1, 0)
+            )
+            let projection = orthographicMatrix(
+                left: -4, right: 4, bottom: -4, top: 4, near: 0.1, far: 30
+            )
+            return projection * view
+        }()
+    }
+
+    private static let shadowMapSize = 2048
 
     private var scene: PlanetGPUScene?
     private var isLoading = false
@@ -121,6 +147,9 @@ final class PlanetRenderer {
         }
         guard let fragmentFunction = library.makeFunction(name: "planetFragment") else {
             throw PlanetRendererError.missingShaderFunction("planetFragment")
+        }
+        guard let shadowVertexFunction = library.makeFunction(name: "planetShadowVertex") else {
+            throw PlanetRendererError.missingShaderFunction("planetShadowVertex")
         }
 
         let vertexDescriptor = MTLVertexDescriptor()
@@ -153,6 +182,17 @@ final class PlanetRenderer {
             throw PlanetRendererError.failedToCreatePipeline
         }
 
+        let shadowPipelineDescriptor = MTLRenderPipelineDescriptor()
+        shadowPipelineDescriptor.vertexFunction = shadowVertexFunction
+        shadowPipelineDescriptor.vertexDescriptor = vertexDescriptor
+        shadowPipelineDescriptor.depthAttachmentPixelFormat = .depth32Float
+        shadowPipelineDescriptor.rasterSampleCount = 1
+        do {
+            shadowPipeline = try device.makeRenderPipelineState(descriptor: shadowPipelineDescriptor)
+        } catch {
+            throw PlanetRendererError.failedToCreatePipeline
+        }
+
         let depthDescriptor = MTLDepthStencilDescriptor()
         depthDescriptor.depthCompareFunction = .less
         depthDescriptor.isDepthWriteEnabled = true
@@ -172,6 +212,30 @@ final class PlanetRenderer {
             throw PlanetRendererError.failedToCreatePipeline
         }
         self.sampler = sampler
+
+        let shadowSamplerDescriptor = MTLSamplerDescriptor()
+        shadowSamplerDescriptor.minFilter = .linear
+        shadowSamplerDescriptor.magFilter = .linear
+        shadowSamplerDescriptor.mipFilter = .notMipmapped
+        shadowSamplerDescriptor.sAddressMode = .clampToEdge
+        shadowSamplerDescriptor.tAddressMode = .clampToEdge
+        guard let shadowSampler = device.makeSamplerState(descriptor: shadowSamplerDescriptor) else {
+            throw PlanetRendererError.failedToCreatePipeline
+        }
+        self.shadowSampler = shadowSampler
+
+        let shadowTextureDescriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .depth32Float,
+            width: Self.shadowMapSize,
+            height: Self.shadowMapSize,
+            mipmapped: false
+        )
+        shadowTextureDescriptor.usage = [.renderTarget, .shaderRead]
+        shadowTextureDescriptor.storageMode = .private
+        guard let shadowTexture = device.makeTexture(descriptor: shadowTextureDescriptor) else {
+            throw PlanetRendererError.missingShadowTexture
+        }
+        self.shadowTexture = shadowTexture
 
         let textureLoader = MTKTextureLoader(device: device)
         let textureOptions: [MTKTextureLoader.Option: Any] = [
@@ -218,8 +282,7 @@ final class PlanetRenderer {
         guard let scene,
               let drawable = view.currentDrawable,
               let descriptor = view.currentRenderPassDescriptor,
-              let commandBuffer = commandQueue.makeCommandBuffer(),
-              let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor)
+              let commandBuffer = commandQueue.makeCommandBuffer()
         else {
             return
         }
@@ -245,18 +308,57 @@ final class PlanetRenderer {
         var frame = PlanetFrameUniforms(
             projection: projection,
             view: camera.view,
+            shadowViewProjection: SunLight.viewProjection,
             cameraPosition: SIMD4<Float>(
                 camera.position.x,
                 camera.position.y,
                 camera.position.z,
                 1
             ),
-            sunDirection: SIMD4<Float>(simd_normalize(SIMD3<Float>(-9, 4, 6)), 0),
+            sunDirection: SIMD4<Float>(SunLight.direction, 0),
             sunColor: SIMD4<Float>(1.12, 0.93, 0.68, 1),
             skyColor: SIMD4<Float>(0.36, 0.44, 0.58, 1),
-            groundColor: SIMD4<Float>(0.22, 0.23, 0.16, 1)
+            groundColor: SIMD4<Float>(0.22, 0.23, 0.16, 1),
+            shadowInfo: SIMD4<Float>(
+                1.0 / Float(Self.shadowMapSize),
+                0.0009,
+                1,
+                0.015
+            )
         )
 
+        let rootMatrix = simd_float4x4(rootOrientation)
+        let shadowPassDescriptor = MTLRenderPassDescriptor()
+        shadowPassDescriptor.depthAttachment.texture = shadowTexture
+        shadowPassDescriptor.depthAttachment.loadAction = .clear
+        shadowPassDescriptor.depthAttachment.storeAction = .store
+        shadowPassDescriptor.depthAttachment.clearDepth = 1
+        if let shadowEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: shadowPassDescriptor) {
+            shadowEncoder.setRenderPipelineState(shadowPipeline)
+            shadowEncoder.setDepthStencilState(depthState)
+            shadowEncoder.setCullMode(.none)
+            shadowEncoder.setVertexBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 1)
+            for draw in scene.draws where draw.castsShadow && draw.primitiveIndex < scene.primitives.count {
+                let primitive = scene.primitives[draw.primitiveIndex]
+                var object = PlanetObjectUniforms(model: rootMatrix * draw.transform)
+                shadowEncoder.setVertexBuffer(primitive.vertexBuffer, offset: 0, index: 0)
+                shadowEncoder.setVertexBytes(&object, length: MemoryLayout<PlanetObjectUniforms>.stride, index: 2)
+                shadowEncoder.drawIndexedPrimitives(
+                    type: .triangle,
+                    indexCount: primitive.indexCount,
+                    indexType: .uint32,
+                    indexBuffer: primitive.indexBuffer,
+                    indexBufferOffset: 0
+                )
+            }
+            shadowEncoder.endEncoding()
+        } else {
+            frame.shadowInfo.z = 0
+        }
+
+        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else {
+            return
+        }
         encoder.setRenderPipelineState(pipeline)
         encoder.setDepthStencilState(depthState)
         encoder.setCullMode(.none)
@@ -264,9 +366,10 @@ final class PlanetRenderer {
         encoder.setFragmentBytes(&frame, length: MemoryLayout<PlanetFrameUniforms>.stride, index: 0)
         encoder.setFragmentTexture(feltTexture, index: 0)
         encoder.setFragmentTexture(turfTexture, index: 1)
+        encoder.setFragmentTexture(shadowTexture, index: 2)
         encoder.setFragmentSamplerState(sampler, index: 0)
+        encoder.setFragmentSamplerState(shadowSampler, index: 1)
 
-        let rootMatrix = simd_float4x4(rootOrientation)
         for draw in scene.draws where draw.primitiveIndex < scene.primitives.count {
             let primitive = scene.primitives[draw.primitiveIndex]
             var object = PlanetObjectUniforms(model: rootMatrix * draw.transform)
@@ -385,7 +488,11 @@ final class PlanetRenderer {
 
         let draws = loaded.draws.compactMap { draw -> GLBDraw? in
             guard let index = remap[draw.primitiveIndex] else { return nil }
-            return GLBDraw(primitiveIndex: index, transform: draw.transform)
+            return GLBDraw(
+                primitiveIndex: index,
+                transform: draw.transform,
+                castsShadow: draw.castsShadow
+            )
         }
         return PlanetGPUScene(
             primitives: primitives,

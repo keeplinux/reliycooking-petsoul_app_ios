@@ -130,3 +130,27 @@ func perspectiveMatrix(
         SIMD4<Float>(0, 0, zTranslate, 0)
     ))
 }
+
+func orthographicMatrix(
+    left: Float,
+    right: Float,
+    bottom: Float,
+    top: Float,
+    near: Float,
+    far: Float
+) -> simd_float4x4 {
+    let width = right - left
+    let height = top - bottom
+    let depth = near - far
+    return simd_float4x4(columns: (
+        SIMD4<Float>(2 / width, 0, 0, 0),
+        SIMD4<Float>(0, 2 / height, 0, 0),
+        SIMD4<Float>(0, 0, 1 / depth, 0),
+        SIMD4<Float>(
+            -(right + left) / width,
+            -(top + bottom) / height,
+            near / depth,
+            1
+        )
+    ))
+}

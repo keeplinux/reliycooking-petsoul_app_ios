@@ -34,5 +34,24 @@ struct PlanetRenderingTests {
             primitive.vertices.count.isMultiple(of: 12)
                 && primitive.indices.count.isMultiple(of: 3)
         })
+        #expect(scene.draws.contains { $0.castsShadow })
+    }
+
+    @Test("Shadow orthographic projection covers the configured light box")
+    func shadowProjectionDepthRange() {
+        let projection = orthographicMatrix(
+            left: -4,
+            right: 4,
+            bottom: -4,
+            top: 4,
+            near: 0.1,
+            far: 30
+        )
+        let nearClip = projection * SIMD4<Float>(0, 0, -0.1, 1)
+        let farClip = projection * SIMD4<Float>(0, 0, -30, 1)
+        #expect(abs(nearClip.w - 1) < 0.001)
+        #expect(abs(farClip.w - 1) < 0.001)
+        #expect(abs(nearClip.z) < 0.001)
+        #expect(abs(farClip.z - 1) < 0.001)
     }
 }

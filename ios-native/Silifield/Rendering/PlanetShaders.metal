@@ -11,11 +11,13 @@ struct PlanetVertex {
 struct FrameUniforms {
     float4x4 projection;
     float4x4 view;
+    float4x4 shadowViewProjection;
     float4 cameraPosition;
     float4 sunDirection;
     float4 sunColor;
     float4 skyColor;
     float4 groundColor;
+    float4 shadowInfo;
 };
 
 struct ObjectUniforms {
@@ -57,6 +59,14 @@ vertex PlanetVertexOut planetVertex(
     return out;
 }
 
+vertex float4 planetShadowVertex(
+    PlanetVertex in [[stage_in]],
+    constant FrameUniforms &frame [[buffer(1)]],
+    constant ObjectUniforms &object [[buffer(2)]]
+) {
+    return frame.shadowViewProjection * object.model * float4(in.position, 1.0);
+}
+
 static float3 tonemapACES(float3 color) {
     float3 a = color * (2.51 * color + 0.03);
     float3 b = color * (2.43 * color + 0.59) + 0.14;
@@ -69,12 +79,36 @@ fragment float4 planetFragment(
     constant MaterialUniforms &material [[buffer(1)]],
     texture2d<float> colorTexture [[texture(0)]],
     texture2d<float> turfTexture [[texture(1)]],
-    sampler colorSampler [[sampler(0)]]
+    depth2d<float> shadowMap [[texture(2)]],
+    sampler colorSampler [[sampler(0)]],
+    sampler shadowSampler [[sampler(1)]]
 ) {
     float3 normal = normalize(in.normal);
     float3 cameraPosition = frame.cameraPosition.xyz;
     float3 viewDirection = normalize(cameraPosition - in.worldPosition);
     float3 lightDirection = normalize(frame.sunDirection.xyz);
+    float shadowVisibility = 1.0;
+    if (frame.shadowInfo.z > 0.0) {
+        float3 shadowWorldPosition = in.worldPosition + normal * frame.shadowInfo.w;
+        float4 shadowPosition = frame.shadowViewProjection * float4(shadowWorldPosition, 1.0);
+        float3 shadowCoordinate = shadowPosition.xyz / shadowPosition.w;
+        float2 shadowUV = float2(
+            shadowCoordinate.x * 0.5 + 0.5,
+            0.5 - shadowCoordinate.y * 0.5
+        );
+        if (all(shadowUV >= 0.0) && all(shadowUV <= 1.0)
+            && shadowCoordinate.z >= 0.0 && shadowCoordinate.z <= 1.0) {
+            float sum = 0.0;
+            for (int y = -1; y <= 1; y++) {
+                for (int x = -1; x <= 1; x++) {
+                    float2 offset = float2(float(x), float(y)) * frame.shadowInfo.x;
+                    float depth = shadowMap.sample(shadowSampler, shadowUV + offset);
+                    sum += (shadowCoordinate.z - frame.shadowInfo.y <= depth) ? 1.0 : 0.0;
+                }
+            }
+            shadowVisibility = mix(1.0, sum / 9.0, frame.shadowInfo.z);
+        }
+    }
 
     float3 baseColor = in.color.rgb * material.baseColor.rgb;
     if (material.textureWeight > 0.0) {
@@ -96,12 +130,12 @@ fragment float4 planetFragment(
     float diffuseTerm = max(dot(normal, lightDirection), 0.0);
     float hemisphere = saturate(normal.y * 0.5 + 0.5);
     float3 ambient = mix(frame.groundColor.rgb, frame.skyColor.rgb, hemisphere);
-    float3 color = baseColor * (frame.sunColor.rgb * diffuseTerm + ambient);
+    float3 color = baseColor * (frame.sunColor.rgb * diffuseTerm * shadowVisibility + ambient);
 
     float3 halfVector = normalize(lightDirection + viewDirection);
     float specular = pow(max(dot(normal, halfVector), 0.0), 28.0);
     specular *= (1.0 - material.roughness) * 0.18;
-    color += frame.sunColor.rgb * specular;
+    color += frame.sunColor.rgb * specular * shadowVisibility;
 
     float rim = pow(1.0 - saturate(dot(normal, viewDirection)), 3.0);
     color += baseColor * rim * material.sheen * 0.12;
