@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import os
 
 enum PlanetWebLoadState: Equatable {
     case loading
@@ -234,6 +235,18 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private var probeTask: Task<Void, Never>?
         private var active = true
         private var pageIsReady = false
+        private var metricsTask: Task<Void, Never>?
+        private let metricsLogger = Logger(
+            subsystem: "com.pawlink.silifield.dev",
+            category: "PlanetWeb"
+        )
+        private let metricsEnabled: Bool = {
+            #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("-planet-metrics")
+            #else
+            false
+            #endif
+        }()
 
         func userContentController(
             _ userContentController: WKUserContentController,
@@ -292,6 +305,8 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private func startLoading(_ url: URL) {
             probeTask?.cancel()
             probeTask = nil
+            metricsTask?.cancel()
+            metricsTask = nil
             pageIsReady = false
             state?.wrappedValue = .loading
             var request = URLRequest(url: url)
@@ -368,6 +383,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                         self.pageIsReady = true
                         self.state?.wrappedValue = .ready
                         self.sendActiveState()
+                        self.startMetricsLoggingIfNeeded()
                         self.probeTask = nil
                         return
                     case "error":
@@ -386,6 +402,42 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                             return
                         }
                     }
+                }
+            }
+        }
+
+        private func startMetricsLoggingIfNeeded() {
+            guard metricsEnabled, metricsTask == nil else { return }
+            metricsTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled, let self, let webView = self.webView else {
+                        return
+                    }
+                    let script = """
+                    document.querySelector(
+                      'output[data-testid="planet-preview-metrics"]'
+                    )?.textContent ?? ''
+                    """
+                    let result = try? await webView.evaluateJavaScript(script)
+                    guard let text = result as? String,
+                          let data = text.data(using: .utf8),
+                          let metrics = try? JSONSerialization.jsonObject(with: data)
+                            as? [String: Any]
+                    else {
+                        continue
+                    }
+                    let fps = (metrics["fps"] as? NSNumber)?.intValue ?? -1
+                    let p95 = (metrics["frameP95Ms"] as? NSNumber)?.doubleValue ?? -1
+                    let calls = (metrics["calls"] as? NSNumber)?.intValue ?? -1
+                    let triangles = (metrics["triangles"] as? NSNumber)?.intValue ?? -1
+                    let geometries = (metrics["geometries"] as? NSNumber)?.intValue ?? -1
+                    let textures = (metrics["textures"] as? NSNumber)?.intValue ?? -1
+                    let loaded = (metrics["loadedBytes"] as? NSNumber)?.intValue ?? -1
+                    let residents = (metrics["residentCount"] as? NSNumber)?.intValue ?? -1
+                    self.metricsLogger.info(
+                        "Web 3D metrics fps=\(fps) p95=\(p95) calls=\(calls) triangles=\(triangles) geometries=\(geometries) textures=\(textures) loadedBytes=\(loaded) residents=\(residents) active=\(self.active)"
+                    )
                 }
             }
         }

@@ -61,6 +61,12 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
   高光/材质更少（iOS 17/18 WebKit 的 WebGL 能力低于桌面 27.2）。两者都是
   `WebKit WebGL`，但 iOS Simulator 的 `MAX_TEXTURE_SIZE` 是 8192、扩展数为 26，
   桌面 Playwright 是 16384 / 36。真机 iPhone 13 的 WebKit 画质和帧率尚未验证。
+- `testHomeWebPlanetAcceptsOrbitAndPinch` 验证 Web 3D ready 后左滑和双指放大仍保持
+  ready，原生母舰入口仍存在。
+- 模拟器稳态基线（iPhone 17 Simulator、`-planet-metrics`、Web 3D home）：
+  约 28 fps、P95 45–47 ms、232–250 calls、约 271 万三角形、132 geometries、
+  16 textures、loadedBytes 14,941,127（约 45 秒后连续采样）。
+  同期 host `ps` RSS 约 App 65–70 MiB、WebContent 110–134 MiB；未做长期泄漏趋势。
 - WKWebView 被 RootView 的深色首页 color scheme 影响过一次；现在孤岛
   `overrideUserInterfaceStyle = .light`，`prefers-color-scheme` 为 light。
 
@@ -123,6 +129,9 @@ Debug 构建的启动参数：
 - `-seed-demo-device`：写入一条 `UI-TEST-0001` 设备记录，只用于母舰界面测试。
 - `-lan-preview`：仅 DEBUG，且只配合 `-seed-demo-device`；用本地示例数据看局域网控制界面，
   不建立局域网连接，界面会持续标注“界面预览”。不能用于验收真实设备。
+- `-planet-metrics`：仅 DEBUG；Web 3D ready 后每 2 秒通过 `os.Logger` 记录
+  fps、P95、calls、triangles、geometries、textures、loadedBytes、residents 和 active，
+  便于采集路线 B 的 Web 3D 性能；不写入用户数据。
 
 ## 当前阶段
 

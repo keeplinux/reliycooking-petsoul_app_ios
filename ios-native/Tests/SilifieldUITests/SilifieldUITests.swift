@@ -98,6 +98,26 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertEqual(scene.value as? String, "ready")
     }
 
+    func testHomeWebPlanetAcceptsOrbitAndPinch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-account", "-demo-account"]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+
+        scene.swipeLeft()
+        XCTAssertEqual(scene.value as? String, "ready")
+        scene.pinch(withScale: 1.2, velocity: 1.0)
+        XCTAssertEqual(scene.value as? String, "ready")
+        XCTAssertTrue(app.buttons["home.mothership"].exists)
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

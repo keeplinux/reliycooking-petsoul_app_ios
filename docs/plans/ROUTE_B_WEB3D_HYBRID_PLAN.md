@@ -52,7 +52,7 @@ RootView（SwiftUI）
 
 ## 已完成
 
-- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 12 项通过。
+- 路线 A 的原生页面、测试和数据保留；首页改为 Web 3D 后 App 单元 21 项、UI 测试 13 项通过。
 - 新增 `testHomeShowsWebPlanetIsland`：等 `planet.scene` 的 value 从 loading 变成
   ready；确认原生母舰入口仍在。
 - `PlanetWebSeed`：把当前原生账号、设备记录和猫档案写成按账号作用域的 Web
@@ -78,7 +78,10 @@ RootView（SwiftUI）
   Playwright 验证暂停后 `simulationTime` 基本不前进（约 0.1s 的在途帧），恢复后继续。
   页面 ready 前只记录 active，待 ready 后再发事件，避免加载时阻塞原生导航。
 - 首次 ready 时采样到 Web metrics 的 `fps` 约 2（模拟器、加载刚结束的瞬间）；
-  尚未做稳定后 FPS/P95、内存采样，不能据此判断真机表现。
+  `-planet-metrics` 在约 45 秒后的稳态采样为 28 fps、P95 45–47 ms、232–250 calls、
+  约 271 万三角形、132 geometries、16 textures、loadedBytes 14,941,127。
+  host `ps` RSS 约 App 65–70 MiB、WebContent 110–134 MiB。以上为 iPhone 17
+  Simulator 数据，不是真机；没有做长期泄漏趋势。
 
 ## 下一步（按优先级）
 
@@ -89,8 +92,9 @@ RootView（SwiftUI）
    设备在线/设置字段的完整映射，以及猫点击路径的端到端 UI 覆盖。
 3. **缩小 Web 包**：把 `WebPlanet/` 换成只含 3D home 的专用入口，避免带旧 App 的
    其他页面与 chunk，并记录可复现的构建命令。
-4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；仍需测 WebView 内存、
-   多开风险、稳定 FPS/P95；给 loading 超时和重试补 UI 测试，并确认切后台/前台行为。
+4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
+   已采样（28 fps、P95 45–47 ms、RSS 约 180 MiB）。仍需测真机、多开风险、长期内存趋势；
+   给 loading 超时和重试补 UI 测试，并确认切后台/前台行为。
 5. **清理路线 A 遗留**：决定是否移除首页遗留的 Metal 渲染资源、保留哪些测试；
    在清理前不要让两条 3D 路径互相混淆。
 
@@ -109,3 +113,4 @@ RootView（SwiftUI）
 - [可复现 WebPlanet 构建](../verification/ios-native/2026-12-17-round20.md)
 - [Web 3D 点击回到原生页面](../verification/ios-native/2026-12-17-round21.md)
 - [返回保留与隐藏时暂停](../verification/ios-native/2026-12-17-round22.md)
+- [Web 3D 性能基线与手势验证](../verification/ios-native/2026-12-17-round23.md)
