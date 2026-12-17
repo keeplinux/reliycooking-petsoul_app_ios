@@ -24,7 +24,8 @@ struct RootView: View {
         switch app.path.last {
         case .none, .some(.scan):
             return .dark
-        case .some(.mothership), .some(.probe), .some(.provision), .some(.deviceControl):
+        case .some(.mothership), .some(.probe), .some(.provision), .some(.deviceControl),
+             .some(.catStudio):
             return .light
         }
     }
@@ -57,6 +58,8 @@ struct RootView: View {
             }
         case .deviceControl(let sn):
             WaterControlRouteView(sn: sn)
+        case .catStudio(let catID):
+            CatStudioView(catID: catID)
         }
     }
 }

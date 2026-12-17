@@ -89,26 +89,72 @@ struct MothershipView: View {
             HStack {
                 SectionLabel(title: "猫咪伙伴", systemImage: "cat.fill")
                 Spacer()
-                Text("0")
+                Text("\(app.cats.count)")
                     .font(SilifieldTypography.caption(12, weight: .semibold))
                     .foregroundStyle(SilifieldPalette.inkMuted)
+                    .accessibilityIdentifier("mothership.pets.count")
+                Button {
+                    Haptics.selection()
+                    app.showCatStudio()
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(SilifieldPalette.ink)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Circle()
+                                .fill(Color.white.opacity(0.55))
+                                .overlay {
+                                    Circle()
+                                        .strokeBorder(SilifieldPalette.hairline, lineWidth: 1)
+                                }
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("迎接新伙伴")
+                .accessibilityIdentifier("mothership.pets.add")
             }
 
-            InsetCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(systemName: "cat")
-                        .font(.system(size: 28, weight: .medium))
-                        .foregroundStyle(SilifieldPalette.gold)
-                    Text("星球上还没有猫咪")
-                        .font(SilifieldTypography.body(15, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.ink)
-                    Text("接下来可以在原生毛色工坊里捏出第一只猫，它会从母舰出发，住进你的星球。")
-                        .font(SilifieldTypography.body(13))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                        .lineSpacing(3)
+            if app.cats.isEmpty {
+                InsetCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Image(systemName: "cat")
+                            .font(.system(size: 28, weight: .medium))
+                            .foregroundStyle(SilifieldPalette.gold)
+                        Text("还没有猫咪伙伴")
+                            .font(SilifieldTypography.body(15, weight: .semibold))
+                            .foregroundStyle(SilifieldPalette.ink)
+                        Text("给新伙伴取个名字，挑一款毛色。它会保存在这台手机的猫咪档案里。")
+                            .font(SilifieldTypography.body(13))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                            .lineSpacing(3)
+                        Button {
+                            Haptics.selection()
+                            app.showCatStudio()
+                        } label: {
+                            Label("迎接第一只猫", systemImage: "plus")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityIdentifier("mothership.pets.emptyAdd")
+                    }
+                }
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(app.cats) { profile in
+                        CatCompanionCard(profile: profile) {
+                            app.showCatStudio(profile.id)
+                        }
+                    }
+                    Button {
+                        Haptics.selection()
+                        app.showCatStudio()
+                    } label: {
+                        Label("迎接新伙伴", systemImage: "plus")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("mothership.pets.addBottom")
                 }
             }
-            .accessibilityIdentifier("mothership.pets.empty")
         }
     }
 
@@ -218,6 +264,37 @@ struct MothershipView: View {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
         return "\(version) (\(build))"
+    }
+}
+
+private struct CatCompanionCard: View {
+    let profile: CatProfile
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            InsetCard {
+                HStack(spacing: 12) {
+                    CatAvatarTile(coat: profile.coat, size: 56)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(profile.name)
+                            .font(SilifieldTypography.title(17))
+                            .foregroundStyle(SilifieldPalette.ink)
+                            .lineLimit(1)
+                        Text("\(profile.coat.displayName) · \(profile.gender.displayName)")
+                            .font(SilifieldTypography.caption(11, weight: .medium))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(profile.name)，\(profile.coat.displayName)，\(profile.gender.displayName)")
+        .accessibilityIdentifier("mothership.cat.\(profile.id)")
     }
 }
 

@@ -9,10 +9,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var account: Account?
     @Published var path: [AppRoute] = []
     @Published private(set) var devices: [DeviceRecord] = []
+    @Published private(set) var cats: [CatProfile] = []
     @Published private(set) var pendingProvisioningPayload: QrPayload?
 
     private let defaults: UserDefaults
     private var registry: DeviceRegistry
+    private var catRegistry: CatRegistry
     private let credentialStore: any DeviceCredentialStore
     private static let accountKey = "silifield.native.account.v1"
 
@@ -23,14 +25,17 @@ final class AppModel: ObservableObject {
         self.defaults = defaults
         self.credentialStore = credentialStore
         var registry = DeviceRegistry(defaults: defaults)
+        var catRegistry = CatRegistry(defaults: defaults)
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-reset-account") {
             defaults.removeObject(forKey: Self.accountKey)
             registry.removeAll()
+            catRegistry.removeAll()
         }
         #endif
         self.registry = registry
+        self.catRegistry = catRegistry
 
         #if DEBUG
         if arguments.contains("-demo-account") {
@@ -62,6 +67,7 @@ final class AppModel: ObservableObject {
         }
         #endif
         devices = loadedDevices
+        cats = account.map { catRegistry.cats(for: $0.id) } ?? []
 
         #if DEBUG
         if let route = Self.debugInitialRoute() {
@@ -77,6 +83,7 @@ final class AppModel: ObservableObject {
             defaults.set(data, forKey: Self.accountKey)
         }
         devices = registry.devices(for: demo.id)
+        cats = catRegistry.cats(for: demo.id)
         path.removeAll()
         pendingProvisioningPayload = nil
     }
@@ -86,6 +93,7 @@ final class AppModel: ObservableObject {
         account = nil
         path.removeAll()
         devices = []
+        cats = []
         pendingProvisioningPayload = nil
     }
 
@@ -101,8 +109,64 @@ final class AppModel: ObservableObject {
         path.append(.scan)
     }
 
+    func showCatStudio(_ catID: String? = nil) {
+        path.append(.catStudio(catID))
+    }
+
     func device(forSN sn: String) -> DeviceRecord? {
         devices.first { $0.sn == sn }
+    }
+
+    func cat(forID id: String) -> CatProfile? {
+        cats.first { $0.id == id }
+    }
+
+    @discardableResult
+    func addCat(name: String, gender: CatGender, coat: CatCoat) -> CatProfile? {
+        guard let account,
+              let normalized = CatProfile.normalizedName(name)
+        else {
+            return nil
+        }
+        let profile = CatProfile(
+            name: normalized,
+            gender: gender,
+            coat: coat
+        )
+        catRegistry.upsert(profile, for: account.id)
+        cats = catRegistry.cats(for: account.id)
+        return profile
+    }
+
+    @discardableResult
+    func updateCat(
+        id: String,
+        name: String,
+        gender: CatGender,
+        coat: CatCoat
+    ) -> CatProfile? {
+        guard let account,
+              let current = cats.first(where: { $0.id == id }),
+              let normalized = CatProfile.normalizedName(name)
+        else {
+            return nil
+        }
+        let profile = CatProfile(
+            id: current.id,
+            name: normalized,
+            gender: gender,
+            coat: coat,
+            adoptedAt: current.adoptedAt
+        )
+        catRegistry.upsert(profile, for: account.id)
+        cats = catRegistry.cats(for: account.id)
+        return profile
+    }
+
+    func removeCat(id: String) {
+        guard let account else { return }
+        catRegistry.remove(id: id, for: account.id)
+        cats = catRegistry.cats(for: account.id)
     }
 
     func beginProvisioning(payload: QrPayload) {

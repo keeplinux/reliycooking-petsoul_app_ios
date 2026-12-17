@@ -6,4 +6,5 @@ enum AppRoute: Hashable, Sendable {
     case scan
     case provision
     case deviceControl(String)
+    case catStudio(String?)
 }

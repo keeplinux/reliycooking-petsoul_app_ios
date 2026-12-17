@@ -132,4 +132,58 @@ final class SilifieldUITests: XCTestCase {
         wait(for: [redSelected], timeout: 5)
     }
 
+    func testCatStudioCreatesAndPersistsCompanion() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        let add = app.buttons["mothership.pets.emptyAdd"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        XCTAssertTrue(app.navigationBars["迎接新伙伴"].waitForExistence(timeout: 5))
+
+        let nameField = app.textFields["catStudio.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Mochi")
+
+        let tuxedo = app.buttons["catStudio.coat.tuxedo"]
+        XCTAssertTrue(tuxedo.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !tuxedo.isHittable {
+            app.swipeUp()
+        }
+        tuxedo.tap()
+        XCTAssertEqual(app.staticTexts["catStudio.preview.name"].label, "Mochi")
+        XCTAssertEqual(tuxedo.value as? String, "已选中")
+
+        let save = app.buttons["catStudio.save"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+
+        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 5))
+        let count = app.staticTexts["mothership.pets.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertEqual(count.label, "1")
+        let companion = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@", "Mochi")
+        ).firstMatch
+        XCTAssertTrue(companion.waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launchArguments = ["-demo-account", "-start-route", "mothership"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["mothership.pets.count"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["mothership.pets.count"].label, "1")
+        XCTAssertTrue(
+            app.buttons.matching(
+                NSPredicate(format: "label CONTAINS %@", "Mochi")
+            ).firstMatch.waitForExistence(timeout: 5)
+        )
+    }
+
 }

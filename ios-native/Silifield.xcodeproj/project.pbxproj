@@ -7,15 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1339E5A5D5F6539DC2FCEB9C /* CatStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD879C2437C21999B130353 /* CatStudioView.swift */; };
 		16E7ACE02E24EE7052FA541C /* MothershipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A1881ABD5FE77F731C328 /* MothershipView.swift */; };
 		1FA4A3B3BE2FE69C8D185ECB /* GLBLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5045FB95318EA473E016F2 /* GLBLoader.swift */; };
 		22B867A18364DE14D9078169 /* WaterControlPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93363B6E97512A7D1F68D940 /* WaterControlPreview.swift */; };
 		28ECE96BD2BB2D9DB0B4C0DC /* WaterControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03458D42AB99365F4D8424BD /* WaterControlView.swift */; };
 		2B3F9EE8555FCB48DC2C1820 /* SilifieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */; };
+		2FBB59F3C10D53123CA5D6F0 /* CatAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF8B1BAB7DA41C2AE7803E3 /* CatAvatarView.swift */; };
 		33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */; };
 		36EEDBE36C28B5C125AFB043 /* PlanetSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6082AB62115281316D74C1C /* PlanetSceneView.swift */; };
 		37F216A37E96523A69FA96A8 /* DeviceLAN in Frameworks */ = {isa = PBXBuildFile; productRef = A9B965EDA3A8B45694BA8B3B /* DeviceLAN */; };
 		3962601247231F1A964B5647 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5662A7D28BE5833E5F44DE6F /* AppModel.swift */; };
+		4637CB82EDA42327387D2E37 /* CatModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED03B68BEFD35F672D653BCB /* CatModelTests.swift */; };
 		4A5C1BCC4A9EAE21ABAFB5A2 /* QRDataScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00464B80201803142594113 /* QRDataScannerView.swift */; };
 		4A692654EB281E86CE1886BE /* PlanetAssets in Resources */ = {isa = PBXBuildFile; fileRef = D487F36A85B7241769FDE6BF /* PlanetAssets */; };
 		4B96BCD88493CCE4A78F3CB2 /* ProvisioningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41632815F6C946DC937CD856 /* ProvisioningView.swift */; };
@@ -77,10 +80,12 @@
 		07CC1E327153A4A5ED3AFAE2 /* SilifieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilifieldApp.swift; sourceTree = "<group>"; };
 		221B85F28F8B8054A78C921F /* PlanetManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetManifest.swift; sourceTree = "<group>"; };
 		2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetRenderingTests.swift; sourceTree = "<group>"; };
+		2FD879C2437C21999B130353 /* CatStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatStudioView.swift; sourceTree = "<group>"; };
 		365F2EB02C778800E0257403 /* LICENSE-huiwen-mincho.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-huiwen-mincho.txt"; sourceTree = "<group>"; };
 		3A7692B1BA6EDCF44EA07708 /* PlanetRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetRenderer.swift; sourceTree = "<group>"; };
 		3C5045FB95318EA473E016F2 /* GLBLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLBLoader.swift; sourceTree = "<group>"; };
 		3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoderTests.swift; sourceTree = "<group>"; };
+		3EF8B1BAB7DA41C2AE7803E3 /* CatAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatAvatarView.swift; sourceTree = "<group>"; };
 		3FF9D6E26FE346F026B41CE6 /* PlanetSceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetSceneLoader.swift; sourceTree = "<group>"; };
 		4156B4DDC8A370F8874F3D49 /* QRImageDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageDecoder.swift; sourceTree = "<group>"; };
 		41632815F6C946DC937CD856 /* ProvisioningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvisioningView.swift; sourceTree = "<group>"; };
@@ -117,6 +122,7 @@
 		E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceProduct+Style.swift"; sourceTree = "<group>"; };
 		E173111DEBAEE3E9EEAFB276 /* WaterOTAKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterOTAKeyTests.swift; sourceTree = "<group>"; };
 		EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
+		ED03B68BEFD35F672D653BCB /* CatModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatModelTests.swift; sourceTree = "<group>"; };
 		ED7FF6C296ED3C0113051D6C /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
 		FB127900FF96408CE86E6257 /* Silifield.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Silifield.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -160,6 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				691937BEDDFA15F947DCB34E /* AppModelTests.swift */,
+				ED03B68BEFD35F672D653BCB /* CatModelTests.swift */,
 				4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */,
 				2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */,
 				3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */,
@@ -197,6 +204,7 @@
 		5E5266C0E16901F0B10C71EB /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9CFA4158A9CD29AF07024E94 /* CatStudio */,
 				84EE6103CDA6606B322145F6 /* Home */,
 				52FA65EF53E5056EFFA7AA4F /* Mothership */,
 				F7D257F29A46661EE9C81181 /* Probe */,
@@ -295,6 +303,15 @@
 				8610AEE8999FB5DBC8C6038E /* SilifieldDesign.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		9CFA4158A9CD29AF07024E94 /* CatStudio */ = {
+			isa = PBXGroup;
+			children = (
+				3EF8B1BAB7DA41C2AE7803E3 /* CatAvatarView.swift */,
+				2FD879C2437C21999B130353 /* CatStudioView.swift */,
+			);
+			path = CatStudio;
 			sourceTree = "<group>";
 		};
 		A276B620410DF5BA9217533F /* Provisioning */ = {
@@ -526,6 +543,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7217F23B27D2E7C865BDCEB3 /* AppModelTests.swift in Sources */,
+				4637CB82EDA42327387D2E37 /* CatModelTests.swift in Sources */,
 				EF8CF4334A4A615501A33A17 /* DeviceCredentialStoreTests.swift in Sources */,
 				33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */,
 				67D529C21BC849CEA8E0F3AD /* QRImageDecoderTests.swift in Sources */,
@@ -547,6 +565,8 @@
 			files = (
 				3962601247231F1A964B5647 /* AppModel.swift in Sources */,
 				DEC91391F76F61D3C143B9E7 /* AppRoute.swift in Sources */,
+				2FBB59F3C10D53123CA5D6F0 /* CatAvatarView.swift in Sources */,
+				1339E5A5D5F6539DC2FCEB9C /* CatStudioView.swift in Sources */,
 				8B2958EBC5C478EBD24DA91F /* Color+Hex.swift in Sources */,
 				EC1307E3FF7D8FD69C291C74 /* CoreBluetoothTransport.swift in Sources */,
 				CD3E38856429575320ACCCB5 /* DeviceProduct+Style.swift in Sources */,
