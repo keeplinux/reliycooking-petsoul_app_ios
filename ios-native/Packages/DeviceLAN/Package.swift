@@ -18,6 +18,9 @@ let package = Package(
             name: "DeviceLAN",
             dependencies: [
                 .product(name: "DeviceProtocol", package: "DeviceProtocol"),
+            ],
+            resources: [
+                .copy("Resources/ota-public.hex"),
             ]
         ),
         .testTarget(

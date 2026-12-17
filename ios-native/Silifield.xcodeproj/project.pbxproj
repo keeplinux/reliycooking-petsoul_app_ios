@@ -31,6 +31,7 @@
 		727A6657E15B4863A57CD612 /* LICENSE-huiwen-mincho.txt in Resources */ = {isa = PBXBuildFile; fileRef = 365F2EB02C778800E0257403 /* LICENSE-huiwen-mincho.txt */; };
 		7B5717950224D45EB807190B /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7FF6C296ED3C0113051D6C /* ScanModel.swift */; };
 		7F831AF88DBA1FAA4507A93E /* DeviceProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = 49319E5541FAD96B8BE442F5 /* DeviceProtocol */; };
+		807C87F8F37770E625468845 /* WaterOTAKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E173111DEBAEE3E9EEAFB276 /* WaterOTAKeyTests.swift */; };
 		857D21348CADADEBCE651B2A /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = 5C2E3CA9DBDCFD5C4A68A3A7 /* DeviceLink */; };
 		8820B752D3B95EF9A3FF4656 /* SilifieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = B2C4249F3AC30BCB837D50A5 /* SilifieldCore */; };
 		8A4965D80EE16A752D85B743 /* DeviceLink in Frameworks */ = {isa = PBXBuildFile; productRef = C92D2F2695399E1E29C0CE48 /* DeviceLink */; };
@@ -112,6 +113,7 @@
 		D487F36A85B7241769FDE6BF /* PlanetAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlanetAssets; path = "../public/planet-preview"; sourceTree = SOURCE_ROOT; };
 		D9DFC35D0A6DD2DF79CC2D25 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E121356B4A3906E2A5C33EE7 /* DeviceProduct+Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceProduct+Style.swift"; sourceTree = "<group>"; };
+		E173111DEBAEE3E9EEAFB276 /* WaterOTAKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterOTAKeyTests.swift; sourceTree = "<group>"; };
 		EACF3E2D6B5FF13D5B8C5BD8 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		ED7FF6C296ED3C0113051D6C /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
 		FB127900FF96408CE86E6257 /* Silifield.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Silifield.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -158,6 +160,7 @@
 				4250E03AFFE9D1678C91C6E6 /* DeviceCredentialStoreTests.swift */,
 				2924373EA0EB4D13F7AC6621 /* PlanetRenderingTests.swift */,
 				3DE6FA72ADCFE2642AA8F3CA /* QRImageDecoderTests.swift */,
+				E173111DEBAEE3E9EEAFB276 /* WaterOTAKeyTests.swift */,
 				E3F69643B76A84D289DDB6EE /* Fixtures */,
 			);
 			path = SilifieldTests;
@@ -523,6 +526,7 @@
 				EF8CF4334A4A615501A33A17 /* DeviceCredentialStoreTests.swift in Sources */,
 				33E6BA1E7AA5B7C8EC5CE6F7 /* PlanetRenderingTests.swift in Sources */,
 				67D529C21BC849CEA8E0F3AD /* QRImageDecoderTests.swift in Sources */,
+				807C87F8F37770E625468845 /* WaterOTAKeyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

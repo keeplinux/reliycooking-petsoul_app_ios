@@ -18,6 +18,7 @@ public struct WaterLANState: Equatable, Sendable {
     public let exchange: String?
     public let simulated: Bool?
     public let board: String?
+    public let ota: WaterLANOTAStatus?
 
     public init(
         uptime: Int,
@@ -33,7 +34,8 @@ public struct WaterLANState: Equatable, Sendable {
         wifi: String? = nil,
         exchange: String? = nil,
         simulated: Bool? = nil,
-        board: String? = nil
+        board: String? = nil,
+        ota: WaterLANOTAStatus? = nil
     ) {
         self.uptime = uptime
         self.tankLow = tankLow
@@ -49,6 +51,7 @@ public struct WaterLANState: Equatable, Sendable {
         self.exchange = exchange
         self.simulated = simulated
         self.board = board
+        self.ota = ota
     }
 
     init?(_ wire: WireState) {
@@ -67,7 +70,45 @@ public struct WaterLANState: Equatable, Sendable {
         exchange = wire.exchange
         simulated = wire.simulated
         board = wire.board
+        if let ota = wire.ota,
+           let board = ota.board,
+           board == "water-s3-16-v1",
+           let build = ota.build,
+           (1...2_147_483_647).contains(build),
+           let ready = ota.ready,
+           let confirmed = ota.confirmed
+        {
+            self.ota = WaterLANOTAStatus(
+                board: board,
+                build: build,
+                ready: ready,
+                confirmed: confirmed
+            )
+        } else {
+            ota = nil
+        }
     }
+}
+
+public struct WaterLANOTAStatus: Equatable, Sendable {
+    public let board: String
+    public let build: Int
+    public let ready: Bool
+    public let confirmed: Bool
+
+    public init(board: String, build: Int, ready: Bool, confirmed: Bool) {
+        self.board = board
+        self.build = build
+        self.ready = ready
+        self.confirmed = confirmed
+    }
+}
+
+struct WireOTA: Decodable {
+    let board: String?
+    let build: Int?
+    let ready: Bool?
+    let confirmed: Bool?
 }
 
 struct WireState: Decodable {
@@ -85,6 +126,7 @@ struct WireState: Decodable {
     let exchange: String?
     let simulated: Bool?
     let board: String?
+    let ota: WireOTA?
 }
 
 struct WireMessage: Decodable {

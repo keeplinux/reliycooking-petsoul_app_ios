@@ -181,4 +181,52 @@ struct WaterLANWireTests {
             )
         }
     }
+
+    @Test("Valid OTA capability is kept and invalid capability fields are dropped")
+    func otaCapability() throws {
+        var stateObject = stateObject()
+        stateObject["ota"] = [
+            "board": "water-s3-16-v1",
+            "build": 17,
+            "ready": true,
+            "confirmed": false,
+        ]
+        let response = try sealedResponse(["v": 1, "ack": requestId, "state": stateObject])
+        let state = try WaterLANWire.state(
+            from: response,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+        #expect(
+            state.ota == WaterLANOTAStatus(
+                board: "water-s3-16-v1",
+                build: 17,
+                ready: true,
+                confirmed: false
+            )
+        )
+
+        stateObject["ota"] = [
+            "board": "water-s3-16-v1",
+            "build": 0,
+            "ready": true,
+            "confirmed": false,
+        ]
+        let invalidBuild = try sealedResponse([
+            "v": 1,
+            "ack": requestId,
+            "state": stateObject,
+        ])
+        let stateWithInvalidOta = try WaterLANWire.state(
+            from: invalidBuild,
+            token: token,
+            sn: sn,
+            challenge: challenge,
+            requestId: requestId
+        )
+        #expect(stateWithInvalidOta.ota == nil)
+        #expect(stateWithInvalidOta.uptime == 42)
+    }
 }
