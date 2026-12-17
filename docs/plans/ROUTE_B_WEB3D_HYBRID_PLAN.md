@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 第二切片完成：首页 3D 已切到 WKWebView，原生账号/设备/猫快照已写入 Web |
+| 状态 | 第三切片完成：首页 3D 已切到 WKWebView，快照桥已接，WebPlanet 可由本工作树源码重建 |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -42,8 +42,10 @@ RootView（SwiftUI）
   header/nav/渐变。原生 HomeView 的浮层保持不变。
 - Web 首页的 `[data-testid="planet-preview"]` 的 `data-state` 被轮询，
   `ready` 后更新原生状态；`error`/超时显示原生错误层和重新载入按钮。
-- `WebPlanet/` 当前来自旧 Web 工作树的 `dist/`（32 MiB，包含旧 React 整包构建）。
-  这是过渡资源：目前只展示 home 的 canvas，Web 的其他 page 没有导航入口。
+- `WebPlanet/` 由 `scripts/native/build-web-island.sh` 从本工作树 Web 源码重建：
+  `npm ci`（如缺）→ `tsc -b` → Vite build 到 `.build/web-island-build` → rsync 到
+  `ios-native/WebPlanet`。仍是包含旧 React 整包页面代码的过渡资源；目前只展示 home
+  的 canvas，Web 的其他 page 没有导航入口。
 - `scripts/native/verify-hybrid-island.sh` 检查路线 B 的边界：只有
   `Features/Home/PlanetSceneView.swift` 可以引用 WebKit，Web 文件必须在
   `WebPlanet/`，不得链接 Capacitor/Cordova。`build-simulator.sh` 已改用它。
@@ -61,6 +63,8 @@ RootView（SwiftUI）
 - 模拟器截图与 Playwright 对照；同一 Web 构建在 iOS Simulator 的 Safari 里也明暗偏低，
   并显示更少的高光/材质，说明这是 iOS Simulator WebKit（WebGL 8192 / 26 扩展）与桌面
   Playwright WebKit（16384 / 36 扩展）的能力差异，不是 WKWebView 配置特有。
+- 已补 `scripts/native/build-web-island.sh` 并从本工作树源码重建 `WebPlanet/`；
+  重建后 `testHomeShowsWebPlanetIsland` 通过。
 - 首次 ready 时采样到 Web metrics 的 `fps` 约 2（模拟器、加载刚结束的瞬间）；
   尚未做稳定后 FPS/P95、内存采样，不能据此判断真机表现。
 
@@ -90,3 +94,4 @@ RootView（SwiftUI）
 
 - [第一切片：首页 3D 换 WKWebView](../verification/ios-native/2026-12-17-round18.md)
 - [原生账号/设备/猫快照注入](../verification/ios-native/2026-12-17-round19.md)
+- [可复现 WebPlanet 构建](../verification/ios-native/2026-12-17-round20.md)
