@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 状态 | 进行中 |
+| 状态 | 本轮真机验收完成，待用户决定合并 |
 | 集成分支 | swiftui-app（用户 2026-12-18 指定本分支独立作业，不并入 codex/unified-capacitor） |
 | 起始提交 | 895baf9af2e3582f4f2642336018e3a87f5e30fc |
 | 工作分支 | `swiftui-app` |
@@ -51,12 +51,12 @@ AGENTS.md、docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md、docs/verification/ios-nati
 
 ## 验收标准
 
-- [ ] 6 种原生预设毛色在星球上按对应品种花纹与毛发渲染，不再是纯色贴片
-- [ ] 设备快照映射真实在线状态与设置字段，不写死 online=true
-- [ ] 猫点击从 Web 孤岛回到原生档案页有端到端 UI 测试覆盖并通过
-- [ ] WebPlanet 不再携带孤岛用不到的字体、猫模板等资源，包体有实测对比
-- [ ] 路线 A Metal 代码与测试已删除，模拟器与真机构建通过
-- [ ] iPhone 13 真机完成安装、启动、画面截图、触控旋转缩放、首屏时间、FPS/P95、内存与长时间运行记录
+- [x] 6 种原生预设毛色在星球上按对应品种花纹与毛发渲染，不再是纯色贴片（round31 模拟器与桌面 WebKit 截图；真机采样 `routineCoatApplied` 为 true，但真机截图时刻猫不在画面内）
+- [x] 设备快照映射真实在线状态与设置字段，不写死 online=true（`PlanetWebSeedTests` 覆盖）
+- [x] 猫点击从 Web 孤岛回到原生档案页有端到端 UI 测试覆盖并通过（round32 真机通过）
+- [x] WebPlanet 不再携带孤岛用不到的字体、猫模板等资源，包体有实测对比
+- [x] 路线 A Metal 代码与测试已删除，模拟器与真机构建通过
+- [x] iPhone 13 真机完成安装、启动、画面截图、触控旋转缩放、首屏时间、FPS/P95、内存与长时间运行记录（内存只测到 App 进程，WebContent/GPU 进程未测，见 round32）
 
 ## 验收命令
 
@@ -103,9 +103,23 @@ AGENTS.md、docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md、docs/verification/ios-nati
   - 四个 Swift 包 `swift test`：退出码均为 0。
   - 画面证据：`docs/verification/ios-native/2026-12-18-sim-cat-preset.png`、
     `2026-12-18-web-cat-full.png`、`2026-12-18-web-cat-tuxedo.png`。
+- 本轮真机验收（2026-12-18，round32，详见 `docs/verification/ios-native/2026-12-18-round32.md`）：
+  - 账号与签名：Xcode 登录账号 8617394620539，唯一团队是 Personal Team `4C6Q94KQJN`；
+    通用目标在免费个人团队下无法注册设备，必须指定设备目标。
+  - 构建与安装：`build-web-island.sh`、`build-device.sh`、`install-device.sh` 退出码均为 0。
+  - 真机 UI 用例：16 项执行、0 失败（237.96 秒）。猫点击用例按用户决定“只改探针并重验”通过。
+  - 指标（当前构建）：95 秒基线 FPS 中位 22、P95 中位 51 ms、App 物理内存 19.92–20.88 MiB、
+    热状态 0→1；热机起步的 5 分钟长测 FPS 中位 19、P95 中位 55 ms、内存 19.85→25.85 MiB 后持平；
+    静置 15 分钟后的冷机 5 分钟长测 FPS 中位 20、P95 中位 52 ms、内存 26.06–26.50 MiB 持平、
+    热状态 0→1（约 94 秒）→2（约 153 秒）。两次 `contextRestoreCount` 均为 0。
+  - 首屏：首条指标采样在启动后 3.74 秒（采样在 ready 后 2 秒才写），即 ready 约 1.7 秒。
 - 存疑或未解决：
-  - 真机验收被阻塞：Xcode 未登录账号（`No Accounts`），无 `com.pawlink.silifield.dev` 描述文件；
-    iPhone 13 在 `devicectl` 中为 `unavailable`。
+  - WebContent / GPU 进程内存未测：`devicectl` 只给 App 进程信息。
+  - 发热：冷机 5 分钟长测中热状态 0 → 1（约 94 秒）→ 2（约 153 秒），帧率随之从 23 降到 19；
+    真机帧率低于模拟器基线（中位 20–22 vs 28 fps），是否降档由用户决定。
   - 手绘 CatCoat 几何映射未做（用户决定不做原生手绘工坊）。
-  - 90 秒超时路径无自动 UI 测试；多开与长期内存趋势未测。
+  - 90 秒超时路径无自动 UI 测试；多开风险未测。
   - `scripts/native/verify-native-purity.sh` 为路线 A 历史门禁，未删除。
+  - 猫点击用例需要多次尝试才命中（草丛与饮水舱经常挡住行程猫），可点击窗口很窄；
+    本轮只改 DEBUG 探针与用例，没有改产品拾取容差。
+  - 免费团队描述文件 2026-12-25 到期，之后需重新签名安装。

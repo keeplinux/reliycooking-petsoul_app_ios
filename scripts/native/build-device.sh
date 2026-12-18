@@ -1,12 +1,22 @@
 #!/bin/sh
 # Build the Route B app for a physical iPhone with automatic signing.
-# IOS_DEVELOPMENT_TEAM is required; IOS_DEVICE_ID is not needed for a
-# generic device build, only for installation.
+# IOS_DEVELOPMENT_TEAM is required. Set IOS_DEVICE_ID (UDID or CoreDevice
+# id) to build against a connected device: a free personal team has no
+# device to generate a provisioning profile from unless xcodebuild knows
+# which device to register, so a generic destination fails with
+# "Your team has no devices from which to generate a provisioning profile".
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 TEAM=${IOS_DEVELOPMENT_TEAM:-}
+DEVICE=${IOS_DEVICE_ID:-}
 APP="$ROOT/.build/native-ios-device/Build/Products/Debug-iphoneos/Silifield.app"
+
+if [ -n "$DEVICE" ]; then
+    DESTINATION="platform=iOS,id=$DEVICE"
+else
+    DESTINATION="generic/platform=iOS"
+fi
 
 if [ -z "$TEAM" ]; then
     echo "build-device: IOS_DEVELOPMENT_TEAM is required" >&2
@@ -22,7 +32,7 @@ xcodebuild \
     -project ios-native/Silifield.xcodeproj \
     -scheme Silifield \
     -configuration Debug \
-    -destination 'generic/platform=iOS' \
+    -destination "$DESTINATION" \
     -derivedDataPath .build/native-ios-device \
     -allowProvisioningUpdates \
     -allowProvisioningDeviceRegistration \

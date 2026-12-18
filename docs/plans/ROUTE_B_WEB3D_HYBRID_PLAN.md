@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；2026-12-18 补完状态桥、资产裁剪与路线 A 清理（round31）；真机运行仍受签名/设备阻塞 |
+| 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；2026-12-18 补完状态桥、资产裁剪与路线 A 清理（round31）；iPhone 13 真机验收完成（round32），待用户决定合并 |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -115,15 +115,19 @@ RootView（SwiftUI）
   现在时钟与新鲜度窗口不参与 seed 身份，并新增单元测试固定该行为。
 - 真机取证准备（2026-12-18）：`-planet-metrics` 除了 `os.Logger` 之外，还把同一份采样
   （含热状态与 App 物理内存）写入 Documents 的 `planet-metrics.jsonl`，可用
-  `scripts/native/pull-device-metrics.sh` 从已配对设备拉回；真机数据仍未采集。
+  `scripts/native/pull-device-metrics.sh` 从已配对设备拉回。
+- iPhone 13 真机验收（2026-12-18，round32）：签名团队 `4C6Q94KQJN`、指定设备目标构建并安装成功；
+  真机 UI 用例 16 项 0 失败；95 秒基线 FPS 中位 22、P95 中位 51 ms、App 物理内存 19.9–20.9 MiB；
+  冷机 5 分钟长测 FPS 中位 20、P95 中位 52 ms、内存 26.06–26.50 MiB 持平、热状态 0→1→2、
+  `contextRestoreCount` 0；首屏 ready 约 1.7 秒。猫点击用例按“只改 DEBUG 探针并重验”通过，产品拾取行为未改。
+  WebContent / GPU 进程内存工具读不到，未测。
 
 ## 下一步（按优先级）
 
-1. **真机 WebKit 验收（唯一未完成的主项）**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、
-   FPS、P95、内存和发热。当前阻塞：本机 Xcode 未登录账号（自动签名报 `No Accounts`，
-   也没有 `com.pawlink.silifield.dev` 的描述文件），且 iPhone 13 在 `devicectl` 中仍是
-   `unavailable`。签名与连接就绪后用 `scripts/native/build-device.sh` →
-   `scripts/native/install-device.sh` → `scripts/native/pull-device-metrics.sh`。
+1. **真机 WebKit 验收（round32 已完成）**：画面、触控旋转/缩放、首屏时间、FPS、P95、
+   App 进程内存、发热与 5 分钟长测均已在 iPhone 13 上实测，结果见
+   [round32](../verification/ios-native/2026-12-18-round32.md)。剩余缺口：WebContent / GPU
+   进程内存没有工具可读；真机帧率低于模拟器基线（中位 22 vs 28 fps），是否降档由用户决定。
 2. **状态桥**：预设花纹、毛发、设备在线与流动水字段、猫点击端到端 UI 已补完（round31）。
    仍缺手绘 CatCoat 几何映射（原生没有该数据）。
 3. **剩余 Web 资产**：猫模板与片头图已裁剪（WebPlanet 约 30→29 MB）。字体、产品图标、
@@ -158,3 +162,4 @@ RootView（SwiftUI）
 - [只含 3D home 的专用 Web 入口](../verification/ios-native/2026-12-17-round29.md)
 - [实现与模拟器验收汇总](../verification/ios-native/2026-12-17-round30.md)
 - [状态桥、资产裁剪与路线 A 清理](../verification/ios-native/2026-12-18-round31.md)
+- [iPhone 13 真机验收](../verification/ios-native/2026-12-18-round32.md)

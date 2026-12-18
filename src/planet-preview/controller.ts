@@ -1601,6 +1601,62 @@ export function createPlanetPreview(
       emit()
     } else if (now - lastMetrics > 500) { lastMetrics = now; emit() }
   }
+  // DEBUG-only: answer the native pick probe on demand. The metrics snapshot
+  // refreshes every 500 ms, which is too slow for a cat that keeps walking,
+  // so the pick UI test asks for a projection computed right now. Grass and the
+  // water station often sit in front of the cat, so the probe also runs the
+  // real pick ray and only reports a point that lands on the cat with a small
+  // margin around it; it reports nothing when no such point exists. It never
+  // changes what a tap does.
+  const catPickPoint = () => {
+    if (!activityCat?.root.visible) return ''
+    if (!(home && !activity) && activity?.kind !== 'routine') return ''
+    const root = activityCat.root
+    const rect = renderer.domElement.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return ''
+    const toScreen = (world: T.Vector3) => {
+      const point = world.project(camera)
+      return { x: rect.left + (point.x + 1) * rect.width / 2, y: rect.top + (1 - point.y) * rect.height / 2 }
+    }
+    const onCat = (x: number, y: number) => {
+      pointer.set((x - rect.left) / rect.width * 2 - 1, -(y - rect.top) / rect.height * 2 + 1)
+      raycaster.setFromCamera(pointer, camera)
+      return raycaster.intersectObject(root, true).length > 0
+    }
+    const picksCat = (x: number, y: number) => {
+      const hit = pick(x, y)
+      if (!hit) return false
+      return hit.kind === 'routine-cat' || hit.kind === 'activity-cat' || hit.kind === 'cat' || hit.target?.kind === 'pet'
+    }
+    const center = toScreen(root.localToWorld(new T.Vector3(0, .13, 0)))
+    const box = new T.Box3().setFromObject(root)
+    const corners: { x: number; y: number }[] = []
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(toScreen(new T.Vector3(x, y, z)))
+    const left = Math.min(...corners.map(corner => corner.x)), right = Math.max(...corners.map(corner => corner.x))
+    const top = Math.min(...corners.map(corner => corner.y)), bottom = Math.max(...corners.map(corner => corner.y))
+    const step = Math.max(6, Math.min(right - left, bottom - top) / 4)
+    const candidates = [center]
+    for (let y = top; y <= bottom; y += step) for (let x = left; x <= right; x += step) candidates.push({ x, y })
+    candidates.sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))
+    // Every full pick walks the whole planet, so keep the budget small and let
+    // the test ask again on the next poll.
+    let budget = 8
+    const margin = 8
+    for (const candidate of candidates) {
+      if (budget <= 0) break
+      if (!onCat(candidate.x, candidate.y)) continue
+      budget--
+      if (!picksCat(candidate.x, candidate.y)) continue
+      if (budget < 4) return candidate.x + ',' + candidate.y
+      budget -= 4
+      const steady = [[margin, 0], [-margin, 0], [0, margin], [0, -margin]].every(([dx, dy]) => picksCat(candidate.x + dx, candidate.y + dy))
+      if (steady) return candidate.x + ',' + candidate.y
+    }
+    return ''
+  }
+  const catPickProbe = () => {
+    document.documentElement.setAttribute('data-silifield-cat-pick', catPickPoint())
+  }
   const canvas = renderer.domElement
   canvas.addEventListener('pointerdown', down)
   canvas.addEventListener('pointermove', move)
@@ -1611,6 +1667,7 @@ export function createPlanetPreview(
   canvas.addEventListener('webglcontextrestored', restored)
   document.addEventListener('visibilitychange', visibility)
   window.addEventListener('pageshow', visibility)
+  window.addEventListener('silifield-native-catpick', catPickProbe)
   requestFrame()
 
   return {
@@ -1718,6 +1775,7 @@ export function createPlanetPreview(
       canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', restored)
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pageshow', visibility)
+      window.removeEventListener('silifield-native-catpick', catPickProbe)
       extras.forEach(model => model.dispose())
       disposeRoutine()
       volcano?.dispose()

@@ -92,18 +92,24 @@ struct PlanetSceneView: View {
     }
 
     #if DEBUG
-    /// Test-only probe: the live normalized screen position of the itinerary
-    /// cat, so UI tests can tap a moving target instead of a fixed coordinate.
+    /// Test-only probe: the live normalized screen position of a point whose
+    /// pick ray lands on the itinerary cat, so UI tests can tap a moving target
+    /// instead of a fixed coordinate. The value is "none" while no such point
+    /// exists, so reading it never fails on a missing element.
     @ViewBuilder
     private var catPickProbe: some View {
-        if let catPickValue {
+        if catPickProbeEnabled {
             Color.clear
                 .frame(width: 2, height: 2)
                 .accessibilityElement()
                 .accessibilityIdentifier("planet.catPick")
-                .accessibilityValue(catPickValue)
+                .accessibilityValue(catPickValue ?? "none")
                 .allowsHitTesting(false)
         }
+    }
+
+    private var catPickProbeEnabled: Bool {
+        ProcessInfo.processInfo.arguments.contains("-planet-cat-pick")
     }
     #endif
 
@@ -470,12 +476,17 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             guard catPickEnabled, catPickTask == nil else { return }
             catPickTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .milliseconds(250))
+                    try? await Task.sleep(for: .milliseconds(400))
                     guard !Task.isCancelled, let self, let webView = self.webView else {
                         return
                     }
                     let script = """
                     (() => {
+                      const root = document.documentElement;
+                      window.dispatchEvent(new CustomEvent('silifield-native-catpick'));
+                      if (root.hasAttribute('data-silifield-cat-pick')) {
+                        return root.getAttribute('data-silifield-cat-pick') || '';
+                      }
                       const node = document.querySelector('output[data-testid="planet-preview-metrics"]');
                       if (!node) return '';
                       let data;

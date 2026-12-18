@@ -4,7 +4,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
-OUT="$ROOT/.build/device-metrics"
+OUT="$ROOT/.build/device-metrics/planet-metrics.jsonl"
 DEVICE=${1:-${IOS_DEVICE_ID:-}}
 
 if [ -z "$DEVICE" ]; then
@@ -12,7 +12,7 @@ if [ -z "$DEVICE" ]; then
     exit 1
 fi
 
-mkdir -p "$OUT"
+mkdir -p "$(dirname "$OUT")"
 xcrun devicectl device copy from \
     --device "$DEVICE" \
     --domain-type appDataContainer \

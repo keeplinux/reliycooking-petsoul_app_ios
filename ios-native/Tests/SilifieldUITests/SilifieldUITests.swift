@@ -196,25 +196,69 @@ final class SilifieldUITests: XCTestCase {
         let probe = app.otherElements["planet.catPick"]
         XCTAssertTrue(probe.waitForExistence(timeout: 30))
         let profile = app.navigationBars["猫咪档案"]
+        let chrome = [
+            app.buttons["home.probe"],
+            app.buttons["home.mothership"],
+            app.buttons["home.scan"],
+        ]
         var opened = false
-        for _ in 0..<6 where !opened {
+        var taps = 0
+        // The cat keeps walking around the water station, and grass or the
+        // station itself often sits in front of it. The probe only reports a
+        // point whose pick ray lands on the cat right now, so tap it as soon as
+        // it shows up and retry while the point stays clear of the native
+        // chrome that floats above the island.
+        let deadline = Date().addingTimeInterval(120)
+        while !opened, taps < 20, Date() < deadline {
+            if !probe.exists {
+                backOutOfNativePage(app, scene: scene)
+                Thread.sleep(forTimeInterval: 0.3)
+                continue
+            }
             guard let value = probe.value as? String else {
-                Thread.sleep(forTimeInterval: 0.5)
+                Thread.sleep(forTimeInterval: 0.3)
                 continue
             }
             let parts = value.split(separator: ",")
             guard parts.count == 2,
                   let x = Double(parts[0]),
-                  let y = Double(parts[1])
+                  let y = Double(parts[1]),
+                  (0.02...0.98).contains(x),
+                  (0.02...0.98).contains(y)
             else {
-                Thread.sleep(forTimeInterval: 0.5)
+                Thread.sleep(forTimeInterval: 0.3)
                 continue
             }
+            let point = CGPoint(
+                x: scene.frame.minX + x * scene.frame.width,
+                y: scene.frame.minY + y * scene.frame.height
+            )
+            let covered = chrome.contains { button in
+                button.exists && button.frame.insetBy(dx: -12, dy: -12).contains(point)
+            }
+            if covered {
+                Thread.sleep(forTimeInterval: 0.2)
+                continue
+            }
+            XCTContext.runActivity(named: "tap cat at \(x), \(y)") { _ in }
             scene.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
-            opened = profile.waitForExistence(timeout: 5)
+            taps += 1
+            opened = profile.waitForExistence(timeout: 3)
+            if !opened {
+                backOutOfNativePage(app, scene: scene)
+            }
         }
         XCTAssertTrue(opened, "点击星球上的猫没有打开原生猫咪档案")
         XCTAssertTrue(app.staticTexts["catStudio.preview.name"].waitForExistence(timeout: 5))
+    }
+
+    /// Leaves any native page the island pushed on top of itself, so the next
+    /// tap reaches the Web 3D scene again.
+    private func backOutOfNativePage(_ app: XCUIApplication, scene: XCUIElement) {
+        let bar = app.navigationBars.firstMatch
+        guard bar.exists, bar.buttons.count > 0 else { return }
+        bar.buttons.element(boundBy: 0).tap()
+        _ = scene.waitForExistence(timeout: 5)
     }
 
     func testScanScreenOffersPhotoLibraryPath() {
