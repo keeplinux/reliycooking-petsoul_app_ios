@@ -11,6 +11,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var devices: [DeviceRecord] = []
     @Published private(set) var cats: [CatProfile] = []
     @Published private(set) var pendingProvisioningPayload: QrPayload?
+    /// Last successful LAN receipt per device. The planet snapshot only claims
+    /// a device is online while that receipt is still fresh.
+    @Published private(set) var deviceLastSeen: [String: Date] = [:]
+    @Published private(set) var deviceFlow: [String: Bool] = [:]
 
     private let defaults: UserDefaults
     private var registry: DeviceRegistry
@@ -66,6 +70,21 @@ final class AppModel: ObservableObject {
             loadedDevices = registry.devices(for: account.id)
         }
         #endif
+        #if DEBUG
+        if arguments.contains("-seed-demo-cat"), let account {
+            catRegistry.upsert(
+                CatProfile(
+                    id: "cat-mochi",
+                    name: "Mochi",
+                    gender: .female,
+                    coat: .tuxedo,
+                    adoptedAt: Date(timeIntervalSince1970: 1_800_000_000)
+                ),
+                for: account.id
+            )
+            self.catRegistry = catRegistry
+        }
+        #endif
         devices = loadedDevices
         cats = account.map { catRegistry.cats(for: $0.id) } ?? []
 
@@ -94,6 +113,8 @@ final class AppModel: ObservableObject {
         path.removeAll()
         devices = []
         cats = []
+        deviceLastSeen = [:]
+        deviceFlow = [:]
         pendingProvisioningPayload = nil
     }
 
@@ -219,6 +240,15 @@ final class AppModel: ObservableObject {
         registry.remove(sn: sn, for: account.id)
         try? credentialStore.remove(accountID: account.id, sn: sn)
         devices = registry.devices(for: account.id)
+    }
+
+    func rememberDeviceState(sn: String, flow: Bool) {
+        deviceLastSeen[sn] = Date()
+        deviceFlow[sn] = flow
+    }
+
+    func markDeviceUnreachable(sn: String) {
+        deviceLastSeen[sn] = nil
     }
 
     func clearPendingProvisioning() {

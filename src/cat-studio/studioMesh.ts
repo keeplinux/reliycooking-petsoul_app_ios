@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { anatomy, coatPattern } from './breedModel'
+import type { CatCoatPreset } from './coatData'
 import { valueOf, type Field, type Shape } from './shape'
 
 type Part = { points: Float32Array; triangles: Uint32Array }
@@ -18,7 +19,7 @@ export function parseStudioMesh(buffer: ArrayBuffer): Part[] {
 export const pivots = [[0,0,0],[-.047,.045,.065],[.047,.045,.065],[-.047,.045,-.085],[.047,.045,-.085],
   [0,.187,.078],[0,.187,.078],[0,.187,.078],[0,.187,.078],[0,.12,-.1]]
 
-export function studioPart(parts: Part[], slot: number, shape: Shape) {
+export function studioPart(parts: Part[], slot: number, shape: Shape, preset?: CatCoatPreset) {
   const { points, triangles } = parts[slot]
   const [px, py, pz] = pivots[slot]
   const pos = new Float32Array(points.length / 7 * 3)
@@ -26,7 +27,7 @@ export function studioPart(parts: Part[], slot: number, shape: Shape) {
   const d = (key: Field, base = 50) => (valueOf(shape, key) - base) / 50
   const slim = shape.body === '圆润' ? 0 : shape.body === '匀称' ? 1 : 2
   const form = anatomy[shape.breed]
-  const pattern = coatPattern(shape.breed, slot)
+  const pattern = coatPattern(shape.breed, slot, preset)
   const length = form.length + .14*d('身长') + .065*slim
   const width = form.torso + .16*d('胖瘦') - .085*slim + .05*d('毛发蓬松度')
   const lift = form.leg + .18*d('腿长') + .09*slim

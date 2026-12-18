@@ -1,4 +1,5 @@
 import { Color, MathUtils } from 'three'
+import type { CatCoatPreset } from './coatData'
 import { breeds, type Shape } from './shape'
 
 type Breed = Shape['breed']
@@ -25,14 +26,15 @@ const charcoal = new Color('#353037')
 const leather = new Color('#4a3032')
 const { smoothstep } = MathUtils
 
-export function coatPattern(breed: Breed, slot: number) {
-  const base = new Color(breeds[breed].base)
-  const accent = new Color(breeds[breed].accent)
+export function coatPattern(breed: Breed, slot: number, preset?: CatCoatPreset) {
+  const base = new Color(preset?.base ?? breeds[breed].base)
+  const accent = new Color(preset?.accent ?? breeds[breed].accent)
   const head = slot === 5, ear = slot === 6 || slot === 7
   const paw = slot > 0 && slot < 5, tail = slot === 9
   const rag = breed === '布偶猫'
   return (c: Color, x: number, y: number, z: number, kind: number) => {
-    if (breed === '英短蓝白') return
+    // The blue-white mesh ships its own painted pattern; a preset overrides it.
+    if (!preset && breed === '英短蓝白') return
     if (slot === 8) {
       if (kind === 4 && (breed === '暹罗猫' || breed === '黑猫') && c.r > .2) c.copy(leather)
       return
@@ -45,7 +47,13 @@ export function coatPattern(breed: Breed, slot: number) {
       : paw ? 1 - smoothstep(y + noise, .49, .61)
       : slot === 0 ? smoothstep(z - ax*.68 + noise, -.59, -.46) : 0
     c.copy(base)
-    if (breed === '暹罗猫' || rag) {
+    if (preset?.pattern === 'bicolor') {
+      // Native tuxedo preset: white chest, socks and blaze over the preset base.
+      const blaze = head ? front * (1 - smoothstep(ax + .72*(y-2.62) + noise, .21, .3)) : 0
+      c.lerp(accent, Math.max(bib, blaze))
+    } else if (preset?.pattern === 'solid') {
+      c.multiplyScalar(.87 + .13 * smoothstep(y, .1, 2.4) + noise)
+    } else if (breed === '暹罗猫' || rag) {
       const mask = Math.hypot(x*.97, (y - 2.66)*1.19) + noise
       const point = head ? front * (1 - smoothstep(mask, .51, .99))
         : ear ? 1 : tail ? smoothstep(y, 1.36, 2.52)

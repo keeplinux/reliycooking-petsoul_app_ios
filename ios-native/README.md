@@ -3,7 +3,7 @@
 2026-12-17 路线调整：用户判定路线 A（全原生 3D）目前效果不合适，改为
 **路线 B：原生 SwiftUI 页面 + Web 3D 孤岛**。原生登录、母舰、探针、设备、
 局域网、OTA、照片和猫咪档案页面保留；首页 3D 星球暂时由 WKWebView 运行既有
-Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首页路径。
+Web 3D 资产。路线 A 的 Metal 渲染代码与测试已于 2026-12-18 删除（历史在 git 里）。
 
 路线 B 规划见 [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)；
 路线 A 的 [SWIFTUI_NATIVE_PLAN.md](../docs/plans/SWIFTUI_NATIVE_PLAN.md) 保留作历史记录。
@@ -18,12 +18,12 @@ Web 3D 资产。路线 A 的 Metal 渲染代码留在仓库中，但不再是首
 | 工程文件 | XcodeGen 从 [project.yml](project.yml) 生成 |
 | Swift 版本 | 6.0，严格并发检查 |
 | 第三方运行依赖 | 无，先用 Apple 框架（扫码使用 VisionKit / AVFoundation / Core Image） |
-| 3D | 路线 B：首页进入 WKWebView 内的 WebPlanet 3D 孤岛；原 MetalKit 画面保留为历史代码 |
+| 3D | 路线 B：首页进入 WKWebView 内的 WebPlanet 3D 孤岛；原 MetalKit 画面已删除 |
 
 原生工程与旧 `ios/` Capacitor 工程并行存在。旧工程继续作为行为、视觉和协议参照；
 路线 B 只把旧 Web 的构建产物作为 `WebPlanet/` 资源放入本 target，由唯一的
-`WKWebView` 孤岛加载。`public/planet-preview` 不再作为重复资源复制；路线 A 保留的
-Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因此少约 23 MiB）。
+`WKWebView` 孤岛加载。`public/planet-preview` 不再作为重复资源复制，星球资产只在
+`WebPlanet/planet-preview` 里有一份（App 包因此少约 23 MiB）。
 
 ## 路线 B 当前状态
 
@@ -50,10 +50,11 @@ Metal 代码和测试改从 `WebPlanet/planet-preview` 读取资产（App 包因
   返回首页发送 true 恢复。页面尚未 ready 时只记录 active 状态，ready 后再同步，
   避免加载期间 evaluateJavaScript 影响原生导航。
 - `PlanetWebSeed` 写入 `pet-smart-app:account`、按账号作用域的 `devices-v3` 和 `pets`。
-  原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备；`CatProfile` 以 Web 轻量
-  `model` 字段和 `coat.solid` 基础色映射。`companionModel` 对没有顶点绘制贴图的
-  solid coat 克隆几何并按原生六种毛色基底着色；脸部网格保留默认五官色，图案、
-  毛发和手工毛色绘制没有还原。
+  原生 `DeviceRecord` 映射为 Web `dev`/`bound` 设备：`online` 只在最近 90 秒内收到过
+  局域网状态回执时为 true，不再写死；`flowEnabled` 来自同一份回执；MAC 原生未保存、
+  SSID 按隐私边界不写入。`CatProfile` 现在映射完整的 Web `coat`：studio 资产、品种、
+  体型和毛发参数，奶糖/乌云踏雪/炭灰另带 `preset` 调色；星球按品种花纹和毛发渲染，
+  `coat.solid` 与旧 `model` 字段保留作回退。手工毛色绘制几何仍未映射（原生没有该数据）。
   Web 的 `openPartner` 在检测到 `window.webkit.messageHandlers.planetBridge` 时不再打开
   Web 自己的详情页，而是把 `{kind,id}` 发回原生；水舱打开 SwiftUI 局域网控制页，
   猫打开原生猫咪档案（`newPet` 打开新建页）。
@@ -120,6 +121,12 @@ scripts/native/build-web-island.sh
 # 模拟器构建 + 路线 B 混合孤岛检查
 scripts/native/build-simulator.sh
 
+# 真机签名构建 + 孤岛检查（需要 IOS_DEVELOPMENT_TEAM）
+IOS_DEVELOPMENT_TEAM=<团队> scripts/native/build-device.sh
+
+# 安装到已配对的 iPhone（参数或 IOS_DEVICE_ID）
+scripts/native/install-device.sh <设备标识>
+
 # App 单元测试（iOS 模拟器）
 xcodebuild -project ios-native/Silifield.xcodeproj -scheme Silifield \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
@@ -131,8 +138,8 @@ App 测试包含真实 Keychain 存取，模拟器必须使用 Xcode 的 “Sign
 `Features/Home/PlanetSceneView.swift` 可以引用 WebKit、Web 资源只在 `WebPlanet/`。
 
 真机测试需要 Xcode 的个人团队签名，不把 Team ID、证书或描述文件写入仓库。
-Xcode 26 起首次编译 `.metal` 需要安装 Metal Toolchain 组件；本机已执行
-`xcodebuild -downloadComponent MetalToolchain`。新机器缺少 `metal` 编译器时也要安装。
+`scripts/native/build-device.sh` 需要 `IOS_DEVELOPMENT_TEAM`，`scripts/native/install-device.sh`
+需要设备标识（参数或 `IOS_DEVICE_ID`）。工程里已没有 `.metal` 源码。
 
 Debug 构建的启动参数：
 
@@ -162,7 +169,7 @@ Debug 构建的启动参数：
   液位、饮水流量、饮水量和设备累计字段的范围校验及缺失字段延续测试；
   猫咪档案的账号隔离、名称限制、创建/更新/删除/切换账号测试；
   AppModel 持久化和品牌字体加载测试；
-  Metal 帧 uniform 布局测试；母舰进入控制页、缺少凭据说明和 DEBUG 控制预览
+  母舰进入控制页、缺少凭据说明和 DEBUG 控制预览
   （含本地示例监控照片抓拍和清单选择）的 UI 测试。
 - 路线 B 新增 `PlanetWebSeedTests` 3 项（账号/设备/猫映射和 seed 隐私边界）和
   `PlanetWebBridgeTests` 1 项（planetBridge 消息解析）；App 单元测试共 21 项。
@@ -172,9 +179,8 @@ Debug 构建的启动参数：
   设备和猫咪快照会写入 Web localStorage；点击 Web 水舱/猫通过 planetBridge 回到原生
   页面（水舱→局域网控制，猫→猫咪档案）。完整路线和限制见
   [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)。
-- 路线 A 的 Metal 场景验证保留为历史：478 draw、约 187 万三角形、20,240 个草根，
-  模拟器 4× MSAA 约 60 fps / P95 17.3 ms。该路径现在不再是首页；草叶阴影等实现仍在
-  `Silifield/Rendering`，相关测试保留。
+- 路线 A 的 Metal 场景验证（478 draw、约 187 万三角形、模拟器约 60 fps / P95 17.3 ms）
+  已随代码删除，只在 git 历史与本行记录中保留。
 - 已接入：VisionKit 实时扫码（A12 及以上）、PhotosPicker 相册选图、Core Image 静态二维码识别；
   识别结果现在可以直接进入“连接并配网”流程。
 - 已接入设备通道：`DeviceLink` 包完成自动发现、INFO 身份与

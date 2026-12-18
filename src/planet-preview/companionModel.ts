@@ -36,11 +36,11 @@ export function companionModel(root: T.Object3D, sources: T.BufferGeometry[], as
     for (const [slot, { mesh, source, defaultGeometry }] of meshes.entries()) {
       mesh.geometry = custom ? source : defaultGeometry
       if (shape && mesh.name === 'face') {
-        mesh.geometry = useStudio && blue ? studioPart(blue, slot, shape) : sculptFace(shape)
+        mesh.geometry = useStudio && blue ? studioPart(blue, slot, shape, coat?.preset) : sculptFace(shape)
         geometries.add(mesh.geometry)
       } else if (custom && (shape || colors.size || solid) && mesh.name !== 'face') {
         let refined: T.BufferGeometry
-        if (useStudio && blue && shape) refined = studioPart(blue, slot, shape)
+        if (useStudio && blue && shape) refined = studioPart(blue, slot, shape, coat?.preset)
         else if (solid && !shape) refined = tintCatMesh(mesh, solid)
         else refined = refineCatMesh(mesh, colors, offset)
         mesh.geometry = shape && !useStudio ? sculptPart(mesh.name, refined, shape) : refined

@@ -146,6 +146,7 @@ struct WaterControlRouteView: View {
 }
 
 private struct WaterControlPanel: View {
+    @EnvironmentObject private var app: AppModel
     let record: DeviceRecord
     let credential: DeviceCredential
     let connectionIP: String
@@ -227,6 +228,16 @@ private struct WaterControlPanel: View {
         .background(SilifieldBackground())
         .onAppear { model.start() }
         .onDisappear { model.pause() }
+        .onChange(of: model.state) { state in
+            if let state {
+                app.rememberDeviceState(sn: record.sn, flow: state.flow)
+            }
+        }
+        .onChange(of: model.needsRetry) { needsRetry in
+            if needsRetry {
+                app.markDeviceUnreachable(sn: record.sn)
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             guard !showUpgrade, !showPhotos,
                   !preparingUpgrade, !preparingPhotos

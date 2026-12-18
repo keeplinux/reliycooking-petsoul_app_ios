@@ -47,8 +47,20 @@ struct PlanetSceneView: View {
     @State private var webURL: URL?
     @State private var loadState: PlanetWebLoadState = .loading
     @State private var reloadToken = 0
+    @State private var catPickValue: String?
 
     var body: some View {
+        ZStack {
+            island
+            #if DEBUG
+            catPickProbe
+            #endif
+        }
+        .background(SilifieldPalette.deepGreen)
+        .task { await prepareServer() }
+    }
+
+    private var island: some View {
         ZStack {
             if let webURL {
                 PlanetWebRepresentable(
@@ -56,6 +68,7 @@ struct PlanetSceneView: View {
                     seed: seed,
                     reloadToken: reloadToken,
                     state: $loadState,
+                    catPick: $catPickValue,
                     isActive: isActive,
                     onOpen: onOpen
                 )
@@ -71,14 +84,28 @@ struct PlanetSceneView: View {
                 EmptyView()
             }
         }
-        .background(SilifieldPalette.deepGreen)
-        .task { await prepareServer() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("猫咪星球")
         .accessibilityHint("拖动旋转，双指缩放，双击复位")
         .accessibilityIdentifier("planet.scene")
         .accessibilityValue(loadState.accessibilityValue)
     }
+
+    #if DEBUG
+    /// Test-only probe: the live normalized screen position of the itinerary
+    /// cat, so UI tests can tap a moving target instead of a fixed coordinate.
+    @ViewBuilder
+    private var catPickProbe: some View {
+        if let catPickValue {
+            Color.clear
+                .frame(width: 2, height: 2)
+                .accessibilityElement()
+                .accessibilityIdentifier("planet.catPick")
+                .accessibilityValue(catPickValue)
+                .allowsHitTesting(false)
+        }
+    }
+    #endif
 
     private var loadingView: some View {
         VStack(spacing: 12) {
@@ -141,6 +168,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     let seed: PlanetWebSeed
     let reloadToken: Int
     @Binding var state: PlanetWebLoadState
+    @Binding var catPick: String?
     let isActive: Bool
     let onOpen: (PlanetWebTarget) -> Void
 
@@ -181,6 +209,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         }
         #endif
         context.coordinator.onOpen = onOpen
+        context.coordinator.catPick = $catPick
         context.coordinator.load(
             webView: webView,
             url: url,
@@ -193,6 +222,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.state = $state
+        context.coordinator.catPick = $catPick
         context.coordinator.onOpen = onOpen
         context.coordinator.setActive(isActive)
         if context.coordinator.loadedToken != reloadToken {
@@ -233,6 +263,8 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private weak var webView: WKWebView?
         private var targetURL: URL?
         private var probeTask: Task<Void, Never>?
+        private var catPickTask: Task<Void, Never>?
+        var catPick: Binding<String?>?
         private var active = true
         private var pageIsReady = false
         private var metricsTask: Task<Void, Never>?
@@ -244,6 +276,13 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         private let metricsEnabled: Bool = {
             #if DEBUG
             ProcessInfo.processInfo.arguments.contains("-planet-metrics")
+            #else
+            false
+            #endif
+        }()
+        private let catPickEnabled: Bool = {
+            #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("-planet-cat-pick")
             #else
             false
             #endif
@@ -308,6 +347,9 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             probeTask = nil
             metricsTask?.cancel()
             metricsTask = nil
+            catPickTask?.cancel()
+            catPickTask = nil
+            catPick?.wrappedValue = nil
             pageIsReady = false
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-planet-web-fail-once"),
@@ -399,6 +441,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                         self.state?.wrappedValue = .ready
                         self.sendActiveState()
                         self.startMetricsLoggingIfNeeded()
+                        self.startCatPickIfNeeded()
                         self.probeTask = nil
                         return
                     case "error":
@@ -419,6 +462,89 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                     }
                 }
             }
+        }
+
+        /// DEBUG-only: publish the itinerary cat's projected position as
+        /// normalized webview coordinates for the pick UI test.
+        private func startCatPickIfNeeded() {
+            guard catPickEnabled, catPickTask == nil else { return }
+            catPickTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled, let self, let webView = self.webView else {
+                        return
+                    }
+                    let script = """
+                    (() => {
+                      const node = document.querySelector('output[data-testid="planet-preview-metrics"]');
+                      if (!node) return '';
+                      let data;
+                      try { data = JSON.parse(node.textContent || '{}'); } catch (_) { return ''; }
+                      const point = data.waterStationCatScreen || data.routineCatScreen;
+                      if (!Array.isArray(point) || point.length < 2) return '';
+                      return point[0] + ',' + point[1];
+                    })()
+                    """
+                    let result = try? await webView.evaluateJavaScript(script)
+                    let size = webView.bounds.size
+                    guard size.width > 0, size.height > 0 else { continue }
+                    let parts = (result as? String ?? "").split(separator: ",")
+                    guard parts.count == 2,
+                          let x = Double(parts[0]),
+                          let y = Double(parts[1])
+                    else {
+                        self.catPick?.wrappedValue = nil
+                        continue
+                    }
+                    self.catPick?.wrappedValue = String(
+                        format: "%.4f,%.4f",
+                        x / size.width,
+                        y / size.height
+                    )
+                }
+            }
+        }
+
+        /// DEBUG-only: keep the same samples in Documents so a paired device
+        /// can hand them over through `devicectl device copy from`.
+        private func appendMetricsFile(_ metrics: [String: Any]) {
+            guard let documents = FileManager.default.urls(
+                for: .documentDirectory,
+                in: .userDomainMask
+            ).first else {
+                return
+            }
+            var payload = metrics
+            payload["active"] = active
+            payload["thermalState"] = ProcessInfo.processInfo.thermalState.rawValue
+            payload["appFootprintBytes"] = Self.physicalFootprint()
+            payload["timestamp"] = ISO8601DateFormatter().string(from: Date())
+            guard let data = try? JSONSerialization.data(withJSONObject: payload) else {
+                return
+            }
+            var line = data
+            line.append(0x0A)
+            let url = documents.appendingPathComponent("planet-metrics.jsonl")
+            if let handle = try? FileHandle(forWritingTo: url) {
+                handle.seekToEndOfFile()
+                handle.write(line)
+                try? handle.close()
+            } else {
+                try? line.write(to: url, options: .atomic)
+            }
+        }
+
+        private static func physicalFootprint() -> Int {
+            var info = task_vm_info_data_t()
+            var count = mach_msg_type_number_t(
+                MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size
+            )
+            let result = withUnsafeMutablePointer(to: &info) { pointer in
+                pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                    task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+                }
+            }
+            return result == KERN_SUCCESS ? Int(info.phys_footprint) : -1
         }
 
         private func startMetricsLoggingIfNeeded() {
@@ -453,6 +579,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                     self.metricsLogger.info(
                         "Web 3D metrics fps=\(fps) p95=\(p95) calls=\(calls) triangles=\(triangles) geometries=\(geometries) textures=\(textures) loadedBytes=\(loaded) residents=\(residents) active=\(self.active)"
                     )
+                    self.appendMetricsFile(metrics)
                 }
             }
         }

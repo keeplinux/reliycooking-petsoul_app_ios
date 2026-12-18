@@ -4,7 +4,7 @@
 | --- | --- |
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
-| 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；真机运行受签名/设备阻塞 |
+| 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；2026-12-18 补完状态桥、资产裁剪与路线 A 清理（round31）；真机运行仍受签名/设备阻塞 |
 | 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
 
 ## 为什么切换
@@ -83,8 +83,8 @@ RootView（SwiftUI）
   约 271 万三角形、132 geometries、16 textures、loadedBytes 14,941,127。
   host `ps` RSS 约 App 65–70 MiB、WebContent 110–134 MiB。以上为 iPhone 17
   Simulator 数据，不是真机；没有做长期泄漏趋势。
-- 资源去重：路由 B 的 target 不再把 `public/planet-preview` 作为第二份资源复制；
-  原生 Metal 代码和测试改为从 `WebPlanet/planet-preview` 读取。Debug simulator
+- 资源去重：路由 B 的 target 不再把 `public/planet-preview` 作为第二份资源复制，
+  星球资产只在 `WebPlanet/planet-preview` 里有一份。Debug simulator
   `.app` 从 77 MiB 降到 50 MiB（约省 27 MiB，实测目录大小）。
 - 切后台/前台：新增 UI 测试，Web 3D ready 后按 Home 再激活，`planet.scene` 仍在
   20 秒内 ready；Playwright 点击主猫投影位置确认发出 `{"kind":"pet","id":"cat-mochi"}`。
@@ -99,23 +99,40 @@ RootView（SwiftUI）
   P95 47–49 ms、triangles 2.76–2.83M、RSS 约 73/136 MiB，相对无猫基线无明显回退。
 - `Release`/`iphoneos`/arm64 未签名编译通过（45 MiB，二进制不含 DEBUG 启动参数）；
   仍未安装真机。
+- 状态桥补全（2026-12-18）：原生六种预设毛色不再用纯色贴片，而是写入完整 Web `coat`
+  （studio 资产、品种、体型、毛发参数），奶糖/乌云踏雪/炭灰另带 `preset` 调色；星球按
+  品种花纹和毛发渲染，`coat.solid` 与旧 `model` 保留作回退。设备 `online` 只在最近 90 秒
+  内收到过局域网回执时为 true，`flowEnabled` 来自同一回执；控制页把实时状态回写 AppModel。
+  新增 `testHomeWebPlanetPickOpensNativeCat`：DEBUG 参数 `-seed-demo-cat` 与
+  `-planet-cat-pick` 让 UI 测试读取行程猫的实时投影坐标后点击，断言打开原生“猫咪档案”。
+- 资产裁剪（2026-12-18）：`build-web-island.sh` 在构建后按引用检查删除孤岛用不到的
+  `cat-templates`（约 1.0 MB）和 `clips`（约 76 KB），`WebPlanet/` 约 30→29 MB；
+  字体、产品图标和品牌图标仍被 CSS/JS/index.html 引用，保留。
+- 路线 A 清理（2026-12-18，用户决定彻底删除）：`Silifield/Rendering/` 六个 Swift、
+  `PlanetShaders.metal` 和 `PlanetRenderingTests.swift` 已删除，工程由 project.yml 重新生成。
+- 回归修复（2026-12-18）：`PlanetWebSeed` 的 `referenceDate` 曾参与相等性与哈希，
+  导致 `HomeView` 每次重绘都重建 WebView（返回首页回到 loading、导航变慢、键盘焦点丢失）；
+  现在时钟与新鲜度窗口不参与 seed 身份，并新增单元测试固定该行为。
+- 真机取证准备（2026-12-18）：`-planet-metrics` 除了 `os.Logger` 之外，还把同一份采样
+  （含热状态与 App 物理内存）写入 Documents 的 `planet-metrics.jsonl`，可用
+  `scripts/native/pull-device-metrics.sh` 从已配对设备拉回；真机数据仍未采集。
 
 ## 下一步（按优先级）
 
-1. **真机 WebKit 验收**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、FPS、P95、
-   内存和发热；未签名 Release arm64 编译已通过，但真机运行仍缺签名/设备。
-2. **状态桥（快照与点击已接）**：原生 `devices`、`cats` 快照映射到 Web localStorage；
-   Web 水舱/猫点击通过 planetBridge 回到原生。原生六种毛色已用 `coat.solid` 基础色近似；
-   仍缺完整图案/毛发/手绘 CatCoat 映射、设备在线/设置字段的完整映射，以及猫点击路径的
-   端到端 UI 覆盖。
-3. **剩余 Web 资产**：专用 3D 入口已接入（JS 约 1.7→1.0 MB，WebPlanet 约 31→30 MB，
-   `planet-preview` 23 MB 仍占大头）。仍保留 `public` 的字体、猫模板等全量资源，可继续裁剪。
+1. **真机 WebKit 验收（唯一未完成的主项）**：在 iPhone 13 上确认画面、触控旋转/缩放、首屏时间、
+   FPS、P95、内存和发热。当前阻塞：本机 Xcode 未登录账号（自动签名报 `No Accounts`，
+   也没有 `com.pawlink.silifield.dev` 的描述文件），且 iPhone 13 在 `devicectl` 中仍是
+   `unavailable`。签名与连接就绪后用 `scripts/native/build-device.sh` →
+   `scripts/native/install-device.sh` → `scripts/native/pull-device-metrics.sh`。
+2. **状态桥**：预设花纹、毛发、设备在线与流动水字段、猫点击端到端 UI 已补完（round31）。
+   仍缺手绘 CatCoat 几何映射（原生没有该数据）。
+3. **剩余 Web 资产**：猫模板与片头图已裁剪（WebPlanet 约 30→29 MB）。字体、产品图标、
+   品牌图标仍被引用；`planet-preview` 23 MB 仍占大头。
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
-   已采样（28 fps、P95 45–47 ms、RSS 约 180 MiB）；切后台/前台 UI 测试已通过。
-   失败/重试 UI 测试已通过；90 秒超时路径仍未自动 UI 测试。
-   仍需测真机、多开风险、长期内存趋势。
-5. **清理路线 A 遗留**：重复的 planet-preview 资源已从 target 去除，Metal 代码和测试仍保留
-   并可读共享资源；是否彻底移除这些代码待定，两条 3D 路径仍不要互相混淆。
+   已采样；切后台/前台 UI 测试已通过。失败/重试 UI 测试已通过；90 秒超时路径仍未自动 UI 测试。
+   仍需真机、多开风险、长期内存趋势。
+5. **路线 A 遗留**：Metal 渲染代码与测试已按用户决定彻底删除（2026-12-18）。
+   `scripts/native/verify-native-purity.sh` 是路线 A 的历史门禁，当前构建不使用它，保留未删。
 
 ## 验收门禁
 
@@ -140,3 +157,4 @@ RootView（SwiftUI）
 - [带猫性能与 unsigned arm64 Release 构建](../verification/ios-native/2026-12-17-round28.md)
 - [只含 3D home 的专用 Web 入口](../verification/ios-native/2026-12-17-round29.md)
 - [实现与模拟器验收汇总](../verification/ios-native/2026-12-17-round30.md)
+- [状态桥、资产裁剪与路线 A 清理](../verification/ios-native/2026-12-18-round31.md)

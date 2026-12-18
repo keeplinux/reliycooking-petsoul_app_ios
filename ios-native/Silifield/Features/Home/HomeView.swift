@@ -8,7 +8,9 @@ struct HomeView: View {
         let webSeed = PlanetWebSeed(
             account: app.account ?? .localDemo,
             devices: app.devices,
-            cats: app.cats
+            cats: app.cats,
+            deviceLastSeen: app.deviceLastSeen,
+            deviceFlow: app.deviceFlow
         )
         ZStack {
             PlanetSceneView(seed: webSeed, isActive: app.path.isEmpty) { target in

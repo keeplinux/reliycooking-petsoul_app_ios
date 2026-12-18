@@ -175,6 +175,48 @@ final class SilifieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.mothership"].exists)
     }
 
+    func testHomeWebPlanetPickOpensNativeCat() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-cat",
+            "-planet-cat-pick",
+        ]
+        app.launch()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+
+        let probe = app.otherElements["planet.catPick"]
+        XCTAssertTrue(probe.waitForExistence(timeout: 30))
+        let profile = app.navigationBars["猫咪档案"]
+        var opened = false
+        for _ in 0..<6 where !opened {
+            guard let value = probe.value as? String else {
+                Thread.sleep(forTimeInterval: 0.5)
+                continue
+            }
+            let parts = value.split(separator: ",")
+            guard parts.count == 2,
+                  let x = Double(parts[0]),
+                  let y = Double(parts[1])
+            else {
+                Thread.sleep(forTimeInterval: 0.5)
+                continue
+            }
+            scene.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            opened = profile.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(opened, "点击星球上的猫没有打开原生猫咪档案")
+        XCTAssertTrue(app.staticTexts["catStudio.preview.name"].waitForExistence(timeout: 5))
+    }
+
     func testScanScreenOffersPhotoLibraryPath() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-account", "-demo-account", "-start-route", "scan"]

@@ -25,5 +25,24 @@ if [ -f "$BUILD/native-home.html" ]; then
     mv "$BUILD/native-home.html" "$BUILD/index.html"
 fi
 
+# The dedicated 3D home entry never opens the coat studio, so its template
+# thumbnails and the intro clips are dead weight in the island. Drop a
+# directory only when no built entry file references it.
+prune_unreferenced() {
+    dir=$1
+    if [ ! -d "$BUILD/$dir" ]; then
+        return
+    fi
+    if grep -Rqs -- "$dir/" "$BUILD/index.html" "$BUILD/assets"; then
+        echo "build-web-island: keeping $dir (referenced by the island)"
+        return
+    fi
+    rm -rf "$BUILD/$dir"
+    echo "build-web-island: pruned unreferenced $dir"
+}
+
+prune_unreferenced cat-templates
+prune_unreferenced clips
+
 rsync -a --delete "$BUILD/" "$DEST/"
 echo "WebPlanet rebuilt: $DEST"

@@ -8,6 +8,31 @@ struct PlanetWebSeed: Hashable {
     let account: Account
     let devices: [DeviceRecord]
     let cats: [CatProfile]
+    /// Last successful LAN receipt per device. The snapshot never invents an
+    /// online flag: a device is online only while that receipt is fresh.
+    var deviceLastSeen: [String: Date] = [:]
+    var deviceFlow: [String: Bool] = [:]
+    var referenceDate: Date = Date()
+    var onlineWindow: TimeInterval = 90
+
+    // The clock and the freshness window are policy, not identity: HomeView
+    // rebuilds the WebView whenever the seed changes, and a new `Date()` on
+    // every render would reload the island each time the home view updates.
+    static func == (lhs: PlanetWebSeed, rhs: PlanetWebSeed) -> Bool {
+        lhs.account == rhs.account
+            && lhs.devices == rhs.devices
+            && lhs.cats == rhs.cats
+            && lhs.deviceLastSeen == rhs.deviceLastSeen
+            && lhs.deviceFlow == rhs.deviceFlow
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(account)
+        hasher.combine(devices)
+        hasher.combine(cats)
+        hasher.combine(deviceLastSeen)
+        hasher.combine(deviceFlow)
+    }
 
     var payload: [String: Any] {
         [
@@ -60,19 +85,30 @@ struct PlanetWebSeed: Hashable {
     }
 
     private func makeDevice(_ record: DeviceRecord) -> [String: Any] {
-        [
+        var payload: [String: Any] = [
             "id": "dev-\(record.sn)",
             "kind": kind(for: record.productId),
             "productId": record.productId,
             "name": record.displayName,
-            "online": true,
+            "online": isOnline(record),
             "sn": record.sn,
+            // The native record keeps no BLE MAC, and the WiFi name stays out
+            // of the Web snapshot on purpose.
             "mac": "",
             "wifiSsid": NSNull(),
             "source": "scan",
             "status": "bound",
             "boundAt": Int(record.boundAt.timeIntervalSince1970 * 1000),
         ]
+        if let flow = deviceFlow[record.sn] {
+            payload["flowEnabled"] = flow
+        }
+        return payload
+    }
+
+    private func isOnline(_ record: DeviceRecord) -> Bool {
+        guard let seen = deviceLastSeen[record.sn] else { return false }
+        return referenceDate.timeIntervalSince(seen) <= onlineWindow
     }
 
     private func kind(for productId: String) -> String {
@@ -96,17 +132,24 @@ struct PlanetWebSeed: Hashable {
             parts.month ?? 1,
             parts.day ?? 1
         )
+        var coat: [String: Any] = [
+            // The studio asset lets the planet draw the real breed mesh, pattern
+            // and fur; `solid` stays as the fallback when that asset fails.
+            "asset": "bluewhite-v1",
+            "vertices": "",
+            "shape": profile.coat.webShape,
+            "solid": profile.coat.seedColor,
+        ]
+        if let preset = profile.coat.webPreset {
+            coat["preset"] = preset
+        }
         return [
             "id": profile.id,
             "name": profile.name,
             "birthday": birthday,
             "gender": profile.gender.rawValue,
             "breed": profile.coat.displayName,
-            "coat": [
-                "asset": "",
-                "vertices": "",
-                "solid": profile.coat.seedColor,
-            ],
+            "coat": coat,
             "model": [
                 "color": profile.coat.seedColor,
                 "scale": 1,
@@ -134,5 +177,55 @@ private extension CatCoat {
         case .tuxedo, .calico: "patch"
         case .milk, .orange, .charcoal: "solid"
         }
+    }
+
+    /// Web breed whose anatomy carries this native preset.
+    var webBreed: String {
+        switch self {
+        case .milk: "纯白猫"
+        case .blueWhite: "英短蓝白"
+        case .tuxedo, .charcoal: "黑猫"
+        case .calico: "三花猫"
+        case .orange: "橘猫"
+        }
+    }
+
+    var webBody: String {
+        switch self {
+        case .milk, .blueWhite, .orange: "圆润"
+        case .tuxedo, .calico: "匀称"
+        case .charcoal: "修长"
+        }
+    }
+
+    /// Fur sliders so every preset renders with fibres on the planet.
+    var webFur: [String: Int] {
+        switch self {
+        case .milk: ["毛发长度": 46, "毛发密度": 82, "毛发蓬松度": 84, "尾巴蓬松度": 82]
+        case .blueWhite: ["毛发长度": 30, "毛发密度": 76]
+        case .tuxedo: ["毛发长度": 30, "毛发密度": 76]
+        case .calico: ["毛发长度": 36, "毛发密度": 80]
+        case .orange: ["毛发长度": 32, "毛发密度": 78]
+        case .charcoal: ["毛发长度": 28, "毛发密度": 74]
+        }
+    }
+
+    /// Palette override for presets the Web breeds do not cover natively.
+    var webPreset: [String: Any]? {
+        switch self {
+        case .milk: ["base": seedColor, "accent": seedColor, "pattern": "solid"]
+        case .tuxedo: ["base": seedColor, "accent": "#fff8ed", "pattern": "bicolor"]
+        case .charcoal: ["base": seedColor, "accent": seedColor, "pattern": "solid"]
+        case .blueWhite, .calico, .orange: nil
+        }
+    }
+
+    var webShape: [String: Any] {
+        [
+            "blueVersion": 1,
+            "body": webBody,
+            "breed": webBreed,
+            "values": webFur,
+        ]
     }
 }
