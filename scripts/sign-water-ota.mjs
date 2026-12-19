@@ -8,8 +8,10 @@ import assert from 'node:assert/strict'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const build = Number(process.argv[2])
+const board = process.argv[3] || 'water-s3-16-v1'
+assert(['water-s3-16-v1', 'water-atk-s3-16-v1'].includes(board), '板型无效')
 assert(Number.isInteger(build) && build > 0 && build <= 2147483647, '构建号无效')
-const base = resolve(root, '.build/water-ota', String(build))
+const base = resolve(root, board === 'water-atk-s3-16-v1' ? '.build/water-atk' : '.build/water-ota', String(build))
 const image = readFileSync(resolve(base, 'application.bin'))
 const marker = Buffer.from('WATER-S3-OTA-V1:' + String(build).padStart(10, '0') + '!')
 assert(image[0] === 0xe9 && image.length <= 5242880 && image.includes(marker), '应用镜像或构建号无效')
@@ -20,7 +22,6 @@ const pub = createPublicKey(key)
 const expected = readFileSync(resolve(root, 'firmware/esp32_s3/ota-public.hex'), 'utf8').trim()
 assert(pub.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
   pub.export({ format: 'der', type: 'spki' }).subarray(-65).toString('hex') === expected, '签名密钥不匹配')
-const board = 'water-s3-16-v1'
 const size = image.length
 const sha256 = createHash('sha256').update(image).digest('hex')
 const message = Buffer.from(['WATER-OTA-1', board, build, size, sha256, ''].join('\n'))

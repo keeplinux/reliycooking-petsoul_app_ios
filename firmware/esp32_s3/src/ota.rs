@@ -17,6 +17,9 @@ use std::sync::{mpsc, Arc, Weak};
 use std::thread;
 use std::time::{Duration, Instant};
 
+#[cfg(feature = "atk")]
+const BOARD: &str = "water-atk-s3-16-v1";
+#[cfg(not(feature = "atk"))]
 const BOARD: &str = "water-s3-16-v1";
 const SLOT_SIZE: usize = 5 * 1024 * 1024;
 const CHUNK: usize = 4096;
@@ -24,6 +27,11 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 const PUBLIC: &str = include_str!("../ota-public.hex");
 type Result<T> = std::result::Result<T, &'static str>;
 static CONFIRMED: AtomicBool = AtomicBool::new(false);
+static BUSY: AtomicBool = AtomicBool::new(false);
+
+pub fn is_busy() -> bool {
+    BUSY.load(Ordering::Acquire)
+}
 
 fn boot_state() -> Option<esp_ota_img_states_t> {
     let mut state = 0;
@@ -407,7 +415,9 @@ pub fn start(sender: mpsc::Sender<Command>) -> bool {
                     challenge: to_hex(&random_bytes(16)),
                     seq: 0,
                 };
+                BUSY.store(true, Ordering::Release);
                 let _ = session.transfer(&sender);
+                BUSY.store(false, Ordering::Release);
             } else {
                 thread::sleep(Duration::from_secs(1));
             }

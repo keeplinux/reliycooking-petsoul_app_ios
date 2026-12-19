@@ -24,6 +24,7 @@ export function studioPart(parts: Part[], slot: number, shape: Shape, preset?: C
   const [px, py, pz] = pivots[slot]
   const pos = new Float32Array(points.length / 7 * 3)
   const color = new Float32Array(pos.length)
+  const kindData = slot === 8 ? new Float32Array(points.length / 7) : undefined
   const d = (key: Field, base = 50) => (valueOf(shape, key) - base) / 50
   const slim = shape.body === '圆润' ? 0 : shape.body === '匀称' ? 1 : 2
   const form = anatomy[shape.breed]
@@ -94,11 +95,13 @@ export function studioPart(parts: Part[], slot: number, shape: Shape, preset?: C
     pos[j+1] = y*.073-py
     pos[j+2] = .08+z*.073-pz
     tint.toArray(color,j)
+    if (kindData) kindData[i / 7] = points[i + 6]
   }
   const g = new T.BufferGeometry()
   g.setIndex(new T.BufferAttribute(triangles,1))
   g.setAttribute('position',new T.BufferAttribute(pos,3))
   g.setAttribute('color',new T.BufferAttribute(color,3))
+  if (kindData) g.setAttribute('kind',new T.BufferAttribute(kindData,1))
   g.computeVertexNormals()
   return g
 }

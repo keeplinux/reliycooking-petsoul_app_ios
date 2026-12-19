@@ -46,6 +46,13 @@ struct WaterPhotoSheet: View {
             .background(SilifieldBackground())
             .navigationTitle("监控照片")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("监控照片")
+                        .font(SilifieldTypography.title(17))
+                        .foregroundStyle(SilifieldPalette.ink)
+                }
+            }
             .toolbarBackground(SilifieldPalette.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
@@ -324,11 +331,17 @@ struct WaterPhotoSheet: View {
 
     private var decodedImage: UIImage? {
         guard let capture = model.photo else { return nil }
+        return WaterPhotoImageDecoder.decode(capture)
+    }
+}
+
+enum WaterPhotoImageDecoder {
+    static func decode(_ capture: WaterLANPhotoCapture) -> UIImage? {
         if capture.isJPEG {
             guard let image = UIImage(data: capture.data),
                   let cgImage = image.cgImage,
-                  cgImage.width == capture.width,
-                  cgImage.height == capture.height
+                  cgImage.width > 0,
+                  cgImage.height > 0
             else {
                 return nil
             }

@@ -104,6 +104,8 @@ export function roamingGraph(config: RoamingCats): RoamingCatLink[][] {
   return graph
 }
 
+const NPC_CAT_IDS = ['npc-siamese', 'npc-shorthair', 'npc-cow'] as const
+
 export function createRoamingCats(model: Object3D, config: RoamingCats, random = Math.random) {
   const graph = roamingGraph(config)
   const nodePoint = (id: number) => graph[id][0].points[0]
@@ -139,9 +141,13 @@ export function createRoamingCats(model: Object3D, config: RoamingCats, random =
       stride: { phase: random() * Math.PI * 2, pace: 2.2 * tempo, time: 0, room: .021, speed: 0 },
       wasWalking: false, restSince: 0, playUntil: 0, reach: 0, scale: config.scale * catScale.factor * size }
   }
-  const actors = NPC_CAT_BREEDS.map((breed,index) => {
+  const actors = NPC_CAT_BREEDS.map((breed, index) => {
     const root = applyCatBreed(model.clone(true), breed)
-    root.traverse(part => { part.userData.pickKind = 'scenic-cats' })
+    const id = NPC_CAT_IDS[index]
+    root.traverse(part => {
+      part.userData.pickKind = 'resident'
+      part.userData.target = { kind: 'pet', id }
+    })
     return makeActor(root, starts[index], index, catSizes[breed])
   })
   type Actor = typeof actors[number]
@@ -348,7 +354,9 @@ export function createRoamingCats(model: Object3D, config: RoamingCats, random =
     })
   }
   return {
-    roots: actors.map(actor => actor.cat.root), get cats() { return actors.map(actor => actor.cat) }, update, setResidents,
+    roots: actors.map(actor => actor.cat.root),
+    npcs: NPC_CAT_IDS.map((id, index) => ({ id, root: trio[index].cat.root })),
+    get cats() { return actors.map(actor => actor.cat) }, update, setResidents,
     setWaterProbe(probe: typeof waterNear) { waterNear = probe },
     playing: () => actors.some(a => a.playUntil > 0 && a.steps.length === 2),
     positions: () => actors.map(actor => actor.cat.root.position.toArray()),

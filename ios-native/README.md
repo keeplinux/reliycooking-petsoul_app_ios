@@ -6,7 +6,7 @@
 Web 3D 资产。路线 A 的 Metal 渲染代码与测试已于 2026-12-18 删除（历史在 git 里）。
 
 路线 B 规划见 [ROUTE_B_WEB3D_HYBRID_PLAN.md](../docs/plans/ROUTE_B_WEB3D_HYBRID_PLAN.md)；
-路线 A 的 [SWIFTUI_NATIVE_PLAN.md](../docs/plans/SWIFTUI_NATIVE_PLAN.md) 保留作历史记录。
+路线 A 与路线 C 的相关代码、规划文档和工作树已于 2026-12-19 彻底删除，当前仅保留路线 B 主线。
 
 ## 当前工程
 

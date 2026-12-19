@@ -6,12 +6,18 @@ import UIKit
 
 struct ScanView: View {
     @EnvironmentObject private var app: AppModel
-    @StateObject private var model = ScanModel()
+    let expectedSN: String?
+    @StateObject private var model: ScanModel
     @State private var pickerItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
     @State private var scanLineMoves = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
+
+    init(expectedSN: String? = nil) {
+        self.expectedSN = expectedSN
+        _model = StateObject(wrappedValue: ScanModel(expectedSN: expectedSN))
+    }
 
     var body: some View {
         ZStack {
@@ -59,7 +65,7 @@ struct ScanView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: model.message)
-        .navigationTitle("扫码")
+        .navigationTitle(expectedSN == nil ? "扫码" : "重新配网")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -88,7 +94,7 @@ struct ScanView: View {
             model.resumeScanning()
         }) { payload in
             ScannedDeviceSheet(payload: payload) {
-                app.beginProvisioning(payload: payload)
+                app.beginProvisioning(payload: payload, expectedSN: expectedSN)
             }
         }
         .onAppear {
@@ -169,7 +175,7 @@ struct ScanView: View {
     private var overlayContent: some View {
         VStack(spacing: 0) {
             if model.cameraState == .ready {
-                Text("将设备机身二维码放入取景框")
+                Text(expectedSN.map { "请扫描设备 SN \($0) 的机身二维码" } ?? "将设备机身二维码放入取景框")
                     .font(SilifieldTypography.caption(12, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.82))
                     .padding(.horizontal, 14)

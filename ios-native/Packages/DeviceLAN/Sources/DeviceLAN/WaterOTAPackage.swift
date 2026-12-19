@@ -60,6 +60,7 @@ public struct WaterOTAPackage: Sendable {
     public static let maximumImageSize = 5_242_880
     public static let maximumManifestSize = 1024
     public static let supportedBoard = "water-s3-16-v1"
+    public static let supportedBoards: Set<String> = ["water-s3-16-v1", "water-atk-s3-16-v1"]
 
     public let header: Header
     public let manifest: Data
@@ -135,7 +136,7 @@ public struct WaterOTAPackage: Sendable {
         header = decoded
 
         guard header.v == 1,
-              header.board == Self.supportedBoard,
+              Self.supportedBoards.contains(header.board),
               (1...2_147_483_647).contains(header.build),
               (1...Self.maximumImageSize).contains(header.size),
               bytes.count == end + 1 + header.size,

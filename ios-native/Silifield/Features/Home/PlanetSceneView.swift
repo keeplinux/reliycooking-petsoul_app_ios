@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import WebKit
 import os
 
@@ -12,6 +14,24 @@ enum PlanetWebLoadState: Equatable {
         case .loading: "loading"
         case .ready: "ready"
         case .failed: "error"
+        }
+    }
+}
+
+enum PlanetThermalPolicy {
+    static func tier(
+        for thermalState: ProcessInfo.ThermalState,
+        lowPowerMode: Bool
+    ) -> Int {
+        switch thermalState {
+        case .serious, .critical:
+            return 2
+        case .fair:
+            return 1
+        case .nominal:
+            return lowPowerMode ? 1 : 0
+        @unknown default:
+            return lowPowerMode ? 1 : 0
         }
     }
 }
@@ -42,6 +62,7 @@ enum PlanetWebTarget: Equatable, Sendable {
 struct PlanetSceneView: View {
     let seed: PlanetWebSeed
     let isActive: Bool
+    var locateRequest: PlanetLocateRequest? = nil
     let onOpen: (PlanetWebTarget) -> Void
 
     @State private var webURL: URL?
@@ -70,6 +91,7 @@ struct PlanetSceneView: View {
                     state: $loadState,
                     catPick: $catPickValue,
                     isActive: isActive,
+                    locateRequest: locateRequest,
                     onOpen: onOpen
                 )
                 .ignoresSafeArea()
@@ -176,6 +198,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
     @Binding var state: PlanetWebLoadState
     @Binding var catPick: String?
     let isActive: Bool
+    let locateRequest: PlanetLocateRequest?
     let onOpen: (PlanetWebTarget) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -219,6 +242,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         context.coordinator.load(
             webView: webView,
             url: url,
+            seed: seed,
             state: $state,
             token: reloadToken,
             active: isActive
@@ -230,7 +254,9 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         context.coordinator.state = $state
         context.coordinator.catPick = $catPick
         context.coordinator.onOpen = onOpen
+        context.coordinator.updateSeed(seed, isActive: isActive)
         context.coordinator.setActive(isActive)
+        context.coordinator.sendLocateIfNeeded(locateRequest)
         if context.coordinator.loadedToken != reloadToken {
             context.coordinator.reload()
         }
@@ -273,6 +299,14 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         var catPick: Binding<String?>?
         private var active = true
         private var pageIsReady = false
+        private var appliedSeedSignature: String?
+        private var pendingSeed: PlanetWebSeed?
+        private var needsReloadOnActive = false
+        private var autoRetryCount = 0
+        private var lastSentThermalTier: Int?
+        private var lastLocateNonce: UUID?
+        private var pendingLocate: PlanetLocateRequest?
+        nonisolated(unsafe) private var thermalObservers: [NSObjectProtocol] = []
         private var metricsTask: Task<Void, Never>?
         private var simulatedFailureUsed = false
         private let metricsLogger = Logger(
@@ -294,6 +328,13 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             #endif
         }()
 
+        deinit {
+            let center = NotificationCenter.default
+            for observer in thermalObservers {
+                center.removeObserver(observer)
+            }
+        }
+
         func userContentController(
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
@@ -309,6 +350,7 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         func load(
             webView: WKWebView,
             url: URL,
+            seed: PlanetWebSeed,
             state: Binding<PlanetWebLoadState>,
             token: Int,
             active: Bool
@@ -318,20 +360,86 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             targetURL = url
             loadedToken = token
             self.active = active
+            appliedSeedSignature = seed.reloadSignature
+            pendingSeed = nil
+            needsReloadOnActive = false
+            autoRetryCount = 0
+            startLoading(url)
+        }
+
+        func updateSeed(_ seed: PlanetWebSeed, isActive: Bool) {
+            let sig = seed.reloadSignature
+            guard sig != appliedSeedSignature else { return }
+            pendingSeed = seed
+            if isActive {
+                applyPendingSeedIfNeeded()
+            }
+        }
+
+        private func applyPendingSeedIfNeeded() {
+            guard let seed = pendingSeed, let webView, let url = targetURL else { return }
+            pendingSeed = nil
+            appliedSeedSignature = seed.reloadSignature
+            let controller = webView.configuration.userContentController
+            controller.removeAllUserScripts()
+            controller.addUserScript(
+                WKUserScript(
+                    source: seed.scriptSource,
+                    injectionTime: .atDocumentStart,
+                    forMainFrameOnly: true
+                )
+            )
+            controller.addUserScript(PlanetWebRepresentable.islandScript)
+            needsReloadOnActive = false
+            autoRetryCount = 0
             startLoading(url)
         }
 
         func reload() {
             guard let url = targetURL else { return }
             loadedToken = (loadedToken ?? -1) + 1
+            needsReloadOnActive = false
+            autoRetryCount = 0
             startLoading(url)
         }
 
         func setActive(_ active: Bool) {
             guard self.active != active else { return }
             self.active = active
+            if active {
+                if pendingSeed != nil {
+                    applyPendingSeedIfNeeded()
+                    return
+                }
+                if needsReloadOnActive, let url = targetURL {
+                    needsReloadOnActive = false
+                    autoRetryCount = 0
+                    startLoading(url)
+                    return
+                }
+            }
             if pageIsReady {
                 sendActiveState()
+            }
+        }
+
+        func sendLocateIfNeeded(_ request: PlanetLocateRequest?) {
+            guard let request, request.nonce != lastLocateNonce else { return }
+            pendingLocate = request
+            guard pageIsReady, let webView else { return }
+            lastLocateNonce = request.nonce
+            pendingLocate = nil
+            let escapedKind = request.kind.replacingOccurrences(of: "'", with: "")
+            let escapedID = request.id
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "'", with: "\\'")
+            let script = """
+            window.dispatchEvent(new CustomEvent('silifield-native-locate', {
+              detail: { kind: '\(escapedKind)', id: '\(escapedID)' }
+            }));
+            """
+            Task { @MainActor in
+                _ = try? await webView.evaluateJavaScript(script)
             }
         }
 
@@ -341,6 +449,49 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
             let script = """
             window.dispatchEvent(new CustomEvent('silifield-native-activity', {
               detail: { active: \(value) }
+            }));
+            """
+            Task { @MainActor in
+                _ = try? await webView.evaluateJavaScript(script)
+            }
+        }
+
+        private func startObservingThermalIfNeeded() {
+            guard thermalObservers.isEmpty else { return }
+            let center = NotificationCenter.default
+            let handler: @Sendable (Notification) -> Void = { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.sendThermalState(force: false)
+                }
+            }
+            thermalObservers = [
+                center.addObserver(
+                    forName: ProcessInfo.thermalStateDidChangeNotification,
+                    object: nil,
+                    queue: .main,
+                    using: handler
+                ),
+                center.addObserver(
+                    forName: .NSProcessInfoPowerStateDidChange,
+                    object: nil,
+                    queue: .main,
+                    using: handler
+                ),
+            ]
+        }
+
+        private func sendThermalState(force: Bool) {
+            guard pageIsReady, let webView else { return }
+            let processInfo = ProcessInfo.processInfo
+            let state = processInfo.thermalState
+            let lowPower = processInfo.isLowPowerModeEnabled
+            let tier = PlanetThermalPolicy.tier(for: state, lowPowerMode: lowPower)
+            guard force || lastSentThermalTier != tier else { return }
+            lastSentThermalTier = tier
+            let lowPowerLiteral = lowPower ? "true" : "false"
+            let script = """
+            window.dispatchEvent(new CustomEvent('silifield-native-thermal', {
+              detail: { tier: \(tier), thermalState: \(state.rawValue), lowPower: \(lowPowerLiteral) }
             }));
             """
             Task { @MainActor in
@@ -401,8 +552,17 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            pageIsReady = false
+            if !active {
+                needsReloadOnActive = true
+                return
+            }
             state?.wrappedValue = .loading
-            webView.reload()
+            if let url = targetURL {
+                startLoading(url)
+            } else {
+                webView.reload()
+            }
         }
 
         func webView(
@@ -427,7 +587,28 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                nsError.code == NSURLErrorCancelled {
                 return
             }
-            state?.wrappedValue = .failed(error.localizedDescription)
+            handleLoadFailure(error.localizedDescription)
+        }
+
+        private func handleLoadFailure(_ message: String) {
+            pageIsReady = false
+            if !active {
+                // Never surface an error overlay while covered by Mothership/Probe/WaterControl;
+                // silently recover when the user returns to Home.
+                needsReloadOnActive = true
+                return
+            }
+            if autoRetryCount < 1, let url = targetURL {
+                autoRetryCount += 1
+                state?.wrappedValue = .loading
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard let self, self.active, !self.pageIsReady else { return }
+                    self.startLoading(url)
+                }
+                return
+            }
+            state?.wrappedValue = .failed(message)
         }
 
         private func startProbing() {
@@ -444,25 +625,30 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                     switch value {
                     case "ready":
                         self.pageIsReady = true
+                        self.needsReloadOnActive = false
+                        self.autoRetryCount = 0
+                        self.lastSentThermalTier = nil
                         self.state?.wrappedValue = .ready
                         self.sendActiveState()
+                        self.startObservingThermalIfNeeded()
+                        self.sendThermalState(force: true)
+                        self.sendLocateIfNeeded(self.pendingLocate)
                         self.startMetricsLoggingIfNeeded()
                         self.startCatPickIfNeeded()
                         self.probeTask = nil
                         return
                     case "error":
-                        self.pageIsReady = false
-                        self.state?.wrappedValue = .failed(
-                            "Web 3D 控制器报告加载错误，请重新载入。"
-                        )
                         self.probeTask = nil
+                        self.handleLoadFailure("Web 3D 控制器报告加载错误，请重新载入。")
                         return
                     default:
+                        if !self.active {
+                            // Pause timeout while Home is covered by another screen.
+                            continue
+                        }
                         if Date() > deadline {
-                            self.state?.wrappedValue = .failed(
-                                "等待 Web 3D 星球初始化超时。"
-                            )
                             self.probeTask = nil
+                            self.handleLoadFailure("等待 Web 3D 星球初始化超时。")
                             return
                         }
                     }
@@ -587,11 +773,383 @@ private struct PlanetWebRepresentable: UIViewRepresentable {
                     let textures = (metrics["textures"] as? NSNumber)?.intValue ?? -1
                     let loaded = (metrics["loadedBytes"] as? NSNumber)?.intValue ?? -1
                     let residents = (metrics["residentCount"] as? NSNumber)?.intValue ?? -1
+                    let tier = (metrics["thermalTier"] as? NSNumber)?.intValue ?? -1
+                    let dpr = (metrics["pixelRatio"] as? NSNumber)?.doubleValue ?? -1
                     self.metricsLogger.info(
-                        "Web 3D metrics fps=\(fps) p95=\(p95) calls=\(calls) triangles=\(triangles) geometries=\(geometries) textures=\(textures) loadedBytes=\(loaded) residents=\(residents) active=\(self.active)"
+                        "Web 3D metrics fps=\(fps) p95=\(p95) calls=\(calls) triangles=\(triangles) geometries=\(geometries) textures=\(textures) loadedBytes=\(loaded) residents=\(residents) tier=\(tier) dpr=\(dpr) active=\(self.active)"
                     )
                     self.appendMetricsFile(metrics)
                 }
+            }
+        }
+    }
+}
+
+struct StudioSavePayload: Sendable {
+    let catID: String?
+    let name: String
+    let gender: String
+    let breed: String
+    let coatJSON: String
+    let avatarPNGData: Data?
+}
+
+/// Interactive 3D rotating water station preview used inside ProbeView, hosted in
+/// PlanetSceneView.swift to keep the single-file WebKit boundary intact.
+struct NativeWaterStationPreview: View {
+    @State private var previewURL: URL?
+
+    var body: some View {
+        Group {
+            if let previewURL {
+                NativeWaterPreviewRepresentable(url: previewURL)
+            } else {
+                Color.clear
+            }
+        }
+        .accessibilityIdentifier("probe.waterPreview")
+        .task {
+            if let indexURL = try? await PlanetWebServer.shared.start() {
+                previewURL = indexURL
+                    .deletingLastPathComponent()
+                    .appendingPathComponent("water-preview.html")
+            }
+        }
+    }
+}
+
+private struct NativeWaterPreviewRepresentable: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        let webView = InteractivePreviewWebView(frame: .zero, configuration: configuration)
+        webView.overrideUserInterfaceStyle = .light
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.bounces = false
+        webView.scrollView.panGestureRecognizer.isEnabled = false
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        webView.load(request)
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {}
+}
+
+/// WKWebView subclass that prevents any enclosing ScrollView or iOS
+/// navigation interactive-pop gesture from firing while the user touches or
+/// drags inside a 3D model viewport, leaving gestures outside untouched.
+private final class InteractivePreviewWebView: WKWebView, UIGestureRecognizerDelegate {
+    private let wiredGestures = NSHashTable<UIGestureRecognizer>.weakObjects()
+    private let wiredScrollViews = NSHashTable<UIScrollView>.weakObjects()
+
+    private lazy var scrollLockRecognizer: ModelOrbitScrollBlocker = {
+        let recognizer = ModelOrbitScrollBlocker(webView: self)
+        recognizer.cancelsTouchesInView = false
+        recognizer.delaysTouchesBegan = false
+        recognizer.delaysTouchesEnded = false
+        recognizer.delegate = self
+        return recognizer
+    }()
+
+    override init(frame: CGRect, configuration: WKWebViewConfiguration) {
+        super.init(frame: frame, configuration: configuration)
+        addGestureRecognizer(scrollLockRecognizer)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        wireAncestorGestures()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        wireAncestorGestures()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        wireAncestorGestures()
+    }
+
+    private func wireAncestorGestures() {
+        guard window != nil else { return }
+        var current = superview
+        while let view = current {
+            if let scrollView = view as? UIScrollView,
+               scrollView !== self.scrollView,
+               !wiredScrollViews.contains(scrollView) {
+                wiredScrollViews.add(scrollView)
+                scrollView.delaysContentTouches = false
+            }
+            for gesture in view.gestureRecognizers ?? [] where isAncestorInterferingGesture(gesture) {
+                if !wiredGestures.contains(gesture) {
+                    wiredGestures.add(gesture)
+                    gesture.require(toFail: scrollLockRecognizer)
+                }
+            }
+            current = view.superview
+        }
+        var responder: UIResponder? = next
+        while let currentResponder = responder {
+            if let nav = currentResponder as? UINavigationController {
+                if let edgePop = nav.interactivePopGestureRecognizer,
+                   !wiredGestures.contains(edgePop) {
+                    wiredGestures.add(edgePop)
+                    edgePop.require(toFail: scrollLockRecognizer)
+                }
+                if #available(iOS 26.0, *),
+                   let contentPop = nav.interactiveContentPopGestureRecognizer,
+                   !wiredGestures.contains(contentPop) {
+                    wiredGestures.add(contentPop)
+                    contentPop.require(toFail: scrollLockRecognizer)
+                }
+            }
+            responder = currentResponder.next
+        }
+    }
+
+    func isAncestorInterferingGesture(_ other: UIGestureRecognizer) -> Bool {
+        guard other !== scrollLockRecognizer else { return false }
+        guard let otherView = other.view,
+              otherView !== self,
+              self.isDescendant(of: otherView)
+        else {
+            return false
+        }
+        if otherView is UIScrollView || other is UIPanGestureRecognizer {
+            return true
+        }
+        let typeName = String(describing: type(of: other))
+        return typeName.localizedCaseInsensitiveContains("Scroll")
+            || typeName.localizedCaseInsensitiveContains("Pan")
+            || typeName.localizedCaseInsensitiveContains("Pop")
+            || typeName.localizedCaseInsensitiveContains("Swipe")
+            || typeName.localizedCaseInsensitiveContains("Navigation")
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        isAncestorInterferingGesture(otherGestureRecognizer)
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        !isAncestorInterferingGesture(otherGestureRecognizer)
+    }
+}
+
+private final class ModelOrbitScrollBlocker: UIGestureRecognizer {
+    private weak var previewWebView: InteractivePreviewWebView?
+    private var activeTouches = Set<UITouch>()
+
+    init(webView: InteractivePreviewWebView) {
+        self.previewWebView = webView
+        super.init(target: nil, action: nil)
+    }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool {
+        previewWebView?.isAncestorInterferingGesture(preventedGestureRecognizer) ?? false
+    }
+
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool {
+        false
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesBegan(touches, with: event)
+        activeTouches.formUnion(touches)
+        if state == .possible {
+            state = .began
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesMoved(touches, with: event)
+        if state == .began || state == .changed {
+            state = .changed
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesEnded(touches, with: event)
+        activeTouches.subtract(touches)
+        if activeTouches.isEmpty {
+            state = .ended
+        }
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesCancelled(touches, with: event)
+        activeTouches.subtract(touches)
+        if activeTouches.isEmpty {
+            state = .cancelled
+        }
+    }
+
+    override func reset() {
+        super.reset()
+        activeTouches.removeAll()
+    }
+}
+
+/// Full-screen 13-breed 3D Cat Studio hosted in the same WKWebView boundary file
+/// and local WebPlanet server so all sculpt/paint/groom features match the original app 1:1.
+struct NativeCatStudioSheet: View {
+    let seed: PlanetWebSeed
+    let catID: String?
+    let onSave: (StudioSavePayload) -> Void
+    let onClose: () -> Void
+
+    @State private var studioURL: URL?
+    @State private var loadError: String?
+
+    var body: some View {
+        ZStack {
+            Color(hex: 0xF7F4ED).ignoresSafeArea()
+            if let studioURL {
+                NativeStudioWebRepresentable(
+                    url: studioURL,
+                    seed: seed,
+                    onSave: onSave,
+                    onClose: onClose
+                )
+                .ignoresSafeArea()
+            } else if let loadError {
+                VStack(spacing: 14) {
+                    Text("3D 猫咪工坊加载失败")
+                        .font(SilifieldTypography.title(18))
+                        .foregroundStyle(SilifieldPalette.ink)
+                    Text(loadError)
+                        .font(SilifieldTypography.body(13))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                    Button("返回") { onClose() }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+                .padding(24)
+            } else {
+                ProgressView("正在打开 3D 猫咪工坊…")
+                    .tint(SilifieldPalette.ink)
+            }
+        }
+        .task {
+            do {
+                let indexURL = try await PlanetWebServer.shared.start()
+                var components = URLComponents(
+                    url: indexURL.deletingLastPathComponent().appendingPathComponent("studio.html"),
+                    resolvingAgainstBaseURL: false
+                )
+                if let catID, !catID.isEmpty {
+                    components?.queryItems = [URLQueryItem(name: "catId", value: catID)]
+                }
+                studioURL = components?.url
+            } catch {
+                loadError = error.localizedDescription
+            }
+        }
+    }
+}
+
+private struct NativeStudioWebRepresentable: UIViewRepresentable {
+    let url: URL
+    let seed: PlanetWebSeed
+    let onSave: (StudioSavePayload) -> Void
+    let onClose: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onSave: onSave, onClose: onClose)
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.userContentController.addUserScript(
+            WKUserScript(
+                source: seed.scriptSource,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
+        configuration.userContentController.add(context.coordinator, name: "studioBridge")
+
+        let webView = InteractivePreviewWebView(frame: .zero, configuration: configuration)
+        webView.overrideUserInterfaceStyle = .light
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.bounces = false
+        webView.scrollView.panGestureRecognizer.isEnabled = false
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor(red: 0.95, green: 0.93, blue: 0.87, alpha: 1)
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        webView.load(request)
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        context.coordinator.onSave = onSave
+        context.coordinator.onClose = onClose
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKScriptMessageHandler {
+        var onSave: (StudioSavePayload) -> Void
+        var onClose: () -> Void
+
+        init(
+            onSave: @escaping (StudioSavePayload) -> Void,
+            onClose: @escaping () -> Void
+        ) {
+            self.onSave = onSave
+            self.onClose = onClose
+        }
+
+        func userContentController(
+            _ userContentController: WKUserContentController,
+            didReceive message: WKScriptMessage
+        ) {
+            guard message.name == "studioBridge",
+                  let body = message.body as? [String: Any],
+                  let kind = body["kind"] as? String
+            else {
+                return
+            }
+            if kind == "save" {
+                let avatarBase64 = body["avatarBase64"] as? String ?? ""
+                let avatarData = avatarBase64.isEmpty ? nil : Data(base64Encoded: avatarBase64)
+                let payload = StudioSavePayload(
+                    catID: body["catId"] as? String,
+                    name: body["name"] as? String ?? "小猫",
+                    gender: body["gender"] as? String ?? "male",
+                    breed: body["breed"] as? String ?? "英短蓝白",
+                    coatJSON: body["coatJSON"] as? String ?? "",
+                    avatarPNGData: avatarData
+                )
+                onSave(payload)
+            } else if kind == "close" {
+                onClose()
             }
         }
     }

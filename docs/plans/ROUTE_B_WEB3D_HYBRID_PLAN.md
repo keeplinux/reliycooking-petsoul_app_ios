@@ -5,7 +5,7 @@
 | 决定日期 | 2026-12-17 |
 | 分支 | `swiftui-app` |
 | 状态 | 路线 B 实现与模拟器验收完成（round30 汇总）；2026-12-18 补完状态桥、资产裁剪与路线 A 清理（round31）；iPhone 13 真机验收完成（round32），待用户决定合并 |
-| 旧路线 | [路线 A 全原生规划](SWIFTUI_NATIVE_PLAN.md)（保留为历史，不再是当前计划） |
+| 旧路线 | 路线 A 与路线 C 已按用户决定彻底删除（2026-12-19） |
 
 ## 为什么切换
 
@@ -135,8 +135,7 @@ RootView（SwiftUI）
 4. **生命周期与性能**：隐藏时暂停 rAF、返回不重载已接入；模拟器稳态 FPS/P95 与进程内存
    已采样；切后台/前台 UI 测试已通过。失败/重试 UI 测试已通过；90 秒超时路径仍未自动 UI 测试。
    仍需真机、多开风险、长期内存趋势。
-5. **路线 A 遗留**：Metal 渲染代码与测试已按用户决定彻底删除（2026-12-18）。
-   `scripts/native/verify-native-purity.sh` 是路线 A 的历史门禁，当前构建不使用它，保留未删。
+5. **路线 A / C 清理**：路线 A 与路线 C 的全部代码、规划文档、工作树与历史门禁均已按用户决定彻底删除（2026-12-19），路线 B 为唯一主线。
 
 ## 验收门禁
 
@@ -163,3 +162,4 @@ RootView（SwiftUI）
 - [实现与模拟器验收汇总](../verification/ios-native/2026-12-17-round30.md)
 - [状态桥、资产裁剪与路线 A 清理](../verification/ios-native/2026-12-18-round31.md)
 - [iPhone 13 真机验收](../verification/ios-native/2026-12-18-round32.md)
+- [3D 无损减负与热状态联动真机验收](../verification/ios-native/2026-12-19-round33-perf.md)

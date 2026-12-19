@@ -40,19 +40,28 @@ public struct CatProfile: Codable, Hashable, Identifiable, Sendable {
     public let gender: CatGender
     public let coat: CatCoat
     public let adoptedAt: Date
+    public let breedName: String?
+    public let studioCoatJSON: String?
+    public let avatarPNGData: Data?
 
     public init(
         id: String = UUID().uuidString.lowercased(),
         name: String,
         gender: CatGender,
         coat: CatCoat,
-        adoptedAt: Date = Date()
+        adoptedAt: Date = Date(),
+        breedName: String? = nil,
+        studioCoatJSON: String? = nil,
+        avatarPNGData: Data? = nil
     ) {
         self.id = id
         self.name = name
         self.gender = gender
         self.coat = coat
         self.adoptedAt = adoptedAt
+        self.breedName = breedName
+        self.studioCoatJSON = studioCoatJSON
+        self.avatarPNGData = avatarPNGData
     }
 
     /// Trims a raw name and returns nil when it is empty or too long.

@@ -14,6 +14,7 @@ import type { CatCoat } from './coatData'
 
 const assetBase = import.meta.env.BASE_URL + 'planet-preview/'
 const paintCell = 0.08
+const studioFurStrands = 16
 
 type Stroke = Map<number, [number, number, number] | number | null>
 const cellKey = (x: number, y: number, z: number) => x + ',' + y + ',' + z
@@ -67,7 +68,7 @@ export async function buildPaintableCat(signal: AbortSignal, saved?: CatCoat) {
       const useStudio = usesStudio(shape)
       for (const [slot, { name, mesh, matrix }] of templates.entries()) {
         if (useStudio && shape) {
-          const part = studioPart(blue, slot, shape)
+          const part = studioPart(blue, slot, shape, paint?.preset)
           if (name !== 'face') part.setAttribute('furMask', furMask(part, slot))
           if (name.startsWith('paw')) pads.push(makePads(part).applyMatrix4(matrix))
           part.applyMatrix4(matrix)
@@ -161,8 +162,24 @@ function createMaterials(shape?: Shape) {
         `)
     }
   }
-  // Keep the model's muzzle, nose and eyes clear when painting the coat.
+  // Facial features keep the Cycles roughness hierarchy on one material:
+  // pupils and irises are glossy, the nose is softer leather, and the white
+  // eye reflections become emissive.
   const faceMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58 })
+  faceMaterial.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute float kind;\nvarying float vKind;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nvKind = kind;')
+    shader.fragmentShader = 'varying float vKind;\n' + shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        if (vKind > 0.5 && vKind < 1.5) roughnessFactor = 0.16;
+        else if (vKind > 1.5 && vKind < 2.5) roughnessFactor = 0.23;
+        else if (vKind > 2.5 && vKind < 3.5) roughnessFactor = 0.49;
+        else if (vKind > 3.5 && vKind < 4.5) roughnessFactor = 0.4;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (vKind > 2.5 && vKind < 3.5 && max(vColor.r, max(vColor.g, vColor.b)) > 0.9)
+          totalEmissiveRadiance += vec3(1.0, 0.97, 0.89) * 1.2;`)
+  }
+  faceMaterial.customProgramCacheKey = () => 'cat-studio-face-kind'
   return { coatMaterial, faceMaterial }
 }
 
@@ -179,6 +196,11 @@ function createCoat(faceGeometry: T.BufferGeometry, feet: T.BufferGeometry, geom
   }
   colors.setUsage(T.DynamicDrawUsage)
   const { coatMaterial, faceMaterial } = materials
+  for (const part of [faceGeometry, feet]) {
+    if (!part.getAttribute('kind')) {
+      part.setAttribute('kind', new T.BufferAttribute(new Float32Array(part.getAttribute('position').count), 1))
+    }
+  }
   const coat = new T.Mesh(geometry, coatMaterial)
   const face = new T.Mesh(faceGeometry, faceMaterial)
   coat.castShadow = face.castShadow = true
@@ -187,7 +209,7 @@ function createCoat(faceGeometry: T.BufferGeometry, feet: T.BufferGeometry, geom
   const pads = new T.Mesh(feet, faceMaterial)
   model.add(coat, face, pads)
   const edits = decodeFur(saved, asset)
-  const fur = shape && createFur(geometry, shape, edits, 0, scale, geometry.attributes.furMask as T.BufferAttribute)
+  const fur = shape && createFur(geometry, shape, edits, 0, scale, geometry.attributes.furMask as T.BufferAttribute, true, studioFurStrands)
   if (fur) model.add(fur.mesh)
 
   const paintTarget = new T.Mesh(geometry, coatMaterial)

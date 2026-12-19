@@ -18,6 +18,11 @@ export const anatomy: Record<Breed, {
   三花猫: { torso: .91, length: 1.025, leg: .11, skull: 1.015, cheek: -.01, ear: 1.07, plume: .97, ruff: .03 },
   纯白猫: { torso: .92, length: 1.04, leg: .105, skull: 1, cheek: .055, ear: .98, plume: 1.16, ruff: .09 },
   黑猫: { torso: .88, length: 1.075, leg: .15, skull: 1.025, cheek: -.045, ear: 1.085, plume: .84, ruff: 0 },
+  缅因猫: { torso: 1.06, length: 1.14, leg: .12, skull: .98, cheek: .02, ear: 1.22, plume: 1.22, ruff: .17 },
+  波斯猫: { torso: 1.06, length: .99, leg: .04, skull: 1.03, cheek: .1, ear: .86, plume: 1.27, ruff: .18 },
+  异国短毛猫: { torso: 1.04, length: .99, leg: .05, skull: 1.04, cheek: .1, ear: .88, plume: 1.12, ruff: .1 },
+  德文卷毛猫: { torso: .88, length: 1.05, leg: .13, skull: .95, cheek: -.08, ear: 1.34, plume: .8, ruff: 0 },
+  阿比西尼亚猫: { torso: .82, length: 1.09, leg: .2, skull: .97, cheek: -.1, ear: 1.18, plume: .66, ruff: 0 },
 }
 
 const white = new Color('#fff8ed')
@@ -31,10 +36,10 @@ export function coatPattern(breed: Breed, slot: number, preset?: CatCoatPreset) 
   const accent = new Color(preset?.accent ?? breeds[breed].accent)
   const head = slot === 5, ear = slot === 6 || slot === 7
   const paw = slot > 0 && slot < 5, tail = slot === 9
-  const rag = breed === '布偶猫'
+  const pattern = breeds[breed].pattern
   return (c: Color, x: number, y: number, z: number, kind: number) => {
     // The blue-white mesh ships its own painted pattern; a preset overrides it.
-    if (!preset && breed === '英短蓝白') return
+    if (!preset && pattern === 'source') return
     if (slot === 8) {
       if (kind === 4 && (breed === '暹罗猫' || breed === '黑猫') && c.r > .2) c.copy(leather)
       return
@@ -53,17 +58,17 @@ export function coatPattern(breed: Breed, slot: number, preset?: CatCoatPreset) 
       c.lerp(accent, Math.max(bib, blaze))
     } else if (preset?.pattern === 'solid') {
       c.multiplyScalar(.87 + .13 * smoothstep(y, .1, 2.4) + noise)
-    } else if (breed === '暹罗猫' || rag) {
+    } else if (pattern === 'pointed' || pattern === 'ragdoll') {
       const mask = Math.hypot(x*.97, (y - 2.66)*1.19) + noise
       const point = head ? front * (1 - smoothstep(mask, .51, .99))
         : ear ? 1 : tail ? smoothstep(y, 1.36, 2.52)
         : paw ? 1 - smoothstep(y, .26, 1.34) : .28 * smoothstep(-z, 1.1, 2.72)
       c.lerp(accent, point)
-      if (rag) {
+      if (pattern === 'ragdoll') {
         const blaze = head ? front * (1 - smoothstep(ax + .72*(y-2.62) + noise, .21, .3)) : 0
         c.lerp(white, Math.max(bib, blaze))
       }
-    } else if (breed === '橘猫' || breed === '美短银虎斑') {
+    } else if (pattern === 'tabby') {
       // Rings follow the curved tail. Converging forehead bars and cheek
       // stripes fade toward the eyes and leave the muzzle clear.
       const phase = tail ? 14*(y + .54*z - .58*x) : head
@@ -73,7 +78,14 @@ export function coatPattern(breed: Breed, slot: number, preset?: CatCoatPreset) 
         : paw ? 1 - smoothstep(y, .9, 1.28) : ear ? 0 : 1
       const stripe = smoothstep(Math.cos(phase + noise*4), .04, .8) * mask
       c.lerp(accent, stripe * .91).lerp(white, bib * .94)
-    } else if (breed === '三花猫') {
+    } else if (pattern === 'bicolor') {
+      const blaze = head ? front * (1 - smoothstep(ax + .72*(y-2.62) + noise, .21, .3)) : 0
+      c.lerp(white, Math.max(bib, blaze))
+    } else if (pattern === 'ticked') {
+      // Fine agouti ticking across an otherwise solid coat.
+      const tick = smoothstep(Math.cos(41*x + 21*y + 17*z + noise*5), .06, .9)
+      c.lerp(accent, .2 + .28 * tick)
+    } else if (pattern === 'calico') {
       const dark = tail ? smoothstep(y, 2.69, 2.78) : ear ? +(x < 0)
         : head ? Math.hypot(x+.59, y-3.19, (z-.24)*.52)
         : Math.hypot(x-.51, (y-1.98)*.8, z+1.56)

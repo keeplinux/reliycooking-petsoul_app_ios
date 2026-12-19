@@ -16,20 +16,22 @@ enum SilifieldPalette {
 }
 
 enum SilifieldTypography {
+    static let fontName = "Huiwen-mincho"
+
     static func display(_ size: CGFloat) -> Font {
-        .custom("Huiwen-mincho", size: size)
+        .custom(fontName, size: size)
     }
 
     static func title(_ size: CGFloat = 22) -> Font {
-        .system(size: size, weight: .semibold, design: .rounded)
+        .custom(fontName, size: size)
     }
 
     static func body(_ size: CGFloat = 15, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        .custom(fontName, size: size)
     }
 
     static func caption(_ size: CGFloat = 12, weight: Font.Weight = .medium) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        .custom(fontName, size: size)
     }
 
     static func mono(_ size: CGFloat = 11) -> Font {

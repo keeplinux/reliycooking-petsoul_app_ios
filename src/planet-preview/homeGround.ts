@@ -85,8 +85,7 @@ export function createHomeGround(
     const right = Math.cos(angle), forward = Math.sin(angle)
     const shape = [
       [-.116, 0, 0, 0, 0], [.116, 0, 0, 1, 0],
-      [-.138, .27, .26, 0, .39], [.138, .27, .26, 1, .39],
-      [-.079, .40, .73, 0, .73], [.079, .40, .73, 1, .73],
+      [-.115, .34, .46, 0, .55], [.115, .34, .46, 1, .55],
       [0, .45, 1.30, .5, 1],
     ]
     for (const [x, y, z, u, v] of shape) {
@@ -96,8 +95,7 @@ export function createHomeGround(
       bladeDirections.push(forward * (.45 + .55 * v), 1 - .80 * v, right * (.45 + .55 * v))
     }
     bladeIndices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2,
-      start + 2, start + 3, start + 4, start + 3, start + 5, start + 4,
-      start + 4, start + 5, start + 6)
+      start + 2, start + 3, start + 4)
   }
   bladeGeometry.setAttribute('position', new T.Float32BufferAttribute(bladePositions, 3))
   bladeGeometry.setAttribute('uv', new T.Float32BufferAttribute(bladeUvs, 2))
@@ -303,20 +301,31 @@ export function createHomeGround(
   })
 
   const view = new T.Vector3(), inverseRotation = new T.Quaternion()
+  const frustum = new T.Frustum(), projScreen = new T.Matrix4(), worldSphere = new T.Sphere()
+  // Conservative core radius below the ocean/continent surface so silhouette grass never pops.
+  const horizonCoreSq = 2.82 * 2.82
   return {
-    update(camera: T.PerspectiveCamera, pixels: number, lowQuality: boolean) {
+    update(camera: T.PerspectiveCamera, pixels: number, lowQuality: boolean, densityScale = 1) {
       fade.value = 1
       view.copy(camera.position).applyQuaternion(inverseRotation.copy(planet.quaternion).invert())
       const viewLength = view.length()
+      projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      frustum.setFromProjectionMatrix(projScreen)
       for (const { blades, count, center } of batches) {
-        // 转到火山一面时，剔除完全藏在球体背后的首页草簇。
-        if (center.dot(view) < -blades.boundingSphere!.radius * viewLength) {
+        const radius = blades.boundingSphere!.radius
+        // Cull grass patches strictly behind the planet horizon or outside the camera frustum.
+        if (center.dot(view) < horizonCoreSq - radius * viewLength) {
+          blades.visible = false
+          continue
+        }
+        worldSphere.copy(blades.boundingSphere!).applyMatrix4(planet.matrixWorld)
+        if (!frustum.intersectsSphere(worldSphere)) {
           blades.visible = false
           continue
         }
         const apparent = pixels * .02 / Math.max(.2, view.distanceTo(center))
         const fraction = T.MathUtils.smoothstep(apparent, 1.35, 3.3)
-        blades.count = Math.floor(count * fraction * (lowQuality ? .53 : 1))
+        blades.count = Math.floor(count * fraction * (lowQuality ? .53 : 1) * densityScale)
         blades.visible = blades.count > 0
       }
     },

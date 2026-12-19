@@ -53,21 +53,28 @@ function noise(i: number) {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296
 }
 
-export function createFur(source: T.BufferGeometry, shape: Shape, edits: Map<number, number>, offset: number, scale: number, mask: T.BufferAttribute, editable = true) {
+export function createFur(source: T.BufferGeometry, shape: Shape, edits: Map<number, number>, offset: number, scale: number, mask: T.BufferAttribute, editable = true, strands = 1) {
   const length = valueOf(shape, '毛发长度'), density = valueOf(shape, '毛发密度')
   const { position, normal, color } = source.attributes
   // Only the editor needs reserved slots for adding strands mid-stroke.
   // On the planet, allocate geometry and leg morphs only for visible fibres.
-  function strandLength(i: number) {
-    const key = offset + i
+  function strandLength(root: number, layer: number) {
+    const key = offset + root
     const packed = edits.get(key) ?? inheritFur
     const l = ((packed >> 8) === 255 ? length : packed >> 8) / 100
     const d = ((packed & 255) === 255 ? density : packed & 255) / 100
-    return mask.getX(i) && noise(key * 5 + 1) < d ? l : 0
+    if (!mask.getX(root)) return 0
+    const pick = layer === 0 ? noise(key * 5 + 1) : noise(key * 5 + 1 + layer * 7919)
+    return pick < d ? l : 0
   }
   const active: number[] = []
-  if (!editable) for (let i = 0; i < mask.count; i++) if (strandLength(i)) active.push(i)
-  const count = editable ? mask.count : active.length
+  if (!editable) for (let i = 0; i < mask.count; i++) if (strandLength(i, 0)) active.push(i)
+  const rootCount = editable ? mask.count : active.length
+  const count = rootCount * strands
+  function rootAt(slot: number) {
+    const root = Math.floor(slot / strands)
+    return editable ? root : active[root]
+  }
   const geometry = new T.BufferGeometry()
   const points = new T.BufferAttribute(new Float32Array(count * 9), 3)
   const normals = new T.BufferAttribute(new Float32Array(count * 9), 3)
@@ -75,31 +82,33 @@ export function createFur(source: T.BufferGeometry, shape: Shape, edits: Map<num
   geometry.setAttribute('position', points)
   geometry.setAttribute('normal', normals)
   geometry.setAttribute('color', colors)
-  const root = new T.Vector3(), n = new T.Vector3(), side = new T.Vector3(), tip = new T.Vector3()
+  const rootPoint = new T.Vector3(), n = new T.Vector3(), side = new T.Vector3(), tip = new T.Vector3()
   const pigment = new T.Color()
   function refresh(slot: number) {
-    const i = editable ? slot : active[slot]
-    const key = offset + i
-    const l = strandLength(i)
+    const root = rootAt(slot)
+    const layer = slot % strands
+    const l = root === undefined ? 0 : strandLength(root, layer)
     const start = slot * 3
-    const weight = mask.getX(i)
-    if (!l) {
+    const weight = root === undefined ? 0 : mask.getX(root)
+    if (!l || root === undefined) {
       for (let j = start; j < start + 3; j++) points.setXYZ(j, 0, 0, 0)
       return
     }
-    const a = noise(key * 5 + 2), b = noise(key * 5 + 3), c = noise(key * 5 + 4)
-    root.fromBufferAttribute(position, i)
-    n.fromBufferAttribute(normal, i).normalize()
+    const key = offset + root
+    const sampleKey = key + layer * 7919
+    const a = noise(sampleKey * 5 + 2), b = noise(sampleKey * 5 + 3), c = noise(sampleKey * 5 + 4)
+    rootPoint.fromBufferAttribute(position, root)
+    n.fromBufferAttribute(normal, root).normalize()
     const size = scale * weight * (.001 + l * .026) * (.66 + .42 * b)
     // A tapered tuft follows the local normal and falls back towards the tail.
     tip.set((a-.5)*.72, -.84, -.53 + (b-.5)*.52).projectOnPlane(n).addScaledVector(n, .63 + .3*c)
-      .normalize().multiplyScalar(size).add(root)
-    side.set(a-.5, c-.5, b-.5).cross(n).normalize().multiplyScalar(scale * (.00048 + .00118*l))
-    root.addScaledVector(n, -.00038 * scale)
-    points.setXYZ(start, root.x-side.x, root.y-side.y, root.z-side.z)
-    points.setXYZ(start+1, root.x+side.x, root.y+side.y, root.z+side.z)
+      .normalize().multiplyScalar(size).add(rootPoint)
+    side.set(a-.5, c-.5, b-.5).cross(n).normalize().multiplyScalar(scale * (.00048 + .00118*l) * (strands > 1 ? .45 : 1))
+    rootPoint.addScaledVector(n, -.00038 * scale)
+    points.setXYZ(start, rootPoint.x-side.x, rootPoint.y-side.y, rootPoint.z-side.z)
+    points.setXYZ(start+1, rootPoint.x+side.x, rootPoint.y+side.y, rootPoint.z+side.z)
     points.setXYZ(start+2, tip.x, tip.y, tip.z)
-    pigment.fromBufferAttribute(color, i)
+    pigment.fromBufferAttribute(color, root)
     for (let j = start; j < start + 3; j++) {
       normals.setXYZ(j,n.x,n.y,n.z)
       const light = j === start+2 ? 1.04 + .09*c : .88 + .10*c
@@ -113,13 +122,16 @@ export function createFur(source: T.BufferGeometry, shape: Shape, edits: Map<num
       const result = new T.BufferAttribute(new Float32Array(count * 9), 3)
       for (let i = 0; i < count * 3; i++) {
         const slot = Math.floor(i / 3)
-        const k = editable ? slot : active[slot]
+        const k = rootAt(slot)
+        if (k === undefined) continue
         result.setXYZ(i, attr.getX(k), attr.getY(k), attr.getZ(k))
       }
       return result
     })
   }
-  const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93, side: T.DoubleSide })
+  const material = strands > 1
+    ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .22, sheenColor: new T.Color('#e3c9ac'), sheenRoughness: .75, side: T.DoubleSide })
+    : new T.MeshStandardMaterial({ vertexColors: true, roughness: .93, side: T.DoubleSide })
   // Both sides of a fibre use the outward skin normal. Standard double-sided
   // lighting would invert it on the back, leaving black speckles on the coat.
   material.onBeforeCompile = shader => {
@@ -131,8 +143,10 @@ export function createFur(source: T.BufferGeometry, shape: Shape, edits: Map<num
   mesh.name = 'coat-fibres'
   mesh.raycast = () => {}
   mesh.receiveShadow = true
-  function touch(i: number) {
-    refresh(i)
+  mesh.castShadow = strands > 1
+  function touch(root: number) {
+    if (editable) for (let layer = 0; layer < strands; layer++) refresh(root * strands + layer)
+    else refresh(root)
     points.needsUpdate = normals.needsUpdate = colors.needsUpdate = true
     geometry.boundingSphere = null
   }

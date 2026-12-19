@@ -25,15 +25,22 @@ if [ -f "$BUILD/native-home.html" ]; then
     mv "$BUILD/native-home.html" "$BUILD/index.html"
 fi
 
-# The dedicated 3D home entry never opens the coat studio, so its template
-# thumbnails and the intro clips are dead weight in the island. Drop a
-# directory only when no built entry file references it.
+if [ -f "$BUILD/native-studio.html" ]; then
+    mv "$BUILD/native-studio.html" "$BUILD/studio.html"
+fi
+
+if [ -f "$BUILD/native-water-preview.html" ]; then
+    mv "$BUILD/native-water-preview.html" "$BUILD/water-preview.html"
+fi
+
+# The dedicated 3D entries never play intro clips; drop unused directories
+# when no built entry file references them.
 prune_unreferenced() {
     dir=$1
     if [ ! -d "$BUILD/$dir" ]; then
         return
     fi
-    if grep -Rqs -- "$dir/" "$BUILD/index.html" "$BUILD/assets"; then
+    if grep -Rqs -- "$dir/" "$BUILD/index.html" "$BUILD/studio.html" "$BUILD/water-preview.html" "$BUILD/assets" 2>/dev/null; then
         echo "build-web-island: keeping $dir (referenced by the island)"
         return
     fi
@@ -41,7 +48,6 @@ prune_unreferenced() {
     echo "build-web-island: pruned unreferenced $dir"
 }
 
-prune_unreferenced cat-templates
 prune_unreferenced clips
 
 rsync -a --delete "$BUILD/" "$DEST/"

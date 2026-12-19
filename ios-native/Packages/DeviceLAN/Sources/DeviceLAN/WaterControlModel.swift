@@ -21,6 +21,13 @@ extension WaterLANClient: WaterLANRequesting {}
 /// surfaces the error to the user.
 @MainActor
 public final class WaterControlModel: ObservableObject {
+    public enum SyncSource: Equatable, Sendable {
+        case connecting
+        case lan
+        case cloud
+        case offline
+    }
+
     public let sn: String
     @Published public private(set) var state: WaterLANState?
     @Published public private(set) var lastUpdated: Date?
@@ -28,9 +35,12 @@ public final class WaterControlModel: ObservableObject {
     @Published public private(set) var isRefreshing = false
     @Published public private(set) var lastError: WaterLANError?
     @Published public private(set) var needsRetry = false
+    @Published public private(set) var syncSource: SyncSource = .connecting
+    @Published public private(set) var cloudOnline: Bool?
+    @Published public private(set) var cloudLastSeen: Date?
 
     public var canControl: Bool {
-        state != nil && !isSending && !needsRetry
+        syncSource == .lan && state != nil && !isSending && !needsRetry
     }
 
     private struct Operation {
@@ -41,10 +51,13 @@ public final class WaterControlModel: ObservableObject {
 
     private let credential: DeviceCredential
     private let requester: any WaterLANRequesting
+    private let cloudSync: (any WaterCloudSyncing)?
     private let pollInterval: Duration
 
     private var pollTask: Task<Void, Never>?
     private var workerTask: Task<Void, Never>?
+    private var cloudPollTask: Task<Void, Never>?
+    private var lastCloudProbeAt: Date?
     private var pendingOperations: [Operation] = []
     private var pendingControls = 0
     private var connectionEpoch = 0
@@ -54,11 +67,13 @@ public final class WaterControlModel: ObservableObject {
         sn: String,
         credential: DeviceCredential,
         requester: any WaterLANRequesting,
+        cloudSync: (any WaterCloudSyncing)? = nil,
         pollInterval: Duration = .seconds(2)
     ) {
         self.sn = sn
         self.credential = credential
         self.requester = requester
+        self.cloudSync = cloudSync
         self.pollInterval = pollInterval
     }
 
@@ -75,6 +90,8 @@ public final class WaterControlModel: ObservableObject {
         pollGeneration &+= 1
         pollTask?.cancel()
         pollTask = nil
+        cloudPollTask?.cancel()
+        cloudPollTask = nil
         isRefreshing = false
     }
 
@@ -88,9 +105,12 @@ public final class WaterControlModel: ObservableObject {
     }
 
     public func retry() {
-        guard needsRetry else { return }
+        guard needsRetry || syncSource == .cloud else { return }
+        cloudPollTask?.cancel()
+        cloudPollTask = nil
         needsRetry = false
         lastError = nil
+        syncSource = .connecting
         start()
     }
 
@@ -168,19 +188,85 @@ public final class WaterControlModel: ObservableObject {
             state = newState.mergingContinuity(from: state)
             lastUpdated = Date()
             lastError = nil
+            syncSource = .lan
+            probeCloudStatusIfNeeded()
         } catch let error as WaterLANError {
             lastError = error
             if error == .deviceRefused, userInitiated, command != .status {
                 return
             }
             connectionEpoch &+= 1
-            needsRetry = true
             stopPollingAfterFailure()
+            if await tryCloudFallback() {
+                return
+            }
+            syncSource = .offline
+            needsRetry = true
         } catch {
             lastError = .unreachable
             connectionEpoch &+= 1
-            needsRetry = true
             stopPollingAfterFailure()
+            if await tryCloudFallback() {
+                return
+            }
+            syncSource = .offline
+            needsRetry = true
+        }
+    }
+
+    private func probeCloudStatusIfNeeded() {
+        guard let cloudSync else { return }
+        let now = Date()
+        if let last = lastCloudProbeAt, now.timeIntervalSince(last) < 15 {
+            return
+        }
+        lastCloudProbeAt = now
+        Task { [weak self] in
+            guard let self else { return }
+            if let snapshot = try? await cloudSync.fetchState(sn: self.sn, credential: self.credential) {
+                self.cloudOnline = snapshot.online
+                self.cloudLastSeen = snapshot.lastSeenAt
+            }
+        }
+    }
+
+    private func tryCloudFallback() async -> Bool {
+        guard let cloudSync else { return false }
+        guard let snapshot = try? await cloudSync.fetchState(sn: sn, credential: credential),
+              let cloudState = snapshot.state
+        else {
+            return false
+        }
+        applyCloudSnapshot(snapshot, cloudState: cloudState)
+        startCloudPolling()
+        return true
+    }
+
+    private func applyCloudSnapshot(_ snapshot: WaterCloudSnapshot, cloudState: WaterLANState) {
+        state = cloudState.mergingContinuity(from: state)
+        lastUpdated = snapshot.lastSeenAt ?? snapshot.syncedAt
+        cloudOnline = snapshot.online
+        cloudLastSeen = snapshot.lastSeenAt
+        syncSource = .cloud
+        lastError = nil
+        needsRetry = false
+    }
+
+    private func startCloudPolling() {
+        guard let cloudSync, cloudPollTask == nil else { return }
+        cloudPollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled, let self, self.syncSource == .cloud else { return }
+                if let snapshot = try? await cloudSync.fetchState(sn: self.sn, credential: self.credential) {
+                    self.cloudOnline = snapshot.online
+                    self.cloudLastSeen = snapshot.lastSeenAt
+                    if let cloudState = snapshot.state {
+                        self.state = cloudState.mergingContinuity(from: self.state)
+                        self.lastUpdated = snapshot.lastSeenAt ?? snapshot.syncedAt
+                    }
+                }
+            }
         }
     }
 

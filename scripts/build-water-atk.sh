@@ -45,25 +45,39 @@ cat >>Cargo.toml <<'TOML'
 [[package.metadata.esp-idf-sys.extra_components]]
 component_dirs = ["atk", "esp32-camera"]
 TOML
+export WATER_OTA_BUILD="${1:-1}"
+[[ "$WATER_OTA_BUILD" =~ ^[1-9][0-9]{0,9}$ ]] && (( WATER_OTA_BUILD <= 2147483647 )) || exit 2
 export ESP_IDF_SDKCONFIG_DEFAULTS="$project/sdkconfig.defaults"
-{ sed '/^CONFIG_ESP_MAIN_TASK_STACK_SIZE=/d' "$src/sdkconfig.defaults"; cat atk/sdkconfig.defaults; } >sdkconfig.defaults
+{ sed '/^CONFIG_ESP_MAIN_TASK_STACK_SIZE=/d' "$src/sdkconfig.defaults"; cat "$src/sdkconfig.ota"; cat atk/sdkconfig.defaults; } >sdkconfig.defaults
 # 外部组件的 C 源码变动也要触发 esp-idf-sys 重建。
 fingerprint="$(cat atk/atk.c atk/CMakeLists.txt sdkconfig.defaults "$root/scripts/build-water-atk.sh" | shasum -a 256)"
 if [ -f .last-build ] && [ "$(cat .last-build)" != "$fingerprint" ]; then
   cargo clean --target xtensa-esp32s3-espidf -p esp-idf-sys
 fi
-cargo build --locked --features atk --message-format=json-render-diagnostics |
+cargo build --locked --features atk,ota-lab --message-format=json-render-diagnostics |
   python3 -c 'import json, pathlib, sys
 out = [pathlib.Path(d["out_dir"]) for d in map(json.loads, sys.stdin)
        if d["reason"] == "build-script-executed" and "esp-idf-sys" in d["package_id"]]
 if len(out) != 1: sys.exit("无法确认 SDK 配置")
 cfg = (out[0] / "build/config/sdkconfig.h").read_text().splitlines()
 for name in ("SPIRAM_MODE_OCT 1", "OV5640_SUPPORT 1", "SCCB_HARDWARE_I2C_PORT1 1",
-             "CAMERA_JPEG_MODE_FRAME_SIZE 131072", "ESP_MAIN_TASK_STACK_SIZE 16384"):
-    if "#define CONFIG_" + name not in cfg: sys.exit("板型配置缺失 " + name)'
+             "CAMERA_CORE1 1", "CAMERA_JPEG_MODE_FRAME_SIZE 393216",
+             "ESP_MAIN_TASK_STACK_SIZE 16384",
+             "MBEDTLS_EXTERNAL_MEM_ALLOC 1", "SPIRAM_TRY_ALLOCATE_WIFI_LWIP 1",
+             "LWIP_TCP_SND_BUF_DEFAULT 65534",
+             "BOOTLOADER_APP_ROLLBACK_ENABLE 1", "MBEDTLS_HAVE_TIME_DATE 1",
+             "MBEDTLS_CERTIFICATE_BUNDLE 1", "MQTT_TRANSPORT_WEBSOCKET_SECURE 1"):
+    if "#define CONFIG_" + name not in cfg: sys.exit("板型配置缺失 " + name)
+bcfg = (out[0] / "build/bootloader/config/sdkconfig.h").read_text().splitlines()
+if "#define CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE 1" not in bcfg:
+    sys.exit("引导程序未启用回退")'
 echo "$fingerprint" >.last-build
 bin="$CARGO_TARGET_DIR/xtensa-esp32s3-espidf/debug"
+out="$CARGO_TARGET_DIR/$WATER_OTA_BUILD"
+mkdir -p "$out"
 espflash save-image --chip esp32s3 --flash-size 16mb --flash-freq 80mhz --flash-mode dio \
   --partition-table "$root/docs/hardware/ota/partitions-16mb.proposed.csv" \
-  --target-app-partition factory "$bin/petsoul_firmware" "$CARGO_TARGET_DIR/application.bin"
+  --target-app-partition ota_0 "$bin/petsoul_firmware" "$out/application.bin"
+cp "$out/application.bin" "$CARGO_TARGET_DIR/application.bin"
+cp "$bin/bootloader.bin" "$out/bootloader.bin"
 cp "$bin/bootloader.bin" "$CARGO_TARGET_DIR/bootloader.bin"

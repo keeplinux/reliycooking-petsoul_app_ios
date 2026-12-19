@@ -195,7 +195,7 @@ final class SilifieldUITests: XCTestCase {
 
         let probe = app.otherElements["planet.catPick"]
         XCTAssertTrue(probe.waitForExistence(timeout: 30))
-        let profile = app.navigationBars["猫咪档案"]
+        let studio = app.otherElements["catStudio.screen"]
         let chrome = [
             app.buttons["home.probe"],
             app.buttons["home.mothership"],
@@ -243,13 +243,13 @@ final class SilifieldUITests: XCTestCase {
             XCTContext.runActivity(named: "tap cat at \(x), \(y)") { _ in }
             scene.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
             taps += 1
-            opened = profile.waitForExistence(timeout: 3)
+            opened = studio.waitForExistence(timeout: 3)
             if !opened {
                 backOutOfNativePage(app, scene: scene)
             }
         }
-        XCTAssertTrue(opened, "点击星球上的猫没有打开原生猫咪档案")
-        XCTAssertTrue(app.staticTexts["catStudio.preview.name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(opened, "点击星球上的猫没有打开 3D 猫咪捏脸页")
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 5))
     }
 
     /// Leaves any native page the island pushed on top of itself, so the next
@@ -447,27 +447,25 @@ final class SilifieldUITests: XCTestCase {
         let add = app.buttons["mothership.pets.emptyAdd"]
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         add.tap()
-        XCTAssertTrue(app.navigationBars["迎接新伙伴"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.otherElements["catStudio.screen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 10))
+        let startSculpt = app.webViews.buttons["开始捏脸"]
+        XCTAssertTrue(startSculpt.waitForExistence(timeout: 20))
+        startSculpt.tap()
+        let toPaint = app.webViews.buttons["进入毛色工坊"]
+        XCTAssertTrue(toPaint.waitForExistence(timeout: 10))
+        toPaint.tap()
 
-        let nameField = app.textFields["catStudio.name"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        let nameField = app.webViews.textFields.firstMatch
+        XCTAssertTrue(nameField.waitForExistence(timeout: 10))
         nameField.tap()
         nameField.typeText("Mochi")
 
-        let tuxedo = app.buttons["catStudio.coat.tuxedo"]
-        XCTAssertTrue(tuxedo.waitForExistence(timeout: 5))
-        for _ in 0..<3 where !tuxedo.isHittable {
-            app.swipeUp()
-        }
-        tuxedo.tap()
-        XCTAssertEqual(app.staticTexts["catStudio.preview.name"].label, "Mochi")
-        XCTAssertEqual(tuxedo.value as? String, "已选中")
-
-        let save = app.buttons["catStudio.save"]
-        XCTAssertTrue(save.isEnabled)
+        let save = app.webViews.buttons["确定"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
 
-        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["母舰"].waitForExistence(timeout: 10))
         let count = app.staticTexts["mothership.pets.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 5))
         XCTAssertEqual(count.label, "1")
@@ -486,6 +484,260 @@ final class SilifieldUITests: XCTestCase {
                 NSPredicate(format: "label CONTAINS %@", "Mochi")
             ).firstMatch.waitForExistence(timeout: 5)
         )
+    }
+
+    func testProbeWaterStationRotatesWithoutScrollingPage() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-demo-account",
+            "-start-route",
+            "probe",
+        ]
+        app.launch()
+
+        let title = app.staticTexts["宠物饮水舱"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        let preview = app.webViews.firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        let webButton = app.webViews.buttons["饮水舱模型，轻点回正"]
+        XCTAssertTrue(webButton.waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 0.6)
+
+        let beforeShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        beforeShot.name = "probe-water-before"
+        beforeShot.lifetime = .keepAlways
+        add(beforeShot)
+
+        let titleYBefore = title.frame.minY
+        let titleXBefore = title.frame.minX
+
+        // 0. Fast swipe RIGHT and LEFT inside the 3D model card: must NOT pop ProbeView or shift it horizontally!
+        preview.swipeRight(velocity: .fast)
+        Thread.sleep(forTimeInterval: 0.45)
+        XCTAssertTrue(title.exists, "在 3D 模型内向右滑动时把整个探针页面滑走了")
+        XCTAssertLessThan(
+            abs(title.frame.minX - titleXBefore),
+            1.5,
+            "在 3D 模型内向右滑动时页面发生横向位移"
+        )
+        preview.swipeLeft(velocity: .fast)
+        Thread.sleep(forTimeInterval: 0.35)
+        XCTAssertTrue(title.exists, "在 3D 模型内向左滑动时页面异常消失")
+        XCTAssertLessThan(
+            abs(title.frame.minX - titleXBefore),
+            1.5,
+            "在 3D 模型内向左滑动时页面发生横向位移"
+        )
+
+        // 1. Cold-start fast vertical swipe up inside the 3D model card: page must NOT move at all.
+        preview.swipeUp(velocity: .fast)
+        Thread.sleep(forTimeInterval: 0.4)
+        let titleYAfterFastUp = title.frame.minY
+        XCTAssertLessThan(
+            abs(titleYAfterFastUp - titleYBefore),
+            1.5,
+            "冷启动在饮水舱 3D 模型上快速上滑时页面被误滚动了: before=\(titleYBefore) after=\(titleYAfterFastUp)"
+        )
+
+        // 2. Fast vertical swipe down inside the 3D model card: page must NOT bounce/move at all.
+        preview.swipeDown(velocity: .fast)
+        Thread.sleep(forTimeInterval: 0.4)
+        let titleYAfterFastDown = title.frame.minY
+        XCTAssertLessThan(
+            abs(titleYAfterFastDown - titleYBefore),
+            1.5,
+            "在饮水舱 3D 模型上快速下滑时页面被误滚动了: before=\(titleYBefore) after=\(titleYAfterFastDown)"
+        )
+
+        // 3. Controlled diagonal + vertical drags inside the 3D model card.
+        let center = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        let upperRight = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.18))
+        center.press(forDuration: 0.05, thenDragTo: upperRight)
+        Thread.sleep(forTimeInterval: 0.35)
+        XCTAssertLessThan(
+            abs(title.frame.minY - titleYBefore),
+            1.5,
+            "斜向拖动 3D 模型时页面被误滚动了"
+        )
+
+        let topCenter = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        let lowerCenter = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.85))
+        topCenter.press(forDuration: 0.05, thenDragTo: lowerCenter)
+        Thread.sleep(forTimeInterval: 0.35)
+        XCTAssertLessThan(
+            abs(title.frame.minY - titleYBefore),
+            1.5,
+            "纵向拖动 3D 模型时页面被误滚动了"
+        )
+
+        let shot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = "probe-water-rotated"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        // 4. Scroll OUTSIDE the 3D model (from buy button upward) must still scroll normally.
+        let buyButton = app.buttons["probe.buy.water"]
+        XCTAssertTrue(buyButton.waitForExistence(timeout: 5))
+        let scrollStart = buyButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let scrollEnd = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        scrollStart.press(forDuration: 0.02, thenDragTo: scrollEnd)
+        Thread.sleep(forTimeInterval: 0.5)
+        let titleYAfterOutsideScroll = title.frame.minY
+        XCTAssertLessThan(
+            titleYAfterOutsideScroll,
+            titleYBefore - 40.0,
+            "在 3D 模型外区域滑动时页面应当可以正常滚动: before=\(titleYBefore) after=\(titleYAfterOutsideScroll)"
+        )
+
+        // 5. Even while partially scrolled, swiping inside the 3D model still locks page scroll.
+        let scrollDownStart = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        if preview.isHittable {
+            let midTitleY = title.frame.minY
+            scrollDownStart.press(
+                forDuration: 0.02,
+                thenDragTo: preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+            )
+            Thread.sleep(forTimeInterval: 0.4)
+            XCTAssertLessThan(
+                abs(title.frame.minY - midTitleY),
+                1.5,
+                "页面滚动后再次在 3D 模型内滑动时页面仍应完全不动"
+            )
+        }
+    }
+
+    func testCatStudioOpensDirectlyFromMothershipAndRotates() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-reset-account",
+            "-demo-account",
+            "-seed-demo-cat",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        let mochi = app.buttons["mothership.cat.cat-mochi"]
+        XCTAssertTrue(mochi.waitForExistence(timeout: 10))
+        mochi.tap()
+
+        XCTAssertTrue(app.otherElements["catStudio.screen"].waitForExistence(timeout: 10))
+        let startSculpt = app.webViews.buttons["开始捏脸"]
+        XCTAssertTrue(startSculpt.waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 0.8)
+
+        let beforeShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        beforeShot.name = "catstudio-before-rotate"
+        beforeShot.lifetime = .keepAlways
+        add(beforeShot)
+
+        let webView = app.webViews.firstMatch
+        let start = webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+        let end = webView.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.16))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        Thread.sleep(forTimeInterval: 0.6)
+
+        XCTAssertTrue(app.otherElements["catStudio.screen"].exists)
+        let afterShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        afterShot.name = "catstudio-after-rotate"
+        afterShot.lifetime = .keepAlways
+        add(afterShot)
+    }
+
+    func testMothershipNpcLocateStaysInPlaceAfterDrag() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-demo-account",
+            "-seed-demo-cat",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        let npcCard = app.buttons["mothership.npc.npc-siamese"]
+        XCTAssertTrue(npcCard.waitForExistence(timeout: 10))
+        for _ in 0..<3 where !npcCard.isHittable {
+            app.swipeUp()
+        }
+        Thread.sleep(forTimeInterval: 0.4)
+        let mothershipShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        mothershipShot.name = "mothership-real-vs-npc"
+        mothershipShot.lifetime = .keepAlways
+        add(mothershipShot)
+
+        let locateNpc = app.buttons["mothership.npc.locate.npc-siamese"]
+        XCTAssertTrue(locateNpc.waitForExistence(timeout: 5))
+        locateNpc.tap()
+
+        let scene = app.otherElements["planet.scene"]
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        let ready = expectation(
+            for: NSPredicate(format: "value == %@", "ready"),
+            evaluatedWith: scene
+        )
+        wait(for: [ready], timeout: 60)
+        Thread.sleep(forTimeInterval: 1.0)
+
+        let locatedShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        locatedShot.name = "npc-located-before-drag"
+        locatedShot.lifetime = .keepAlways
+        add(locatedShot)
+
+        let start = scene.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = scene.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        Thread.sleep(forTimeInterval: 0.8)
+
+        let afterDragShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        afterDragShot.name = "npc-located-after-drag"
+        afterDragShot.lifetime = .keepAlways
+        add(afterDragShot)
+    }
+
+    func testLiveCameraStreamOnRealDevice() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-demo-account",
+            "-start-route",
+            "mothership",
+        ]
+        app.launch()
+
+        let deviceBtn = app.buttons["mothership.device.open.SF000002"]
+        for _ in 0..<5 where !deviceBtn.exists || !deviceBtn.isHittable {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTAssertTrue(deviceBtn.waitForExistence(timeout: 8), "SF000002 must be bound on device")
+        deviceBtn.tap()
+
+        let liveToggle = app.buttons["waterControl.camera.liveToggle"]
+        for _ in 0..<5 where !liveToggle.exists || !liveToggle.isHittable {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.4)
+        }
+        XCTAssertTrue(liveToggle.waitForExistence(timeout: 10), "Camera liveToggle should appear")
+        Thread.sleep(forTimeInterval: 1.0)
+
+        if liveToggle.label.contains("开启") {
+            liveToggle.tap()
+        }
+        Thread.sleep(forTimeInterval: 6.0)
+
+        let shot1 = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot1.name = "camera-live-1"
+        shot1.lifetime = .keepAlways
+        add(shot1)
+
+        Thread.sleep(forTimeInterval: 2.5)
+        let shot2 = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot2.name = "camera-live-2"
+        shot2.lifetime = .keepAlways
+        add(shot2)
+
+        let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
+        print("LIVE_CAMERA_TEXTS:", texts.joined(separator: " | "))
     }
 
 }

@@ -32,7 +32,7 @@ async function loadWaterStation(signal: AbortSignal) {
   return (await new GLTFLoader().parseAsync(await model.arrayBuffer(), assetBase)).scene
 }
 
-export function WaterStationPreview() {
+export function WaterStationPreview({ fullArea = false }: { fullArea?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controls = useRef<ModelControls>(null)
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean }>(null)
@@ -128,14 +128,24 @@ export function WaterStationPreview() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       renderer.toneMapping = THREE.ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.25
+      const syncPose = () => {
+        canvas.dataset.yaw = turntable.rotation.y.toFixed(3)
+        canvas.dataset.pitch = turntable.rotation.x.toFixed(3)
+      }
+      syncPose()
       controls.current = {
         rotate: (x, y) => {
           cancelReset()
           turntable.rotation.y += x * 0.014
           turntable.rotation.x = THREE.MathUtils.clamp(turntable.rotation.x + y * 0.014, -Math.PI / 2, Math.PI / 2)
+          syncPose()
           render()
         },
-        reset,
+        reset: () => {
+          reset()
+          canvas.dataset.yaw = '0.000'
+          canvas.dataset.pitch = '0.000'
+        },
       }
       resize.observe(canvas)
       setState('ready')
@@ -177,7 +187,7 @@ export function WaterStationPreview() {
           <button
             type="button"
             aria-label="饮水舱模型，轻点回正"
-            className="absolute inset-x-[22%] top-[7%] bottom-[12%] touch-none select-none cursor-grab rounded-2xl active:cursor-grabbing"
+            className={`absolute ${fullArea ? 'inset-0' : 'inset-x-[22%] top-[7%] bottom-[12%]'} touch-none select-none cursor-grab rounded-2xl active:cursor-grabbing`}
             onPointerDown={event => {
               if (!event.isPrimary || event.button !== 0) return
               drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false }

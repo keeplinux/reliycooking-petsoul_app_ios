@@ -1,27 +1,33 @@
 import SwiftUI
 
+private struct ProbeVariant: Identifiable, Hashable {
+    var id: String { "\(model)·\(color)" }
+    let model: String
+    let color: String
+    let bgHex: UInt32
+}
+
 private struct ProbeProduct: Identifiable {
     let id: String
     let name: String
     let category: String
     let description: String
-    let symbol: String
-    let tint: Color
-    let background: [Color]
-    let model: String
-    let colorName: String
+    let imageName: String
+    let variants: [ProbeVariant]
 }
 
 private let waterStation = ProbeProduct(
     id: "smart-water",
     name: "宠物饮水舱",
     category: "饮水",
-    description: "内嵌式饮水盘减少飞溅，全天记录猫咪的饮水状态。",
-    symbol: "drop.fill",
-    tint: Color(hex: 0x3D7C9A),
-    background: [Color(hex: 0xDCEAF1), Color(hex: 0xB8D4E0)],
-    model: "标准版",
-    colorName: "星海蓝"
+    description: "内嵌式饮水盘防飞溅，全天超清监控记录猫咪饮水状态，采集猫咪外观信息以构建数字孪生体。",
+    imageName: "ProductWaterStation",
+    variants: [
+        ProbeVariant(model: "标准版", color: "星海蓝", bgHex: 0xE4EAF2),
+        ProbeVariant(model: "标准版", color: "星舰白", bgHex: 0xEEF0F2),
+        ProbeVariant(model: "无线版", color: "极光青", bgHex: 0xE0F0ED),
+        ProbeVariant(model: "无线版", color: "月尘米", bgHex: 0xF0EAE0),
+    ]
 )
 
 private let probeProducts: [ProbeProduct] = [
@@ -29,45 +35,53 @@ private let probeProducts: [ProbeProduct] = [
         id: "smart-feeder",
         name: "宠物投食机",
         category: "喂食",
-        description: "按餐设置投喂时间和份量。",
-        symbol: "fork.knife",
-        tint: Color(hex: 0x9A6A2D),
-        background: [Color(hex: 0xF6E9D4), Color(hex: 0xEAD4B1)],
-        model: "标准版",
-        colorName: "星舰白"
+        description: "按餐设置投喂时间和份量，外出时可远程加餐。",
+        imageName: "ProductSmartFeeder",
+        variants: [
+            ProbeVariant(model: "标准版", color: "星舰白", bgHex: 0xEEF0F2),
+            ProbeVariant(model: "标准版", color: "月岩灰", bgHex: 0xE3E4E8),
+            ProbeVariant(model: "大容量版", color: "星云紫", bgHex: 0xECE6F4),
+            ProbeVariant(model: "大容量版", color: "火星橙", bgHex: 0xF6E7DB),
+        ]
     ),
     ProbeProduct(
         id: "auto-litter",
         name: "自动猫砂盆",
         category: "清洁",
-        description: "自动清洁、除臭抑菌。",
-        symbol: "sparkles",
-        tint: Color(hex: 0x4D6855),
-        background: [Color(hex: 0xE3ECDF), Color(hex: 0xC8D9C5)],
-        model: "单猫版",
-        colorName: "极光青"
+        description: "自动清洁、除臭抑菌",
+        imageName: "ProductAutoLitter",
+        variants: [
+            ProbeVariant(model: "单猫版", color: "星舰白", bgHex: 0xEEF0F2),
+            ProbeVariant(model: "单猫版", color: "极光青", bgHex: 0xE0F0ED),
+            ProbeVariant(model: "双猫版", color: "月岩灰", bgHex: 0xE3E4E8),
+            ProbeVariant(model: "双猫版", color: "星云紫", bgHex: 0xECE6F4),
+        ]
     ),
     ProbeProduct(
         id: "pet-camera",
         name: "宠物摄像头",
         category: "看护",
-        description: "高清监控与双向语音。",
-        symbol: "video.fill",
-        tint: Color(hex: 0x46536B),
-        background: [Color(hex: 0xDEE4EE), Color(hex: 0xC0CADB)],
-        model: "高清版",
-        colorName: "星舰白"
+        description: "高清监控、双向语音",
+        imageName: "ProductPetCamera",
+        variants: [
+            ProbeVariant(model: "高清版", color: "星舰白", bgHex: 0xEEF0F2),
+            ProbeVariant(model: "高清版", color: "深空灰", bgHex: 0xDEE0E4),
+            ProbeVariant(model: "云台版", color: "星云紫", bgHex: 0xECE6F4),
+            ProbeVariant(model: "云台版", color: "火星橙", bgHex: 0xF6E7DB),
+        ]
     ),
     ProbeProduct(
         id: "pet-tracker",
         name: "宠物定位器",
         category: "安全",
-        description: "实时定位，帮助发现走失风险。",
-        symbol: "location.fill",
-        tint: Color(hex: 0x9B5B3A),
-        background: [Color(hex: 0xF2E3D8), Color(hex: 0xE4C9B7)],
-        model: "轻量版",
-        colorName: "火星橙"
+        description: "实时定位、防走失",
+        imageName: "ProductPetTracker",
+        variants: [
+            ProbeVariant(model: "轻量版", color: "火星橙", bgHex: 0xF6E7DB),
+            ProbeVariant(model: "轻量版", color: "极光青", bgHex: 0xE0F0ED),
+            ProbeVariant(model: "长续航版", color: "星舰白", bgHex: 0xEEF0F2),
+            ProbeVariant(model: "长续航版", color: "月岩灰", bgHex: 0xE3E4E8),
+        ]
     ),
 ]
 
@@ -80,16 +94,21 @@ struct ProbeView: View {
                 hero
                 moreProducts
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 40)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 32)
         }
-        .background {
-            SilifieldBackground()
-        }
+        .background(Color(hex: 0xF7F4ED).ignoresSafeArea())
         .navigationTitle("探针")
-        .navigationBarTitleDisplayMode(.large)
-        .toolbarBackground(SilifieldPalette.canvas, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("探针")
+                    .font(SilifieldTypography.title(17))
+                    .foregroundStyle(Color(hex: 0x2D251E))
+            }
+        }
+        .toolbarBackground(Color(hex: 0xF7F4ED), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .sheet(item: $purchaseProduct) { product in
             PurchaseSheet(product: product)
@@ -98,102 +117,104 @@ struct ProbeView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(waterStation.name)
-                    .font(SilifieldTypography.display(32))
-                    .foregroundStyle(SilifieldPalette.ink)
-                Spacer(minLength: 8)
-                Text(waterStation.category)
-                    .font(SilifieldTypography.caption(11, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.inkMuted)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(Color.white.opacity(0.50))
-                    )
-            }
+            Text(waterStation.name)
+                .font(SilifieldTypography.display(28))
+                .foregroundStyle(Color(hex: 0x2D251E))
 
             ZStack {
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(
-                        LinearGradient(
-                            colors: waterStation.background,
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+                        RadialGradient(
+                            colors: [
+                                Color(hex: 0xF7F4ED),
+                                Color(hex: 0xECE8DE),
+                                Color(hex: 0xDED9CB),
+                            ],
+                            center: UnitPoint(x: 0.5, y: 0.35),
+                            startRadius: 10,
+                            endRadius: 240
                         )
                     )
 
-                Circle()
-                    .fill(Color.white.opacity(0.34))
-                    .frame(width: 176, height: 176)
-                    .blur(radius: 2)
-                    .offset(x: 92, y: -72)
+                Image(waterStation.imageName)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .padding(.vertical, 20)
+                    .padding(.horizontal, 28)
+                    .blendMode(.multiply)
 
-                Image(systemName: waterStation.symbol)
-                    .font(.system(size: 76, weight: .medium))
-                    .foregroundStyle(waterStation.tint)
-                    .frame(width: 178, height: 178)
-                    .background(
-                        Circle()
-                            .fill(Color(hex: 0xFFFDF8).opacity(0.66))
-                    )
-                    .overlay {
-                        Circle()
-                            .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
-                    }
-                    .shadow(color: waterStation.tint.opacity(0.24), radius: 22, x: 0, y: 16)
+                NativeWaterStationPreview()
             }
-            .frame(height: 228)
-            .overlay(alignment: .bottomLeading) {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkle")
-                    Text("\(waterStation.model) · \(waterStation.colorName)")
-                }
-                .font(SilifieldTypography.caption(12, weight: .semibold))
-                .foregroundStyle(SilifieldPalette.ink)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 8)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(Color.white.opacity(0.70))
+            .aspectRatio(4.0 / 3.0, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+            VStack(spacing: 0) {
+                FeatureRow(
+                    systemImage: "drop",
+                    title: "内嵌式防飞溅",
+                    description: "饮水盘收进舱体，减少猫咪饮水时的飞溅。"
                 )
-                .padding(18)
+                Divider().overlay(Color(hex: 0x4C3829).opacity(0.10))
+                FeatureRow(
+                    systemImage: "camera",
+                    title: "全天超清监控",
+                    description: "全天捕捉猫咪饮水画面，记录饮水状态。"
+                )
+                Divider().overlay(Color(hex: 0x4C3829).opacity(0.10))
+                FeatureRow(
+                    systemImage: "faceid",
+                    title: "猫咪数字孪生",
+                    description: "采集猫咪外观信息，用于构建它的数字孪生体。"
+                )
             }
-
-            InsetCard {
-                VStack(spacing: 0) {
-                    FeatureRow(systemImage: "drop.fill", title: "内嵌式防飞溅", description: "饮水盘收进舱体，减少饮水时的飞溅。")
-                    Divider().overlay(SilifieldPalette.hairline)
-                    FeatureRow(systemImage: "video.fill", title: "全天超清监控", description: "记录猫咪的饮水画面与状态。")
-                    Divider().overlay(SilifieldPalette.hairline)
-                    FeatureRow(systemImage: "sparkles", title: "猫咪数字孪生", description: "采集外观信息，用于构建它的数字孪生体。")
-                }
+            .padding(.horizontal, 16)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color(hex: 0xFFFCF6))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color(hex: 0x4C3829).opacity(0.10), lineWidth: 1)
+                    }
             }
 
             Button {
                 Haptics.selection()
                 purchaseProduct = waterStation
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     Text("查看购买渠道")
-                    Image(systemName: "arrow.up.right")
+                        .font(SilifieldTypography.body(14))
+                    Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold))
                 }
+                .foregroundStyle(Color(hex: 0xFFFAF1))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(hex: 0x493526))
+                )
             }
-            .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
+            .buttonStyle(.plain)
             .accessibilityIdentifier("probe.buy.water")
         }
     }
 
     private var moreProducts: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionLabel(title: "更多产品", systemImage: "square.grid.2x2.fill")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("更多产品")
+                .font(SilifieldTypography.title(20))
+                .foregroundStyle(Color(hex: 0x2D251E))
 
-            ForEach(probeProducts) { product in
-                ProbeProductCard(product: product) {
-                    Haptics.selection()
-                    purchaseProduct = product
+            VStack(spacing: 12) {
+                ForEach(probeProducts) { product in
+                    ProbeProductCard(product: product) {
+                        Haptics.selection()
+                        purchaseProduct = product
+                    }
+                    if product.id == "smart-feeder" {
+                        CatHouseCard()
+                    }
                 }
             }
         }
@@ -208,80 +229,155 @@ private struct FeatureRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(SilifieldPalette.clay)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(Color(hex: 0x825734))
                 .frame(width: 22)
-            VStack(alignment: .leading, spacing: 3) {
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(SilifieldTypography.body(14, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.ink)
+                    .font(SilifieldTypography.body(14))
+                    .foregroundStyle(Color(hex: 0x2D251E))
                 Text(description)
-                    .font(SilifieldTypography.body(13))
-                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .font(SilifieldTypography.caption(13))
+                    .foregroundStyle(Color(hex: 0x625348))
                     .lineSpacing(2)
             }
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
     }
 }
 
 private struct ProbeProductCard: View {
     let product: ProbeProduct
     let onPurchase: () -> Void
+    @State private var selectedIndex = 0
+
+    private var currentVariant: ProbeVariant {
+        product.variants[min(selectedIndex, product.variants.count - 1)]
+    }
 
     var body: some View {
-        InsetCard {
-            HStack(alignment: .top, spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: product.background,
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Image(systemName: product.symbol)
-                        .font(.system(size: 27, weight: .medium))
-                        .foregroundStyle(product.tint)
-                }
-                .frame(width: 76, height: 76)
-
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 8) {
-                        Text(product.name)
-                            .font(SilifieldTypography.title(16))
-                            .foregroundStyle(SilifieldPalette.ink)
-                        Text(product.category)
-                            .font(SilifieldTypography.caption(10, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(Color.white.opacity(0.50))
-                            )
-                    }
-
-                    Text(product.description)
-                        .font(SilifieldTypography.body(13))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                        .lineSpacing(2)
-
-                    Button(action: onPurchase) {
-                        HStack(spacing: 4) {
-                            Text("查看购买渠道")
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 10, weight: .bold))
-                        }
-                        .font(SilifieldTypography.body(13, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.clay)
-                        .padding(.top, 4)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("查看\(product.name)购买渠道")
-                }
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(hex: currentVariant.bgHex))
+                Image(product.imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 56, height: 56)
             }
+            .frame(width: 76, height: 76)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(product.name)
+                    .font(SilifieldTypography.title(16))
+                    .foregroundStyle(Color(hex: 0x2D251E))
+
+                Text(product.description)
+                    .font(SilifieldTypography.caption(13))
+                    .foregroundStyle(Color(hex: 0x625348))
+                    .lineSpacing(2)
+
+                Menu {
+                    ForEach(Array(product.variants.enumerated()), id: \.offset) { index, variant in
+                        Button {
+                            selectedIndex = index
+                        } label: {
+                            HStack {
+                                Text("\(variant.model) · \(variant.color)")
+                                if index == selectedIndex {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text("\(currentVariant.model) · \(currentVariant.color)")
+                            .font(SilifieldTypography.caption(13))
+                            .foregroundStyle(Color(hex: 0x493526))
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color(hex: 0x493526).opacity(0.6))
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 36)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color.white)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(Color(hex: 0x4C3829).opacity(0.15), lineWidth: 1)
+                            }
+                    )
+                }
+                .padding(.top, 4)
+                .accessibilityLabel("\(product.name)型号与配色")
+
+                Button(action: onPurchase) {
+                    HStack(spacing: 3) {
+                        Text("查看购买渠道")
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .font(SilifieldTypography.body(14))
+                    .foregroundStyle(Color(hex: 0x755038))
+                    .frame(minHeight: 36)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("查看\(product.name)购买渠道")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(hex: 0xFFFCF6))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color(hex: 0x4C3829).opacity(0.10), lineWidth: 1)
+                }
+        }
+    }
+}
+
+private struct CatHouseCard: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(hex: 0xEEE5D6))
+                Image(systemName: "house")
+                    .font(.system(size: 28, weight: .light))
+                    .foregroundStyle(Color(hex: 0x825734))
+            }
+            .frame(width: 76, height: 76)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("智能猫窝")
+                    .font(SilifieldTypography.title(16))
+                    .foregroundStyle(Color(hex: 0x2D251E))
+                Text("半封闭休息空间，规划感知窝内温湿度和猫咪进出，方便查看日常休息情况。")
+                    .font(SilifieldTypography.caption(13))
+                    .foregroundStyle(Color(hex: 0x625348))
+                    .lineSpacing(2)
+                Text("产品规划中")
+                    .font(SilifieldTypography.caption(12))
+                    .foregroundStyle(Color(hex: 0x755038))
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(hex: 0xFFFCF6))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color(hex: 0x4C3829).opacity(0.10), lineWidth: 1)
+                }
         }
     }
 }
@@ -295,7 +391,7 @@ private struct PurchaseSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(product.description)
                     .font(SilifieldTypography.body(14))
-                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .foregroundStyle(Color(hex: 0x625348))
 
                 PurchaseLink(
                     title: "淘宝",
@@ -310,7 +406,7 @@ private struct PurchaseSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(20)
-            .background(SilifieldPalette.canvas)
+            .background(Color(hex: 0xF7F4ED))
             .navigationTitle(product.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -336,23 +432,23 @@ private struct PurchaseLink: View {
             HStack(spacing: 12) {
                 Image(systemName: systemImage)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.clay)
+                    .foregroundStyle(Color(hex: 0x825734))
                 Text("\(title) 购买")
-                    .font(SilifieldTypography.body(15, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.ink)
+                    .font(SilifieldTypography.body(15))
+                    .foregroundStyle(Color(hex: 0x2D251E))
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .foregroundStyle(Color(hex: 0x625348))
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 54)
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.white.opacity(0.50))
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color(hex: 0xFFFCF6))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.63), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color(hex: 0x4C3829).opacity(0.12), lineWidth: 1)
                     }
             }
         }

@@ -77,6 +77,8 @@ export type PreviewMetrics = {
   sceneCatBreeds?: string[]
   waterStationFocused?: boolean
   cloudDriftDeg?: number
+  thermalTier?: 0 | 1 | 2
+  pixelRatio?: number
   zoom: number
   viewAxis: number[]
 }

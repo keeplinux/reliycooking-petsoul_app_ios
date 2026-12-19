@@ -9,6 +9,7 @@ use crate::proto::{frames, from_hex, open, random_bytes, seal, to_hex, FrameBuff
 use esp32_nimble::utilities::mutex::Mutex as NimbleMutex;
 use esp32_nimble::{uuid128, BLEAdvertisementData, BLECharacteristic, BLEDevice, NimbleProperties};
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::sleep;
@@ -58,6 +59,39 @@ struct Session {
 }
 
 static SESSION: Mutex<Option<Session>> = Mutex::new(None);
+static BLE_STARTED: AtomicBool = AtomicBool::new(false);
+
+/// 高速视频流期间暂停 BLE 广播，释放 2.4GHz 射频共存时间片给 Wi-Fi。
+pub fn pause_advertising() {
+    if !BLE_STARTED.load(Ordering::Relaxed) {
+        return;
+    }
+    let device = BLEDevice::take();
+    if device.get_server().connected_count() > 0 {
+        return;
+    }
+    let advertising = device.get_advertising();
+    let adv = advertising.lock();
+    if adv.is_advertising() {
+        let _ = adv.stop();
+    }
+}
+
+/// 视频流结束后恢复 BLE 广播（若当前未连接）。
+pub fn resume_advertising() {
+    if !BLE_STARTED.load(Ordering::Relaxed) {
+        return;
+    }
+    let device = BLEDevice::take();
+    if device.get_server().connected_count() > 0 {
+        return;
+    }
+    let advertising = device.get_advertising();
+    let mut adv = advertising.lock();
+    if !adv.is_advertising() {
+        let _ = adv.start();
+    }
+}
 static SENDER: Mutex<Option<Sender<Command>>> = Mutex::new(None);
 static KEY: OnceLock<[u8; 32]> = OnceLock::new();
 static INFO: OnceLock<Arc<NimbleMutex<BLECharacteristic>>> = OnceLock::new();
@@ -538,6 +572,8 @@ pub fn start(sender: Sender<Command>) -> bool {
         .add_service_uuid(uuid128!("28a00001-8c31-4a3b-9d61-425350455431"));
     let advertising = device.get_advertising();
     let mut guard = advertising.lock();
+    // 200ms~300ms 广播间隔（单位 0.625ms）：App 依然秒发现，大幅减少 2.4GHz Wi-Fi/BLE 共存切换
+    guard.min_interval(320).max_interval(480);
     if let Err(error) = guard.set_data(&mut advertisement) {
         healthy = false;
         println!("[ERROR] 广播数据设置失败: {error:?}");
@@ -547,6 +583,7 @@ pub fn start(sender: Sender<Command>) -> bool {
         println!("[ERROR] 广播启动失败: {error:?}");
     }
     drop(guard);
+    BLE_STARTED.store(true, Ordering::Relaxed);
 
     println!("[INFO] 蓝牙配网与控制已启动：{name}");
     healthy

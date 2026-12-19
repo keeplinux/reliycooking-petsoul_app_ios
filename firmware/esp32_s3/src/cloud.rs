@@ -9,16 +9,25 @@ use esp_idf_svc::sys::{esp_crt_bundle_attach, esp_timer_get_time};
 use serde_json::{json, Value};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    Arc,
+    Arc, Mutex,
 };
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 static AVAILABLE: AtomicBool = AtomicBool::new(false);
+static TELEMETRY_DIRTY: AtomicBool = AtomicBool::new(false);
+static LATEST_TELEMETRY: Mutex<Option<Value>> = Mutex::new(None);
 const URL: &str = "wss://api.silifield.com:443/petsoul-stage/v1/mqtt";
 
 pub fn available(online: bool) {
     AVAILABLE.store(online, Ordering::Release);
+}
+
+pub fn publish_telemetry(snapshot: &Value) {
+    if let Ok(mut guard) = LATEST_TELEMETRY.try_lock() {
+        *guard = Some(snapshot.clone());
+        TELEMETRY_DIRTY.store(true, Ordering::Release);
+    }
 }
 
 fn boot_id() -> String {
@@ -90,9 +99,9 @@ impl Channel {
             keep_alive_interval: Some(Duration::from_secs(45)),
             network_timeout: Duration::from_secs(10),
             reconnect_timeout: None,
-            buffer_size: 2048,
-            out_buffer_size: 2048,
-            task_stack: 7168,
+            buffer_size: 4096,
+            out_buffer_size: 4096,
+            task_stack: 8192,
             lwt: Some(LwtConfiguration {
                 topic: &presence,
                 payload: &will,
@@ -120,12 +129,13 @@ impl Channel {
         let caps = self.encode(
             "capabilities",
             json!({
-                "firmwareVersion":OTA_BUILD.to_string(),"hardwareRevision":"water-s3-16-v1",
+                "firmwareVersion":OTA_BUILD.to_string(),
+                "hardwareRevision":if cfg!(feature = "atk") { "water-atk-s3-16-v1" } else { "water-s3-16-v1" },
                 "features":{
                     "water":{"supported":false,"limits":{}},
                     "temperature":{"supported":false,"limits":{}},
-                    "camera":{"supported":false,"limits":{}},
-                    "storage":{"supported":false,"limits":{}},
+                    "camera":{"supported":cfg!(feature = "atk"),"limits":{}},
+                    "storage":{"supported":cfg!(feature = "atk"),"limits":{}},
                     "rgb":{"supported":true,"limits":{"ledCount":1}},
                     "audio":{"supported":false,"limits":{}}
                 },"commands":[]
@@ -138,16 +148,30 @@ impl Channel {
             true,
             &caps,
         )?;
-        let mut next = Instant::now();
+        let telemetry_topic = format!("{base}/telemetry");
+        let mut next_presence = Instant::now();
+        let mut next_telemetry = Instant::now();
         while AVAILABLE.load(Ordering::Acquire) && connected.load(Ordering::Acquire) {
-            if Instant::now() >= next {
+            let now = Instant::now();
+            if now >= next_presence {
                 let msg = self.encode(
                     "presence",
                     json!({"online":true,"reason":"connected"}),
                     false,
                 );
                 client.publish(&presence, QoS::AtLeastOnce, true, &msg)?;
-                next = Instant::now() + Duration::from_secs(30);
+                next_presence = now + Duration::from_secs(30);
+            }
+            if now >= next_telemetry {
+                let snap = LATEST_TELEMETRY.lock().ok().and_then(|g| g.clone());
+                if let Some(payload) = snap {
+                    TELEMETRY_DIRTY.store(false, Ordering::Release);
+                    let msg = self.encode("telemetry", payload, false);
+                    client.publish(&telemetry_topic, QoS::AtLeastOnce, false, &msg)?;
+                    next_telemetry = now + Duration::from_secs(10);
+                } else {
+                    next_telemetry = now + Duration::from_secs(2);
+                }
             }
             thread::sleep(Duration::from_millis(500));
         }

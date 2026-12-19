@@ -213,4 +213,35 @@ struct PlanetWebBridgeTests {
         )
         #expect(PlanetWebTarget(messageBody: "not an object") == nil)
     }
+
+    @Test("Thermal policy escalates on fair/serious/critical or low power mode")
+    func thermalPolicyTiers() {
+        #expect(PlanetThermalPolicy.tier(for: .nominal, lowPowerMode: false) == 0)
+        #expect(PlanetThermalPolicy.tier(for: .nominal, lowPowerMode: true) == 1)
+        #expect(PlanetThermalPolicy.tier(for: .fair, lowPowerMode: false) == 1)
+        #expect(PlanetThermalPolicy.tier(for: .fair, lowPowerMode: true) == 1)
+        #expect(PlanetThermalPolicy.tier(for: .serious, lowPowerMode: false) == 2)
+        #expect(PlanetThermalPolicy.tier(for: .critical, lowPowerMode: false) == 2)
+    }
+
+    @Test("Custom 3D studio coat JSON passes through verbatim to PlanetWebSeed")
+    func studioCoatPassthrough() throws {
+        let coatJSON = #"{"asset":"bluewhite-v1","vertices":"AAAA","shape":{"breed":"缅因猫","body":"圆润","values":{"毛发长度":78,"毛发密度":88}}}"#
+        let cat = CatProfile(
+            id: "cat-maine",
+            name: "大狮",
+            gender: .male,
+            coat: .orange,
+            breedName: "缅因猫",
+            studioCoatJSON: coatJSON
+        )
+        let seed = PlanetWebSeed(account: .localDemo, devices: [], cats: [cat])
+        let pets = try #require(seed.payload["pets"] as? [[String: Any]])
+        let first = try #require(pets.first)
+        #expect(first["breed"] as? String == "缅因猫")
+        let coat = try #require(first["coat"] as? [String: Any])
+        #expect(coat["vertices"] as? String == "AAAA")
+        let shape = try #require(coat["shape"] as? [String: Any])
+        #expect(shape["breed"] as? String == "缅因猫")
+    }
 }

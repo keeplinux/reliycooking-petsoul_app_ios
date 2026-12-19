@@ -22,7 +22,7 @@ struct RootView: View {
     private var preferredColorScheme: ColorScheme {
         guard app.account != nil else { return .light }
         switch app.path.last {
-        case .none, .some(.scan):
+        case .none, .some(.scan(_)):
             return .dark
         case .some(.mothership), .some(.probe), .some(.provision), .some(.deviceControl),
              .some(.catStudio):
@@ -37,8 +37,8 @@ struct RootView: View {
             MothershipView()
         case .probe:
             ProbeView()
-        case .scan:
-            ScanView()
+        case .scan(let expectedSN):
+            ScanView(expectedSN: expectedSN)
         case .provision:
             if let payload = app.pendingProvisioningPayload {
                 let existing = app.device(forSN: payload.sn)

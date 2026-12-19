@@ -34,6 +34,20 @@ struct PlanetWebSeed: Hashable {
         hasher.combine(deviceFlow)
     }
 
+    /// Stable signature for deciding whether the live Web 3D island needs to reload.
+    /// Ignores nanosecond `deviceLastSeen` timestamp ticks while a device's online
+    /// state remains unchanged, preventing background reload churn.
+    var reloadSignature: String {
+        let onlinePairs = devices.map { "\($0.sn):\(isOnline($0) ? 1 : 0):\(deviceFlow[$0.sn] == true ? 1 : 0)" }
+        let catPairs = cats.map { "\($0.id):\($0.name):\($0.breedName ?? ""):\($0.coat.rawValue):\($0.studioCoatJSON ?? "")" }
+        return [
+            account.id,
+            devices.map(\.sn).joined(separator: ","),
+            onlinePairs.joined(separator: ","),
+            catPairs.joined(separator: "|"),
+        ].joined(separator: "##")
+    }
+
     var payload: [String: Any] {
         [
             "account": webAccount,
@@ -132,23 +146,31 @@ struct PlanetWebSeed: Hashable {
             parts.month ?? 1,
             parts.day ?? 1
         )
-        var coat: [String: Any] = [
-            // The studio asset lets the planet draw the real breed mesh, pattern
-            // and fur; `solid` stays as the fallback when that asset fails.
-            "asset": "bluewhite-v1",
-            "vertices": "",
-            "shape": profile.coat.webShape,
-            "solid": profile.coat.seedColor,
-        ]
-        if let preset = profile.coat.webPreset {
-            coat["preset"] = preset
+        var coat: [String: Any]
+        if let raw = profile.studioCoatJSON,
+           let data = raw.data(using: .utf8),
+           let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        {
+            coat = parsed
+        } else {
+            coat = [
+                // The studio asset lets the planet draw the real breed mesh, pattern
+                // and fur; `solid` stays as the fallback when that asset fails.
+                "asset": "bluewhite-v1",
+                "vertices": "",
+                "shape": profile.coat.webShape,
+                "solid": profile.coat.seedColor,
+            ]
+            if let preset = profile.coat.webPreset {
+                coat["preset"] = preset
+            }
         }
         return [
             "id": profile.id,
             "name": profile.name,
             "birthday": birthday,
             "gender": profile.gender.rawValue,
-            "breed": profile.coat.displayName,
+            "breed": profile.breedName ?? profile.coat.displayName,
             "coat": coat,
             "model": [
                 "color": profile.coat.seedColor,

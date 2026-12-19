@@ -11,8 +11,6 @@ macro_rules! println {
 
 mod ble;
 mod lan;
-#[cfg(all(feature = "ota", feature = "atk"))]
-compile_error!("DNESP32S3 cannot use the legacy OTA profile");
 #[cfg(not(any(feature = "ota", feature = "atk")))]
 mod device_config {
     include!("device_config.rs");
@@ -31,6 +29,8 @@ mod cloud;
 mod led;
 #[cfg(feature = "atk")]
 mod atk;
+#[cfg(feature = "atk")]
+mod stream;
 #[cfg_attr(feature = "atk", path = "atk_photo.rs")]
 mod photo;
 mod proto;
@@ -565,8 +565,8 @@ fn main() -> ! {
     let _ble_ok = ble::start(sender.clone());
 
     #[cfg(feature = "atk")]
-    let (mut led, mut pump, mut servo, mut bowl_pump) = (
-        Led(PinDriver::output(peripherals.pins.gpio1).expect("GPIO1")), Pump, Servo, Pump,
+    let (mut led, xl8574_ok, mut pump, mut servo, mut bowl_pump) = (
+        Led(PinDriver::output(peripherals.pins.gpio1).expect("GPIO1")), false, Pump, Servo, Pump,
     );
     #[cfg(not(feature = "atk"))]
     let (mut led, mut xl8574, xl8574_ok, mut pump, mut servo, mut bowl_pump, boot_btn) = {
@@ -732,6 +732,8 @@ fn main() -> ! {
     let mut counters = load_counters(counter_store.as_ref());
     let mut sim = sim::Sim::new();
     let mut photos = photo::PhotoStore::new();
+    #[cfg(feature = "atk")]
+    let _stream_ok = stream::start();
     let mut simulated = cfg!(feature = "atk") || load_simulated(counter_store.as_ref());
     println!(
         "[INFO] 传感器与饮水量仿真：{}",
@@ -1262,6 +1264,8 @@ fn main() -> ! {
         };
         #[cfg(feature = "atk")]
         let snapshot = photos.status(snapshot);
+        #[cfg(feature = "ota-lab")]
+        cloud::publish_telemetry(&snapshot);
         let text = snapshot.to_string();
         let changed = last_published.as_deref() != Some(text.as_str());
         heartbeat += 1;

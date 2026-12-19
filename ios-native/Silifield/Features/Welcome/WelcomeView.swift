@@ -1,158 +1,196 @@
 import SwiftUI
 
-struct WelcomeView: View {
-    @EnvironmentObject private var app: AppModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var ringAngle = 0.0
+private enum LoginMethod: String, CaseIterable {
+    case phone
+    case wechat
 
-    var body: some View {
-        ZStack {
-            SilifieldBackground()
-
-            VStack(spacing: 0) {
-                Spacer(minLength: 20)
-
-                WelcomeOrb(ringAngle: ringAngle)
-                    .frame(width: 310, height: 288)
-                    .accessibilityHidden(true)
-
-                VStack(spacing: 8) {
-                    Text("硅宠场域")
-                        .font(SilifieldTypography.display(40))
-                        .tracking(3)
-                        .foregroundStyle(SilifieldPalette.ink)
-
-                    Text("SILIFIELD")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .tracking(5.5)
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                }
-                .padding(.top, 10)
-
-                Text("把一颗会呼吸的猫咪星球\n装进口袋")
-                    .font(SilifieldTypography.body(17))
-                    .foregroundStyle(SilifieldPalette.inkMuted)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(5)
-                    .padding(.top, 22)
-
-                Spacer(minLength: 26)
-
-                VStack(spacing: 12) {
-                    Button {
-                        Haptics.lightImpact()
-                        app.signInWithDemo()
-                    } label: {
-                        HStack(spacing: 10) {
-                            Text("进入场域")
-                            Image(systemName: "arrow.right")
-                                .font(.system(size: 14, weight: .semibold))
-                        }
-                    }
-                    .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
-                    .accessibilityIdentifier("welcome.enter")
-
-                    Text("个人测试版 · 数据只保存在这台设备")
-                        .font(SilifieldTypography.caption(12))
-                        .foregroundStyle(SilifieldPalette.inkMuted.opacity(0.86))
-                        .accessibilityIdentifier("welcome.localOnly")
-                }
-
-                Text("上海硅宠场域科技有限公司")
-                    .font(SilifieldTypography.caption(11, weight: .regular))
-                    .foregroundStyle(SilifieldPalette.inkMuted.opacity(0.55))
-                    .padding(.top, 24)
-                    .padding(.bottom, 8)
-            }
-            .padding(.horizontal, 28)
+    var title: String {
+        switch self {
+        case .phone: "本机手机号"
+        case .wechat: "微信账户"
         }
-        .onAppear {
-            guard !reduceMotion, ringAngle == 0 else { return }
-            withAnimation(.linear(duration: 38).repeatForever(autoreverses: false)) {
-                ringAngle = 360
-            }
+    }
+
+    var fieldLabel: String {
+        switch self {
+        case .phone: "手机号"
+        case .wechat: "微信号"
+        }
+    }
+
+    var placeholder: String {
+        switch self {
+        case .phone: "请输入手机号（留空直接体验演示账号）"
+        case .wechat: "请输入微信号（留空直接体验演示账号）"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .phone: "iphone"
+        case .wechat: "message"
         }
     }
 }
 
-private struct WelcomeOrb: View {
-    let ringAngle: Double
+struct WelcomeView: View {
+    @EnvironmentObject private var app: AppModel
+    @State private var method: LoginMethod = .phone
+    @State private var identifier = ""
+    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [SilifieldPalette.goldLight.opacity(0.55), .clear],
-                        center: .center,
-                        startRadius: 10,
-                        endRadius: 170
-                    )
-                )
-                .frame(width: 340, height: 340)
-                .blur(radius: 10)
+            Color(hex: 0xFAF7F0).ignoresSafeArea()
 
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color(hex: 0xDDE8CA),
-                            Color(hex: 0x8EAD82),
-                            Color(hex: 0x31533D),
-                            Color(hex: 0x152B20),
-                        ],
-                        center: UnitPoint(x: 0.31, y: 0.22),
-                        startRadius: 4,
-                        endRadius: 188
-                    )
-                )
-                .frame(width: 224, height: 224)
-                .overlay {
-                    Circle()
-                        .strokeBorder(Color.white.opacity(0.24), lineWidth: 1)
+            VStack(spacing: 0) {
+                Spacer(minLength: 24)
+
+                VStack(spacing: 32) {
+                    VStack(spacing: 14) {
+                        BrandMark(tone: .ink, height: 64)
+
+                        VStack(spacing: 4) {
+                            Text("硅宠场域")
+                                .font(SilifieldTypography.display(26))
+                                .tracking(1.5)
+                                .foregroundStyle(Color(hex: 0x321F14))
+
+                            Text("SILIFIELD")
+                                .font(SilifieldTypography.caption(12))
+                                .tracking(3.5)
+                                .foregroundStyle(Color(hex: 0x321F14).opacity(0.65))
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            ForEach(LoginMethod.allCases, id: \.self) { option in
+                                let active = method == option
+                                Button {
+                                    Haptics.selection()
+                                    method = option
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: option.icon)
+                                            .font(.system(size: 14, weight: .medium))
+                                        Text(option.title)
+                                            .font(SilifieldTypography.caption(12))
+                                    }
+                                    .foregroundStyle(
+                                        active
+                                            ? Color(hex: 0x171717)
+                                            : Color(hex: 0x171717).opacity(0.50)
+                                    )
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                                    .background {
+                                        if active {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .fill(Color.white)
+                                                .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(4)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color(hex: 0xF2F2F3))
+                        )
+
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Color(hex: 0x047857))
+                            Text("个人测试版 · 数据只保存在这台设备")
+                                .font(SilifieldTypography.caption(12))
+                                .foregroundStyle(Color(hex: 0x171717).opacity(0.55))
+                                .accessibilityIdentifier("welcome.localOnly")
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(method.fieldLabel)
+                                .font(SilifieldTypography.caption(12))
+                                .foregroundStyle(Color(hex: 0x171717).opacity(0.60))
+
+                            TextField(method.placeholder, text: $identifier)
+                                .font(SilifieldTypography.body(14))
+                                .foregroundStyle(Color(hex: 0x171717))
+                                .keyboardType(method == .phone ? .numberPad : .default)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .focused($fieldFocused)
+                                .padding(.horizontal, 12)
+                                .frame(height: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(Color.white)
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .strokeBorder(Color(hex: 0x171717).opacity(0.15), lineWidth: 1)
+                                        }
+                                )
+                        }
+                    }
+
+                    HStack(spacing: 8) {
+                        Button {
+                            fieldFocused = false
+                            Haptics.lightImpact()
+                            app.signInWithDemo()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "rectangle.portrait.and.arrow.right")
+                                    .font(.system(size: 14, weight: .medium))
+                                Text("登录")
+                                    .font(SilifieldTypography.body(14))
+                            }
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(Color(hex: 0x171717))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("welcome.enter")
+
+                        Button {
+                            fieldFocused = false
+                            Haptics.lightImpact()
+                            app.signInWithDemo()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "person.badge.plus")
+                                    .font(.system(size: 14, weight: .medium))
+                                Text("注册")
+                                    .font(SilifieldTypography.body(14))
+                            }
+                            .foregroundStyle(Color(hex: 0x171717))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(Color(hex: 0x171717).opacity(0.20), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .overlay {
-                    BrandMark(tone: .gold, height: 104)
-                        .opacity(0.96)
-                        .shadow(color: .black.opacity(0.16), radius: 8, x: 0, y: 5)
-                }
-                .shadow(color: SilifieldPalette.deepGreen.opacity(0.30), radius: 30, x: 0, y: 20)
+                .frame(maxWidth: 360)
 
-            ZStack {
-                Ellipse()
-                    .stroke(
-                        AngularGradient(
-                            colors: [
-                                SilifieldPalette.gold.opacity(0.06),
-                                SilifieldPalette.gold.opacity(0.82),
-                                SilifieldPalette.gold.opacity(0.10),
-                                SilifieldPalette.gold.opacity(0.82),
-                                SilifieldPalette.gold.opacity(0.06),
-                            ],
-                            center: .center
-                        ),
-                        lineWidth: 1.5
-                    )
+                Spacer(minLength: 24)
 
-                Circle()
-                    .fill(SilifieldPalette.goldLight)
-                    .frame(width: 8, height: 8)
-                    .shadow(color: SilifieldPalette.gold.opacity(0.8), radius: 7)
-                    .offset(x: 156)
+                Text("上海硅宠场域科技有限公司")
+                    .font(SilifieldTypography.caption(12))
+                    .foregroundStyle(Color(hex: 0x171717).opacity(0.40))
+                    .padding(.bottom, 16)
             }
-            .frame(width: 300, height: 94)
-            .rotationEffect(.degrees(-18))
-            .rotationEffect(.degrees(ringAngle))
-
-            Circle()
-                .fill(Color.white.opacity(0.05))
-                .frame(width: 5, height: 5)
-                .offset(x: -118, y: -76)
-
-            Circle()
-                .fill(SilifieldPalette.goldLight.opacity(0.75))
-                .frame(width: 4, height: 4)
-                .offset(x: 112, y: 88)
+            .padding(.horizontal, 24)
+        }
+        .onTapGesture {
+            fieldFocused = false
         }
     }
 }

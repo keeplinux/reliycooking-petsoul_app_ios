@@ -4,6 +4,7 @@ import type { Section, Shape } from './shape'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildPaintableCat } from './coat'
+import { createStudioEnvironment } from './studioEnvironment'
 import type { CatCoat } from './coatData'
 import type { PaintStroke } from './coat'
 
@@ -17,22 +18,29 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
     cat.dispose()
     throw error
   }
+  const environmentSource = createStudioEnvironment()
+  const environmentGenerator = new T.PMREMGenerator(renderer)
+  let environment = environmentGenerator.fromEquirectangular(environmentSource).texture
+  environmentSource.dispose()
+  environmentGenerator.dispose()
 
   const scene = new T.Scene()
   if (!transparent) scene.background = new T.Color('#eee6d8')
+  scene.environment = environment
+  scene.environmentIntensity = .5
   const camera = new T.PerspectiveCamera(36, 1, 0.05, 30)
   const startCamera = new T.Vector3(1.9, 1.48, 3.07)
   camera.position.copy(startCamera)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.17
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3))
+  renderer.toneMapping = T.AgXToneMapping
+  renderer.toneMappingExposure = 1.02
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
-  const hemisphere = new T.HemisphereLight('#fff6e9', '#978f80', 1.8)
+  const hemisphere = new T.HemisphereLight('#ffe8cf', '#806f5c', .6)
   scene.add(cat.model, hemisphere)
-  const key = new T.DirectionalLight('#fff1df', 2.7)
+  const key = new T.DirectionalLight('#fff0dc', 2.4)
   key.position.set(-2.7, 4, 2.4)
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
@@ -40,10 +48,16 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
   key.shadow.camera.right = key.shadow.camera.top = 2
   key.shadow.normalBias = 0.028
   scene.add(key)
-  const fill = new T.DirectionalLight('#e1eaff', 1.1)
-  fill.position.set(2.2, 1.8, -3)
+  const fill = new T.DirectionalLight('#dbe7ff', .8)
+  fill.position.set(3.4, 3, 2.4)
   scene.add(fill)
-  const floor = new T.Mesh(new T.PlaneGeometry(150, 150), new T.ShadowMaterial({ opacity: 0.24, depthWrite: false }))
+  const rim = new T.DirectionalLight('#ffe1bd', 2)
+  rim.position.set(1.2, 4.2, -3.4)
+  scene.add(rim)
+  const bounce = new T.DirectionalLight('#fff7ef', .7)
+  bounce.position.set(-2.5, 5, -1.8)
+  scene.add(bounce)
+  const floor = new T.Mesh(new T.PlaneGeometry(150, 150), new T.ShadowMaterial({ opacity: 0.16, depthWrite: false }))
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -0.008
   floor.receiveShadow = true
@@ -65,6 +79,18 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       renderer.render(scene, camera)
     })
   }
+  const restoreEnvironment = () => {
+    const source = createStudioEnvironment()
+    const generator = new T.PMREMGenerator(renderer)
+    const next = generator.fromEquirectangular(source).texture
+    source.dispose()
+    generator.dispose()
+    scene.environment = next
+    environment.dispose()
+    environment = next
+    draw()
+  }
+  canvas.addEventListener('webglcontextrestored', restoreEnvironment)
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = canvas
     if (!width || !height) return
@@ -167,11 +193,13 @@ export async function openCatStudio(canvas: HTMLCanvasElement, signal: AbortSign
       stopFocus()
       cancelAnimationFrame(frame)
       unwatch()
+      canvas.removeEventListener('webglcontextrestored', restoreEnvironment)
       observer.disconnect()
       orbit.dispose()
       floor.geometry.dispose()
       floor.material.dispose()
       key.shadow.dispose()
+      environment.dispose()
       cat.dispose()
       renderer.dispose()
       renderer.forceContextLoss()

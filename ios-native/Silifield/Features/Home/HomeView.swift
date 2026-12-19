@@ -3,6 +3,7 @@ import SilifieldCore
 
 struct HomeView: View {
     @EnvironmentObject private var app: AppModel
+    @State private var selectedNpc: PlanetNpcCompanion?
 
     var body: some View {
         let webSeed = PlanetWebSeed(
@@ -13,11 +14,19 @@ struct HomeView: View {
             deviceFlow: app.deviceFlow
         )
         ZStack {
-            PlanetSceneView(seed: webSeed, isActive: app.path.isEmpty) { target in
+            PlanetSceneView(
+                seed: webSeed,
+                isActive: app.path.isEmpty,
+                locateRequest: app.pendingPlanetLocate
+            ) { target in
                 switch target {
                 case let .pet(id):
-                    guard app.cat(forID: id) != nil else { return }
-                    app.showCatStudio(id)
+                    if app.cat(forID: id) != nil {
+                        app.showCatStudio(id)
+                    } else if let npc = PlanetCompanionCatalog.companion(forID: id) {
+                        Haptics.selection()
+                        selectedNpc = npc
+                    }
                 case .newPet:
                     app.showCatStudio()
                 case let .device(webID):
@@ -27,63 +36,64 @@ struct HomeView: View {
                     app.showDeviceControl(sn: sn)
                 }
             }
-                .id(webSeed)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 LinearGradient(
-                    colors: [Color.black.opacity(0.58), .clear],
+                    colors: [Color.black.opacity(0.40), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: 190)
+                .frame(height: 110)
 
                 Spacer(minLength: 0)
 
                 LinearGradient(
-                    colors: [.clear, Color.black.opacity(0.52)],
+                    colors: [.clear, Color.black.opacity(0.50)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: 210)
+                .frame(height: 130)
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
             VStack(spacing: 0) {
                 topBar
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .padding(.bottom, 10)
 
                 Spacer(minLength: 0)
 
                 bottomBar
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 6)
-            .padding(.bottom, 8)
         }
         .background(SilifieldPalette.deepGreen)
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(item: $selectedNpc) { npc in
+            PlanetCompanionDetailSheet(
+                companion: npc,
+                onLocate: {
+                    app.locateOnPlanet(kind: "pet", id: npc.id)
+                },
+                onAdoptRealCat: {
+                    app.showCatStudio()
+                }
+            )
+        }
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            BrandMark(tone: .gold, height: 25)
+        HStack(spacing: 8) {
+            BrandMark(tone: .gold, height: 22)
 
             Text("硅宠场域")
-                .font(SilifieldTypography.body(15, weight: .semibold))
+                .font(SilifieldTypography.body(14, weight: .semibold))
                 .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.35), radius: 6, x: 0, y: 2)
+                .shadow(color: .black.opacity(0.70), radius: 6, x: 0, y: 1)
 
             Spacer(minLength: 8)
-
-            Button {
-                Haptics.selection()
-                app.showScan()
-            } label: {
-                Label("扫码", systemImage: "qrcode.viewfinder")
-            }
-            .buttonStyle(SoftGlassButtonStyle())
-            .accessibilityIdentifier("home.scan")
         }
     }
 
@@ -98,31 +108,16 @@ struct HomeView: View {
             }
             .accessibilityIdentifier("home.probe")
 
-            Rectangle()
-                .fill(Color.white.opacity(0.14))
-                .frame(width: 1, height: 42)
-
             HomeNavButton(
                 title: "母舰",
-                systemImage: "globe.asia.australia.fill"
+                systemImage: "globe"
             ) {
                 Haptics.selection()
                 app.showMothership()
             }
             .accessibilityIdentifier("home.mothership")
         }
-        .background {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .fill(Color.black.opacity(0.22))
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                }
-        }
+        .padding(.bottom, 6)
     }
 }
 
@@ -133,14 +128,16 @@ private struct HomeNavButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            VStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 19, weight: .medium))
+                    .font(.system(size: 20, weight: .regular))
                 Text(title)
-                    .font(SilifieldTypography.body(15, weight: .semibold))
+                    .font(SilifieldTypography.body(14, weight: .medium))
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 68)
+            .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 1)
+            .frame(maxWidth: .infinity, minHeight: 62)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

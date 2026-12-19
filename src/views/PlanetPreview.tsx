@@ -104,8 +104,24 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
       const detail = (event as CustomEvent<{ active?: boolean }>).detail
       controller.current?.setActive(detail?.active === true)
     }
+    const handleNativeThermal = (event: Event) => {
+      const tier = (event as CustomEvent<{ tier?: number }>).detail?.tier
+      if (tier === 0 || tier === 1 || tier === 2) controller.current?.setThermalTier(tier)
+    }
+    const handleNativeLocate = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: string; id?: string }>).detail
+      if ((detail?.kind === 'pet' || detail?.kind === 'device') && detail.id) {
+        controller.current?.locate({ kind: detail.kind, id: detail.id })
+      }
+    }
     window.addEventListener('silifield-native-activity', handleNativeActivity)
-    return () => window.removeEventListener('silifield-native-activity', handleNativeActivity)
+    window.addEventListener('silifield-native-thermal', handleNativeThermal)
+    window.addEventListener('silifield-native-locate', handleNativeLocate)
+    return () => {
+      window.removeEventListener('silifield-native-activity', handleNativeActivity)
+      window.removeEventListener('silifield-native-thermal', handleNativeThermal)
+      window.removeEventListener('silifield-native-locate', handleNativeLocate)
+    }
   }, [])
 
   useEffect(() => { controller.current?.setOptions({ ...options, reducedMotion: options.reducedMotion || systemReduced }) }, [options, systemReduced, retry, world])
@@ -164,7 +180,7 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
       if (typeof target === 'string') {
         if (target === 'routine-cat') {
           const pet = primary ?? pets[0]
-          bridge.postMessage(pet ? { kind: 'pet', id: pet.id } : { kind: 'newPet', id: '' })
+          bridge.postMessage({ kind: 'pet', id: pet ? pet.id : 'npc-tabby' })
           return
         }
         if (target === 'water-station' && station) {
@@ -179,6 +195,7 @@ export default function PlanetPreview({ route, visible = true }: { route: Planet
     if (typeof target !== 'string') {
       if (target.kind === 'device') openDevice(target.id)
       else if (pets.some(p => p.id === target.id)) navigate({ name: 'petCapture', petId: target.id, returnTo: planetReturn(false) })
+      else if (target.id.startsWith('npc-')) showPartners('all')
       return
     }
     if (target === 'routine-cat') {

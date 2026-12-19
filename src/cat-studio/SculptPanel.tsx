@@ -1,5 +1,8 @@
-import { RotateCcw, Undo2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { RotateCcw, Search, Undo2 } from 'lucide-react'
 import { bodies, breeds, sections, valueOf, type Section, type Shape } from './shape'
+
+const breedNames = Object.keys(breeds) as Shape['breed'][]
 
 export function SculptPanel({ shape, disabled, section, onSection, onChange, onSlideStart, undo, reset, grooming, children }: {
   grooming?: boolean
@@ -13,6 +16,10 @@ export function SculptPanel({ shape, disabled, section, onSection, onChange, onS
   undo?: () => void
   reset: () => void
 }) {
+  const [breedQuery, setBreedQuery] = useState('')
+  const query = breedQuery.trim().toLowerCase()
+  const visibleBreeds = useMemo(() => breedNames.filter(breed =>
+    !query || [breed, ...(breeds[breed].aliases ?? [])].some(name => name.toLowerCase().includes(query))), [query])
   return (
     <fieldset disabled={disabled} className="cat-studio-glass min-w-0 cat-studio-tools relative -mt-12 shrink-0 rounded-3xl p-3 text-sm">
       <div className="flex items-center justify-between">
@@ -31,16 +38,30 @@ export function SculptPanel({ shape, disabled, section, onSection, onChange, onS
               {body}
             </button>)}
           </div>
-          <h2 className="my-3 font-semibold">模板库</h2>
-          <div className="grid grid-flow-col grid-rows-1 gap-2 overflow-x-auto pb-2">
-            {(Object.keys(breeds) as Shape['breed'][]).map((breed, index) => {
-              return <button key={breed} aria-pressed={shape.breed === breed} className="sculpt-choice grid w-24 justify-items-center gap-1 py-2"
-                onClick={() => onChange({ body: shape.body, breed, values: {}, blueVersion: 1 })}>
-                <img alt="" className="size-16" src={import.meta.env.BASE_URL + 'cat-templates/' + (index + bodies.length) + '.png'} />
-                {breed}
-              </button>
-            })}
+          <div className="my-3 flex items-center justify-between gap-2">
+            <h2 className="m-0 font-semibold">模板库</h2>
+            {query && <span className="text-xs text-[#806c57]">{visibleBreeds.length} 个结果</span>}
           </div>
+          <label className="flex min-h-10 items-center gap-2 rounded-xl border border-[#553725]/10 bg-white/60 px-3">
+            <Search size={15} aria-hidden="true" className="shrink-0 text-[#8b6d56]" />
+            <input type="search" value={breedQuery} aria-label="搜索猫咪品种" placeholder="搜索品种，例如：缅因"
+              autoComplete="off" className="min-w-0 flex-1 appearance-none bg-transparent py-2 text-sm outline-none placeholder:text-[#9d8a77]"
+              onChange={event => setBreedQuery(event.target.value)} />
+          </label>
+          {visibleBreeds.length === 0 ? (
+            <p role="status" className="m-0 py-4 text-center text-xs text-[#806c57]">没有匹配的品种</p>
+          ) : (
+            <div className="mt-2 grid max-h-64 grid-cols-3 gap-2 overflow-y-auto overscroll-contain pr-1">
+              {visibleBreeds.map(breed => {
+                const index = breedNames.indexOf(breed)
+                return <button key={breed} aria-pressed={shape.breed === breed} className="sculpt-choice grid w-full justify-items-center gap-1 py-2"
+                  onClick={() => onChange({ body: shape.body, breed, values: {}, blueVersion: 1 })}>
+                  <img alt="" className="size-16" src={import.meta.env.BASE_URL + 'cat-templates/' + (index + bodies.length) + '.png'} />
+                  {breed}
+                </button>
+              })}
+            </div>
+          )}
         </>
       ) : (
         <>

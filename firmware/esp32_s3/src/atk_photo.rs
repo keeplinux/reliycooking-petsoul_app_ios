@@ -55,7 +55,7 @@ impl PhotoStore {
 
     pub fn capture(&mut self, uptime: u32) -> Result<u32, &'static str> {
         if !self.camera { return Err("摄像头未就绪"); }
-        if self.last.is_some_and(|at| at.elapsed() < Duration::from_secs(2)) {
+        if self.last.is_some_and(|at| at.elapsed() < Duration::from_millis(1200)) {
             return Err("请稍后再拍");
         }
         self.last = Some(Instant::now());

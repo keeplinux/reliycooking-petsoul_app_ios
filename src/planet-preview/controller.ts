@@ -45,6 +45,7 @@ const defaults: PreviewOptions = { wind: true, water: true, paused: false, reduc
 
 export interface PreviewController {
   setActive(active: boolean): void
+  setThermalTier(tier: 0 | 1 | 2): void
   setRoutineCoat(coat?: CatCoat): void
   setResidents(pets: Pet[], devices: Device[], primary?: string, station?: string): void
   locate(target?: PlanetTarget): void
@@ -87,19 +88,31 @@ export function createPlanetPreview(
   let disposeRoutine = () => {}
   const extras = new Map<string, { root: T.Object3D; dispose(): void; coat?: CatCoat }>()
   const residents = new Map<string, T.Object3D>()
+  const npcTargets = new Map<string, T.Object3D>()
   let occupants: T.Object3D[] = []
   let located: PlanetTarget | undefined
   const bearing = new T.Vector3()
   let beforeLocate: { rotation: T.Quaternion; distance: number; zoom: number } | undefined
   const keyOf = (target: PlanetTarget) => target.kind + ':' + target.id
+  const targetObject = (target?: PlanetTarget) =>
+    target ? (residents.get(keyOf(target)) ?? npcTargets.get(keyOf(target))) : undefined
   let refreshRoutineCoat = () => {}
   let routeActive = true
+  let thermalTier: 0 | 1 | 2 = 0
+  let lastInteractionAt = 0
+  let shadowFrames = 0
+  let forceShadowUpdate = true
+  let appliedLowQuality = false
+  let appliedShadowSize = 0
+  const lastShadowQuat = new T.Quaternion()
   const abort = new AbortController()
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' })
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
   renderer.info.autoReset = false
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;'
   renderer.domElement.setAttribute('aria-label', '可旋转的毛绒星球，拖动转球，双指缩放')
@@ -129,6 +142,7 @@ export function createPlanetPreview(
   let reviewingRiver = false
   const newMaterials = home && look !== 'original'
   const newLighting = newMaterials && look !== 'material'
+  const nativeIsland = home && !review && !!(window as Window & { webkit?: { messageHandlers?: { planetBridge?: unknown } } }).webkit?.messageHandlers?.planetBridge
   const homeSample: HomeMaterialSample | undefined = newMaterials ? {
     center: { value: new T.Vector3() }, toPlanet: { value: new T.Matrix3() },
   } : undefined
@@ -137,13 +151,19 @@ export function createPlanetPreview(
   scene.add(new T.HemisphereLight(newLighting ? '#d5e3fd' : '#fff6e5', newLighting ? '#777d54' : '#a6ad9b', newLighting ? .22 : .95))
   const sun = new T.DirectionalLight(newLighting ? '#ffe3ad' : '#fff4df', newLighting ? 3.14 : 2.4)
   sun.position.set(newLighting ? -9 : -6, newLighting ? 4 : 9, newLighting ? 6 : 9)
+  const sunDirection = sun.position.clone().normalize()
+  const sunDistance = sun.position.length()
+  const shadowTarget = new T.Vector3()
+  let shadowExtent = 4
   sun.castShadow = true
-  const shadowSize = newLighting ? 2048 : 1024
+  const shadowSize = nativeIsland ? 1024 : newLighting ? 2048 : 1024
+  appliedShadowSize = shadowSize
   sun.shadow.mapSize.set(shadowSize, shadowSize)
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 30 })
-  sun.shadow.normalBias = newLighting ? .0028 : .006
+  sun.shadow.normalBias = nativeIsland ? .0028 : newLighting ? .0028 : .006
   sun.shadow.bias = -.0002
   scene.add(sun)
+  scene.add(sun.target)
   const skyEnvironment = newLighting ? createHomeEnvironment(sun.position.clone().normalize()) : undefined
   if (newLighting) {
     scene.environment = skyEnvironment ?? null
@@ -192,7 +212,7 @@ export function createPlanetPreview(
   let homeRiverCut: ReturnType<typeof createHomeRiverCut> | undefined
   const geometries = new Set<T.BufferGeometry>(), textures = new Set<T.Texture>(), sourceMaterials = new Set<T.Material>()
   const images: ImageBitmap[] = [], instancedMeshes: T.InstancedMesh[] = []
-  type LodBatch = { level: number; centers: T.Vector3[]; height: number; coarsest: 1 | 2; tree: boolean; meshes: T.InstancedMesh[][] }
+  type LodBatch = { level: number; culled: boolean; cullable: boolean; centers: T.Vector3[]; height: number; coarsest: 1 | 2; tree: boolean; meshes: T.InstancedMesh[][] }
   const lodBatches = new Map<string, LodBatch>()
   const localEye = new T.Vector3()
   const clouds: { mesh: T.InstancedMesh; lod: number; phase: number }[] = []
@@ -244,10 +264,13 @@ export function createPlanetPreview(
       catScreen: cat ? project(cat, .09) : null,
       routineCatScreen: activity?.kind === 'routine' && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
       routineCoatApplied, residentCount: residents.size, located,
-      locatedScreen: located && residents.has(keyOf(located))
-        ? project(residents.get(keyOf(located))!, located.kind === 'pet' ? .13 : residents.get(keyOf(located)) === waterStation ? .27 : .085) : undefined,
+      locatedScreen: (() => {
+        const obj = targetObject(located)
+        return obj ? project(obj, located?.kind === 'pet' ? .13 : obj === waterStation ? .27 : .085) : undefined
+      })(),
       waterStationCatScreen: home && !activity && activityCat?.root.visible ? project(activityCat.root, .13) : undefined,
       roamingCatPositions: roamingCats?.positions(), catsPlaying: roamingCats?.playing(), ...ward?.stats(),
+      thermalTier, pixelRatio: Math.round(renderer.getPixelRatio() * 100) / 100,
       sceneCatBreeds: roamingCats && activityCat?.root.visible ? [ROUTINE_CAT_BREED, ...NPC_CAT_BREEDS] : undefined,
       planetCenterScreen: project(planet, 0),
       volcano: volcano?.stats,
@@ -382,7 +405,7 @@ export function createPlanetPreview(
           const lodSites = treeTile ? sites : spec.instances!
           const height = spec.height ?? (family === 'broadleaf_a' ? .47 : family === 'broadleaf_b' ? .39 : .315)
           const coarsest = spec.role === 'tree' || spec.role === 'vegetation' ? 2 : 1
-          batchLod = {level:coarsest, coarsest, tree:!!treeTile, height:height*Math.max(...lodSites.map(site=>site.scale)),
+          batchLod = {level:coarsest, culled:false, cullable:spec.role !== 'polar' && spec.role !== 'facility', coarsest, tree:!!treeTile, height:height*Math.max(...lodSites.map(site=>site.scale)),
             centers:lodSites.map(site=>new T.Vector3().fromArray(site.position)), meshes:[[], [], []]}
           lodBatches.set(family, batchLod)
         }
@@ -399,7 +422,8 @@ export function createPlanetPreview(
         batch.visible = spec.lod === 1
       }
       batch.customDepthMaterial = object.customDepthMaterial
-      batch.castShadow = object.castShadow
+      // Tiny ground flowers and grass clumps occupy sub-texel shadow space; skip their shadow pass on live views.
+      batch.castShadow = object.castShadow && (!!review || (!spec.id.startsWith('flower_') && !spec.id.startsWith('grass_clump')))
       batch.receiveShadow = object.receiveShadow
       const placementObject = new T.Object3D()
       for (let i = 0; i < sites.length; i++) {
@@ -480,6 +504,10 @@ export function createPlanetPreview(
         if (world && manifest.roamingCats) {
           roamingCats = createRoamingCats(root, manifest.roamingCats, reviewRandom)
           roamingCats.update(simulationTime)
+          npcTargets.clear()
+          for (const npc of roamingCats.npcs) {
+            npcTargets.set('pet:' + npc.id, npc.root)
+          }
           for (const npc of roamingCats.roots) {
             npc.traverse(part => {
               if (!(part instanceof T.Mesh)) return
@@ -733,6 +761,7 @@ export function createPlanetPreview(
     else if (focus === 'north-ice' || focus === 'south-ice') focusPolar(focus === 'north-ice' ? 'north' : 'south')
     else if (focus && manifest.facilities?.some(site => site.id === focus)) focusFacility(focus)
     else onMessage(world ? '拖动转球，轻点地貌查看名称。' : '小猫正在河边休息，试着点点它。')
+    forceShadowUpdate = true
     emit()
   })().catch(cause => {
     if (disposed || abort.signal.aborted) return
@@ -965,14 +994,19 @@ export function createPlanetPreview(
       occupants = models
       roamingCats.setResidents(cats, units, manifest?.waterStationCat?.steps.flatMap(step => step.points) ?? [], waterStation.position)
     }
-    if (located && !residents.has(keyOf(located))) locate()
+    if (pets.length === 0) {
+      npcTargets.set('pet:npc-tabby', activityCat.root)
+    } else {
+      npcTargets.delete('pet:npc-tabby')
+    }
+    if (located && !targetObject(located)) locate()
     emit()
   }
 
   // Keep a stable viewing bearing while following the model, even as it turns.
   const eye = new T.Vector3(), radial = new T.Vector3()
   function trackTarget() {
-    const root = located && residents.get(keyOf(located))
+    const root = targetObject(located)
     if (!root) return
     radial.copy(root.position).normalize()
     const pet = located?.kind === 'pet'
@@ -986,7 +1020,7 @@ export function createPlanetPreview(
   }
   function locate(target?: PlanetTarget) {
     if (!home) return
-    const object = target && residents.get(keyOf(target))
+    const object = targetObject(target)
     if (!object && !beforeLocate) return
     spin.reset()
     cancelHomeTap()
@@ -1254,6 +1288,7 @@ export function createPlanetPreview(
   }
   function down(event: PointerEvent) {
     if (event.button !== 0 && event.pointerType === 'mouse') return
+    lastInteractionAt = performance.now()
     spin.reset(event.timeStamp)
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     renderer.domElement.setPointerCapture(event.pointerId)
@@ -1282,10 +1317,14 @@ export function createPlanetPreview(
   }
 
   function stopCameraFraming() {
-    if (located) locate()
+    if (located) {
+      located = undefined
+      beforeLocate = undefined
+    }
     targetRotation = null
     yieldActivityCamera()
     distanceTarget = distance
+    zoomTarget = zoom
     aimTarget.copy(cameraAim)
   }
 
@@ -1331,7 +1370,8 @@ export function createPlanetPreview(
         dragCount++
         stopCameraFraming()
       }
-      const factor = (home ? homeDragAngle : Math.PI * .70) / (Math.max(home ? 1 : 200, mount.clientHeight) * Math.max(1, zoom))
+      const closeScale = home ? T.MathUtils.clamp(distance / HOME_OPENING_DISTANCE, .35, 1) : 1
+      const factor = (home ? homeDragAngle : Math.PI * .70) * closeScale / (Math.max(home ? 1 : 200, mount.clientHeight) * Math.max(1, zoom))
       const dx = (event.clientX - previous.x) * factor, dy = (event.clientY - previous.y) * factor
       rotatePlanet(dx, dy)
       if (home && !options.reducedMotion) spin.sample(dx, dy, event.timeStamp)
@@ -1368,6 +1408,7 @@ export function createPlanetPreview(
   } else onMessage('草原和树林沿球面生长，拖动看看不同角度。')
   }
   function up(event: PointerEvent) {
+    lastInteractionAt = performance.now()
     const candidate = gesture
     const wasSingle = pointers.size === 1
     if (!pointers.delete(event.pointerId)) return
@@ -1425,6 +1466,7 @@ export function createPlanetPreview(
 
   function wheel(event: WheelEvent) {
     event.preventDefault()
+    lastInteractionAt = performance.now()
     cancelHomeTap()
     if (!event.deltaY) return
     spin.reset()
@@ -1449,20 +1491,40 @@ export function createPlanetPreview(
     contextLost = false
     contextRestoreCount++
     state = error ? 'error' : assetsReady ? 'ready' : 'loading'
+    forceShadowUpdate = true
     renderer.shadowMap.needsUpdate = true
     resize()
     visibility()
   }
   const resize = () => {
     const width = mount.clientWidth || 320, height = mount.clientHeight || 640
-    const maximumRatio = options.lowQuality ? 1 : newLighting ? 2.5 : 1.5
-    const bufferLimit = newLighting ? 2304 : 2048
+    const maximumRatio = options.lowQuality ? 1
+      : nativeIsland ? (thermalTier >= 2 ? 1.2 : thermalTier === 1 ? 1.45 : 1.75)
+      : newLighting ? 2.5 : 1.5
+    const bufferLimit = nativeIsland ? (thermalTier >= 2 ? 1120 : thermalTier === 1 ? 1360 : 1600)
+      : newLighting ? 2304 : 2048
     const ratio = Math.min(window.devicePixelRatio || 1, maximumRatio, bufferLimit / Math.max(width, height))
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
     if (!home) camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(42) / 2) / Math.min(1, camera.aspect)))
     updateProjection(width, height)
+  }
+  function syncQuality() {
+    const effectiveLow = options.lowQuality || thermalTier >= 2
+    if (appliedLowQuality !== effectiveLow) {
+      appliedLowQuality = effectiveLow
+      for (const mesh of instancedMeshes) if (mesh.name.startsWith('grass_clump')) mesh.count = effectiveLow ? Math.floor(mesh.instanceMatrix.count * .45) : mesh.instanceMatrix.count
+      motion.oceanDetail.value = effectiveLow ? 0 : 1
+    }
+    const desiredShadowSize = effectiveLow ? 512 : shadowSize
+    if (appliedShadowSize !== desiredShadowSize) {
+      appliedShadowSize = desiredShadowSize
+      sun.shadow.mapSize.set(desiredShadowSize, desiredShadowSize)
+      sun.shadow.map?.dispose(); sun.shadow.map = null
+      forceShadowUpdate = true
+    }
+    resize()
   }
   function updateProjection(width: number, height: number) {
     camera.zoom = home ? Math.max(1, zoom) : zoom
@@ -1529,7 +1591,11 @@ export function createPlanetPreview(
     raf = 0
     if (disposed || contextLost || !routeActive || document.hidden) return
     requestFrame()
-    if (lastRender && now - lastRender < 1000 / 30 - .6) return
+    const interacting = pointers.size > 0 || targetRotation !== null || (now - lastInteractionAt) < 4000
+    const targetFps = !nativeIsland || thermalTier === 0 ? 30
+      : thermalTier === 1 ? (interacting ? 30 : 24)
+      : (interacting ? 24 : 20)
+    if (lastRender && now - lastRender < 1000 / targetFps - .6) return
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 0
     if (lastRender && state === 'ready') { frameIntervals.push(now - lastRender); if (frameIntervals.length > 180) frameIntervals.shift() }
     lastTime = now; lastRender = now
@@ -1548,8 +1614,10 @@ export function createPlanetPreview(
     if (home && !options.reducedMotion && !pointers.size) spin.advance(dt, rotatePlanet)
     motion.windWorld.value.set(1, 0, .25).normalize().applyQuaternion(planet.quaternion)
     if (homeSample) homeSample.toPlanet.value.setFromMatrix4(planetBasis.makeRotationFromQuaternion(planet.quaternion)).transpose()
-    volcano?.update(camera, options.lowQuality)
-    homeGround?.update(camera, mount.clientHeight * camera.projectionMatrix.elements[5] / 2, options.lowQuality)
+    const effectiveLow = options.lowQuality || thermalTier >= 2
+    const grassDensity = nativeIsland && !effectiveLow && thermalTier === 1 ? .72 : 1
+    volcano?.update(camera, effectiveLow)
+    homeGround?.update(camera, mount.clientHeight * camera.projectionMatrix.elements[5] / 2, effectiveLow, grassDensity)
     const track = activeTrack()
     riverFish?.update(simulationTime)
     if (track && activityStatus?.phase === 'playing') {
@@ -1572,15 +1640,31 @@ export function createPlanetPreview(
     if (lodBatches.size) {
       localEye.copy(camera.position)
       planet.worldToLocal(localEye)
+      const viewLength = localEye.length()
+      // Conservative sphere core below the 3.0 PU surface so silhouette trees/rocks never pop.
+      const horizonBase = 2.72 * 2.72
       const focalPixels = mount.clientHeight * camera.projectionMatrix.elements[5] / 2
       for (const batchLod of lodBatches.values()) {
         let nearest = Infinity
-        for (const center of batchLod.centers) nearest = Math.min(nearest, center.distanceToSquared(localEye))
+        let maxDot = -Infinity
+        for (const center of batchLod.centers) {
+          nearest = Math.min(nearest, center.distanceToSquared(localEye))
+          maxDot = Math.max(maxDot, center.dot(localEye))
+        }
+        const culled = !review && batchLod.cullable && maxDot < horizonBase - batchLod.height * viewLength
         const pixels = focalPixels * batchLod.height / Math.max(.1, Math.sqrt(nearest)-batchLod.height)
         const near = batchLod.tree ? (batchLod.level === 0 ? 223 : 262) : (batchLod.level === 0 ? 153 : 180)
         const middle = batchLod.tree ? (batchLod.level < 2 ? 63 : 75) : (batchLod.level < 2 ? 51 : 60)
-        const level = options.lowQuality ? batchLod.coarsest : pixels >= near ? 0 : pixels >= middle ? 1 : batchLod.coarsest
-        if (batchLod.level !== level) {
+        const level = effectiveLow ? batchLod.coarsest : pixels >= near ? 0 : pixels >= middle ? 1 : batchLod.coarsest
+        if (culled !== batchLod.culled) {
+          batchLod.culled = culled
+          if (culled) {
+            batchLod.meshes[batchLod.level].forEach(mesh => { mesh.visible = false })
+          } else {
+            batchLod.level = level
+            batchLod.meshes[level].forEach(mesh => { mesh.visible = true })
+          }
+        } else if (!culled && batchLod.level !== level) {
           batchLod.meshes[batchLod.level].forEach(mesh => { mesh.visible = false })
           batchLod.meshes[level].forEach(mesh => { mesh.visible = true })
           batchLod.level = level
@@ -1589,9 +1673,32 @@ export function createPlanetPreview(
     }
     const cloudDrift = simulationTime * CLOUD_DRIFT
     for (const {mesh, lod, phase} of clouds) {
-      mesh.visible = lod === (options.lowQuality || distance > 6.6 ? 1 : 0)
+      mesh.visible = lod === (effectiveLow || distance > 6.6 ? 1 : 0)
       mesh.rotation.y = cloudDrift + .015 * (Math.sin(simulationTime * .085 + phase) - Math.sin(phase))
       mesh.rotation.z = .004 * Math.sin(simulationTime * .11)
+    }
+    const planetMoved = planet.quaternion.angleTo(lastShadowQuat) > 1e-4
+    const shadowStride = !nativeIsland ? 1 : thermalTier >= 2 ? 4 : thermalTier === 1 ? 3 : 2
+    shadowFrames++
+    if (forceShadowUpdate || planetMoved || shadowFrames >= shadowStride) {
+      if (nativeIsland) {
+        const closeWeight = T.MathUtils.clamp((7.5 - distance) / 2, 0, 1) * (zoom >= .85 ? 1 : 0)
+        if (closeWeight > 0) shadowTarget.copy(camera.position).normalize().multiplyScalar(3 * closeWeight)
+        else shadowTarget.set(0, 0, 0)
+        sun.target.position.copy(shadowTarget)
+        sun.position.copy(shadowTarget).addScaledVector(sunDirection, sunDistance)
+        sun.target.updateMatrixWorld()
+        const desiredExtent = T.MathUtils.lerp(4, 2.2, closeWeight)
+        if (Math.abs(desiredExtent - shadowExtent) > .05) {
+          shadowExtent = desiredExtent
+          Object.assign(sun.shadow.camera, { left: -shadowExtent, right: shadowExtent, top: shadowExtent, bottom: -shadowExtent })
+          sun.shadow.camera.updateProjectionMatrix()
+        }
+      }
+      renderer.shadowMap.needsUpdate = true
+      lastShadowQuat.copy(planet.quaternion)
+      shadowFrames = 0
+      forceShadowUpdate = false
     }
     renderer.info.reset()
     renderer.render(scene, camera)
@@ -1674,24 +1781,25 @@ export function createPlanetPreview(
     setActive(active) {
       if (routeActive === active || disposed) return
       routeActive = active
+      if (active) forceShadowUpdate = true
       visibility()
+    },
+    setThermalTier(tier) {
+      if (thermalTier === tier || disposed) return
+      thermalTier = tier
+      syncQuality()
+      emit()
     },
     setResidents, locate,
     setRoutineCoat(coat) {
       if (routineCoat === coat) return
       routineCoat = coat
       refreshRoutineCoat()
+      forceShadowUpdate = true
     },
     setOptions(next) {
       if (next.reducedMotion) spin.reset()
       if (options.wind && !next.wind) windFrozen = simulationTime
-      if (options.lowQuality !== next.lowQuality) {
-        for (const mesh of instancedMeshes) if (mesh.name.startsWith('grass_clump')) mesh.count = next.lowQuality ? Math.floor(mesh.instanceMatrix.count * .45) : mesh.instanceMatrix.count
-        motion.oceanDetail.value = next.lowQuality ? 0 : 1
-        const size = next.lowQuality ? 512 : shadowSize
-        sun.shadow.mapSize.set(size, size)
-        sun.shadow.map?.dispose(); sun.shadow.map = null
-      }
       const track = activeTrack()
       if (next.reducedMotion && !options.reducedMotion && activityStatus?.phase === 'playing' && track) {
         if (activity?.kind === 'routine') {
@@ -1705,7 +1813,7 @@ export function createPlanetPreview(
         }
       }
       options = { ...next }
-      resize()
+      syncQuality()
       if (options.reducedMotion) updateCamera(0)
       emit()
     },
@@ -1731,6 +1839,7 @@ export function createPlanetPreview(
     setWaterStationVisible(visible) {
       showWaterStation = visible
       if (waterStation) waterStation.visible = visible
+      forceShadowUpdate = true
     },
     focusWaterStation,
     focusShore,

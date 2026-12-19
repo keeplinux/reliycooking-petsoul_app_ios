@@ -109,8 +109,8 @@ struct MissingProvisioningView: View {
             Text("请从首页重新扫描设备机身二维码。")
                 .font(SilifieldTypography.body(14))
                 .foregroundStyle(SilifieldPalette.inkMuted)
-            Button("返回扫码") {
-                app.path = [.scan]
+            Button("返回母舰") {
+                app.path = [.mothership]
             }
             .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
             .accessibilityIdentifier("provision.missing.back")

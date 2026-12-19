@@ -1,5 +1,6 @@
 import SilifieldCore
 import SwiftUI
+import UIKit
 
 struct CatCoatPalette {
     let base: Color
@@ -62,309 +63,370 @@ extension CatCoat {
         case .orange:
             CatCoatPalette(
                 base: Color(hex: 0xD7A066),
-                shade: Color(hex: 0xA56B36),
-                light: Color(hex: 0xFBF0DB),
-                eye: Color(hex: 0x5A7B3C),
-                nose: Color(hex: 0xD6968D),
-                ear: Color(hex: 0xE5A2A0),
-                whisker: Color(hex: 0x925F35),
-                tile: [Color(hex: 0xF8E9D3), Color(hex: 0xEED5B7)]
+                shade: Color(hex: 0xA66C36),
+                light: Color(hex: 0xFFF2DE),
+                eye: Color(hex: 0xA86D2E),
+                nose: Color(hex: 0xDC9C95),
+                ear: Color(hex: 0xE5A79F),
+                whisker: Color(hex: 0x8A5D36),
+                tile: [Color(hex: 0xFAECD8), Color(hex: 0xEFD5B2)]
             )
         case .charcoal:
             CatCoatPalette(
                 base: Color(hex: 0x55565F),
-                shade: Color(hex: 0x33343A),
-                light: Color(hex: 0xE9E6DE),
-                eye: Color(hex: 0xABC968),
-                nose: Color(hex: 0xC7929B),
-                ear: Color(hex: 0xC9939B),
-                whisker: Color(hex: 0xCFCBC2),
-                tile: [Color(hex: 0xEAEAEC), Color(hex: 0xD7D8DD)]
+                shade: Color(hex: 0x34353C),
+                light: Color(hex: 0xD4D5DC),
+                eye: Color(hex: 0xD8AD56),
+                nose: Color(hex: 0xA98A91),
+                ear: Color(hex: 0xBF9EA5),
+                whisker: Color(hex: 0xCFCFD8),
+                tile: [Color(hex: 0xEAEBEE), Color(hex: 0xD7D9DF)]
             )
         }
     }
 }
 
-struct CatAvatarView: View {
-    let coat: CatCoat
-
-    var body: some View {
-        Canvas { context, size in
-            let box = min(size.width, size.height)
-            guard box > 0 else { return }
-            context.translateBy(
-                x: (size.width - box) / 2,
-                y: (size.height - box) / 2
-            )
-            context.scaleBy(x: box, y: box)
-            CatFaceArt.draw(coat: coat, into: &context)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityHidden(true)
-    }
+struct CatBreedItem: Identifiable, Hashable {
+    var id: String { name }
+    let index: Int
+    let name: String
+    let assetName: String
+    let nativeCoat: CatCoat
 }
 
-struct CatAvatarTile: View {
-    let coat: CatCoat
-    var size: CGFloat = 48
+enum CatBreedCatalog {
+    static let all: [CatBreedItem] = [
+        CatBreedItem(index: 0, name: "英短蓝白", assetName: "CatBreed0", nativeCoat: .blueWhite),
+        CatBreedItem(index: 1, name: "暹罗猫", assetName: "CatBreed1", nativeCoat: .charcoal),
+        CatBreedItem(index: 2, name: "橘猫", assetName: "CatBreed2", nativeCoat: .orange),
+        CatBreedItem(index: 3, name: "布偶猫", assetName: "CatBreed3", nativeCoat: .milk),
+        CatBreedItem(index: 4, name: "美短银虎斑", assetName: "CatBreed4", nativeCoat: .blueWhite),
+        CatBreedItem(index: 5, name: "三花猫", assetName: "CatBreed5", nativeCoat: .calico),
+        CatBreedItem(index: 6, name: "纯白猫", assetName: "CatBreed6", nativeCoat: .milk),
+        CatBreedItem(index: 7, name: "黑猫", assetName: "CatBreed7", nativeCoat: .tuxedo),
+        CatBreedItem(index: 8, name: "缅因猫", assetName: "CatBreed8", nativeCoat: .orange),
+        CatBreedItem(index: 9, name: "波斯猫", assetName: "CatBreed9", nativeCoat: .milk),
+        CatBreedItem(index: 10, name: "异国短毛猫", assetName: "CatBreed10", nativeCoat: .orange),
+        CatBreedItem(index: 11, name: "德文卷毛猫", assetName: "CatBreed11", nativeCoat: .blueWhite),
+        CatBreedItem(index: 12, name: "阿比西尼亚猫", assetName: "CatBreed12", nativeCoat: .orange),
+    ]
 
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: coat.palette.tile,
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            CatAvatarView(coat: coat)
-                .padding(size * 0.035)
+    static func assetName(forBreed breedName: String?, fallbackCoat coat: CatCoat) -> String {
+        if let breedName,
+           let match = all.first(where: { $0.name == breedName })
+        {
+            return match.assetName
         }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-private enum CatFaceArt {
-    static func draw(coat: CatCoat, into context: inout GraphicsContext) {
-        let palette = coat.palette
-        let face = ellipse(centerX: 0.5, centerY: 0.56, width: 0.72, height: 0.64)
-        let leftEar = Path { path in
-            path.move(to: CGPoint(x: 0.20, y: 0.40))
-            path.addLine(to: CGPoint(x: 0.275, y: 0.115))
-            path.addLine(to: CGPoint(x: 0.445, y: 0.30))
-            path.closeSubpath()
-        }
-        let rightEar = Path { path in
-            path.move(to: CGPoint(x: 0.80, y: 0.40))
-            path.addLine(to: CGPoint(x: 0.725, y: 0.115))
-            path.addLine(to: CGPoint(x: 0.555, y: 0.30))
-            path.closeSubpath()
-        }
-
-        let earBase: Color
-        let otherEarBase: Color
         switch coat {
-        case .calico:
-            earBase = Color(hex: 0xCB8A51)
-            otherEarBase = Color(hex: 0x4B3D37)
-        default:
-            earBase = palette.base
-            otherEarBase = palette.base
+        case .blueWhite: return "CatBreed0"
+        case .charcoal: return "CatBreed1"
+        case .orange: return "CatBreed2"
+        case .calico: return "CatBreed5"
+        case .milk: return "CatBreed6"
+        case .tuxedo: return "CatBreed7"
         }
+    }
 
-        context.fill(leftEar, with: .color(earBase))
-        context.fill(rightEar, with: .color(otherEarBase))
-        context.fill(
-            Path { path in
-                path.move(to: CGPoint(x: 0.265, y: 0.315))
-                path.addLine(to: CGPoint(x: 0.295, y: 0.195))
-                path.addLine(to: CGPoint(x: 0.365, y: 0.29))
-                path.closeSubpath()
-            },
-            with: .color(palette.ear.opacity(0.72))
-        )
-        context.fill(
-            Path { path in
-                path.move(to: CGPoint(x: 0.735, y: 0.315))
-                path.addLine(to: CGPoint(x: 0.705, y: 0.195))
-                path.addLine(to: CGPoint(x: 0.635, y: 0.29))
-                path.closeSubpath()
-            },
-            with: .color(palette.ear.opacity(0.72))
-        )
+    static func defaultBreedName(for coat: CatCoat) -> String {
+        switch coat {
+        case .blueWhite: return "英短蓝白"
+        case .charcoal: return "暹罗猫"
+        case .orange: return "橘猫"
+        case .calico: return "三花猫"
+        case .milk: return "纯白猫"
+        case .tuxedo: return "黑猫"
+        }
+    }
+}
 
-        context.fill(face, with: .color(palette.base))
-        context.drawLayer { layer in
-            layer.clip(to: face)
-            switch coat {
-            case .blueWhite:
-                layer.fill(
-                    ellipse(centerX: 0.5, centerY: 0.78, width: 0.58, height: 0.39),
-                    with: .color(palette.light.opacity(0.95))
-                )
-            case .tuxedo:
-                layer.fill(
-                    ellipse(centerX: 0.5, centerY: 0.80, width: 0.60, height: 0.37),
-                    with: .color(palette.light)
-                )
-                let blaze = Path { path in
-                    path.move(to: CGPoint(x: 0.5, y: 0.24))
-                    path.addQuadCurve(
-                        to: CGPoint(x: 0.54, y: 0.41),
-                        control: CGPoint(x: 0.545, y: 0.33)
+/// Real 3D cat portrait tile: prefers the live 3D snapshot captured from the
+/// 3D Cat Studio on save, falling back to the corresponding Blender 3D breed render.
+struct CatAvatarTile: View {
+    let breedName: String?
+    let coat: CatCoat
+    let avatarData: Data?
+    var size: CGFloat = 64
+    var frameless: Bool = false
+
+    init(coat: CatCoat, size: CGFloat = 64, frameless: Bool = false) {
+        self.breedName = nil
+        self.coat = coat
+        self.avatarData = nil
+        self.size = size
+        self.frameless = frameless
+    }
+
+    init(breedName: String?, coat: CatCoat, avatarData: Data? = nil, size: CGFloat = 64, frameless: Bool = false) {
+        self.breedName = breedName
+        self.coat = coat
+        self.avatarData = avatarData
+        self.size = size
+        self.frameless = frameless
+    }
+
+    init(profile: CatProfile, size: CGFloat = 64, frameless: Bool = false) {
+        self.breedName = profile.breedName
+        self.coat = profile.coat
+        self.avatarData = profile.avatarPNGData
+        self.size = size
+        self.frameless = frameless
+    }
+
+    var body: some View {
+        let radius = size * 0.24
+        ZStack {
+            if !frameless {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xF5EFE3), Color(hex: 0xEAE1D1)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                    path.addLine(to: CGPoint(x: 0.5, y: 0.465))
-                    path.addLine(to: CGPoint(x: 0.46, y: 0.41))
-                    path.addQuadCurve(
-                        to: CGPoint(x: 0.5, y: 0.24),
-                        control: CGPoint(x: 0.455, y: 0.33)
-                    )
-                    path.closeSubpath()
-                }
-                layer.fill(blaze, with: .color(palette.light.opacity(0.95)))
-            case .calico:
-                layer.fill(
-                    ellipse(centerX: 0.34, centerY: 0.36, width: 0.38, height: 0.36),
-                    with: .color(Color(hex: 0xCE8B52))
-                )
-                layer.fill(
-                    ellipse(centerX: 0.69, centerY: 0.50, width: 0.29, height: 0.32),
-                    with: .color(Color(hex: 0x413632))
-                )
-                layer.fill(
-                    ellipse(centerX: 0.5, centerY: 0.80, width: 0.47, height: 0.30),
-                    with: .color(palette.light.opacity(0.94))
-                )
-            case .orange:
-                var stripes = Path()
-                stripes.move(to: CGPoint(x: 0.5, y: 0.245))
-                stripes.addQuadCurve(
-                    to: CGPoint(x: 0.5, y: 0.38),
-                    control: CGPoint(x: 0.52, y: 0.32)
-                )
-                stripes.move(to: CGPoint(x: 0.425, y: 0.275))
-                stripes.addQuadCurve(
-                    to: CGPoint(x: 0.455, y: 0.385),
-                    control: CGPoint(x: 0.45, y: 0.33)
-                )
-                stripes.move(to: CGPoint(x: 0.575, y: 0.275))
-                stripes.addQuadCurve(
-                    to: CGPoint(x: 0.545, y: 0.385),
-                    control: CGPoint(x: 0.55, y: 0.33)
-                )
-                stripes.move(to: CGPoint(x: 0.25, y: 0.52))
-                stripes.addLine(to: CGPoint(x: 0.345, y: 0.545))
-                stripes.move(to: CGPoint(x: 0.25, y: 0.585))
-                stripes.addLine(to: CGPoint(x: 0.34, y: 0.595))
-                stripes.move(to: CGPoint(x: 0.75, y: 0.52))
-                stripes.addLine(to: CGPoint(x: 0.655, y: 0.545))
-                stripes.move(to: CGPoint(x: 0.75, y: 0.585))
-                stripes.addLine(to: CGPoint(x: 0.66, y: 0.595))
-                layer.stroke(
-                    stripes,
-                    with: .color(palette.shade.opacity(0.55)),
-                    style: StrokeStyle(lineWidth: 0.024, lineCap: .round)
-                )
-            default:
-                break
             }
 
-            layer.fill(
-                ellipse(centerX: 0.5, centerY: 0.685, width: 0.33, height: 0.205),
-                with: .color(palette.light.opacity(0.96))
-            )
+            if let avatarData, let uiImage = UIImage(data: avatarData) {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                Image(CatBreedCatalog.assetName(forBreed: breedName, fallbackCoat: coat))
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .padding(frameless ? 0 : size * 0.04)
+            }
         }
-
-        context.stroke(
-            face,
-            with: .color(palette.shade.opacity(0.27)),
-            lineWidth: 0.006
-        )
-        context.stroke(
-            leftEar,
-            with: .color(palette.shade.opacity(0.22)),
-            lineWidth: 0.006
-        )
-        context.stroke(
-            rightEar,
-            with: .color(palette.shade.opacity(0.22)),
-            lineWidth: 0.006
-        )
-
-        drawWhiskers(into: &context, palette: palette)
-
-        for centerX in [0.382, 0.618] {
-            context.fill(
-                ellipse(centerX: centerX, centerY: 0.54, width: 0.176, height: 0.205),
-                with: .color(palette.shade)
-            )
-            context.fill(
-                ellipse(centerX: centerX, centerY: 0.54, width: 0.136, height: 0.165),
-                with: .color(palette.eye)
-            )
-            context.fill(
-                ellipse(centerX: centerX, centerY: 0.545, width: 0.047, height: 0.126),
-                with: .color(Color.black.opacity(0.92))
-            )
-            context.fill(
-                ellipse(centerX: centerX - 0.027, centerY: 0.505, width: 0.032, height: 0.04),
-                with: .color(Color.white.opacity(0.88))
-            )
+        .frame(width: size, height: size)
+        .overlay {
+            if !frameless {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(Color(hex: 0x4C3829).opacity(0.10), lineWidth: 1)
+            }
         }
+    }
+}
 
-        let nose = Path { path in
-            path.move(to: CGPoint(x: 0.476, y: 0.635))
-            path.addLine(to: CGPoint(x: 0.524, y: 0.635))
-            path.addLine(to: CGPoint(x: 0.5, y: 0.664))
-            path.closeSubpath()
-        }
-        context.fill(nose, with: .color(palette.nose))
-        var mouth = Path()
-        mouth.move(to: CGPoint(x: 0.5, y: 0.663))
-        mouth.addQuadCurve(
-            to: CGPoint(x: 0.445, y: 0.682),
-            control: CGPoint(x: 0.47, y: 0.691)
-        )
-        mouth.move(to: CGPoint(x: 0.5, y: 0.663))
-        mouth.addQuadCurve(
-            to: CGPoint(x: 0.555, y: 0.682),
-            control: CGPoint(x: 0.53, y: 0.691)
-        )
-        context.stroke(
-            mouth,
-            with: .color(palette.shade.opacity(0.55)),
-            style: StrokeStyle(lineWidth: 0.008, lineCap: .round)
-        )
+/// A permanent NPC cat living on the 3D planet ("猫咪伙伴"), clearly
+/// distinguished from user-adopted real cats ("真实猫").
+struct PlanetNpcCompanion: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let breedName: String
+    let avatarBreedKey: String
+    let coat: CatCoat
+    let gender: CatGender
+    let habitat: String
+    let personality: String
+    let bio: String
+
+    var roleTitle: String { "猫咪伙伴" }
+}
+
+enum PlanetCompanionCatalog {
+    static let roaming: [PlanetNpcCompanion] = [
+        PlanetNpcCompanion(
+            id: "npc-siamese",
+            name: "可可",
+            breedName: "暹罗猫",
+            avatarBreedKey: "暹罗猫",
+            coat: .charcoal,
+            gender: .female,
+            habitat: "爪爪溪与溪岸小径",
+            personality: "好奇向导 · 爱看小鱼",
+            bio: "硅宠星球的原住民向导，蓝眼睛总是亮晶晶的，最喜欢沿着爪爪溪边散步、观察溪水里游动的小鱼。"
+        ),
+        PlanetNpcCompanion(
+            id: "npc-shorthair",
+            name: "灰灰",
+            breedName: "英短蓝白",
+            avatarBreedKey: "英短蓝白",
+            coat: .blueWhite,
+            gender: .male,
+            habitat: "阳光草原与软草坡",
+            personality: "温和慢热 · 爱晒太阳",
+            bio: "性格沉稳温柔的草地原住民，步伐不紧不慢，最喜欢在温暖的阳光草地上打盹和陪伴新来的伙伴。"
+        ),
+        PlanetNpcCompanion(
+            id: "npc-cow",
+            name: "奥利奥",
+            breedName: "奶牛猫",
+            avatarBreedKey: "黑猫",
+            coat: .tuxedo,
+            gender: .male,
+            habitat: "北侧树林与河岸草坪",
+            personality: "活力探险 · 爱追伙伴",
+            bio: "黑白花纹的小探险家，精力充沛，经常在树林与草原之间穿梭，还会招呼身边的小伙伴一起玩耍。"
+        ),
+    ]
+
+    static let welcomeTabby = PlanetNpcCompanion(
+        id: "npc-tabby",
+        name: "阿狸",
+        breedName: "狸花猫",
+        avatarBreedKey: "橘猫",
+        coat: .orange,
+        gender: .male,
+        habitat: "饮水舱与草地驿站",
+        personality: "热情迎宾 · 巡逻草地",
+        bio: "在你迎接第一只真实猫之前，阿狸会先替你照看饮水舱与周边草地，随时欢迎你创造属于自己的真实猫咪。"
+    )
+
+    static func active(hasRealCats: Bool) -> [PlanetNpcCompanion] {
+        hasRealCats ? roaming : [welcomeTabby] + roaming
     }
 
-    private static func drawWhiskers(
-        into context: inout GraphicsContext,
-        palette: CatCoatPalette
-    ) {
-        let color = palette.whisker.opacity(0.48)
-        var whiskers = Path()
-        whiskers.move(to: CGPoint(x: 0.355, y: 0.645))
-        whiskers.addQuadCurve(
-            to: CGPoint(x: 0.155, y: 0.605),
-            control: CGPoint(x: 0.26, y: 0.632)
-        )
-        whiskers.move(to: CGPoint(x: 0.355, y: 0.69))
-        whiskers.addQuadCurve(
-            to: CGPoint(x: 0.165, y: 0.71),
-            control: CGPoint(x: 0.26, y: 0.69)
-        )
-        whiskers.move(to: CGPoint(x: 0.645, y: 0.645))
-        whiskers.addQuadCurve(
-            to: CGPoint(x: 0.845, y: 0.605),
-            control: CGPoint(x: 0.74, y: 0.632)
-        )
-        whiskers.move(to: CGPoint(x: 0.645, y: 0.69))
-        whiskers.addQuadCurve(
-            to: CGPoint(x: 0.835, y: 0.71),
-            control: CGPoint(x: 0.74, y: 0.69)
-        )
-        context.stroke(
-            whiskers,
-            with: .color(color),
-            style: StrokeStyle(lineWidth: 0.006, lineCap: .round)
-        )
+    static func companion(forID id: String) -> PlanetNpcCompanion? {
+        if id == welcomeTabby.id { return welcomeTabby }
+        return roaming.first { $0.id == id }
+    }
+}
+
+struct CatRoleBadge: View {
+    enum Role {
+        case realCat
+        case companionNPC
     }
 
-    private static func ellipse(
-        centerX: CGFloat,
-        centerY: CGFloat,
-        width: CGFloat,
-        height: CGFloat
-    ) -> Path {
-        Path(
-            ellipseIn: CGRect(
-                x: centerX - width / 2,
-                y: centerY - height / 2,
-                width: width,
-                height: height
-            )
-        )
+    let role: Role
+    var plain: Bool = false
+
+    var body: some View {
+        let isReal = role == .realCat
+        if plain {
+            Text(isReal ? "真实猫" : "猫咪伙伴")
+                .font(SilifieldTypography.caption(10, weight: .semibold))
+                .foregroundStyle(isReal ? Color(hex: 0x8A5628) : SilifieldPalette.moss)
+        } else {
+            Text(isReal ? "真实猫" : "猫咪伙伴")
+                .font(SilifieldTypography.caption(10, weight: .semibold))
+                .foregroundStyle(isReal ? Color(hex: 0x7A491E) : SilifieldPalette.moss)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(isReal ? SilifieldPalette.goldLight.opacity(0.62) : SilifieldPalette.moss.opacity(0.12))
+                )
+        }
+    }
+}
+
+struct PlanetCompanionDetailSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let companion: PlanetNpcCompanion
+    let onLocate: () -> Void
+    let onAdoptRealCat: (() -> Void)?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    InsetCard {
+                        VStack(spacing: 12) {
+                            CatAvatarTile(
+                                breedName: companion.avatarBreedKey,
+                                coat: companion.coat,
+                                size: 124
+                            )
+                            HStack(spacing: 8) {
+                                Text(companion.name)
+                                    .font(SilifieldTypography.title(22))
+                                    .foregroundStyle(SilifieldPalette.ink)
+                                CatRoleBadge(role: .companionNPC)
+                            }
+                            Text("星球原住民伙伴 · 区别于你主动加入的「真实猫」")
+                                .font(SilifieldTypography.caption(12))
+                                .foregroundStyle(SilifieldPalette.inkMuted)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                    }
+
+                    InsetCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            companionInfoRow(label: "品种", value: companion.breedName)
+                            Divider().overlay(SilifieldPalette.hairline)
+                            companionInfoRow(label: "性别", value: companion.gender.displayName)
+                            Divider().overlay(SilifieldPalette.hairline)
+                            companionInfoRow(label: "性格", value: companion.personality)
+                            Divider().overlay(SilifieldPalette.hairline)
+                            companionInfoRow(label: "常驻区域", value: companion.habitat)
+                        }
+                    }
+
+                    InsetCard {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("伙伴档案")
+                                .font(SilifieldTypography.title(15))
+                                .foregroundStyle(SilifieldPalette.ink)
+                            Text(companion.bio)
+                                .font(SilifieldTypography.body(14))
+                                .foregroundStyle(SilifieldPalette.inkMuted)
+                                .lineSpacing(4)
+                        }
+                    }
+
+                    Button {
+                        Haptics.selection()
+                        dismiss()
+                        onLocate()
+                    } label: {
+                        Label("在星球找到\(companion.name)", systemImage: "mappin.and.ellipse")
+                    }
+                    .buttonStyle(PrimaryButtonStyle(verticalPadding: 0))
+                    .accessibilityIdentifier("npc.locate.\(companion.id)")
+
+                    if let onAdoptRealCat {
+                        Button {
+                            Haptics.selection()
+                            dismiss()
+                            onAdoptRealCat()
+                        } label: {
+                            Label("迎接我的真实猫", systemImage: "plus")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
+            }
+            .background(SilifieldBackground())
+            .navigationTitle(companion.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("\(companion.name) · 猫咪伙伴")
+                        .font(SilifieldTypography.title(16))
+                        .foregroundStyle(SilifieldPalette.ink)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") {
+                        dismiss()
+                    }
+                    .font(SilifieldTypography.body(14))
+                    .foregroundStyle(SilifieldPalette.ink)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func companionInfoRow(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(SilifieldTypography.caption(13))
+                .foregroundStyle(SilifieldPalette.inkMuted)
+            Spacer()
+            Text(value)
+                .font(SilifieldTypography.body(14))
+                .foregroundStyle(SilifieldPalette.ink)
+        }
     }
 }

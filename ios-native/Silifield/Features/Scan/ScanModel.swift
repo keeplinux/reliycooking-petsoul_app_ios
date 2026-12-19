@@ -19,7 +19,12 @@ final class ScanModel: ObservableObject {
     @Published private(set) var message: String?
     @Published var isScanning = true
 
+    let expectedSN: String?
     private var messageTask: Task<Void, Never>?
+
+    init(expectedSN: String? = nil) {
+        self.expectedSN = expectedSN
+    }
 
     func prepareCamera() async {
         guard DataScannerViewController.isSupported else {
@@ -74,6 +79,11 @@ final class ScanModel: ObservableObject {
         guard let payload = QrPayload.parse(raw) else {
             Haptics.error()
             show(message: "这不是本应用的设备二维码，请核对机身标签")
+            return
+        }
+        if let expectedSN, payload.sn != expectedSN {
+            Haptics.error()
+            show(message: "当前仅配置设备 \(expectedSN)，如需新增设备请前往母舰")
             return
         }
         messageTask?.cancel()

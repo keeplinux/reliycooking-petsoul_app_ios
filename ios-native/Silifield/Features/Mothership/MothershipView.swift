@@ -4,27 +4,73 @@ import SilifieldCore
 struct MothershipView: View {
     @EnvironmentObject private var app: AppModel
     @State private var confirmSignOut = false
+    @State private var selectedNpc: PlanetNpcCompanion?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                accountCard
+            VStack(alignment: .leading, spacing: 0) {
+                accountHeader
+                    .padding(.top, 12)
+                    .padding(.bottom, 22)
+
+                paperRule
+
+                workshopRow
+                    .padding(.vertical, 18)
+
+                paperRule
+
                 petsSection
+                    .padding(.vertical, 22)
+
+                paperRule
+
+                npcCompanionsSection
+                    .padding(.vertical, 22)
+
+                paperRule
+
                 devicesSection
+                    .padding(.vertical, 22)
+
+                paperRule
+
                 aboutSection
+                    .padding(.vertical, 22)
+
+                paperRule
+
                 signOutButton
+                    .padding(.top, 18)
+                    .padding(.bottom, 40)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 36)
+            .padding(.horizontal, 24)
         }
         .background {
             SilifieldBackground()
         }
         .navigationTitle("母舰")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("母舰")
+                    .font(SilifieldTypography.title(17))
+                    .foregroundStyle(SilifieldPalette.ink)
+            }
+        }
         .toolbarBackground(SilifieldPalette.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        .sheet(item: $selectedNpc) { npc in
+            PlanetCompanionDetailSheet(
+                companion: npc,
+                onLocate: {
+                    app.locateOnPlanet(kind: "pet", id: npc.id)
+                },
+                onAdoptRealCat: {
+                    app.showCatStudio()
+                }
+            )
+        }
         .confirmationDialog(
             "退出本机演示账号？",
             isPresented: $confirmSignOut,
@@ -40,75 +86,93 @@ struct MothershipView: View {
         }
     }
 
-    private var accountCard: some View {
-        InsetCard {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(hex: 0x30523D), Color(hex: 0x14291F)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    BrandMark(tone: .gold, height: 27)
-                }
-                .frame(width: 58, height: 58)
-                .overlay {
-                    Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                }
+    private var paperRule: some View {
+        Rectangle()
+            .fill(SilifieldPalette.hairline)
+            .frame(height: 1)
+    }
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(app.account?.displayName ?? "本机演示账号")
+    private var subtleRule: some View {
+        Rectangle()
+            .fill(SilifieldPalette.hairline.opacity(0.65))
+            .frame(height: 0.5)
+    }
+
+    private var accountHeader: some View {
+        HStack(alignment: .center, spacing: 14) {
+            BrandMark(tone: .gold, height: 34)
+                .frame(width: 44, height: 44)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(app.account?.displayName ?? "本机演示账号")
+                    .font(SilifieldTypography.title(21))
+                    .foregroundStyle(SilifieldPalette.ink)
+                Text("\(app.account?.id ?? "demo:local") · 个人测试")
+                    .font(SilifieldTypography.mono(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+            }
+
+            Spacer(minLength: 4)
+        }
+        .accessibilityIdentifier("mothership.account")
+    }
+
+    private var workshopRow: some View {
+        Button {
+            Haptics.selection()
+            app.showCatStudio(app.cats.first?.id)
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "paintbrush.pointed")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(SilifieldPalette.clay)
+                    .frame(width: 24)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("3D 毛色工坊")
                         .font(SilifieldTypography.title(17))
                         .foregroundStyle(SilifieldPalette.ink)
-                    Text(app.account?.id ?? "demo:local")
-                        .font(SilifieldTypography.mono(11))
+                    Text("13 个猫咪品种 · 捏脸 · 手绘毛色 · 局部修毛")
+                        .font(SilifieldTypography.caption(12, weight: .regular))
                         .foregroundStyle(SilifieldPalette.inkMuted)
                 }
 
                 Spacer(minLength: 4)
 
-                Text("个人测试")
-                    .font(SilifieldTypography.caption(11, weight: .semibold))
-                    .foregroundStyle(SilifieldPalette.clay)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(SilifieldPalette.goldLight.opacity(0.42))
-                    )
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
             }
+            .contentShape(Rectangle())
         }
-        .accessibilityIdentifier("mothership.account")
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("mothership.workshop")
     }
 
     private var petsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                SectionLabel(title: "猫咪伙伴", systemImage: "cat.fill")
-                Spacer()
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("我的宠物")
+                    .font(SilifieldTypography.title(18))
+                    .foregroundStyle(SilifieldPalette.ink)
                 Text("\(app.cats.count)")
-                    .font(SilifieldTypography.caption(12, weight: .semibold))
+                    .font(SilifieldTypography.mono(12))
                     .foregroundStyle(SilifieldPalette.inkMuted)
                     .accessibilityIdentifier("mothership.pets.count")
+                Spacer()
                 Button {
                     Haptics.selection()
                     app.showCatStudio()
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(SilifieldPalette.ink)
-                        .frame(width: 30, height: 30)
-                        .background(
-                            Circle()
-                                .fill(Color.white.opacity(0.55))
-                                .overlay {
-                                    Circle()
-                                        .strokeBorder(SilifieldPalette.hairline, lineWidth: 1)
-                                }
-                        )
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("新增")
+                            .font(SilifieldTypography.caption(13, weight: .medium))
+                    }
+                    .foregroundStyle(SilifieldPalette.clay)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("迎接新伙伴")
@@ -116,72 +180,115 @@ struct MothershipView: View {
             }
 
             if app.cats.isEmpty {
-                InsetCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "cat")
-                            .font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(SilifieldPalette.gold)
-                        Text("还没有猫咪伙伴")
-                            .font(SilifieldTypography.body(15, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.ink)
-                        Text("给新伙伴取个名字，挑一款毛色。它会保存在这台手机的猫咪档案里。")
-                            .font(SilifieldTypography.body(13))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
-                            .lineSpacing(3)
-                        Button {
-                            Haptics.selection()
-                            app.showCatStudio()
-                        } label: {
-                            Label("迎接第一只猫", systemImage: "plus")
-                        }
-                        .buttonStyle(SecondaryButtonStyle())
-                        .accessibilityIdentifier("mothership.pets.emptyAdd")
-                    }
-                }
-            } else {
-                VStack(spacing: 10) {
-                    ForEach(app.cats) { profile in
-                        CatCompanionCard(profile: profile) {
-                            app.showCatStudio(profile.id)
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("还没有录入宠物")
+                        .font(SilifieldTypography.body(15, weight: .medium))
+                        .foregroundStyle(SilifieldPalette.ink)
+                    Text("主动加入你现实中的猫咪，定制专属品种、捏脸和毛色，它会作为真实猫住进星球。")
+                        .font(SilifieldTypography.body(13))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                        .lineSpacing(4)
                     Button {
                         Haptics.selection()
                         app.showCatStudio()
                     } label: {
-                        Label("迎接新伙伴", systemImage: "plus")
+                        HStack(spacing: 5) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 12, weight: .semibold))
+                            Text("迎接第一只宠物")
+                                .font(SilifieldTypography.body(14, weight: .semibold))
+                        }
+                        .foregroundStyle(SilifieldPalette.clay)
+                        .padding(.top, 2)
                     }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityIdentifier("mothership.pets.addBottom")
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("mothership.pets.emptyAdd")
+                }
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(app.cats.enumerated()), id: \.element.id) { index, profile in
+                        if index > 0 {
+                            subtleRule
+                                .padding(.leading, 66)
+                        }
+                        PaperPetRow(
+                            profile: profile,
+                            onLocate: {
+                                Haptics.selection()
+                                app.locateOnPlanet(kind: "pet", id: profile.id)
+                            },
+                            onOpen: {
+                                app.showCatStudio(profile.id)
+                            },
+                            onRemove: {
+                                app.removeCat(id: profile.id)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private var npcCompanionsSection: some View {
+        let companions = PlanetCompanionCatalog.active(hasRealCats: !app.cats.isEmpty)
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("猫咪伙伴")
+                    .font(SilifieldTypography.title(18))
+                    .foregroundStyle(SilifieldPalette.ink)
+                Spacer()
+                Text("星球原住民 · \(companions.count)")
+                    .font(SilifieldTypography.caption(12, weight: .regular))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .accessibilityIdentifier("mothership.npcs.count")
+            }
+
+            VStack(spacing: 0) {
+                ForEach(Array(companions.enumerated()), id: \.element.id) { index, companion in
+                    if index > 0 {
+                        subtleRule
+                            .padding(.leading, 66)
+                    }
+                    PaperNpcRow(
+                        companion: companion,
+                        onLocate: {
+                            Haptics.selection()
+                            app.locateOnPlanet(kind: "pet", id: companion.id)
+                        },
+                        onOpen: {
+                            Haptics.selection()
+                            selectedNpc = companion
+                        }
+                    )
                 }
             }
         }
     }
 
     private var devicesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                SectionLabel(title: "设备", systemImage: "sensor.fill")
-                Spacer()
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("设备")
+                    .font(SilifieldTypography.title(18))
+                    .foregroundStyle(SilifieldPalette.ink)
                 Text("\(app.devices.count)")
-                    .font(SilifieldTypography.caption(12, weight: .semibold))
+                    .font(SilifieldTypography.mono(12))
                     .foregroundStyle(SilifieldPalette.inkMuted)
+                Spacer()
                 Button {
                     Haptics.selection()
                     app.showScan()
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(SilifieldPalette.ink)
-                        .frame(width: 30, height: 30)
-                        .background(
-                            Circle()
-                                .fill(Color.white.opacity(0.55))
-                                .overlay {
-                                    Circle()
-                                        .strokeBorder(SilifieldPalette.hairline, lineWidth: 1)
-                                }
-                        )
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("新增设备")
+                            .font(SilifieldTypography.caption(13, weight: .medium))
+                    }
+                    .foregroundStyle(SilifieldPalette.moss)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("添加设备")
@@ -189,26 +296,44 @@ struct MothershipView: View {
             }
 
             if app.devices.isEmpty {
-                InsetCard {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Image(systemName: "drop")
-                            .font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(SilifieldPalette.moss)
-                        Text("还没有连接设备")
-                            .font(SilifieldTypography.body(15, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.ink)
-                        Text("从首页扫描饮水舱机身二维码，连接并完成 WiFi 配网后，它会出现在这里。")
-                            .font(SilifieldTypography.body(13))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
-                            .lineSpacing(3)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("还没有连接设备")
+                        .font(SilifieldTypography.body(15, weight: .medium))
+                        .foregroundStyle(SilifieldPalette.ink)
+                    Text("在母舰点击新增设备，扫描饮水舱机身二维码并完成蓝牙配网后，它会出现在星球与这里。")
+                        .font(SilifieldTypography.body(13))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
+                        .lineSpacing(4)
+                    Button {
+                        Haptics.selection()
+                        app.showScan()
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "qrcode.viewfinder")
+                                .font(.system(size: 13, weight: .medium))
+                            Text("扫码新增设备")
+                                .font(SilifieldTypography.body(14, weight: .semibold))
+                        }
+                        .foregroundStyle(SilifieldPalette.moss)
+                        .padding(.top, 2)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("mothership.devices.emptyAdd")
                 }
                 .accessibilityIdentifier("mothership.devices.empty")
             } else {
-                VStack(spacing: 12) {
-                    ForEach(app.devices) { record in
-                        DeviceCard(
+                VStack(spacing: 0) {
+                    ForEach(Array(app.devices.enumerated()), id: \.element.id) { index, record in
+                        if index > 0 {
+                            subtleRule
+                                .padding(.vertical, 8)
+                        }
+                        PaperDeviceRow(
                             record: record,
+                            onLocate: {
+                                Haptics.selection()
+                                app.locateOnPlanet(kind: "device", id: "dev-\(record.sn)")
+                            },
                             onOpen: {
                                 Haptics.selection()
                                 app.path.append(.deviceControl(record.sn))
@@ -225,16 +350,16 @@ struct MothershipView: View {
 
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(title: "关于", systemImage: "sparkles")
+            Text("关于")
+                .font(SilifieldTypography.title(18))
+                .foregroundStyle(SilifieldPalette.ink)
 
-            InsetCard {
-                VStack(spacing: 0) {
-                    InfoRow(systemImage: "shippingbox", title: "版本", value: appVersion)
-                    Divider().overlay(SilifieldPalette.hairline)
-                    InfoRow(systemImage: "cpu", title: "技术", value: "SwiftUI · Metal")
-                    Divider().overlay(SilifieldPalette.hairline)
-                    InfoRow(systemImage: "lock.shield", title: "数据", value: "仅本机")
-                }
+            VStack(spacing: 0) {
+                PaperInfoRow(title: "版本", value: appVersion)
+                subtleRule
+                PaperInfoRow(title: "架构", value: "SwiftUI · Three.js")
+                subtleRule
+                PaperInfoRow(title: "存储", value: "本机优先 · 阿里云同步")
             }
         }
     }
@@ -244,17 +369,10 @@ struct MothershipView: View {
             confirmSignOut = true
         } label: {
             Text("退出演示账号")
-                .font(SilifieldTypography.body(14, weight: .semibold))
+                .font(SilifieldTypography.body(14, weight: .medium))
                 .foregroundStyle(Color(hex: 0xA33A2E))
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.white.opacity(0.42))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.55), lineWidth: 1)
-                        }
-                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("mothership.signOut")
@@ -267,143 +385,209 @@ struct MothershipView: View {
     }
 }
 
-private struct CatCompanionCard: View {
+private struct PaperPetRow: View {
     let profile: CatProfile
-    let onOpen: () -> Void
-
-    var body: some View {
-        Button(action: onOpen) {
-            InsetCard {
-                HStack(spacing: 12) {
-                    CatAvatarTile(coat: profile.coat, size: 56)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(profile.name)
-                            .font(SilifieldTypography.title(17))
-                            .foregroundStyle(SilifieldPalette.ink)
-                            .lineLimit(1)
-                        Text("\(profile.coat.displayName) · \(profile.gender.displayName)")
-                            .font(SilifieldTypography.caption(11, weight: .medium))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
-                    }
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(profile.name)，\(profile.coat.displayName)，\(profile.gender.displayName)")
-        .accessibilityIdentifier("mothership.cat.\(profile.id)")
-    }
-}
-
-private struct DeviceCard: View {
-    let record: DeviceRecord
+    let onLocate: () -> Void
     let onOpen: () -> Void
     let onRemove: () -> Void
     @State private var confirmRemove = false
 
     var body: some View {
-        InsetCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: record.product?.tintColors ?? [
-                                        SilifieldPalette.goldLight,
-                                        SilifieldPalette.gold,
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                        Image(systemName: record.product?.symbolName ?? "shippingbox")
-                            .font(.system(size: 25, weight: .medium))
-                            .foregroundStyle(record.product?.tintColor ?? SilifieldPalette.clay)
+        HStack(spacing: 12) {
+            Button(action: onOpen) {
+                HStack(spacing: 14) {
+                    CatAvatarTile(profile: profile, size: 54, frameless: true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline, spacing: 7) {
+                            Text(profile.name)
+                                .font(SilifieldTypography.title(17))
+                                .foregroundStyle(SilifieldPalette.ink)
+                                .lineLimit(1)
+                            CatRoleBadge(role: .realCat, plain: true)
+                        }
+                        Text("\(profile.breedName ?? CatBreedCatalog.defaultBreedName(for: profile.coat)) · \(profile.gender.displayName)")
+                            .font(SilifieldTypography.caption(12, weight: .regular))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
                     }
-                    .frame(width: 58, height: 58)
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(profile.name)，\(profile.breedName ?? profile.coat.displayName)，\(profile.gender.displayName)")
+            .accessibilityIdentifier("mothership.cat.\(profile.id)")
+
+            Button(action: onLocate) {
+                HStack(spacing: 3) {
+                    Image(systemName: "mappin.and.ellipse")
+                        .font(.system(size: 12, weight: .medium))
+                    Text("定位")
+                        .font(SilifieldTypography.caption(12, weight: .medium))
+                }
+                .foregroundStyle(SilifieldPalette.clay)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("在星球找到\(profile.name)")
+
+            Button {
+                confirmRemove = true
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("移除\(profile.name)")
+            .accessibilityIdentifier("mothership.cat.remove.\(profile.id)")
+        }
+        .padding(.vertical, 12)
+        .confirmationDialog(
+            "移除「\(profile.name)」？",
+            isPresented: $confirmRemove,
+            titleVisibility: .visible
+        ) {
+            Button("移除", role: .destructive) {
+                Haptics.success()
+                onRemove()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("只会删除这台手机上的猫咪档案与捏脸记录，不能撤销。")
+        }
+    }
+}
+
+private struct PaperNpcRow: View {
+    let companion: PlanetNpcCompanion
+    let onLocate: () -> Void
+    let onOpen: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: onOpen) {
+                HStack(spacing: 14) {
+                    CatAvatarTile(
+                        breedName: companion.avatarBreedKey,
+                        coat: companion.coat,
+                        size: 54,
+                        frameless: true
+                    )
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline, spacing: 7) {
+                            Text(companion.name)
+                                .font(SilifieldTypography.title(17))
+                                .foregroundStyle(SilifieldPalette.ink)
+                                .lineLimit(1)
+                            CatRoleBadge(role: .companionNPC, plain: true)
+                        }
+                        Text("\(companion.breedName) · \(companion.gender.displayName) · \(companion.personality)")
+                            .font(SilifieldTypography.caption(12, weight: .regular))
+                            .foregroundStyle(SilifieldPalette.inkMuted)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(companion.name)，猫咪伙伴，\(companion.breedName)，\(companion.gender.displayName)")
+            .accessibilityIdentifier("mothership.npc.\(companion.id)")
+
+            Button(action: onLocate) {
+                HStack(spacing: 3) {
+                    Image(systemName: "mappin.and.ellipse")
+                        .font(.system(size: 12, weight: .medium))
+                    Text("定位")
+                        .font(SilifieldTypography.caption(12, weight: .medium))
+                }
+                .foregroundStyle(SilifieldPalette.moss)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("在星球找到\(companion.name)")
+            .accessibilityIdentifier("mothership.npc.locate.\(companion.id)")
+        }
+        .padding(.vertical, 12)
+    }
+}
+
+private struct PaperDeviceRow: View {
+    let record: DeviceRecord
+    let onLocate: () -> Void
+    let onOpen: () -> Void
+    let onRemove: () -> Void
+    @State private var confirmRemove = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button(action: onOpen) {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: record.product?.symbolName ?? "drop")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(SilifieldPalette.moss)
+                        .frame(width: 28)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(record.displayName)
-                            .font(SilifieldTypography.title(17))
-                            .foregroundStyle(SilifieldPalette.ink)
-                        Text("SN \(record.sn)")
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(record.displayName)
+                                .font(SilifieldTypography.title(17))
+                                .foregroundStyle(SilifieldPalette.ink)
+                            Text("已配网")
+                                .font(SilifieldTypography.caption(11, weight: .medium))
+                                .foregroundStyle(SilifieldPalette.moss)
+                        }
+                        Text("SN \(record.sn) · \(record.wifiSsid) · \(record.ip)")
                             .font(SilifieldTypography.mono(11))
                             .foregroundStyle(SilifieldPalette.inkMuted)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                             .accessibilityIdentifier("mothership.device.\(record.sn)")
                     }
 
                     Spacer(minLength: 4)
-                    Text("已配网")
-                        .font(SilifieldTypography.caption(11, weight: .semibold))
-                        .foregroundStyle(SilifieldPalette.moss)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(SilifieldPalette.moss.opacity(0.10))
-                        )
-                }
 
-                HStack(spacing: 10) {
-                    DeviceInfoPill(
-                        systemImage: "wifi",
-                        text: record.wifiSsid
-                    )
-                    DeviceInfoPill(
-                        systemImage: "network",
-                        text: record.ip
-                    )
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(SilifieldPalette.inkMuted)
                 }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("mothership.device.open.\(record.sn)")
 
-                Button(action: onOpen) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "wifi")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.moss)
-                        Text("局域网控制")
-                            .font(SilifieldTypography.body(14, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.ink)
-                        Spacer(minLength: 4)
-                        Text("查看状态与操作")
-                            .font(SilifieldTypography.caption(11))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(SilifieldPalette.inkMuted)
+            HStack(alignment: .center, spacing: 16) {
+                Text("配网于 \(Self.timeText(record.boundAt))")
+                    .font(SilifieldTypography.caption(11))
+                    .foregroundStyle(SilifieldPalette.inkMuted)
+                Spacer()
+                Button(action: onLocate) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "mappin.and.ellipse")
+                            .font(.system(size: 11, weight: .medium))
+                        Text("星球定位")
                     }
-                    .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(SilifieldPalette.moss.opacity(0.07))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(SilifieldPalette.moss.opacity(0.14), lineWidth: 1)
-                            }
-                    }
+                    .font(SilifieldTypography.caption(12, weight: .medium))
+                    .foregroundStyle(SilifieldPalette.moss)
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("mothership.device.open.\(record.sn)")
+                .accessibilityLabel("在星球找到\(record.displayName)")
 
-                HStack(alignment: .center) {
-                    Text("最近配网 \(Self.timeText(record.boundAt))")
-                        .font(SilifieldTypography.caption(11))
-                        .foregroundStyle(SilifieldPalette.inkMuted)
-                    Spacer()
-                    Button("移除") {
-                        confirmRemove = true
-                    }
-                    .font(SilifieldTypography.caption(12, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0xA33A2E))
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("mothership.device.remove.\(record.sn)")
+                Button("移除") {
+                    confirmRemove = true
                 }
+                .font(SilifieldTypography.caption(12, weight: .medium))
+                .foregroundStyle(Color(hex: 0xA33A2E))
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("mothership.device.remove.\(record.sn)")
             }
+            .padding(.leading, 40)
         }
+        .padding(.vertical, 10)
         .confirmationDialog(
             "移除这台设备？",
             isPresented: $confirmRemove,
@@ -431,50 +615,20 @@ private struct DeviceCard: View {
     }
 }
 
-private struct DeviceInfoPill: View {
-    let systemImage: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(SilifieldPalette.gold)
-            Text(text)
-                .font(SilifieldTypography.caption(11, weight: .medium))
-                .foregroundStyle(SilifieldPalette.inkMuted)
-                .lineLimit(1)
-                .truncationMode(.middle)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.white.opacity(0.45))
-        )
-    }
-}
-
-private struct InfoRow: View {
-    let systemImage: String
+private struct PaperInfoRow: View {
     let title: String
     let value: String
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(SilifieldPalette.gold)
-                .frame(width: 20)
             Text(title)
-                .font(SilifieldTypography.body(14, weight: .medium))
-                .foregroundStyle(SilifieldPalette.ink)
+                .font(SilifieldTypography.body(14, weight: .regular))
+                .foregroundStyle(SilifieldPalette.inkMuted)
             Spacer(minLength: 8)
             Text(value)
-                .font(SilifieldTypography.body(13))
-                .foregroundStyle(SilifieldPalette.inkMuted)
+                .font(SilifieldTypography.body(14, weight: .medium))
+                .foregroundStyle(SilifieldPalette.ink)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 11)
     }
 }

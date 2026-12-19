@@ -8,7 +8,15 @@ import { resolve } from 'node:path'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: process.env.SILIFIELD_NATIVE_HOME === '1'
-    ? { rollupOptions: { input: resolve(process.cwd(), 'native-home.html') } }
+    ? {
+        rollupOptions: {
+          input: {
+            home: resolve(process.cwd(), 'native-home.html'),
+            studio: resolve(process.cwd(), 'native-studio.html'),
+            waterPreview: resolve(process.cwd(), 'native-water-preview.html'),
+          },
+        },
+      }
     : undefined,
   // 首次进入模拟配网时不因按需发现二维码生成器而整页刷新。
   optimizeDeps: { include: ['qrcode'] },

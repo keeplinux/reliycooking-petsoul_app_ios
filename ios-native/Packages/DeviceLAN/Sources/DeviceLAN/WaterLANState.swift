@@ -84,7 +84,7 @@ public struct WaterLANState: Equatable, Sendable {
         board = wire.board
         if let ota = wire.ota,
            let board = ota.board,
-           board == "water-s3-16-v1",
+           WaterOTAPackage.supportedBoards.contains(board),
            let build = ota.build,
            (1...2_147_483_647).contains(build),
            let ready = ota.ready,
@@ -116,6 +116,13 @@ public struct WaterLANState: Equatable, Sendable {
             counters = nil
         }
         photos = wire.photos
+    }
+
+    public static func decodeJSON(_ data: Data) -> WaterLANState? {
+        guard let wire = try? JSONDecoder().decode(WireState.self, from: data) else {
+            return nil
+        }
+        return WaterLANState(wire)
     }
 
     /// Firmware only includes counters occasionally and omits the hourly

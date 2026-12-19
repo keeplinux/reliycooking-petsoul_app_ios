@@ -12,7 +12,7 @@ import type { Groom } from '../cat-studio/fur'
 import type { CatCoat } from '../cat-studio/coatData'
 import { createCatStudioGestures } from '../cat-studio/gestures'
 import { SculptPanel } from '../cat-studio/SculptPanel'
-import { initialShape, validShape, type Section, type Shape } from '../cat-studio/shape'
+import { initialShape, isDefaultShape, validShape, type Section, type Shape } from '../cat-studio/shape'
 import { CoatPalette } from '../cat-studio/CoatPalette'
 import { coatPalette } from '../cat-studio/palette'
 import '../cat-studio/palette.css'
@@ -21,6 +21,13 @@ import '../cat-studio/workshop.css'
 const isFurStroke = (stroke: PaintStroke) => typeof stroke.values().next().value === 'number'
 const toolButton = 'cat-studio-glass grid size-11 place-items-center rounded-xl text-[#503322] disabled:opacity-40'
 const brushRadius = (size: number) => 0.035 + size * 0.0022
+type CyclesView = 'default' | 'face' | 'tail'
+const portraitSections: readonly Section[] = ['脸型', '眼睛', '耳朵', '鼻口']
+function cyclesView(step: 'base' | 'sculpt' | 'paint', section: Section): CyclesView {
+  if (step !== 'sculpt') return 'default'
+  if (section === '尾巴') return 'tail'
+  return portraitSections.includes(section) ? 'face' : 'default'
+}
 const readPointer = (event: PointerEvent<HTMLCanvasElement>) => ({
   id: event.pointerId,
   type: event.pointerType,
@@ -61,6 +68,14 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
   const [furSize, setFurSize] = useState(45)
   const [targetLength, setTargetLength] = useState(90)
   const [targetDensity, setTargetDensity] = useState(95)
+  const [cyclesEnabled] = useState(() => {
+    if (!entry || !account) return false
+    if (entry.petId && !pet) return false
+    const initial = validShape(pet?.coat?.shape) ?? initialShape
+    return isDefaultShape(initial) && !pet?.coat?.vertices && !pet?.coat?.fur
+  })
+  const [cyclesDismissed, setCyclesDismissed] = useState(false)
+  const [cyclesError, setCyclesError] = useState(false)
   const grooming = step === 'sculpt' && section === '毛发' && groomTool
   const groom = grooming ? { field: grooming, value: grooming === 'length' ? targetLength : targetDensity } : undefined
   function syncStrokes() {
@@ -82,6 +97,9 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
   const sizeTimer = useRef<number>(undefined)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const showingCycles = cyclesEnabled && !cyclesDismissed && !cyclesError && status === 'ready'
+  const activeCyclesView = cyclesView(step, section)
+  const cyclesSource = import.meta.env.BASE_URL + 'cat-studio/cycles/bluewhite-' + activeCyclesView + '.webp'
   const toolSize = grooming ? furSize : mode === 'erase' ? eraserDiameter : diameter
   const radius = brushRadius(toolSize)
   const color = mode === 'erase' ? null : coatPalette[hue][tone]
@@ -118,6 +136,7 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
   // Separate undo buffers for the legacy and Blender mesh indices.
   const alternateStrokes = useRef<PaintStroke[]>([])
   function applyShape(next: Shape) {
+    setCyclesDismissed(true)
     setShape(next)
     if (stage.current?.reshape(next)) {
       const prior = strokes.current
@@ -225,8 +244,9 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
             key={attempt}
             ref={canvas}
             aria-label="可操作的 3D 猫咪模型"
-            className="block size-full touch-none cursor-crosshair select-none"
+            className={`block size-full touch-none cursor-crosshair select-none ${showingCycles ? 'opacity-0' : ''}`}
             onPointerDown={event => {
+              if (showingCycles) setCyclesDismissed(true)
               if (!gestures.current?.down(readPointer(event), { radius, color, groom }, step !== 'paint' && !groom)) return
               event.currentTarget.setPointerCapture(event.pointerId)
             }}
@@ -236,6 +256,18 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
             onLostPointerCapture={event => gestures.current?.end(readPointer(event), true)}
             onContextMenu={event => event.preventDefault()}
           />
+          {showingCycles && (
+            <img
+              src={cyclesSource}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              data-testid="cat-studio-cycles-preview"
+              data-view={activeCyclesView}
+              onError={() => setCyclesError(true)}
+              className="pointer-events-none absolute inset-0 size-full select-none object-cover"
+            />
+          )}
           {sizePreview !== undefined && (
             <div aria-hidden="true" data-testid="cat-studio-size-preview"
               className={`pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_#4b3425,inset_0_0_0_1px_#4b3425] ${mode === 'erase' ? 'border-dashed' : ''}`}
@@ -254,11 +286,11 @@ export default function CatStudio({ entry }: { entry?: Extract<View, { name: 'pe
           )}
           {status === 'ready' && (
             <>
-              <p className="pointer-events-none absolute top-3 left-5 m-0 text-xs text-[#685343]">{grooming ? '单指修毛 · 双指旋转或缩放 · 双击回正' : step === 'paint' ? '双指旋转/缩放 · 双击回正' : '滑动旋转 · 双指缩放'}</p>
+              <p className="pointer-events-none absolute top-3 left-5 m-0 text-xs text-[#685343]">{showingCycles ? 'Cycles 渲染预览 · 触摸进入实时互动' : grooming ? '单指修毛 · 双指旋转或缩放 · 双击回正' : step === 'paint' ? '双指旋转/缩放 · 双击回正' : '滑动旋转 · 双指缩放'}</p>
               <div className="absolute right-4 bottom-11 flex gap-1.5" aria-label="视角操作" role="group">
-                <button className={toolButton} type="button" aria-label="缩小模型" onClick={() => { gestures.current?.flushTap(); stage.current?.zoom(1.23) }}><ZoomOut size={18} /></button>
-                <button className={toolButton} type="button" aria-label="放大模型" onClick={() => { gestures.current?.flushTap(); stage.current?.zoom(0.81) }}><ZoomIn size={18} /></button>
-                <button className={toolButton} type="button" aria-label="复位视角" onClick={() => { gestures.current?.flushTap(); stage.current?.resetView() }}><RotateCcw size={17} /></button>
+                <button className={toolButton} type="button" aria-label="缩小模型" onClick={() => { setCyclesDismissed(true); gestures.current?.flushTap(); stage.current?.zoom(1.23) }}><ZoomOut size={18} /></button>
+                <button className={toolButton} type="button" aria-label="放大模型" onClick={() => { setCyclesDismissed(true); gestures.current?.flushTap(); stage.current?.zoom(0.81) }}><ZoomIn size={18} /></button>
+                <button className={toolButton} type="button" aria-label="复位视角" onClick={() => { setCyclesDismissed(true); gestures.current?.flushTap(); stage.current?.resetView() }}><RotateCcw size={17} /></button>
               </div>
             </>
           )}
